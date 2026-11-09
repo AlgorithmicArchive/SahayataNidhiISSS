@@ -56,7 +56,7 @@ namespace SahayataNidhi.Controllers
                     {
                         id = (pageIndex * pageSize) + index + 1,
                         tooltip = (bool)item.Active! ? "Deactivate" : "Activate",
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction = "ToggleServiceActivation"
                     },
                     new
@@ -128,7 +128,7 @@ namespace SahayataNidhi.Controllers
                     {
                         id = (pageIndex * pageSize) + index + 1,
                         tooltip = item.Isactive ? "Deactivate" : "Activate",
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction = "ToggleWebServiceActivation"
                     }
                 };
@@ -763,51 +763,41 @@ namespace SahayataNidhi.Controllers
                     return NotFound(new { status = false, message = "Service not found." });
 
                 const int DefaultPoolLimit = 5;
-                const int MinPoolLimit = 1;
-                const int MaxPoolLimit = 100;
+                const int DefaultProcessingDays = 30;
 
                 object config;
 
                 try
                 {
-                    var parsed = JObject.Parse(service.Submissionlimitconfig!);
+                    var parsed = JObject.Parse(service.Submissionlimitconfig ?? "{}");
 
-                    // Read poolSanctionBatchLimit with validation, fall back to default
-                    int poolSanctionBatchLimit = DefaultPoolLimit;
-                    var poolToken = parsed.GetValue("poolSanctionBatchLimit", StringComparison.OrdinalIgnoreCase);
-                    if (poolToken != null && poolToken.Type != JTokenType.Null
-                        && int.TryParse(poolToken.ToString(), out var parsedPool)
-                        && parsedPool >= MinPoolLimit && parsedPool <= MaxPoolLimit)
-                    {
-                        poolSanctionBatchLimit = parsedPool;
-                    }
+                    int poolSanctionBatchLimit = parsed["poolSanctionBatchLimit"]?.Value<int>() ?? DefaultPoolLimit;
+                    int processingDays = parsed["processingDays"]?.Value<int>() ?? DefaultProcessingDays;
 
-                    // New format: has "limits" array
+                    // NEW: Parse Timeline Config
+                    var timelineConfig = parsed["timelineConfig"] ?? new JObject();
+
                     if (parsed["limits"] != null)
                     {
                         config = new
                         {
                             isLimited = parsed["isLimited"]?.Value<bool>() ?? false,
                             limits = parsed["limits"]?.ToObject<List<dynamic>>() ?? new List<dynamic>(),
-                            poolSanctionBatchLimit
+                            poolSanctionBatchLimit,
+                            processingDays,
+                            timelineConfig
                         };
                     }
-                    // Old format: migrate on-the-fly
                     else
                     {
-                        var isLimited = parsed["isLimited"]?.Value<bool>() ?? false;
-                        var limits = new List<object>();
-
-                        if (isLimited && !string.IsNullOrEmpty(parsed["limitType"]?.ToString()))
+                        config = new
                         {
-                            limits.Add(new
-                            {
-                                limitType = parsed["limitType"]!.ToString(),
-                                limitCount = parsed["limitCount"]?.Value<int>() ?? 0
-                            });
-                        }
-
-                        config = new { isLimited, limits, poolSanctionBatchLimit };
+                            isLimited = false,
+                            limits = new List<object>(),
+                            poolSanctionBatchLimit,
+                            processingDays,
+                            timelineConfig
+                        };
                     }
                 }
                 catch
@@ -816,7 +806,9 @@ namespace SahayataNidhi.Controllers
                     {
                         isLimited = false,
                         limits = new List<object>(),
-                        poolSanctionBatchLimit = DefaultPoolLimit
+                        poolSanctionBatchLimit = DefaultPoolLimit,
+                        processingDays = DefaultProcessingDays,
+                        timelineConfig = new JObject()
                     };
                 }
 

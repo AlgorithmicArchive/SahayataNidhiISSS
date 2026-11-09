@@ -109,7 +109,7 @@ namespace SahayataNidhi.Controllers.Officer
         public class WithheldApplicationSearchDto
         {
             [Column("totalrecords")] public long Totalrecords { get; set; }
-            [Column("withheldid")] public long WithheldId { get; set; }  // ✅ ADDED
+            [Column("withheld_id")] public long WithheldId { get; set; }  // ✅ ADDED
             [Column("sno")] public long Sno { get; set; }
             [Column("referencenumber")] public string? Referencenumber { get; set; }
             [Column("applicantname")] public string? Applicantname { get; set; }
@@ -713,8 +713,10 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
+
+
         [HttpGet]
-        public IActionResult GetApplications(int Serviceid, string type, int pageIndex = 0, int pageSize = 10, string? dataType = null, string? searchQuery = null)
+        public IActionResult GetApplications(int Serviceid, string type, int pageIndex = 0, int pageSize = 10, string? dataType = null, string? searchQuery = null, string? columnFilters = null, string? sortBy = null, string? sortOrder = null)
         {
             var officerDetails = GetOfficerDetails();
 
@@ -730,8 +732,45 @@ namespace SahayataNidhi.Controllers.Officer
             if (authorities == null)
                 return Json(new { countList = new List<dynamic>(), canSanction = false });
 
+            // ── Parse Timeline Config ───────────────────────────────────────────
+            int processingDays = 30;
+            JObject timelineConfig = new JObject();
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(service.Submissionlimitconfig))
+                {
+                    var cfg = JObject.Parse(service.Submissionlimitconfig);
+                    processingDays = cfg["processingDays"]?.Value<int>() ?? 30;
+                    timelineConfig = cfg["timelineConfig"] as JObject ?? new JObject();
+                }
+            }
+            catch { }
+
+            var currentOrder = timelineConfig["currentOrder"] as JObject;
+            string orderNo = currentOrder?["orderNumber"]?.ToString() ?? "";
+            string orderDate = currentOrder?["orderDate"]?.ToString() ?? "";
+            string orderDocId = currentOrder?["documentId"]?.ToString() ?? "";
+            var stepDaysArray = currentOrder?["steps"] as JArray;
+
+            bool isPendingList = string.Equals(type, "pending", StringComparison.OrdinalIgnoreCase);
+            bool isForwardedList = string.Equals(type, "forwarded", StringComparison.OrdinalIgnoreCase);
+
+            // ── Parse Column Filters ────────────────────────────────────────────
+            List<dynamic> filters = new();
+            if (!string.IsNullOrEmpty(columnFilters))
+            {
+                try { filters = JsonConvert.DeserializeObject<List<dynamic>>(columnFilters) ?? new(); } catch { }
+            }
+            bool hasFilters = filters.Count > 0;
+            bool hasSorting = !string.IsNullOrEmpty(sortBy);
+
+            // If filtering or sorting is applied, we must fetch all data to process it in memory
+            int fetchPageIndex = (hasFilters || hasSorting) ? 0 : pageIndex;
+            int fetchPageSize = (hasFilters || hasSorting) ? 1000000 : pageSize;
+            bool fetchIsPaginated = (hasFilters || hasSorting) ? false : true;
+
             // =====================================================================
-            //                       GET TOTAL RECORDS  (main list only)
+            //                       GET TOTAL RECORDS
             // =====================================================================
             int totalRecords = 0;
             bool poolMode = type == "pending" || type == "pushedtopool" || type == "pool";
@@ -744,19 +783,12 @@ namespace SahayataNidhi.Controllers.Officer
             new NpgsqlParameter("@p_access_code", officerDetails.AccessCode ?? (object)DBNull.Value),
             new NpgsqlParameter("@p_service_id", Serviceid),
             new NpgsqlParameter("@p_taken_by", officerDetails.Role),
-            new NpgsqlParameter("@p_division_code",
-                officerDetails.AccessLevel == "Division"
-                    ? officerDetails.AccessCode ?? (object)DBNull.Value
-                    : (object)DBNull.Value),
-            new NpgsqlParameter("@p_data_type",
-                string.Equals(dataType, "legacy", StringComparison.OrdinalIgnoreCase)
-                    ? (object)dataType! : DBNull.Value)
+            new NpgsqlParameter("@p_division_code", officerDetails.AccessLevel == "Division" ? officerDetails.AccessCode ?? (object)DBNull.Value : (object)DBNull.Value),
+            new NpgsqlParameter("@p_data_type", string.Equals(dataType, "legacy", StringComparison.OrdinalIgnoreCase) ? (object)dataType! : DBNull.Value)
         };
 
                 var statusCountResult = dbcontext.Database
-                    .SqlQueryRaw<DashboardCounts>(
-                        "SELECT * FROM get_dashboard_counts(@accesslevel, @accesscode, @serviceid, @takenby, @divisioncode, @datatype)",
-                        statusCountParameters)
+                    .SqlQueryRaw<DashboardCounts>("SELECT * FROM get_dashboard_counts(@accesslevel, @accesscode, @serviceid, @takenby, @divisioncode, @datatype)", statusCountParameters)
                     .FirstOrDefault();
 
                 if (statusCountResult != null)
@@ -771,92 +803,54 @@ namespace SahayataNidhi.Controllers.Officer
                         case "sanctioned": totalRecords = statusCountResult.SanctionedCount; break;
                         case "rejected": totalRecords = statusCountResult.RejectCount; break;
                         case "disbursed": totalRecords = statusCountResult.DisbursedCount; break;
-                        case "pushedtopool":
-                        case "pool":
-                            // Pool total comes from pool fetch below
-                            break;
-                        default: totalRecords = 0; break;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error getting status count for type {type}: {ex.Message}");
-            }
+            catch (Exception ex) { _logger.LogError(ex, $"Error count: {ex.Message}"); }
 
             // =====================================================================
             //                       FETCH MAIN LIST
             // =====================================================================
             List<OfficerApplicationDto> response;
-
             if (type == "shifted")
             {
-                var shiftedParameters = new[]
-                {
-            new NpgsqlParameter("@role", officerDetails.Role),
-            new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
-            new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
-            new NpgsqlParameter("@serviceid", Serviceid)
-        };
-                response = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM get_shifted_applications(@role, @accesslevel, @accesscode, @serviceid)",
-                        shiftedParameters)
-                    .ToList();
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>("SELECT * FROM get_shifted_applications(@role, @accesslevel, @accesscode, @serviceid)",
+                    new NpgsqlParameter("@role", officerDetails.Role),
+                    new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
+                    new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
+                    new NpgsqlParameter("@serviceid", Serviceid)).ToList();
                 totalRecords = response.Count;
             }
             else if (!string.IsNullOrEmpty(searchQuery))
             {
-                var searchParameters = new[]
-                {
-            new NpgsqlParameter("@role", officerDetails.Role),
-            new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
-            new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
-            new NpgsqlParameter("@applicationstatus", (object?)type ?? DBNull.Value),
-            new NpgsqlParameter("@serviceid", Serviceid),
-            new NpgsqlParameter("@page_index", pageIndex),
-            new NpgsqlParameter("@page_size", pageSize),
-            new NpgsqlParameter("@division_code",
-                officerDetails.AccessLevel == "Division"
-                    ? officerDetails.AccessCode ?? (object)DBNull.Value
-                    : (object)DBNull.Value),
-            new NpgsqlParameter("@search_query", searchQuery)
-        };
-                response = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM search_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @page_index, @page_size, @division_code, @search_query)",
-                        searchParameters)
-                    .ToList();
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>("SELECT * FROM search_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @page_index, @page_size, @division_code, @search_query)",
+                    new NpgsqlParameter("@role", officerDetails.Role),
+                    new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
+                    new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
+                    new NpgsqlParameter("@applicationstatus", (object?)type ?? DBNull.Value),
+                    new NpgsqlParameter("@serviceid", Serviceid),
+                    new NpgsqlParameter("@page_index", fetchPageIndex),
+                    new NpgsqlParameter("@page_size", fetchPageSize),
+                    new NpgsqlParameter("@division_code", officerDetails.AccessLevel == "Division" ? officerDetails.AccessCode ?? (object)DBNull.Value : (object)DBNull.Value),
+                    new NpgsqlParameter("@search_query", searchQuery)).ToList();
                 totalRecords = response.Count;
             }
             else
             {
-                var parameters = new[]
-                {
-            new NpgsqlParameter("@role", officerDetails.Role),
-            new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
-            new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
-            new NpgsqlParameter("@applicationstatus", (object?)type ?? DBNull.Value),
-            new NpgsqlParameter("@serviceid", Serviceid),
-            new NpgsqlParameter("@pageindex", pageIndex),
-            new NpgsqlParameter("@pagesize", pageSize),
-            new NpgsqlParameter("@ispaginated", true),
-            new NpgsqlParameter("@datatype", dataType == "legacy" ? dataType : DBNull.Value),
-            new NpgsqlParameter("@division_code",
-                officerDetails.AccessLevel == "Division"
-                    ? officerDetails.AccessCode ?? (object)DBNull.Value
-                    : (object)DBNull.Value)
-        };
-                response = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM get_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @pageindex, @pagesize, @ispaginated, @datatype, @division_code)",
-                        parameters)
-                    .ToList();
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>("SELECT * FROM get_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @pageindex, @pagesize, @ispaginated, @datatype, @division_code)",
+                    new NpgsqlParameter("@role", officerDetails.Role),
+                    new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
+                    new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
+                    new NpgsqlParameter("@applicationstatus", (object?)type ?? DBNull.Value),
+                    new NpgsqlParameter("@serviceid", Serviceid),
+                    new NpgsqlParameter("@pageindex", fetchPageIndex),
+                    new NpgsqlParameter("@pagesize", fetchPageSize),
+                    new NpgsqlParameter("@ispaginated", fetchIsPaginated),
+                    new NpgsqlParameter("@datatype", dataType == "legacy" ? dataType : DBNull.Value),
+                    new NpgsqlParameter("@division_code", officerDetails.AccessLevel == "Division" ? officerDetails.AccessCode ?? (object)DBNull.Value : (object)DBNull.Value)).ToList();
 
-                if (response.Any() && response.First().TotalCount > 0)
-                    totalRecords = (int)response.First().TotalCount;
-                else
-                    totalRecords = response.Count;
+                if (response.Any() && response.First().TotalCount > 0) totalRecords = (int)response.First().TotalCount;
+                else totalRecords = response.Count;
             }
 
             // =====================================================================
@@ -866,143 +860,98 @@ namespace SahayataNidhi.Controllers.Officer
             bool serviceHasDistrict = serviceLocation.HasDistrict;
             bool serviceHasChildLocation = serviceLocation.HasChildLocation;
             string childLocationHeader = serviceLocation.ChildLocationHeader;
+            bool serviceHasRationCard = !string.IsNullOrWhiteSpace(service.Formelement) && service.Formelement.Contains("RationCardNumber", StringComparison.OrdinalIgnoreCase);
 
-            bool serviceHasRationCard = !string.IsNullOrWhiteSpace(service.Formelement)
-                && service.Formelement.Contains("RationCardNumber", StringComparison.OrdinalIgnoreCase);
-
-            // ── Detect which Present Address fields exist in this service's form ──
-            // We only add a column when the field name literally appears in the
-            // service form element JSON, so services without a Present Address
-            // section don't get cluttered with empty columns.
-            //
-            // NOTE: we search with surrounding quotes ("PresentAddress") so that
-            // `PresentAddressType` is not falsely matched by a search for
-            // `PresentAddress`.
             var presentAddressColumns = new List<(string AccessorKey, string Header, string FieldName)>();
-            bool serviceHasPresentAddress = !string.IsNullOrWhiteSpace(service.Formelement)
-                && service.Formelement.Contains("Present Address Details", StringComparison.OrdinalIgnoreCase);
-
-            if (serviceHasPresentAddress)
+            if (!string.IsNullOrWhiteSpace(service.Formelement) && service.Formelement.Contains("Present Address Details", StringComparison.OrdinalIgnoreCase))
             {
                 var presentCandidates = new (string Field, string Header)[]
                 {
-            ("PresentAddress",         "Present Address"),
-            ("PresentAddressType",     "Present Address Type"),
-            ("PresentDistrict",        "Present District"),
-            ("PresentTehsil",          "Present Tehsil"),
-            ("PresentBlock",           "Present Block"),
-            ("PresentHalqaPanchayat",  "Present Halqa Panchayat"),
-            ("PresentMuncipality",     "Present Municipality"),
-            ("PresentWardNo",          "Present Ward No"),
-            ("PresentVillage",         "Present Village"),
-            ("PresentPincode",         "Present Pincode"),
+            ("PresentAddress", "Present Address"), ("PresentAddressType", "Present Address Type"),
+            ("PresentDistrict", "Present District"), ("PresentTehsil", "Present Tehsil"),
+            ("PresentBlock", "Present Block"), ("PresentHalqaPanchayat", "Present Halqa Panchayat"),
+            ("PresentMuncipality", "Present Municipality"), ("PresentWardNo", "Present Ward No"),
+            ("PresentVillage", "Present Village"), ("PresentPincode", "Present Pincode"),
                 };
-
                 foreach (var (field, header) in presentCandidates)
                 {
                     if (service.Formelement!.Contains($"\"{field}\"", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var accessor = char.ToLowerInvariant(field[0]) + field.Substring(1);
-                        presentAddressColumns.Add((accessor, header, field));
-                    }
+                        presentAddressColumns.Add((char.ToLowerInvariant(field[0]) + field.Substring(1), header, field));
                 }
             }
 
             var columns = new List<dynamic>
     {
-        new { accessorKey = "sno",             header = "S.No" },
+        new { accessorKey = "sno", header = "S.No" },
         new { accessorKey = "referenceNumber", header = "Reference Number" },
-        new { accessorKey = "applicantName",   header = "Applicant Name" },
-        new { accessorKey = "mobileNumber",    header = "Mobile Number" }
+        new { accessorKey = "applicantName", header = "Applicant Name" },
+        new { accessorKey = "mobileNumber", header = "Mobile Number" }
     };
 
-            if (serviceHasRationCard)
-                columns.Add(new { accessorKey = "rationCardNumber", header = "Ration Card Number" });
-
-            // Present Address columns — appended right after rationCardNumber so
-            // they sit between the identity block and the workflow block. Kept
-            // before the workflow columns so they read naturally in the grid.
-            foreach (var col in presentAddressColumns)
-            {
-                columns.Add(new { accessorKey = col.AccessorKey, header = col.Header });
-            }
+            if (serviceHasRationCard) columns.Add(new { accessorKey = "rationCardNumber", header = "Ration Card Number" });
+            foreach (var col in presentAddressColumns) columns.Add(new { accessorKey = col.AccessorKey, header = col.Header });
 
             columns.Add(new { accessorKey = "serviceName", header = "Service Name" });
             columns.Add(new { accessorKey = "currentlyWith", header = "Currently With" });
             columns.Add(new { accessorKey = "status", header = "Application Status" });
             columns.Add(new { accessorKey = "officerRemarks", header = "Officer Remarks" });
+
+            // ★ ADDED: Recommendation column for Pending and Forwarded lists
+            if (isForwardedList || isPendingList)
+                columns.Add(new { accessorKey = "recommendation", header = "Recommendation" });
+
             columns.Add(new { accessorKey = "submissionDate", header = "Citizen Submission Date" });
             columns.Add(new { accessorKey = "actionTakenOn", header = "Received On" });
 
             if (officerDetails.AccessLevel == "State")
             {
                 columns.Insert(1, new { accessorKey = "divisionName", header = "Division Name" });
-                if (serviceHasDistrict)
-                    columns.Insert(2, new { accessorKey = "districtName", header = "District Name" });
+                if (serviceHasDistrict) columns.Insert(2, new { accessorKey = "districtName", header = "District Name" });
             }
             else if (officerDetails.AccessLevel == "Division")
             {
-                if (serviceHasDistrict)
-                    columns.Insert(1, new { accessorKey = "districtName", header = "District Name" });
-                if (serviceHasChildLocation)
-                    columns.Insert(2, new { accessorKey = "tehsilName", header = childLocationHeader });
+                if (serviceHasDistrict) columns.Insert(1, new { accessorKey = "districtName", header = "District Name" });
+                if (serviceHasChildLocation) columns.Insert(2, new { accessorKey = "tehsilName", header = childLocationHeader });
             }
             else if (officerDetails.AccessLevel == "District")
             {
-                if (serviceHasChildLocation)
-                    columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
+                if (serviceHasChildLocation) columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
+            }
+
+            if (isPendingList)
+            {
+                string timelineHeader = !string.IsNullOrEmpty(orderNo)
+                    ? $"Timeline (as per PSGA)"
+                    : "Timeline";
+                columns.Insert(1, new { accessorKey = "timeline", header = timelineHeader });
             }
 
             // =====================================================================
-            //                       POOL — read once, no pagination
+            //                       POOL
             // =====================================================================
-            var poolList = dbcontext.Pool.FirstOrDefault(p =>
-                p.Serviceid == Serviceid &&
-                p.Accesslevel == officerDetails.AccessLevel &&
-                p.Accesscode == officerDetails.AccessCode &&
-                p.Listtype == "Pool");
+            var poolList = dbcontext.Pool.FirstOrDefault(p => p.Serviceid == Serviceid && p.Accesslevel == officerDetails.AccessLevel && p.Accesscode == officerDetails.AccessCode && p.Listtype == "Pool");
+            var pool = poolList != null && !string.IsNullOrWhiteSpace(poolList.List) ? JsonConvert.DeserializeObject<List<string>>(poolList.List) ?? new List<string>() : new List<string>();
 
-            var pool = poolList != null && !string.IsNullOrWhiteSpace(poolList.List)
-                ? JsonConvert.DeserializeObject<List<string>>(poolList.List) ?? new List<string>()
-                : new List<string>();
-
-            _logger.LogInformation("Pool lookup: found={found}, count={count}",
-                poolList != null, pool.Count);
-
-            // ★ Pinned pool fetch — bypass pageIndex/pageSize entirely.
             List<OfficerApplicationDto> poolResponse = new();
             if (poolMode && pool.Count > 0)
             {
-                var poolParams = new[]
-                {
-            new NpgsqlParameter("@role",          officerDetails.Role),
-            new NpgsqlParameter("@accesslevel",   officerDetails.AccessLevel),
-            new NpgsqlParameter("@accesscode",    officerDetails.AccessCode ?? (object)DBNull.Value),
-            new NpgsqlParameter("@serviceid",     Serviceid),
-            new NpgsqlParameter("@pageindex",     (object)0),
-            new NpgsqlParameter("@pagesize",      (object)Math.Max(pool.Count, 1)),
-            new NpgsqlParameter("@datatype",      dataType == "legacy" ? dataType : (object)DBNull.Value),
-            new NpgsqlParameter("@division_code",
-                officerDetails.AccessLevel == "Division"
-                    ? officerDetails.AccessCode ?? (object)DBNull.Value
-                    : (object)DBNull.Value),
-            new NpgsqlParameter("@refs",          pool.ToArray())
-        };
-
-                poolResponse = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM get_pool_applications_for_officer(@role, @accesslevel, @accesscode, @serviceid, @pageindex, @pagesize, @datatype, @division_code, @refs)",
-                        poolParams)
-                    .ToList();
-
-                _logger.LogInformation("Pool fetched (pinned): count={c}", poolResponse.Count);
+                poolResponse = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>("SELECT * FROM get_pool_applications_for_officer(@role, @accesslevel, @accesscode, @serviceid, @pageindex, @pagesize, @datatype, @division_code, @refs)",
+                    new NpgsqlParameter("@role", officerDetails.Role),
+                    new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel),
+                    new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value),
+                    new NpgsqlParameter("@serviceid", Serviceid),
+                    new NpgsqlParameter("@pageindex", (object)0),
+                    new NpgsqlParameter("@pagesize", (object)Math.Max(pool.Count, 1)),
+                    new NpgsqlParameter("@datatype", dataType == "legacy" ? dataType : (object)DBNull.Value),
+                    new NpgsqlParameter("@division_code", officerDetails.AccessLevel == "Division" ? officerDetails.AccessCode ?? (object)DBNull.Value : (object)DBNull.Value),
+                    new NpgsqlParameter("@refs", pool.ToArray())).ToList();
             }
 
             // =====================================================================
             //                       BUILD RESULT OBJECTS
             // =====================================================================
-            List<dynamic> data = new();
-            List<dynamic> poolData = new();
+            List<dynamic> rawData = new();
+            List<dynamic> rawPoolData = new();
 
             dynamic BuildRow(OfficerApplicationDto details, int sno, string activeType)
             {
@@ -1010,16 +959,11 @@ namespace SahayataNidhi.Controllers.Officer
                 var officers = JsonConvert.DeserializeObject<JArray>(details.WorkFlow ?? "[]");
                 var currentPlayer = details.CurrentPlayer ?? 0;
 
-                string officerDesignation = "Unknown";
-                string officerAccessLevel = "Unknown";
-                string officerStatus = "Unknown";
-                string officerArea = "Unknown";
+                string officerDesignation = "Unknown", officerAccessLevel = "Unknown", officerStatus = "Unknown", officerArea = "Unknown";
 
                 if (officers != null && officers.Count > 0)
                 {
-                    var currentOfficerObj = currentPlayer >= 0 && currentPlayer < officers.Count
-                        ? officers[currentPlayer] : officers[0];
-
+                    var currentOfficerObj = currentPlayer >= 0 && currentPlayer < officers.Count ? officers[currentPlayer] : officers[0];
                     if (currentOfficerObj != null)
                     {
                         officerDesignation = currentOfficerObj["designation"]?.ToString() ?? "Unknown";
@@ -1037,125 +981,77 @@ namespace SahayataNidhi.Controllers.Officer
                     .Select(h => new { History = h, ParsedDate = SafeParseDate(h.Actiontakendate) })
                     .Where(x => x.ParsedDate.HasValue)
                     .OrderByDescending(x => x.ParsedDate!.Value)
-                    .Select(x => x.History)
-                    .FirstOrDefault();
+                    .Select(x => x.History).FirstOrDefault();
 
                 DateTime parsedDate = latestHistory != null && SafeParseDate(latestHistory.Actiontakendate).HasValue
                     ? SafeParseDate(latestHistory.Actiontakendate)!.Value
                     : DateTime.MinValue;
 
-                string serviceName = dbcontext.Services
-                    .FirstOrDefault(s => s.Serviceid == details.ServiceId)?.Servicename ?? "Unknown";
-
+                string serviceName = dbcontext.Services.FirstOrDefault(s => s.Serviceid == details.ServiceId)?.Servicename ?? "Unknown";
                 string rationCardNumber = string.Empty;
                 if (serviceHasRationCard)
                 {
-                    try
+                    try { var rcStr = GetFieldValue("RationCardNumber", formDetails)?.ToString(); if (!string.IsNullOrWhiteSpace(rcStr)) rationCardNumber = rcStr!; }
+                    catch { }
+                }
+
+                // ★ Updated: Better recommendation extraction
+                string recommendation = "";
+                if (officers != null && officers.Count > 0)
+                {
+                    var forwardedNodes = officers
+                        .Where(o => o["status"]?.ToString() == "forwarded")
+                        .OrderByDescending(o => (int?)o["playerId"] ?? 0);
+
+                    foreach (var node in forwardedNodes)
                     {
-                        var rcStr = GetFieldValue("RationCardNumber", formDetails)?.ToString();
-                        if (!string.IsNullOrWhiteSpace(rcStr)) rationCardNumber = rcStr!;
+                        var rec = node["additionalDetails"]?["Recommendation"]?.ToString();
+                        if (!string.IsNullOrWhiteSpace(rec))
+                        {
+                            recommendation = rec;
+                            break;
+                        }
                     }
-                    catch { /* field missing on this row */ }
                 }
 
                 string officerRemarks = latestHistory?.Remarks ?? string.Empty;
-
                 var customActions = new List<dynamic>();
-                JToken? currentOfficer = officers?.FirstOrDefault(o =>
-                    o != null && o["designation"]?.ToString() == officerDetails.Role);
-
+                JToken? currentOfficer = officers?.FirstOrDefault(o => o != null && o["designation"]?.ToString() == officerDetails.Role);
                 bool canPull = currentOfficer?["canPull"] != null && (bool)currentOfficer["canPull"]!;
                 bool hasBeenViewed = currentOfficer?["openedOnce"] != null && (bool)currentOfficer["openedOnce"]!;
                 string myWorkflowStatus = currentOfficer?["status"]?.ToString()?.Trim().ToLower() ?? "";
 
+                string nextPlayerStatus = "";
+                if (currentPlayer >= 0 && currentPlayer + 1 < officers!.Count)
+                    nextPlayerStatus = officers[currentPlayer + 1]?["status"]?.ToString()?.Trim().ToLower() ?? "";
+
+                bool isReturnedToMe = myWorkflowStatus == "pending" && nextPlayerStatus == "returned";
+                string pendingButtonLabel = isReturnedToMe ? "View Returned Application" : (hasBeenViewed ? "Take Action" : "View");
+                string pendingButtonColor = isReturnedToMe ? "#F59E0B" : "#10B981";
+
                 if ((activeType == "forwarded" || activeType == "returned" || activeType == "returntoedit") && canPull)
-                {
-                    customActions.Add(new
-                    {
-                        type = "Pull",
-                        tooltip = "Pull Application Back",
-                        color = "#F0C38E",
-                        actionFunction = "pullApplication"
-                    });
-                }
+                    customActions.Add(new { type = "Pull", tooltip = "Pull Application Back", color = "#F0C38E", actionFunction = "pullApplication" });
 
                 if (activeType == "returntoedit" && !canPull)
-                {
-                    customActions.Add(new
-                    {
-                        type = "View",
-                        label = "View",
-                        tooltip = "View",
-                        color = "#F0C38E",
-                        actionFunction = "handleViewApplication"
-                    });
-                }
+                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewApplication" });
 
                 if (officerStatus != "returntoedit" && officerStatus != "sanctioned")
                 {
                     if (myWorkflowStatus == "pending")
-                    {
-                        customActions.Add(new
-                        {
-                            type = "View",
-                            label = hasBeenViewed ? "Take Action" : "View",
-                            tooltip = hasBeenViewed ? "Take Action on this application" : "View Application",
-                            color = hasBeenViewed ? "#10B981" : "#F0C38E",
-                            actionFunction = activeType == "pending" ? "handleOpenApplication" : "handleViewApplication"
-                        });
-                    }
+                        customActions.Add(new { type = "View", label = pendingButtonLabel, tooltip = hasBeenViewed ? "Take Action on this application" : "View Application", color = pendingButtonColor, actionFunction = activeType == "pending" ? "handleOpenApplication" : "handleViewApplication" });
                     else
-                    {
-                        customActions.Add(new
-                        {
-                            type = "View",
-                            label = "View",
-                            tooltip = "View Application Details",
-                            color = "#F0C38E",
-                            actionFunction = "handleViewApplication"
-                        });
-                    }
+                        customActions.Add(new { type = "View", label = "View", tooltip = "View Application Details", color = "#F0C38E", actionFunction = "handleViewApplication" });
                 }
                 else if (officerStatus == "sanctioned")
                 {
-                    customActions.Add(new
-                    {
-                        type = "View",
-                        label = "View",
-                        tooltip = "View",
-                        color = "#F0C38E",
-                        actionFunction = "handleViewApplication"
-                    });
-
+                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewApplication" });
                     if (details.DataType != "legacy")
                     {
-                        customActions.Add(new
+                        customActions.Add(new { tooltip = "Download SL", color = "#F0C38E", actionFunction = "DownloadSanctionLetter" });
+                        foreach (var item in dbcontext.Corrigendum.Where(co => co.Referencenumber == details.ReferenceNumber).ToList())
                         {
-                            tooltip = "Download SL",
-                            color = "#F0C38E",
-                            actionFunction = "DownloadSanctionLetter"
-                        });
-
-                        var corrigendums = dbcontext.Corrigendum
-                            .Where(co => co.Referencenumber == details.ReferenceNumber).ToList();
-
-                        foreach (var item in corrigendums)
-                        {
-                            string value = GetSanctionedCorrigendum(
-                                JsonConvert.DeserializeObject<dynamic>(item.Workflow ?? "{}"),
-                                item.Corrigendumid);
-
-                            if (value != null)
-                            {
-                                customActions.Add(new
-                                {
-                                    type = "DownloadCorrigendum",
-                                    tooltip = "View CRG " + value.TrimEnd('/').Split('/').Last(),
-                                    corrigendumId = value,
-                                    color = "#F0C38E",
-                                    actionFunction = "handleViewPdf"
-                                });
-                            }
+                            string value = GetSanctionedCorrigendum(JsonConvert.DeserializeObject<dynamic>(item.Workflow ?? "{}"), item.Corrigendumid);
+                            if (value != null) customActions.Add(new { type = "DownloadCorrigendum", tooltip = "View CRG " + value.TrimEnd('/').Split('/').Last(), corrigendumId = value, color = "#F0C38E", actionFunction = "handleViewPdf" });
                         }
                     }
                 }
@@ -1164,13 +1060,47 @@ namespace SahayataNidhi.Controllers.Officer
                 bool IsError = excludedStatuses.Contains(details.Status ?? "");
                 if (!IsError) customActions.Clear();
 
-                string Status = IsError
-                    ? (officerStatus == "returntoedit"
-                        ? "Pending With Citizen"
-                        : (!string.IsNullOrEmpty(officerStatus)
-                            ? char.ToUpper(officerStatus[0]) + officerStatus.Substring(1)
-                            : "Unknown"))
-                    : details.Status ?? "Unknown";
+                string Status = IsError ? (officerStatus == "returntoedit" ? "Pending With Citizen" : (!string.IsNullOrEmpty(officerStatus) ? char.ToUpper(officerStatus[0]) + officerStatus.Substring(1) : "Unknown")) : details.Status ?? "Unknown";
+
+                string timeline = "", timelineStatus = "none", deadlineDate = "";
+                int? daysRemaining = null;
+                bool isPendingListRow = string.Equals(activeType, "pending", StringComparison.OrdinalIgnoreCase);
+
+                if (isPendingListRow && myWorkflowStatus == "pending")
+                {
+                    var parsedSubmission = SafeParseDate(details.Created_at);
+                    if (parsedSubmission.HasValue)
+                    {
+                        int cumulativeDays = 0;
+                        if (stepDaysArray != null && stepDaysArray.Count > 0)
+                        {
+                            for (int i = 0; i <= currentPlayer && i < stepDaysArray.Count; i++)
+                            {
+                                if (stepDaysArray[i] is JObject stepObj)
+                                    cumulativeDays += stepObj["days"]?.Value<int>() ?? 0;
+                            }
+                        }
+                        if (cumulativeDays == 0) cumulativeDays = Math.Max(1, processingDays);
+
+                        var deadline = parsedSubmission.Value.AddDays(cumulativeDays);
+                        var totalDaysLeft = (deadline - DateTime.Now).TotalDays;
+                        daysRemaining = (int)Math.Floor(totalDaysLeft);
+
+                        int currentStepDays = processingDays;
+                        if (stepDaysArray != null && currentPlayer < stepDaysArray.Count && stepDaysArray[currentPlayer] is JObject currentStepObj)
+                            currentStepDays = currentStepObj["days"]?.Value<int>() ?? processingDays;
+
+                        int amberThreshold = Math.Max(3, (int)Math.Ceiling(currentStepDays * 0.20));
+
+                        if (totalDaysLeft < 0) timelineStatus = "overdue";
+                        else if (totalDaysLeft <= amberThreshold) timelineStatus = "warning";
+                        else timelineStatus = "safe";
+
+                        deadlineDate = deadline.ToString("dd MMM yyyy");
+                        int d = daysRemaining.Value;
+                        timeline = d > 0 ? $"{d} day{(d == 1 ? "" : "s")} left" : d == 0 ? "Due today" : $"{Math.Abs(d)} day{(Math.Abs(d) == 1 ? "" : "s")} overdue";
+                    }
+                }
 
                 dynamic obj = new ExpandoObject();
                 var app = (IDictionary<string, object>)obj;
@@ -1186,168 +1116,192 @@ namespace SahayataNidhi.Controllers.Officer
                     app["tehsilName"] = details.TehsilName ?? "N/A";
                 }
                 else if (officerDetails.AccessLevel == "District")
-                {
                     app["tehsilName"] = details.TehsilName ?? "N/A";
-                }
 
                 app["sno"] = sno;
                 app["referenceNumber"] = details.ReferenceNumber!;
                 app["applicantName"] = GetFieldValue("ApplicantName", formDetails);
                 app["mobileNumber"] = GetFieldValue("MobileNumber", formDetails);
                 app["rationCardNumber"] = rationCardNumber;
+                app["recommendation"] = recommendation;
 
-                // ── Present Address fields ─────────────────────────────────────
-                // Read from the nested formDetails via the same recursive
-                // GetFieldValue used for everything else. Fields that don't
-                // apply to a particular row (e.g. PresentMuncipality on a Rural
-                // address) simply yield "" so the column renders blank.
                 foreach (var col in presentAddressColumns)
                 {
                     object? presentVal = null;
-                    try { presentVal = GetFieldValue(col.FieldName, formDetails); }
-                    catch { /* field not present on this row */ }
+                    try { presentVal = GetFieldValue(col.FieldName, formDetails); } catch { }
                     app[col.AccessorKey] = presentVal?.ToString() ?? "";
                 }
-                // ───────────────────────────────────────────────────────────────
 
                 app["officerRemarks"] = officerRemarks;
                 app["submissionDate"] = details.Created_at ?? "N/A";
-                app["actionTakenOn"] = parsedDate == DateTime.MinValue
-                                            ? string.Empty
-                                            : parsedDate.ToString("dd MMM yyyy hh:mm:ss tt");
+                app["actionTakenOn"] = parsedDate == DateTime.MinValue ? string.Empty : parsedDate.ToString("dd MMM yyyy hh:mm:ss tt");
                 app["serviceName"] = serviceName;
-                app["currentlyWith"] = officerStatus == "returntoedit"
-                                            ? "Citizen"
-                                            : $"{officerDesignation} ({officerArea})";
+                app["currentlyWith"] = officerStatus == "returntoedit" ? "Citizen" : $"{officerDesignation} ({officerArea})";
                 app["status"] = Status!;
+                app["timeline"] = timeline;
+                app["timelineStatus"] = timelineStatus;
+                app["deadlineDate"] = deadlineDate;
+                app["daysRemaining"] = daysRemaining!;
                 app["serviceId"] = details.ServiceId;
                 app["customActions"] = customActions;
 
                 return obj;
             }
 
-            // ── Pool rows first — always S.No 1..N ────────────────────────────────
-            int poolSnoCounter = 1;
+            int snoCounter = 1;
             foreach (var details in poolResponse)
             {
-                try
-                {
-                    poolData.Add(BuildRow(details, poolSnoCounter++, type!));
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, $"Error processing pool application {details.ReferenceNumber}: {ex.Message}");
-                }
+                try { rawPoolData.Add(BuildRow(details, snoCounter++, type!)); }
+                catch (Exception ex) { _logger.LogError(ex, $"Error processing pool app {details.ReferenceNumber}: {ex.Message}"); }
             }
 
-            // ── Main list — S.No continues after the pinned pool block ────────────
-            int snoCounter = (pageIndex * pageSize) + 1;
+            snoCounter = (pageIndex * pageSize) + 1;
             foreach (var details in response)
             {
                 try
                 {
                     if (pool.Contains(details.ReferenceNumber!)) continue;
-                    data.Add(BuildRow(details, snoCounter++, type!));
+                    rawData.Add(BuildRow(details, snoCounter++, type!));
                 }
-                catch (Exception ex)
+                catch (Exception ex) { _logger.LogError(ex, $"Error processing app {details.ReferenceNumber}: {ex.Message}"); }
+            }
+
+            // ★ APPLY COLUMN FILTERS IN MEMORY (Bulletproof version)
+            List<dynamic> filteredData = new();
+            List<dynamic> filteredPoolData = new();
+
+            bool MatchesFilters(dynamic rowObj)
+            {
+                if (!hasFilters) return true;
+                var row = (IDictionary<string, object>)rowObj;
+                foreach (var filter in filters)
                 {
-                    _logger.LogError(ex, $"Error processing application {details.ReferenceNumber}: {ex.Message}");
+                    string id = filter.id?.ToString() ?? "";
+                    if (string.IsNullOrEmpty(id)) continue;
+
+                    string val = "";
+                    if (filter.value is JArray valArray && valArray.Count > 0)
+                        val = valArray[0]?.ToString() ?? "";
+                    else
+                        val = filter.value?.ToString() ?? "";
+
+                    if (string.IsNullOrEmpty(val)) continue;
+
+                    if (row.TryGetValue(id, out var rowVal))
+                    {
+                        string rowStr = rowVal?.ToString() ?? "";
+                        if (!rowStr.Contains(val, StringComparison.OrdinalIgnoreCase)) return false;
+                    }
+                    else
+                    {
+                        return false;
+                    }
                 }
+                return true;
+            }
+
+            foreach (var row in rawData) if (MatchesFilters(row)) filteredData.Add(row);
+            foreach (var row in rawPoolData) if (MatchesFilters(row)) filteredPoolData.Add(row);
+
+            // ★ APPLY SORTING IN MEMORY
+            if (hasSorting)
+            {
+                bool isDesc = string.Equals(sortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+
+                Comparison<dynamic> comparison = (a, b) =>
+                {
+                    var dictA = (IDictionary<string, object>)a;
+                    var dictB = (IDictionary<string, object>)b;
+                    dictA.TryGetValue(sortBy!, out var valA);
+                    dictB.TryGetValue(sortBy!, out var valB);
+
+                    if (sortBy == "submissionDate" || sortBy == "actionTakenOn")
+                    {
+                        var dateA = SafeParseDate(valA?.ToString()) ?? DateTime.MinValue;
+                        var dateB = SafeParseDate(valB?.ToString()) ?? DateTime.MinValue;
+                        return dateA.CompareTo(dateB);
+                    }
+                    else if (sortBy == "daysRemaining")
+                    {
+                        var numA = valA != null ? Convert.ToInt32(valA) : int.MinValue;
+                        var numB = valB != null ? Convert.ToInt32(valB) : int.MinValue;
+                        return numA.CompareTo(numB);
+                    }
+                    else
+                    {
+                        var strA = valA?.ToString() ?? "";
+                        var strB = valB?.ToString() ?? "";
+                        return string.Compare(strA, strB, StringComparison.OrdinalIgnoreCase);
+                    }
+                };
+
+                filteredData.Sort(comparison);
+                if (isDesc) filteredData.Reverse();
+
+                filteredPoolData.Sort(comparison);
+                if (isDesc) filteredPoolData.Reverse();
+            }
+
+            // ★ PAGINATE FILTERED/SORTED RESULTS
+            if (hasFilters || hasSorting)
+            {
+                totalRecords = filteredData.Count;
+                filteredData = filteredData.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+                filteredPoolData = filteredPoolData.Take(100).ToList();
             }
 
             // =====================================================================
             //                       SHAPE / RE-NUMBER
             // =====================================================================
-            // Anonymous types have a fixed property set, so we must use
-            // ExpandoObject here to carry the dynamic Present Address columns
-            // through. We preserve the original field order and splice the
-            // Present Address columns in right after "rationCardNumber" (i.e.
-            // where Change 2 appended them to the columns list).
             List<dynamic> Shape(List<dynamic> src, int startIndex)
             {
                 var result = new List<dynamic>();
                 int counter = startIndex;
-
                 foreach (var row in src)
                 {
                     var shaped = (IDictionary<string, object>)new ExpandoObject()!;
                     var orig = (IDictionary<string, object>)row;
-
                     void Copy(string key)
                     {
-                        if (orig.TryGetValue(key, out var v) && v != null)
-                            shaped[key] = v;
-                        else
-                            shaped[key] = string.Empty;
+                        if (orig.TryGetValue(key, out var v) && v != null) shaped[key] = v;
+                        else shaped[key] = string.Empty;
                     }
-
                     shaped["sno"] = counter++;
+                    Copy("timeline"); Copy("timelineStatus"); Copy("deadlineDate");
+                    if (orig.TryGetValue("daysRemaining", out var dr) && dr != null) shaped["daysRemaining"] = dr;
 
-                    // Access-level–specific fields first, matching column order.
-                    if (officerDetails.AccessLevel == "State")
-                    {
-                        Copy("referenceNumber");
-                        Copy("divisionName");
-                        Copy("districtName");
-                    }
-                    else if (officerDetails.AccessLevel == "Division")
-                    {
-                        Copy("referenceNumber");
-                        Copy("districtName");
-                        Copy("tehsilName");
-                    }
-                    else if (officerDetails.AccessLevel == "District")
-                    {
-                        Copy("referenceNumber");
-                        Copy("tehsilName");
-                    }
-                    else
-                    {
-                        Copy("referenceNumber");
-                    }
+                    if (officerDetails.AccessLevel == "State") { Copy("referenceNumber"); Copy("divisionName"); Copy("districtName"); }
+                    else if (officerDetails.AccessLevel == "Division") { Copy("referenceNumber"); Copy("districtName"); Copy("tehsilName"); }
+                    else if (officerDetails.AccessLevel == "District") { Copy("referenceNumber"); Copy("tehsilName"); }
+                    else Copy("referenceNumber");
 
-                    Copy("applicantName");
-                    Copy("mobileNumber");
-                    Copy("rationCardNumber");
-
-                    // Present Address columns — same order as in `columns`.
-                    foreach (var col in presentAddressColumns)
-                        Copy(col.AccessorKey);
-
-                    Copy("submissionDate");
-                    Copy("actionTakenOn");
-                    Copy("serviceName");
-                    Copy("currentlyWith");
-                    Copy("status");
-                    Copy("officerRemarks");
-                    Copy("serviceId");
-                    Copy("customActions");
-
+                    Copy("applicantName"); Copy("mobileNumber"); Copy("rationCardNumber");
+                    foreach (var col in presentAddressColumns) Copy(col.AccessorKey);
+                    Copy("submissionDate"); Copy("actionTakenOn"); Copy("serviceName"); Copy("currentlyWith");
+                    Copy("status"); Copy("recommendation"); Copy("officerRemarks"); Copy("serviceId"); Copy("customActions");
                     result.Add((dynamic)shaped);
                 }
-
                 return result;
             }
 
-            // ★ Pool restarts at 1 (pinned). Main continues AFTER the pool block.
-            poolData = Shape(poolData, 1);
-            data = Shape(data, poolData.Count + (pageIndex * pageSize) + 1);
+            List<dynamic> data = new List<dynamic>();
+            List<dynamic> poolData = new List<dynamic>();
 
-            _logger.LogInformation(
-                "--------- Final Return — Data: {dc}, Pool: {pc}, MainTotal: {tr} ---------",
-                data.Count, poolData.Count, totalRecords);
+            poolData = Shape(filteredPoolData, 1);
+            int mainStartIndex = (hasFilters || hasSorting ? 0 : pageIndex * pageSize) + poolData.Count + 1;
+            data = Shape(filteredData, mainStartIndex);
 
             return Json(new
             {
                 data,
                 poolData,
                 columns,
-                totalRecords,                     // main list only → page navigator uses this
-                poolTotalRecords = poolData.Count,// pinned pool count
-                canSanction = (bool)authorities.canSanction
+                totalRecords,
+                poolTotalRecords = poolData.Count,
+                canSanction = (bool)authorities.canSanction,
+                orderDocumentId = orderDocId
             });
         }
-
 
         [HttpGet]
         public async Task<IActionResult> GenerateUserDetailsPdf(string applicationId)
@@ -1634,11 +1588,13 @@ namespace SahayataNidhi.Controllers.Officer
 
                 // ═══════════════════════════════════════════════════════════════
                 // 4. ATTACHED DOCUMENTS
-                //    Label overlaid on the first document's own page (not on a
-                //    separate page before it).
                 // ═══════════════════════════════════════════════════════════════
                 var documents = formDetails["Documents"] as JArray;
                 bool hasDocuments = documents != null && documents.Any();
+
+                // FLUSH THE DOCUMENT before mixing high-level layout with low-level raw page copying.
+                // This ensures the Document's internal state is written to the PDF, keeping them in sync.
+                document.Flush();
 
                 if (hasDocuments)
                 {
@@ -1702,7 +1658,7 @@ namespace SahayataNidhi.Controllers.Officer
                             finalSrc.CopyPagesTo(1, finalSrc.GetNumberOfPages(), pdf);
                             finalSrc.Close();
 
-                            document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+                            // Note: NO AreaBreak here. CopyPagesTo already appends to the end of the PDF.
                         }
                         catch (Exception ex)
                         {
@@ -1753,7 +1709,7 @@ namespace SahayataNidhi.Controllers.Officer
                             finalSrc.CopyPagesTo(1, finalSrc.GetNumberOfPages(), pdf);
                             finalSrc.Close();
 
-                            document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+                            // Note: NO AreaBreak here.
 
                             // Corrigendum sanction letters
                             var corrigendum = dbcontext.Corrigendum
@@ -1793,7 +1749,7 @@ namespace SahayataNidhi.Controllers.Officer
                                 finalCorPdf.CopyPagesTo(1, finalCorPdf.GetNumberOfPages(), pdf);
                                 finalCorPdf.Close();
 
-                                document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+                                // Note: NO AreaBreak here.
                             }
                         }
                         catch (Exception ex)
@@ -1807,6 +1763,10 @@ namespace SahayataNidhi.Controllers.Officer
                 // ═══════════════════════════════════════════════════════════════
                 // 6. APPLICATION HISTORY — starts on a fresh page
                 // ═══════════════════════════════════════════════════════════════
+
+                // Because we copied raw pages directly into the PDF, the Document's internal page cursor 
+                // is out of sync. Adding an AreaBreak here forces the Document to append a brand new page 
+                // at the very end of the PDF and resume writing there safely.
                 document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
 
                 // Section header
@@ -1940,9 +1900,9 @@ namespace SahayataNidhi.Controllers.Officer
                 var pdfBytes = memoryStream.ToArray();
                 return File(pdfBytes, "application/pdf", $"{applicationId}_UserDetails.pdf");
             }
-        }
+        }        // ═══════════════════════════════════════════════════════════════════════
 
-        // ═══════════════════════════════════════════════════════════════════════
+
         // Page footer event handler — adds an official footer to every page
         // generated by the Document. Copied pages from source PDFs are not
         // affected (they retain their own layout).
@@ -2109,7 +2069,6 @@ namespace SahayataNidhi.Controllers.Officer
 
                     totalRecords = result.Count > 0 ? (int)result[0].Totalrecords : 0;
 
-                    // ★ Fetch workflows for the current page to evaluate canPull without N+1 queries
                     var pageRefNumbers = result.Select(r => r.Referencenumber).Where(r => !string.IsNullOrEmpty(r)).Distinct().ToList();
                     var withheldWorkflows = dbcontext.WithheldApplications
                         .Where(w => pageRefNumbers.Contains(w.Referencenumber) && w.Serviceid == parsedServiceId)
@@ -2121,7 +2080,7 @@ namespace SahayataNidhi.Controllers.Officer
                     {
                         dynamic obj = new ExpandoObject();
                         var app = (IDictionary<string, object>)obj;
-                        app["withheldId"] = r.WithheldId; // ✅ ADDED
+                        app["withheldId"] = r.WithheldId;
                         app["sno"] = r.Sno;
                         app["referenceNumber"] = r.Referencenumber!;
                         if (officer.AccessLevel == "State")
@@ -2143,7 +2102,6 @@ namespace SahayataNidhi.Controllers.Officer
                         app["withheldReason"] = r.Withheldreason!;
                         app["isWithheld"] = r.Iswithheld.HasValue ? (r.Iswithheld.Value ? "YES" : "NO") : "N/A";
 
-                        // ★ Evaluate canPull safely (Handles both boolean and string values)
                         bool canPull = false;
                         if (!string.IsNullOrEmpty(r.Referencenumber) && withheldWorkflows.TryGetValue(r.Referencenumber, out var wfJson))
                         {
@@ -2163,22 +2121,21 @@ namespace SahayataNidhi.Controllers.Officer
                                     }
                                 }
                             }
-                            catch { /* Ignore JSON parse errors */ }
+                            catch { }
                         }
 
                         var actions = new List<dynamic>();
-                        // ✅ FIX: Use .Contains() to catch "withheld_forwarded", "forwarded", "withheld_returned", etc.
                         bool isForwardedOrReturned = type.Contains("forwarded", StringComparison.OrdinalIgnoreCase) ||
                                                      type.Contains("returned", StringComparison.OrdinalIgnoreCase);
 
+                        // ★ FIX: Added Pull and View independently so both can show up
                         if (isForwardedOrReturned && canPull)
                         {
-                            actions.Add(new { type = "Pull", tooltip = "Pull Withheld Application Back", color = "#F0C38E", actionFunction = "pullWithheldApplication" });
+                            actions.Add(new { type = "Pull", tooltip = "Pull Withheld Application Back", color = "#10B981", actionFunction = "pullWithheldApplication" });
                         }
-                        else
-                        {
-                            actions.Add(new { type = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewWithheldApplication" });
-                        }
+
+                        actions.Add(new { type = "View", tooltip = "View", color = "#10B981", actionFunction = "handleViewWithheldApplication" });
+
                         app["customActions"] = actions;
                         return obj;
                     }).ToList();
@@ -2207,7 +2164,6 @@ namespace SahayataNidhi.Controllers.Officer
 
                     totalRecords = result.Count > 0 ? (int)(result[0].TotalRecords ?? 0) : 0;
 
-                    // ★ Fetch workflows for the current page to evaluate canPull
                     var pageRefNumbers = result.Select(r => r.Referencenumber).Where(r => !string.IsNullOrEmpty(r)).Distinct().ToList();
                     var withheldWorkflows = dbcontext.WithheldApplications
                         .Where(w => pageRefNumbers.Contains(w.Referencenumber) && w.Serviceid == parsedServiceId)
@@ -2219,7 +2175,7 @@ namespace SahayataNidhi.Controllers.Officer
                     {
                         dynamic obj = new ExpandoObject();
                         var app = (IDictionary<string, object>)obj;
-                        app["withheldId"] = r.WithheldId; // ✅ ADDED
+                        app["withheldId"] = r.WithheldId;
                         app["sno"] = r.Sno;
                         app["referenceNumber"] = r.Referencenumber!;
                         if (officer.AccessLevel == "State")
@@ -2241,7 +2197,6 @@ namespace SahayataNidhi.Controllers.Officer
                         app["withheldReason"] = r.WithheldReason!;
                         app["isWithheld"] = r.Iswithheld.HasValue ? (r.Iswithheld.Value ? "YES" : "NO") : "N/A";
 
-                        // ★ Evaluate canPull safely (Handles both boolean and string values)
                         bool canPull = false;
                         if (!string.IsNullOrEmpty(r.Referencenumber) && withheldWorkflows.TryGetValue(r.Referencenumber, out var wfJson))
                         {
@@ -2261,22 +2216,21 @@ namespace SahayataNidhi.Controllers.Officer
                                     }
                                 }
                             }
-                            catch { /* Ignore JSON parse errors */ }
+                            catch { }
                         }
 
                         var actions = new List<dynamic>();
-                        // ✅ FIX: Use .Contains() to catch "withheld_forwarded", "forwarded", "withheld_returned", etc.
                         bool isForwardedOrReturned = type.Contains("forwarded", StringComparison.OrdinalIgnoreCase) ||
                                                      type.Contains("returned", StringComparison.OrdinalIgnoreCase);
 
+                        // ★ FIX: Added Pull and View independently so both can show up
                         if (isForwardedOrReturned && canPull)
                         {
-                            actions.Add(new { type = "Pull", tooltip = "Pull Withheld Application Back", color = "#F0C38E", actionFunction = "pullWithheldApplication" });
+                            actions.Add(new { type = "Pull", tooltip = "Pull Withheld Application Back", color = "#10B981", actionFunction = "pullWithheldApplication" });
                         }
-                        else
-                        {
-                            actions.Add(new { type = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewWithheldApplication" });
-                        }
+
+                        actions.Add(new { type = "View", tooltip = "View", color = "#10B981", actionFunction = "handleViewWithheldApplication" });
+
                         app["customActions"] = actions;
                         return obj;
                     }).ToList();
@@ -2459,7 +2413,7 @@ namespace SahayataNidhi.Controllers.Officer
                             type = "SendEmail",
                             tooltip = "Send Reminder Email",
                             tooltipText = "Send Reminder Mail to Citizen",
-                            color = "#F0C38E",
+                            color = "#10B981",
                             actionFunction = "sendExpirationEmail"
                         }
                     };
@@ -4828,7 +4782,6 @@ namespace SahayataNidhi.Controllers.Officer
                             .OfType<JObject>()
                             .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String && (string)o["designation"]! == officer.Role);
 
-                        // ✅ SAFE PULL PARSING (Handles both boolean and string values)
                         bool canPull = false;
                         var canPullToken = currentOfficer?["canPull"];
                         if (canPullToken != null)
@@ -4839,36 +4792,37 @@ namespace SahayataNidhi.Controllers.Officer
                                 bool.TryParse(canPullToken.ToString(), out canPull);
                         }
 
+                        // ★ FIX: Pull and View are independent now
                         if ((type == "forwarded" || type == "returned") && canPull)
                         {
-                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#F0C38E", actionFunction = "pullCorrigendum" });
+                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
                         }
-                        else
+
+                        var matchedItem = workFlow
+                            .OfType<JObject>()
+                            .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
+                        bool isToEdit = matchedItem != null
+                            && (string?)matchedItem["status"] == "pending"
+                            && matchedItem["playerId"]?.Type == JTokenType.Integer
+                            && (int?)matchedItem["playerId"] == application.Currentplayer
+                            && authorities != null
+                            && (bool?)authorities!.canCorrigendum == true
+                            && actionTaker != "Citizen";
+                        string actionFunction = isToEdit
+                            ? "handleEditCorrigendumApplication"
+                            : application.Status == "Sanctioned"
+                            ? "handleViewPdf"
+                            : "handleViewCorrigendumApplication";
+
+                        customActions.Add(new
                         {
-                            var matchedItem = workFlow
-                                .OfType<JObject>()
-                                .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
-                            bool isToEdit = matchedItem != null
-                                && (string?)matchedItem["status"] == "pending"
-                                && matchedItem["playerId"]?.Type == JTokenType.Integer
-                                && (int?)matchedItem["playerId"] == application.Currentplayer
-                                && authorities != null
-                                && (bool?)authorities!.canCorrigendum == true
-                                && actionTaker != "Citizen";
-                            string actionFunction = isToEdit
-                                ? "handleEditCorrigendumApplication"
-                                : application.Status == "Sanctioned"
-                                ? "handleViewPdf"
-                                : "handleViewCorrigendumApplication";
-                            customActions.Add(new
-                            {
-                                type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
-                                tooltip = "View",
-                                corrigendumId = application.Corrigendumid,
-                                color = "#F0C38E",
-                                actionFunction,
-                            });
-                        }
+                            type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
+                            tooltip = "View",
+                            corrigendumId = application.Corrigendumid,
+                            color = "#10B981",
+                            actionFunction,
+                        });
+
                         data.Add(new
                         {
                             referenceNumber = application.Referencenumber,
@@ -4957,7 +4911,6 @@ namespace SahayataNidhi.Controllers.Officer
                             .OfType<JObject>()
                             .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String && (string)o["designation"]! == officer.Role);
 
-                        // ✅ SAFE PULL PARSING (Handles both boolean and string values)
                         bool canPull = false;
                         var canPullToken = currentOfficer?["canPull"];
                         if (canPullToken != null)
@@ -4968,36 +4921,37 @@ namespace SahayataNidhi.Controllers.Officer
                                 bool.TryParse(canPullToken.ToString(), out canPull);
                         }
 
+                        // ★ FIX: Pull and View are independent now
                         if ((type == "forwarded" || type == "returned") && canPull)
                         {
-                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#F0C38E", actionFunction = "pullCorrigendum" });
+                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
                         }
-                        else
+
+                        var matchedItem = workFlow
+                            .OfType<JObject>()
+                            .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
+                        bool isToEdit = matchedItem != null
+                            && (string?)matchedItem["status"] == "pending"
+                            && matchedItem["playerId"]?.Type == JTokenType.Integer
+                            && (int?)matchedItem["playerId"] == application.Currentplayer
+                            && authorities != null
+                            && (bool?)authorities!.canCorrigendum == true
+                            && actionTaker != "Citizen";
+                        string actionFunction = isToEdit
+                            ? "handleEditCorrigendumApplication"
+                            : application.Status == "Sanctioned"
+                            ? "handleViewPdf"
+                            : "handleViewCorrigendumApplication";
+
+                        customActions.Add(new
                         {
-                            var matchedItem = workFlow
-                                .OfType<JObject>()
-                                .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
-                            bool isToEdit = matchedItem != null
-                                && (string?)matchedItem["status"] == "pending"
-                                && matchedItem["playerId"]?.Type == JTokenType.Integer
-                                && (int?)matchedItem["playerId"] == application.Currentplayer
-                                && authorities != null
-                                && (bool?)authorities!.canCorrigendum == true
-                                && actionTaker != "Citizen";
-                            string actionFunction = isToEdit
-                                ? "handleEditCorrigendumApplication"
-                                : application.Status == "Sanctioned"
-                                ? "handleViewPdf"
-                                : "handleViewCorrigendumApplication";
-                            customActions.Add(new
-                            {
-                                type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
-                                tooltip = "View",
-                                corrigendumId = application.Corrigendumid,
-                                color = "#F0C38E",
-                                actionFunction,
-                            });
-                        }
+                            type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
+                            tooltip = "View",
+                            corrigendumId = application.Corrigendumid,
+                            color = "#10B981",
+                            actionFunction,
+                        });
+
                         data.Add(new
                         {
                             referenceNumber = application.Referencenumber,
@@ -5430,7 +5384,7 @@ namespace SahayataNidhi.Controllers.Officer
                 {
                     type = "ValidateAadhaar",
                     tooltip = "Validate",
-                    color = "#F0C38E",
+                    color = "#10B981",
                     actionFunction = "handleValidateAadhaar"
                 });
                 var formDetails = JObject.Parse(app.FormDetails!);

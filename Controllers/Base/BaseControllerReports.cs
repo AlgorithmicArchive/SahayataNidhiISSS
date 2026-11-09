@@ -183,18 +183,30 @@ namespace SahayataNidhi.Controllers
 
 
 
-        public string GetApplications(string? scope, string? columnOrder, string? columnVisibility, int Serviceid, string? type, int pageIndex = 0, int pageSize = 10, string dataType = "new")
+        public string GetApplications(string? scope, string? columnOrder, string? columnVisibility, int Serviceid, string? type, int pageIndex = 0, int pageSize = 10, string dataType = "new", string? searchQuery = null, string? columnFiltersJson = null, string? sortBy = null, string? sortOrder = null)
         {
             var officerDetails = GetOfficerDetails();
+
+            List<ColumnFilterDto> columnFilters = new List<ColumnFilterDto>();
+            if (!string.IsNullOrEmpty(columnFiltersJson))
+            {
+                try { columnFilters = JsonConvert.DeserializeObject<List<ColumnFilterDto>>(columnFiltersJson) ?? new(); } catch { }
+            }
+            bool hasColumnFilters = columnFilters.Any();
+            bool hasSorting = !string.IsNullOrEmpty(sortBy);
+
+            int fetchPageIndex = (hasColumnFilters || hasSorting) ? 0 : pageIndex;
+            int fetchPageSize = (hasColumnFilters || hasSorting) ? 1000000 : pageSize;
+            bool fetchPaginated = (hasColumnFilters || hasSorting) ? false : (scope == "InView");
 
             var roleParam = new NpgsqlParameter("@role", officerDetails!.Role);
             var accessLevelParam = new NpgsqlParameter("@accesslevel", officerDetails.AccessLevel);
             var accessCodeParam = new NpgsqlParameter("@accesscode", officerDetails.AccessCode ?? (object)DBNull.Value);
             var applicationStatusParam = new NpgsqlParameter("@applicationstatus", (object?)type ?? DBNull.Value);
             var serviceIdParam = new NpgsqlParameter("@serviceid", Serviceid);
-            var pageIndexParam = new NpgsqlParameter("@pageindex", pageIndex);
-            var pageSizeParam = new NpgsqlParameter("@pagesize", pageSize);
-            var isPaginatedParam = new NpgsqlParameter("@ispaginated", scope == "InView");
+            var pageIndexParam = new NpgsqlParameter("@pageindex", fetchPageIndex);
+            var pageSizeParam = new NpgsqlParameter("@pagesize", fetchPageSize);
+            var isPaginatedParam = new NpgsqlParameter("@ispaginated", fetchPaginated);
             var dataTypeParam = new NpgsqlParameter("@datatype", dataType != "new" ? dataType : (object)DBNull.Value);
             var divisionCodeParam = new NpgsqlParameter("@division_code",
                 officerDetails.AccessLevel == "Division"
@@ -209,7 +221,27 @@ namespace SahayataNidhi.Controllers
             var workflow = JsonConvert.DeserializeObject<List<dynamic>>(service.Officereditablefield!);
             dynamic authorities = workflow!.FirstOrDefault(p => p.designation == officerDetails.Role)!;
 
-            // ================= SERVICE LOCATION / FORM FLAGS =================
+            int processingDays = 30;
+            JObject timelineConfig = new JObject();
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(service.Submissionlimitconfig))
+                {
+                    var cfg = JObject.Parse(service.Submissionlimitconfig);
+                    processingDays = cfg["processingDays"]?.Value<int>() ?? 30;
+                    timelineConfig = cfg["timelineConfig"] as JObject ?? new JObject();
+                }
+            }
+            catch { }
+
+            var currentOrder = timelineConfig["currentOrder"] as JObject;
+            string orderNo = currentOrder?["orderNumber"]?.ToString() ?? "";
+            string orderDate = currentOrder?["orderDate"]?.ToString() ?? "";
+            var stepDaysArray = currentOrder?["steps"] as JArray;
+
+            bool isPendingList = string.Equals(type, "pending", StringComparison.OrdinalIgnoreCase);
+            bool isForwardedList = string.Equals(type, "forwarded", StringComparison.OrdinalIgnoreCase);
+
             var serviceLocation = ResolveServiceLocationFields(service.Formelement);
             bool serviceHasDistrict = serviceLocation.HasDistrict;
             bool serviceHasChildLocation = serviceLocation.HasChildLocation;
@@ -218,74 +250,101 @@ namespace SahayataNidhi.Controllers
             bool serviceHasRationCard = !string.IsNullOrWhiteSpace(service.Formelement)
                 && service.Formelement.Contains("RationCardNumber", StringComparison.OrdinalIgnoreCase);
 
+            var presentAddressColumns = new List<(string AccessorKey, string Header, string FieldName)>();
+            if (!string.IsNullOrWhiteSpace(service.Formelement) && service.Formelement.Contains("Present Address Details", StringComparison.OrdinalIgnoreCase))
+            {
+                var presentCandidates = new (string Field, string Header)[]
+                {
+            ("PresentAddress", "Present Address"), ("PresentAddressType", "Present Address Type"),
+            ("PresentDistrict", "Present District"), ("PresentTehsil", "Present Tehsil"),
+            ("PresentBlock", "Present Block"), ("PresentHalqaPanchayat", "Present Halqa Panchayat"),
+            ("PresentMuncipality", "Present Municipality"), ("PresentWardNo", "Present Ward No"),
+            ("PresentVillage", "Present Village"), ("PresentPincode", "Present Pincode"),
+                };
+                foreach (var (field, header) in presentCandidates)
+                {
+                    if (service.Formelement!.Contains($"\"{field}\"", StringComparison.OrdinalIgnoreCase))
+                        presentAddressColumns.Add((char.ToLowerInvariant(field[0]) + field.Substring(1), header, field));
+                }
+            }
+
             // ================= FETCH =================
+            int totalRecords = 0;
             if (type == "shifted")
             {
-                var shiftedParameters = new[]
+                var shiftedParameters = new[] { roleParam, accessLevelParam, accessCodeParam, serviceIdParam };
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>("SELECT * FROM get_shifted_applications(@role, @accesslevel, @accesscode, @serviceid)", shiftedParameters).ToList();
+                totalRecords = response.Count;
+            }
+            else if (!string.IsNullOrEmpty(searchQuery))
+            {
+                var searchParameters = new[]
                 {
-            roleParam,
-            accessLevelParam,
-            accessCodeParam,
-            serviceIdParam
+            roleParam, accessLevelParam, accessCodeParam, applicationStatusParam, serviceIdParam,
+            new NpgsqlParameter("@page_index", fetchPageIndex),
+            new NpgsqlParameter("@page_size", fetchPageSize),
+            divisionCodeParam,
+            new NpgsqlParameter("@search_query", searchQuery)
         };
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>(
+                    "SELECT * FROM search_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @page_index, @page_size, @division_code, @search_query)",
+                    searchParameters).ToList();
 
-                response = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM get_shifted_applications(@role, @accesslevel, @accesscode, @serviceid)",
-                        shiftedParameters)
-                    .ToList();
+                if (!hasColumnFilters && !hasSorting && scope == "InView")
+                {
+                    var countParams = new[]
+                    {
+                roleParam, accessLevelParam, accessCodeParam, applicationStatusParam, serviceIdParam,
+                new NpgsqlParameter("@page_index", (object)0),
+                new NpgsqlParameter("@page_size", (object)1000000),
+                divisionCodeParam,
+                new NpgsqlParameter("@search_query", searchQuery)
+            };
+                    totalRecords = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>(
+                        "SELECT * FROM search_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @page_index, @page_size, @division_code, @search_query)",
+                        countParams).Count();
+                }
+                else
+                {
+                    totalRecords = response.Count;
+                }
             }
             else
             {
                 var parameters = new[]
                 {
-            roleParam,
-            accessLevelParam,
-            accessCodeParam,
-            applicationStatusParam,
-            serviceIdParam,
-            pageIndexParam,
-            pageSizeParam,
-            isPaginatedParam,
-            dataTypeParam,
-            divisionCodeParam
+            roleParam, accessLevelParam, accessCodeParam, applicationStatusParam, serviceIdParam,
+            pageIndexParam, pageSizeParam, isPaginatedParam, dataTypeParam, divisionCodeParam
         };
 
-                response = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
-                        "SELECT * FROM get_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @pageindex, @pagesize, @ispaginated, @datatype, @division_code)",
-                        parameters)
-                    .ToList();
-            }
+                response = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>(
+                    "SELECT * FROM get_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @pageindex, @pagesize, @ispaginated, @datatype, @division_code)",
+                    parameters).ToList();
 
-            int totalRecords = type == "shifted" ? response.Count : 0;
-            if (type != "shifted" && scope == "InView")
-            {
-                var countParams = new[]
+                if (!hasColumnFilters && !hasSorting && scope == "InView")
                 {
-            roleParam,
-            accessLevelParam,
-            accessCodeParam,
-            applicationStatusParam,
-            serviceIdParam,
-            new NpgsqlParameter("@pageindex", (object)0),
-            new NpgsqlParameter("@pagesize", 1000000),
-            new NpgsqlParameter("@ispaginated", false),
-            dataTypeParam,
-            divisionCodeParam
-        };
+                    var countParams = new[]
+                    {
+                roleParam, accessLevelParam, accessCodeParam, applicationStatusParam, serviceIdParam,
+                new NpgsqlParameter("@pageindex", (object)0),
+                new NpgsqlParameter("@pagesize", (object)1000000),
+                new NpgsqlParameter("@ispaginated", false),
+                dataTypeParam, divisionCodeParam
+            };
 
-                totalRecords = dbcontext.Database
-                    .SqlQueryRaw<OfficerApplicationDto>(
+                    totalRecords = dbcontext.Database.SqlQueryRaw<OfficerApplicationDto>(
                         "SELECT * FROM get_applications_for_officer(@role, @accesslevel, @accesscode, @applicationstatus, @serviceid, @pageindex, @pagesize, @ispaginated, @datatype, @division_code)",
-                        countParams)
-                    .Count();
+                        countParams).Count();
+                }
+                else
+                {
+                    totalRecords = response.Count;
+                }
             }
 
             var orderedColumns = JsonConvert.DeserializeObject<List<string>>(columnOrder ?? "[]")!;
             var visibility = JsonConvert.DeserializeObject<Dictionary<string, bool>>(columnVisibility ?? "{}")!;
 
-            // ================= BASE COLUMNS (mirrors File 1) =================
             List<dynamic> baseColumns = new List<dynamic>
     {
         new { accessorKey = "sno",             header = "S.No" },
@@ -297,10 +356,18 @@ namespace SahayataNidhi.Controllers
             if (serviceHasRationCard)
                 baseColumns.Add(new { accessorKey = "rationCardNumber", header = "Ration Card Number" });
 
+            foreach (var col in presentAddressColumns)
+                baseColumns.Add(new { accessorKey = col.AccessorKey, header = col.Header });
+
             baseColumns.Add(new { accessorKey = "serviceName", header = "Service Name" });
             baseColumns.Add(new { accessorKey = "currentlyWith", header = "Currently With" });
             baseColumns.Add(new { accessorKey = "status", header = "Application Status" });
             baseColumns.Add(new { accessorKey = "officerRemarks", header = "Officer Remarks" });
+
+            // ★ ADDED: Recommendation column for Pending and Forwarded lists
+            if (isForwardedList || isPendingList)
+                baseColumns.Add(new { accessorKey = "recommendation", header = "Recommendation" });
+
             baseColumns.Add(new { accessorKey = "submissionDate", header = "Citizen Submission Date" });
             baseColumns.Add(new { accessorKey = "actionTakenOn", header = "Received On" });
             baseColumns.Add(new { accessorKey = "customActions", header = "Actions" });
@@ -324,7 +391,14 @@ namespace SahayataNidhi.Controllers
                     baseColumns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
             }
 
-            // ================= COLUMN FILTERING =================
+            if (isPendingList)
+            {
+                string timelineHeader = !string.IsNullOrEmpty(orderNo)
+                    ? $"Timeline (as per Order No: {orderNo} dtd {orderDate})"
+                    : "Timeline";
+                baseColumns.Insert(1, new { accessorKey = "timeline", header = timelineHeader });
+            }
+
             List<dynamic> filteredColumns = new List<dynamic>();
             if (orderedColumns.Count > 0)
             {
@@ -344,8 +418,8 @@ namespace SahayataNidhi.Controllers
                     .ToList();
             }
 
-            List<dynamic> data = new List<dynamic>();
-            List<dynamic> poolData = new List<dynamic>();
+            List<dynamic> allFilteredItems = new List<dynamic>();
+            List<dynamic> allFilteredPoolItems = new List<dynamic>();
 
             var poolList = dbcontext.Pool.FirstOrDefault(p =>
                 p.Serviceid == Serviceid &&
@@ -356,8 +430,6 @@ namespace SahayataNidhi.Controllers
             var pool = poolList != null && !string.IsNullOrWhiteSpace(poolList.List)
                 ? JsonConvert.DeserializeObject<List<string>>(poolList.List)
                 : new List<string>();
-
-            int snoCounter = (pageIndex * pageSize) + 1;
 
             foreach (var details in response)
             {
@@ -375,7 +447,6 @@ namespace SahayataNidhi.Controllers
                     ? SafeParseDate(latestHistory.Actiontakendate) ?? DateTime.MinValue
                     : DateTime.MinValue;
 
-                // ---------- DERIVE CURRENT OFFICER (mirrors File 1) ----------
                 string officerDesignation = "Unknown";
                 string officerAccessLevel = "Unknown";
                 string officerStatus = "Unknown";
@@ -396,7 +467,10 @@ namespace SahayataNidhi.Controllers
                     officerArea = GetOfficerArea(officerAccessLevel, formDetails);
                 }
 
-                // ---------- RATION CARD ----------
+                string myWorkflowStatus = officers?
+                    .FirstOrDefault(o => o["designation"]?.ToString() == officerDetails.Role)?
+                    ["status"]?.ToString()?.Trim().ToLower() ?? "";
+
                 string rationCardNumber = string.Empty;
                 if (serviceHasRationCard)
                 {
@@ -405,10 +479,28 @@ namespace SahayataNidhi.Controllers
                         var rcStr = GetFieldValue("RationCardNumber", formDetails)?.ToString();
                         if (!string.IsNullOrWhiteSpace(rcStr)) rationCardNumber = rcStr!;
                     }
-                    catch { /* field missing on this row */ }
+                    catch { }
                 }
 
-                // ---------- DERIVED STATUS ----------
+                // ★ Updated: Better recommendation extraction
+                string recommendation = "";
+                if (officers != null && officers.Count > 0)
+                {
+                    var forwardedNodes = officers
+                        .Where(o => o["status"]?.ToString() == "forwarded")
+                        .OrderByDescending(o => (int?)o["playerId"] ?? 0);
+
+                    foreach (var node in forwardedNodes)
+                    {
+                        var rec = node["additionalDetails"]?["Recommendation"]?.ToString();
+                        if (!string.IsNullOrWhiteSpace(rec))
+                        {
+                            recommendation = rec;
+                            break;
+                        }
+                    }
+                }
+
                 var excludedStatuses = new[] { "Rejected", "Sanctioned", "Initiated" };
                 bool IsError = excludedStatuses.Contains(details.Status ?? "");
 
@@ -420,7 +512,45 @@ namespace SahayataNidhi.Controllers
                             : "Unknown"))
                     : details.Status ?? "Unknown";
 
-                // ---------- CUSTOM ACTIONS (unchanged from File 2) ----------
+                string timeline = "", timelineStatus = "none", deadlineDate = "";
+                int? daysRemaining = null;
+
+                if (isPendingList && myWorkflowStatus == "pending")
+                {
+                    var parsedSubmission = SafeParseDate(details.Created_at);
+                    if (parsedSubmission.HasValue)
+                    {
+                        int cumulativeDays = 0;
+                        if (stepDaysArray != null && stepDaysArray.Count > 0)
+                        {
+                            for (int i = 0; i <= currentPlayer && i < stepDaysArray.Count; i++)
+                            {
+                                if (stepDaysArray[i] is JObject stepObj)
+                                    cumulativeDays += stepObj["days"]?.Value<int>() ?? 0;
+                            }
+                        }
+                        if (cumulativeDays == 0) cumulativeDays = Math.Max(1, processingDays);
+
+                        var deadline = parsedSubmission.Value.AddDays(cumulativeDays);
+                        var totalDaysLeft = (deadline - DateTime.Now).TotalDays;
+                        daysRemaining = (int)Math.Floor(totalDaysLeft);
+
+                        int currentStepDays = processingDays;
+                        if (stepDaysArray != null && currentPlayer < stepDaysArray.Count && stepDaysArray[currentPlayer] is JObject currentStepObj)
+                            currentStepDays = currentStepObj["days"]?.Value<int>() ?? processingDays;
+
+                        int amberThreshold = Math.Max(3, (int)Math.Ceiling(currentStepDays * 0.20));
+
+                        if (totalDaysLeft < 0) timelineStatus = "overdue";
+                        else if (totalDaysLeft <= amberThreshold) timelineStatus = "warning";
+                        else timelineStatus = "safe";
+
+                        deadlineDate = deadline.ToString("dd MMM yyyy");
+                        int d = daysRemaining.Value;
+                        timeline = d > 0 ? $"{d} day{(d == 1 ? "" : "s")} left" : d == 0 ? "Due today" : $"{Math.Abs(d)} day{(Math.Abs(d) == 1 ? "" : "s")} overdue";
+                    }
+                }
+
                 var customActions = new List<dynamic>();
                 if (type == "forwarded" || type == "returned" || type == "returntoedit")
                 {
@@ -431,52 +561,156 @@ namespace SahayataNidhi.Controllers
                     }
                 }
 
+                var tempDict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["referenceNumber"] = details.ReferenceNumber ?? "",
+                    ["applicantName"] = GetFieldValue("ApplicantName", formDetails)?.ToString() ?? "",
+                    ["mobileNumber"] = GetFieldValue("MobileNumber", formDetails)?.ToString() ?? "",
+                    ["rationCardNumber"] = rationCardNumber,
+                    ["serviceName"] = dbcontext.Services.FirstOrDefault(s => s.Serviceid == details.ServiceId)?.Servicename ?? "",
+                    ["currentlyWith"] = officerStatus == "returntoedit" ? "Citizen" : $"{officerDesignation} ({officerArea})",
+                    ["status"] = Status,
+                    ["timeline"] = timeline,
+                    ["timelineStatus"] = timelineStatus,
+                    ["deadlineDate"] = deadlineDate,
+                    ["daysRemaining"] = daysRemaining,
+                    ["recommendation"] = recommendation,
+                    ["officerRemarks"] = latestHistory?.Remarks ?? string.Empty,
+                    ["submissionDate"] = details.Created_at ?? "N/A",
+                    ["actionTakenOn"] = parsedDate == DateTime.MinValue ? "" : parsedDate.ToString("dd MMM yyyy hh:mm:ss tt"),
+                    ["divisionName"] = details.DivisionName ?? "N/A",
+                    ["districtName"] = details.DistrictName ?? "N/A",
+                    ["tehsilName"] = details.TehsilName ?? "N/A"
+                };
+
+                foreach (var col in presentAddressColumns)
+                {
+                    object? presentVal = null;
+                    try { presentVal = GetFieldValue(col.FieldName, formDetails); } catch { }
+                    tempDict[col.AccessorKey] = presentVal?.ToString() ?? "";
+                }
+
+                bool matchesFilters = true;
+                if (hasColumnFilters)
+                {
+                    foreach (var filter in columnFilters)
+                    {
+                        if (string.IsNullOrEmpty(filter.Id)) continue;
+
+                        string val = "";
+                        if (filter.Value is JArray valArray && valArray.Count > 0)
+                            val = valArray[0]?.ToString() ?? "";
+                        else
+                            val = filter.Value?.ToString() ?? "";
+
+                        if (string.IsNullOrEmpty(val)) continue;
+
+                        if (tempDict.TryGetValue(filter.Id, out var cellValue))
+                        {
+                            string cellStr = cellValue?.ToString() ?? "";
+                            if (!cellStr.Contains(val, StringComparison.OrdinalIgnoreCase))
+                            {
+                                matchesFilters = false;
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            matchesFilters = false;
+                            break;
+                        }
+                    }
+                }
+                if (!matchesFilters) continue;
+
                 var item = new ExpandoObject() as IDictionary<string, object?>;
 
                 foreach (var col in filteredColumns)
                 {
-                    switch ((string)col.accessorKey)
-                    {
-                        case "sno": item["sno"] = snoCounter++; break;
-                        case "referenceNumber": item["referenceNumber"] = details.ReferenceNumber; break;
-                        case "applicantName": item["applicantName"] = GetFieldValue("ApplicantName", formDetails); break;
-                        case "mobileNumber": item["mobileNumber"] = GetFieldValue("MobileNumber", formDetails); break;
-                        case "rationCardNumber": item["rationCardNumber"] = rationCardNumber; break;
-                        case "serviceName": item["serviceName"] = dbcontext.Services.FirstOrDefault(s => s.Serviceid == details.ServiceId)?.Servicename; break;
-                        case "currentlyWith":
-                            item["currentlyWith"] = officerStatus == "returntoedit"
-                                                                            ? "Citizen"
-                                                                            : $"{officerDesignation} ({officerArea})"; break;
-                        case "status": item["status"] = Status; break;
-                        case "officerRemarks": item["officerRemarks"] = latestHistory?.Remarks ?? string.Empty; break;
-                        case "submissionDate": item["submissionDate"] = details.Created_at ?? "N/A"; break;
-                        case "actionTakenOn": item["actionTakenOn"] = parsedDate == DateTime.MinValue ? null : parsedDate.ToString("dd MMM yyyy hh:mm:ss tt"); break;
-                        case "customActions": item["customActions"] = customActions; break;
-
-                        // Access-level location fields — now from DTO
-                        case "divisionName": item["divisionName"] = details.DivisionName ?? "N/A"; break;
-                        case "districtName": item["districtName"] = details.DistrictName ?? "N/A"; break;
-                        case "tehsilName": item["tehsilName"] = details.TehsilName ?? "N/A"; break;
-                    }
+                    string key = (string)col.accessorKey;
+                    if (key == "sno") item["sno"] = 0;
+                    else if (key == "customActions") item["customActions"] = customActions;
+                    else if (tempDict.TryGetValue(key, out var val)) item[key] = val;
                 }
 
                 if (type == "shifted")
-                    data.Add(item);
+                    allFilteredItems.Add(item);
                 else
-                    (pool!.Contains(details.ReferenceNumber!) && type == "pending" ? poolData : data).Add(item);
+                    (pool!.Contains(details.ReferenceNumber!) && type == "pending" ? allFilteredPoolItems : allFilteredItems).Add(item);
+            }
+
+            if (hasSorting)
+            {
+                bool isDesc = string.Equals(sortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+                Comparison<dynamic> comparison = (a, b) =>
+                {
+                    var dictA = (IDictionary<string, object>)a;
+                    var dictB = (IDictionary<string, object>)b;
+                    dictA.TryGetValue(sortBy!, out var valA);
+                    dictB.TryGetValue(sortBy!, out var valB);
+
+                    if (sortBy == "submissionDate" || sortBy == "actionTakenOn")
+                    {
+                        var dateA = SafeParseDate(valA?.ToString()) ?? DateTime.MinValue;
+                        var dateB = SafeParseDate(valB?.ToString()) ?? DateTime.MinValue;
+                        return dateA.CompareTo(dateB);
+                    }
+                    else if (sortBy == "daysRemaining")
+                    {
+                        var numA = valA != null ? Convert.ToInt32(valA) : int.MinValue;
+                        var numB = valB != null ? Convert.ToInt32(valB) : int.MinValue;
+                        return numA.CompareTo(numB);
+                    }
+                    else
+                    {
+                        var strA = valA?.ToString() ?? "";
+                        var strB = valB?.ToString() ?? "";
+                        return string.Compare(strA, strB, StringComparison.OrdinalIgnoreCase);
+                    }
+                };
+
+                allFilteredItems.Sort(comparison);
+                if (isDesc) allFilteredItems.Reverse();
+                allFilteredPoolItems.Sort(comparison);
+                if (isDesc) allFilteredPoolItems.Reverse();
+            }
+
+            if (hasColumnFilters || hasSorting)
+            {
+                totalRecords = allFilteredItems.Count;
+                if (scope == "InView")
+                {
+                    allFilteredItems = allFilteredItems.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+                    allFilteredPoolItems = allFilteredPoolItems.Take(100).ToList();
+                }
+            }
+
+            int sNo = (hasColumnFilters || hasSorting ? 0 : pageIndex * pageSize) + 1;
+            foreach (var item in allFilteredItems)
+            {
+                var dict = (IDictionary<string, object>)item;
+                if (dict.ContainsKey("sno")) dict["sno"] = sNo++;
+            }
+
+            int poolSNo = 1;
+            foreach (var item in allFilteredPoolItems)
+            {
+                var dict = (IDictionary<string, object>)item;
+                if (dict.ContainsKey("sno")) dict["sno"] = poolSNo++;
             }
 
             var result = Json(new
             {
-                data,
+                data = allFilteredItems,
                 columns = filteredColumns,
-                poolData,
+                poolData = allFilteredPoolItems,
                 totalRecords,
                 canSanction = authorities?.canSanction ?? false
             });
 
             return JsonConvert.SerializeObject(result);
         }
+
         public async Task<string> GetApplicationHistory(string? scope, string? columnOrder, string? columnVisibility, string ApplicationId, int page, int size)
         {
             var application = await dbcontext.CitizenApplications.FirstOrDefaultAsync(ca => ca.Referencenumber == ApplicationId);
@@ -872,7 +1106,7 @@ namespace SahayataNidhi.Controllers
                     {
                         type = "Pull",
                         tooltip = "Pull",
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction = "pullCorrigendum"
                     });
                 }
@@ -902,7 +1136,7 @@ namespace SahayataNidhi.Controllers
                         type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
                         tooltip = "View",
                         corrigendumId = application.Corrigendumid,
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction,
                     });
                 }
@@ -1119,7 +1353,7 @@ namespace SahayataNidhi.Controllers
                                     type = "SendEmail",
                                     tooltip = "Send Reminder Email",
                                     tooltipText = "Send Reminder Mail to Citizen",
-                                    color = "#F0C38E",
+                                    color = "#10B981",
                                     actionFunction = "sendExpirationEmail"
                                 }
                             };
@@ -1648,6 +1882,14 @@ namespace SahayataNidhi.Controllers
             return alignedRows;
         }
 
+        // Add this class inside BaseController
+        public class ColumnFilterDto
+        {
+            public string? Id { get; set; }
+            public object? Value { get; set; }
+        }
+
+
         [HttpPost]
         public async Task<IActionResult> ExportData([FromForm] IFormCollection form)
         {
@@ -1655,29 +1897,34 @@ namespace SahayataNidhi.Controllers
             {
                 string? columnOrder = form["columnOrder"];
                 string? columnVisibility = form["columnVisibility"];
+                string? columnFiltersJson = form["columnFilters"];
                 string? scope = form["scope"];
                 string? format = form["format"];
                 int pageIndex = Convert.ToInt32(form["pageIndex"]);
                 int pageSize = Convert.ToInt32(form["pageSize"]);
                 string? function = form["function"];
+                string? sortBy = form["sortBy"];
+                string? sortOrder = form["sortOrder"];
 
                 List<Dictionary<string, object>> dataList = new List<Dictionary<string, object>>();
                 List<Dictionary<string, string>> columnList = new List<Dictionary<string, string>>();
 
-                // ----------------------------------------------------------------
-                // Handle different function types
-                // ----------------------------------------------------------------
                 if (function == "GetApplications")
                 {
                     int Serviceid = Convert.ToInt32(form["Serviceid"]);
                     string? type = form["type"];
                     string? dataType = form["dataType"];
+                    string? searchQuery = form["searchQuery"];
 
                     var result = JsonConvert.DeserializeObject<dynamic>(
                         GetApplications(
                             scope, columnOrder, columnVisibility,
                             Serviceid, type, pageIndex, pageSize,
-                            string.IsNullOrWhiteSpace(dataType) ? "new" : dataType)
+                            string.IsNullOrWhiteSpace(dataType) ? "new" : dataType,
+                            searchQuery,
+                            columnFiltersJson,
+                            sortBy,
+                            sortOrder)
                     );
 
                     if (result != null)
@@ -1702,9 +1949,6 @@ namespace SahayataNidhi.Controllers
                         columnList = JsonConvert.DeserializeObject<List<Dictionary<string, string>>>(columns.ToString());
                     }
                 }
-                // ── Corrigendum / Correction grid ──
-                // Returns PLAIN JSON (no JsonResult wrapper), so read result.data
-                // / result.columns directly.
                 else if (function == "GetCorrigendumApplications")
                 {
                     string type = form["type"].ToString();
@@ -1726,7 +1970,6 @@ namespace SahayataNidhi.Controllers
                         columnList = JsonConvert.DeserializeObject<List<Dictionary<string, string>>>(columns.ToString());
                     }
                 }
-                // ── PCP / Temporary Disability grid ──
                 else if (function == "GetTemporaryDisability")
                 {
                     string type = form["type"].ToString();
@@ -1758,7 +2001,6 @@ namespace SahayataNidhi.Controllers
                     string? ageRanges = form["ageRanges"].ToString();
                     bool isPaginated = scope == "InView";
 
-                    // ── NEW filters ────────────────────────────────────────
                     string? gender = form["gender"];
                     string? pensionType = form["pensionType"];
                     string? category = form["category"];
@@ -1807,9 +2049,9 @@ namespace SahayataNidhi.Controllers
                         toDate,
                         sanctionFromDate,
                         sanctionToDate,
-                        gender,        // NEW
-                        pensionType,   // NEW
-                        category);     // NEW
+                        gender,
+                        pensionType,
+                        category);
 
                     var okResult = reportResult as OkObjectResult;
                     if (okResult?.Value != null)
@@ -1885,15 +2127,15 @@ namespace SahayataNidhi.Controllers
 
                     var withheldParams = new[]
                     {
-                        new NpgsqlParameter("@p_service_id",    NpgsqlDbType.Integer) { Value = withheldServiceId },
-                        new NpgsqlParameter("@p_type",          NpgsqlDbType.Varchar) { Value = withheldType },
-                        new NpgsqlParameter("@p_officer_role",  NpgsqlDbType.Varchar) { Value = (object?)officerRole ?? DBNull.Value },
-                        new NpgsqlParameter("@p_page_index",    NpgsqlDbType.Integer) { Value = fetchPageIndex },
-                        new NpgsqlParameter("@p_page_size",     NpgsqlDbType.Integer) { Value = fetchPageSize },
-                        new NpgsqlParameter("@p_access_level",  NpgsqlDbType.Varchar) { Value = (object?)accessLevel ?? DBNull.Value },
-                        new NpgsqlParameter("@p_access_code",   NpgsqlDbType.Integer) { Value = (object?)accessCode ?? DBNull.Value },
-                        new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = (object?)divisionCode ?? DBNull.Value }
-                    };
+                new NpgsqlParameter("@p_service_id",    NpgsqlDbType.Integer) { Value = withheldServiceId },
+                new NpgsqlParameter("@p_type",          NpgsqlDbType.Varchar) { Value = withheldType },
+                new NpgsqlParameter("@p_officer_role",  NpgsqlDbType.Varchar) { Value = (object?)officerRole ?? DBNull.Value },
+                new NpgsqlParameter("@p_page_index",    NpgsqlDbType.Integer) { Value = fetchPageIndex },
+                new NpgsqlParameter("@p_page_size",     NpgsqlDbType.Integer) { Value = fetchPageSize },
+                new NpgsqlParameter("@p_access_level",  NpgsqlDbType.Varchar) { Value = (object?)accessLevel ?? DBNull.Value },
+                new NpgsqlParameter("@p_access_code",   NpgsqlDbType.Integer) { Value = (object?)accessCode ?? DBNull.Value },
+                new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = (object?)divisionCode ?? DBNull.Value }
+            };
 
                     var withheldResults = await dbcontext.Database
                         .SqlQueryRaw<WithheldApplicationResult>(
@@ -1905,13 +2147,13 @@ namespace SahayataNidhi.Controllers
                         .ToListAsync();
 
                     var allWithheldColumns = new List<Dictionary<string, string>>
-                    {
-                        new() { ["accessorKey"] = "sno",             ["header"] = "S.No" },
-                        new() { ["accessorKey"] = "referenceNumber", ["header"] = "Reference Number" },
-                        new() { ["accessorKey"] = "applicantName",   ["header"] = "Applicant Name" },
-                        new() { ["accessorKey"] = "withheldType",    ["header"] = "Withheld Type" },
-                        new() { ["accessorKey"] = "withheldReason",  ["header"] = "Withheld Reason" }
-                    };
+            {
+                new() { ["accessorKey"] = "sno",             ["header"] = "S.No" },
+                new() { ["accessorKey"] = "referenceNumber", ["header"] = "Reference Number" },
+                new() { ["accessorKey"] = "applicantName",   ["header"] = "Applicant Name" },
+                new() { ["accessorKey"] = "withheldType",    ["header"] = "Withheld Type" },
+                new() { ["accessorKey"] = "withheldReason",  ["header"] = "Withheld Reason" }
+            };
 
                     var orderedKeys = JsonConvert.DeserializeObject<List<string>>(columnOrder ?? "[]") ?? new List<string>();
                     var visibility = JsonConvert.DeserializeObject<Dictionary<string, bool>>(columnVisibility ?? "{}")
@@ -1955,9 +2197,61 @@ namespace SahayataNidhi.Controllers
 
                 dataList = AlignDataKeysToColumns(dataList, columnList);
 
-                // ----------------------------------------------------------------
-                // Generate file based on format
-                // ----------------------------------------------------------------
+                // ★ NEW: Centralized filtering and sorting for ALL grids
+                var columnFilters = new List<ColumnFilterDto>();
+                if (!string.IsNullOrEmpty(columnFiltersJson))
+                {
+                    try { columnFilters = JsonConvert.DeserializeObject<List<ColumnFilterDto>>(columnFiltersJson) ?? new(); } catch { }
+                }
+
+                if (columnFilters.Any())
+                {
+                    dataList = dataList.Where(row =>
+                    {
+                        foreach (var filter in columnFilters)
+                        {
+                            if (string.IsNullOrEmpty(filter.Id) || filter.Value == null) continue;
+                            if (row.TryGetValue(filter.Id, out var cellValue))
+                            {
+                                string cellStr = cellValue?.ToString() ?? "";
+                                string filterStr = filter.Value.ToString() ?? "";
+                                if (!cellStr.Contains(filterStr, StringComparison.OrdinalIgnoreCase))
+                                    return false;
+                            }
+                        }
+                        return true;
+                    }).ToList();
+                }
+
+                if (!string.IsNullOrEmpty(sortBy) && dataList.Count > 1)
+                {
+                    bool isDesc = string.Equals(sortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+                    dataList.Sort((a, b) =>
+                    {
+                        a.TryGetValue(sortBy, out var valA);
+                        b.TryGetValue(sortBy, out var valB);
+
+                        int result = 0;
+                        if (sortBy.Contains("date", StringComparison.OrdinalIgnoreCase) || sortBy.Contains("submission", StringComparison.OrdinalIgnoreCase) || sortBy.Contains("actionTaken", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var dateA = SafeParseDate(valA?.ToString()) ?? DateTime.MinValue;
+                            var dateB = SafeParseDate(valB?.ToString()) ?? DateTime.MinValue;
+                            result = dateA.CompareTo(dateB);
+                        }
+                        else if (valA is IComparable cA && valB is IComparable cB)
+                        {
+                            result = cA.CompareTo(cB);
+                        }
+                        else
+                        {
+                            result = string.Compare(valA?.ToString(), valB?.ToString(), StringComparison.OrdinalIgnoreCase);
+                        }
+
+                        return isDesc ? -result : result;
+                    });
+                }
+                // ★ End of centralized filtering and sorting
+
                 string fileName = $"{function}_{scope}_{DateTime.Now:yyyyMMdd_HHmmss}";
                 byte[] fileBytes;
                 string contentType;
@@ -1980,7 +2274,6 @@ namespace SahayataNidhi.Controllers
                         fileName += ".pdf";
                         break;
                     default:
-                        _logger.LogError($"Invalid format: {format}");
                         return Json(new { status = false, error = "Invalid format specified." });
                 }
 

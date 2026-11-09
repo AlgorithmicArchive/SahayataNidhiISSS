@@ -597,98 +597,111 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveServiceConfig([FromForm] int serviceId, [FromForm] string submissionLimitConfig)
+        public async Task<IActionResult> SaveServiceConfig([FromForm] IFormCollection form)
         {
             try
             {
-                if (serviceId <= 0)
+                if (!int.TryParse(form["serviceId"], out int serviceId) || serviceId <= 0)
                     return BadRequest(new { status = false, message = "Invalid service ID." });
 
+                string? submissionLimitConfig = form["submissionLimitConfig"];
                 if (string.IsNullOrWhiteSpace(submissionLimitConfig))
                     return BadRequest(new { status = false, message = "Config is required." });
 
-                JObject config;
+                JObject incomingConfig;
                 try
                 {
-                    config = JObject.Parse(submissionLimitConfig);
+                    incomingConfig = JObject.Parse(submissionLimitConfig);
                 }
-                catch (JsonException ex)
+                catch (JsonException)
                 {
-                    _logger.LogError(ex, "Invalid JSON");
                     return BadRequest(new { status = false, message = "Invalid JSON format." });
                 }
 
-                // ── Submission limits ─────────────────────────────────────────
-                bool isLimited = config["isLimited"]?.Value<bool>() ?? false;
-                var limits = config["limits"] as JArray ?? new JArray();
+                var service = await dbcontext.Services.FirstOrDefaultAsync(s => s.Serviceid == serviceId);
+                if (service == null) return NotFound(new { status = false, message = "Service not found." });
 
-                if (isLimited && !limits.Any())
-                    return BadRequest(new { status = false, message = "At least one limit rule required." });
+                // ── 1. Parse existing config to preserve history ──────────────
+                JObject existingConfig = string.IsNullOrWhiteSpace(service.Submissionlimitconfig)
+                    ? new JObject()
+                    : JObject.Parse(service.Submissionlimitconfig);
 
-                var usedTypes = new HashSet<string>();
-                foreach (var rule in limits)
+                JObject timelineConfig = incomingConfig["timelineConfig"] as JObject ?? new JObject();
+                JObject incomingOrder = timelineConfig["currentOrder"] as JObject ?? new JObject();
+
+                // ── 2. Handle File Upload (Match exact DB schema) ─────────────
+                var orderFile = form.Files.GetFile("orderDocument");
+                string? newDocId = incomingOrder["documentId"]?.ToString();
+
+                if (orderFile != null && orderFile.Length > 0)
                 {
-                    var limitType = rule["limitType"]?.ToString();
-                    var limitCount = rule["limitCount"]?.Value<int>() ?? 0;
+                    using var ms = new MemoryStream();
+                    await orderFile.CopyToAsync(ms);
+                    var fileName = $"Order_{serviceId}_{Guid.NewGuid():N}.pdf";
 
-                    if (string.IsNullOrWhiteSpace(limitType) || !ValidLimitTypes.Contains(limitType))
-                        return BadRequest(new { status = false, message = $"Invalid limit type: {limitType}" });
-
-                    if (limitCount <= 0)
-                        return BadRequest(new { status = false, message = $"Limit count must be > 0 for {limitType}." });
-
-                    if (!usedTypes.Add(limitType))
-                        return BadRequest(new { status = false, message = $"Duplicate limit type: {limitType}." });
-                }
-
-                // ── Pool sanction batch limit ─────────────────────────────────
-                const int DefaultPoolLimit = 5;
-                const int MinPoolLimit = 1;
-                const int MaxPoolLimit = 100;
-
-                int poolSanctionBatchLimit = DefaultPoolLimit;
-                var poolToken = config["poolSanctionBatchLimit"];
-                if (poolToken != null && poolToken.Type != JTokenType.Null)
-                {
-                    if (!int.TryParse(poolToken.ToString(), out var parsed) ||
-                        parsed < MinPoolLimit ||
-                        parsed > MaxPoolLimit)
+                    dbcontext.Userdocuments.Add(new Userdocuments
                     {
-                        return BadRequest(new
-                        {
-                            status = false,
-                            message = $"Pool sanction batch limit must be a whole number between {MinPoolLimit} and {MaxPoolLimit}."
-                        });
-                    }
-                    poolSanctionBatchLimit = parsed;
+                        Filename = fileName,
+                        Filedata = ms.ToArray(),
+                        Filetype = orderFile.ContentType ?? "application/pdf",
+                        Filesize = (int)orderFile.Length,
+                        Documenttype = "TimelineOrder",
+                        // ★ FIX: SpecifyKind Unspecified so Npgsql doesn't throw an error for 'timestamp without time zone'
+                        Updatedat = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified)
+                    });
+                    newDocId = fileName;
                 }
 
-                var service = await dbcontext.Services
-                    .Where(s => s.Serviceid == serviceId)
-                    .FirstOrDefaultAsync();
+                // ── 3. Manage History ─────────────────────────────────────────
+                var existingOrder = existingConfig["timelineConfig"]?["currentOrder"] as JObject;
 
-                if (service == null)
-                    return NotFound(new { status = false, message = "Service not found." });
+                // If there's an existing order, and the new order number is different, move old to history
+                if (existingOrder != null && !string.IsNullOrEmpty(existingOrder["orderNumber"]?.ToString()))
+                {
+                    string oldOrderNo = existingOrder["orderNumber"]!.ToString();
+                    string newOrderNo = incomingOrder["orderNumber"]?.ToString() ?? "";
+
+                    if (!string.Equals(oldOrderNo, newOrderNo, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (existingConfig["timelineConfig"]?["history"] == null)
+                            existingConfig["timelineConfig"]!["history"] = new JArray();
+
+                        var historyArray = (JArray)existingConfig["timelineConfig"]!["history"]!;
+                        historyArray.Add(existingOrder.DeepClone());
+                    }
+                }
+
+                // ── 4. Save New Config ────────────────────────────────────────
+                incomingOrder["documentId"] = newDocId;
+                timelineConfig["currentOrder"] = incomingOrder;
+
+                if (existingConfig["timelineConfig"]?["history"] != null)
+                    timelineConfig["history"] = existingConfig["timelineConfig"]!["history"];
+
+                incomingConfig["timelineConfig"] = timelineConfig;
+
+                // Ensure basic limits are preserved
+                int poolLimit = incomingConfig["poolSanctionBatchLimit"]?.Value<int>() ?? 5;
+                bool isLimited = incomingConfig["isLimited"]?.Value<bool>() ?? false;
+                var limits = incomingConfig["limits"] as JArray ?? new JArray();
 
                 service.Submissionlimitconfig = JsonConvert.SerializeObject(new
                 {
                     isLimited,
                     limits = limits.ToObject<List<dynamic>>(),
-                    poolSanctionBatchLimit
+                    poolSanctionBatchLimit = poolLimit,
+                    processingDays = incomingConfig["processingDays"]?.Value<int>() ?? 30,
+                    timelineConfig
                 });
 
                 await dbcontext.SaveChangesAsync();
-
-                return Ok(new { status = true, message = "Configuration saved successfully." });
+                return Ok(new { status = true, message = "Configuration and Order saved successfully." });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error saving config for service {ServiceId}", serviceId);
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
-        }       // ─────────────────────────────────────────────────────────────────────────
-       
-       
+        }
         // DYNAMIC REPORT TEMPLATE — Save / Update / Delete
         // ─────────────────────────────────────────────────────────────────────────
 

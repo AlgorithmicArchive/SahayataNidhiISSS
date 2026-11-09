@@ -595,20 +595,16 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 else if (action == "PushToPool")
                 {
-                    players[currentPlayer]["status"] = "pushedtopool";
-
+                    // 1. Write pool (unchanged logic)
                     var pool = await dbcontext.Pool.FirstOrDefaultAsync(p =>
                         p.Serviceid == formdetails.Serviceid &&
                         p.Listtype == "Pool" &&
                         p.Accesslevel == officer.AccessLevel &&
                         p.Accesscode == officer.AccessCode);
 
-                    List<string> poolList;
-                    if (string.IsNullOrWhiteSpace(pool?.List))
-                        poolList = new List<string>();
-                    else
-                        poolList = System.Text.Json.JsonSerializer.Deserialize<List<string>>(pool!.List!)
-                                   ?? new List<string>();
+                    List<string> poolList = string.IsNullOrWhiteSpace(pool?.List)
+                        ? new List<string>()
+                        : System.Text.Json.JsonSerializer.Deserialize<List<string>>(pool.List) ?? new List<string>();
 
                     if (!poolList.Contains(applicationId))
                         poolList.Add(applicationId);
@@ -617,20 +613,39 @@ namespace SahayataNidhi.Controllers.Officer
 
                     if (pool == null)
                     {
-                        pool = new Pool
+                        dbcontext.Pool.Add(new Pool
                         {
                             Serviceid = formdetails.Serviceid,
                             Listtype = "Pool",
                             Accesslevel = officer.AccessLevel!,
                             Accesscode = (int)officer.AccessCode!,
                             List = serialized
-                        };
-                        dbcontext.Pool.Add(pool);
+                        });
                     }
                     else
                     {
                         pool.List = serialized;
                     }
+
+                    // 2. Commit the pool write on its own
+                    await dbcontext.SaveChangesAsync();
+
+                    // 3. Verify it actually landed
+                    var landed = await dbcontext.Pool.AnyAsync(p =>
+                        p.Serviceid == formdetails.Serviceid &&
+                        p.Listtype == "Pool" &&
+                        p.List != null &&
+                        p.List.Contains(applicationId));
+
+                    if (!landed)
+                        return Json(new
+                        {
+                            status = false,
+                            response = "Failed to save the application to the pool. Please retry."
+                        });
+
+                    // 4. Only after verification — set the workflow status
+                    players[currentPlayer]["status"] = "pushedtopool";
                 }
 
                 // =================================================================
@@ -999,11 +1014,13 @@ namespace SahayataNidhi.Controllers.Officer
             if (removed == 0)
                 return;
 
-            if (poolList.Count == 0)
-                dbcontext.Pool.Remove(pool);
-            else
-                pool.List = System.Text.Json.JsonSerializer.Serialize(poolList);
+            // if (poolList.Count == 0)
+            //     dbcontext.Pool.Remove(pool);
+            // else
+            pool.List = System.Text.Json.JsonSerializer.Serialize(poolList);
         }
+
+
 
         [HttpPost]
         public IActionResult UploadToSftp([FromForm] IFormCollection form)

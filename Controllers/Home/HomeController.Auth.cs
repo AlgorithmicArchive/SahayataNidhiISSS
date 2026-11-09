@@ -313,7 +313,7 @@ namespace SahayataNidhi.Controllers
             {
                 await _emailSender.SendEmail(email, "OTP For Login", htmlMessage);
             }
-            catch (Exception? ex)
+            catch (Exception?)
             {
                 _logger.LogInformation($"---{otp}--");
                 return Json(new { status = true, message = $"Email and Mobile OTP sending is not working." });

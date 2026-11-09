@@ -375,105 +375,161 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         if (userSignature == null)
             throw new ArgumentException("Invalid JanParichay user data");
 
-        var effectiveEmail = string.IsNullOrEmpty(userSignature.Email) ? userSignature.UserId : userSignature.Email;
-        if (string.IsNullOrEmpty(effectiveEmail))
-            throw new ArgumentException("Invalid JanParichay user data: Missing both Email and UserId");
+        // ──────────────────────────────────────────────────────────────────
+        // UserId is the canonical identifier from JanParichay. It may itself
+        // be an email, a mobile number, or an opaque token depending on how
+        // the user logged in. We store it as Username (the stable login key)
+        // and populate Email / Mobilenumber by TYPE, never by name.
+        // ──────────────────────────────────────────────────────────────────
+        var canonicalId = userSignature.UserId?.Trim();
+        if (string.IsNullOrEmpty(canonicalId))
+            throw new ArgumentException("Invalid JanParichay user data: Missing UserId");
 
-        // CRITICAL FIX: Check Username against BOTH UserName and effectiveEmail
+        // Explicit Email / MobileNo from the payload take priority over the
+        // classification of UserId. When the payload omits them, we infer
+        // from the shape of UserId itself.
+        string? actualEmail =
+            !string.IsNullOrWhiteSpace(userSignature.Email) && userSignature.Email.Contains('@')
+                ? userSignature.Email.Trim()
+                : LooksLikeEmail(canonicalId) ? canonicalId : null;
+
+        string? actualMobile =
+            !string.IsNullOrWhiteSpace(userSignature.MobileNo)
+                ? userSignature.MobileNo.Trim()
+                : LooksLikeMobile(canonicalId) ? canonicalId : null;
+
+        // ──────────────────────────────────────────────────────────────────
+        // Lookup — try every identifier so returning users are found even if
+        // their row was created under the old logic (Username = Email) or
+        // under the new logic (Username = UserId).
+        // ──────────────────────────────────────────────────────────────────
+        var lookupKeys = new List<string>();
+        void AddKey(string? v)
+        {
+            if (string.IsNullOrWhiteSpace(v)) return;
+            var t = v!.Trim();
+            if (!lookupKeys.Contains(t)) lookupKeys.Add(t);
+        }
+        AddKey(canonicalId);
+        AddKey(userSignature.Email);
+        AddKey(userSignature.UserName);
+        AddKey(userSignature.MobileNo);
+
         var existingUser = await dbcontext.Users
             .FirstOrDefaultAsync(u =>
-                u.Username == userSignature.UserName ||
-                u.Username == effectiveEmail ||
-                u.Email == effectiveEmail ||
-                (!string.IsNullOrEmpty(userSignature.MobileNo) && u.Mobilenumber == userSignature.MobileNo)
+                lookupKeys.Contains(u.Username!) ||
+                lookupKeys.Contains(u.Email!) ||
+                (actualMobile != null && u.Mobilenumber == actualMobile)
             );
 
-        _logger.LogInformation($"---- Existing User------ {JsonConvert.SerializeObject(existingUser)}   User Signature: {JsonConvert.SerializeObject(userSignature)} ----------------- ");
+        _logger.LogInformation(
+            "---- Existing User ------ {Existing}   User Signature: {Signature} ----------------- ",
+            JsonConvert.SerializeObject(existingUser),
+            JsonConvert.SerializeObject(userSignature));
 
+        // ──────────────────────────────────────────────────────────────────
+        // UPDATE existing user
+        // ──────────────────────────────────────────────────────────────────
         if (existingUser != null)
         {
             bool updated = false;
 
+            // Name
             if (existingUser.Name == null || existingUser.Name != userSignature.FullName)
             {
                 existingUser.Name = userSignature.FullName;
                 updated = true;
             }
 
-            // Prevent username update if the existing user is an Officer
-            // and the current username starts with "JK".
+            // Username — protected for JK-prefixed officers. For everyone else,
+            // only fill Username if it's currently empty. We never overwrite an
+            // existing Username, because legacy rows have Username = Email and
+            // we don't want to silently flip them to UserId on next login.
             var isProtectedOfficerUsername =
                 string.Equals(existingUser.Usertype, "Officer", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(existingUser.Username)
                 && existingUser.Username.StartsWith("JK", StringComparison.OrdinalIgnoreCase);
 
-            // Update Username if it's currently null or different,
-            // unless it is a protected Officer username.
-            if (!isProtectedOfficerUsername &&
-                (string.IsNullOrEmpty(existingUser.Username) || existingUser.Username != effectiveEmail))
+            if (!isProtectedOfficerUsername && string.IsNullOrEmpty(existingUser.Username))
             {
-                // Only update if it doesn't violate the unique constraint
                 var usernameExists = await dbcontext.Users.AnyAsync(
-                    u => u.Username == effectiveEmail && u.Userid != existingUser.Userid);
+                    u => u.Username == canonicalId);
 
                 if (!usernameExists)
                 {
-                    existingUser.Username = effectiveEmail;
+                    existingUser.Username = canonicalId;
                     updated = true;
                 }
             }
 
-            if (existingUser.Email == null || existingUser.Email != effectiveEmail)
+            // Email — only write a real email. A mobile/UUID never enters this
+            // column. Isemailvalid is deliberately left untouched so existing
+            // authenticated sessions keep working.
+            if (actualEmail != null && existingUser.Email != actualEmail)
             {
-                existingUser.Email = effectiveEmail;
+                existingUser.Email = actualEmail;
                 updated = true;
             }
 
-            // Only update mobile number if JanParichay actually sent one
-            if (!string.IsNullOrEmpty(userSignature.MobileNo) &&
-                existingUser.Mobilenumber != userSignature.MobileNo)
+            // Mobile — only update when a real mobile was supplied/inferred.
+            if (actualMobile != null && existingUser.Mobilenumber != actualMobile)
             {
-                existingUser.Mobilenumber = userSignature.MobileNo;
+                existingUser.Mobilenumber = actualMobile;
                 updated = true;
             }
 
             if (updated)
-            {
                 await dbcontext.SaveChangesAsync();
-            }
 
+            // (See note below about this early-return for mobile-only users.)
             if (existingUser.Isemailvalid == true)
                 return existingUser;
             else
                 return null!;
         }
 
-        // If no user found at all, proceed with creation
-        var additionalDetails = new
-        {
-            DateOfBirth = userSignature.Dob
-        };
+        // ──────────────────────────────────────────────────────────────────
+        // CREATE new user
+        // ──────────────────────────────────────────────────────────────────
+        var additionalDetails = new { DateOfBirth = userSignature.Dob };
         var additionalJson = JsonSerializer.Serialize(additionalDetails);
 
         var newUser = new Users
         {
             Name = $"{userSignature.FirstName?.ToUpper()} {userSignature.LastName?.ToUpper()}".Trim(),
-            Username = effectiveEmail,
-            Email = effectiveEmail,
-            Mobilenumber = string.IsNullOrEmpty(userSignature.MobileNo) ? null : userSignature.MobileNo,
+            Username = canonicalId,      // ← UserId is the canonical identifier
+            Email = actualEmail,       // ← null if JanParichay only sent a mobile/UUID
+            Mobilenumber = actualMobile,      // ← extracted from UserId if that's what it was
             Usertype = userSignature.UserType ?? "Citizen",
             Profile = userSignature.ProfilePic ?? "/assets/images/profile.jpg",
             Backupcodes = null,
             Additionaldetails = additionalJson,
-            Isemailvalid = true,
+            Isemailvalid = actualEmail != null,   // ← honest: true only when a real email exists
             Registereddate = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
         };
 
         dbcontext.Users.Add(newUser);
         await dbcontext.SaveChangesAsync();
         return newUser;
-    }  // LOGOUT
+    }
 
+    private static bool LooksLikeEmail(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && value.Contains('@')
+        && !value.Contains(' ');
+
+    private static bool LooksLikeMobile(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        var trimmed = value.Trim();
+        var allowed = trimmed.All(c =>
+            char.IsDigit(c) || c == '+' || c == '-' || c == ' ' || c == '(' || c == ')');
+        if (!allowed) return false;
+
+        var digits = new string(trimmed.Where(char.IsDigit).ToArray());
+        return digits.Length >= 10 && digits.Length <= 15;
+    }
 
 
     public string GetJanParichayLogoutUrl(

@@ -305,40 +305,86 @@ const ActionsCell = React.memo(({ row, actionFunctions, inputValues }) => {
 
   return (
     <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
-      {actions.map((action, index) => (
-        <Tooltip key={index} title={action.tooltipText} arrow placement="top">
-          <Button
-            size="small"
-            variant="contained"
-            disableElevation
-            sx={{
-              minWidth: "auto",
-              px: 1.5,
-              py: 0.5,
-              background: "#10B582",
-              color: "#fff",
-              fontWeight: 500,
-              fontSize: "0.75rem",
-              textTransform: "none",
-              borderRadius: "4px",
-              boxShadow: "0 1px 2px rgba(16, 181, 130, 0.2)",
-              "&:hover": { background: "#059669" },
-            }}
-            onClick={() =>
-              actionFunctions[action.actionFunction]?.(row, action, {
-                inputValue: inputValues[row.original.sno] || "",
-                allInputValues: inputValues,
-              })
-            }
-            aria-label={`${action.name || action.tooltip} for row ${row.original.sno}`}
-          >
-            {action.name || action.tooltip}
-          </Button>
-        </Tooltip>
-      ))}
+      {actions.map((action, index) => {
+        const buttonColor = action.color || "#10B582";
+        const buttonLabel =
+          action.label || action.name || action.tooltip || action.type || "";
+        const buttonTooltip =
+          action.tooltip || action.tooltipText || buttonLabel;
+
+        return (
+          <Tooltip key={index} title={buttonTooltip} arrow placement="top">
+            <Button
+              size="small"
+              variant="contained"
+              disableElevation
+              sx={{
+                minWidth: "auto",
+                px: 1.5,
+                py: 0.5,
+                background: buttonColor,
+                color: "#fff",
+                fontWeight: 500,
+                fontSize: "0.75rem",
+                textTransform: "none",
+                borderRadius: "4px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                "&:hover": {
+                  background: buttonColor,
+                  filter: "brightness(0.9)",
+                },
+              }}
+              onClick={() =>
+                actionFunctions[action.actionFunction]?.(row, action, {
+                  inputValue: inputValues[row.original.sno] || "",
+                  allInputValues: inputValues,
+                })
+              }
+              aria-label={`${buttonLabel} for row ${row.original.sno}`}
+            >
+              {buttonLabel}
+            </Button>
+          </Tooltip>
+        );
+      })}
     </Box>
   );
 });
+
+const TimelineCell = React.memo(
+  ({ timeline, timelineStatus, deadlineDate }) => {
+    if (!timelineStatus || timelineStatus === "none" || !timeline) {
+      return null;
+    }
+
+    const palette = {
+      safe: { bg: "#D1FAE5", fg: "#059669" },
+      warning: { bg: "#FEF3C7", fg: "#B45309" },
+      overdue: { bg: "#FEE2E2", fg: "#DC2626" },
+    }[timelineStatus] || { bg: "#f1f5f9", fg: "#64748b" };
+
+    return (
+      <Tooltip
+        title={deadlineDate ? `Deadline: ${deadlineDate}` : ""}
+        arrow
+        placement="top"
+      >
+        <Chip
+          size="small"
+          label={timeline}
+          sx={{
+            bgcolor: palette.bg,
+            color: palette.fg,
+            fontWeight: 600,
+            fontSize: "0.72rem",
+            height: 22,
+            "& .MuiChip-label": { px: 1 },
+          }}
+        />
+      </Tooltip>
+    );
+  },
+);
 
 // ==================== Debounce Hook ====================
 const useDebounce = (value, delay) => {
@@ -398,26 +444,14 @@ const ServerSideTable = React.forwardRef(
     const [pageCount, setPageCount] = useState(0);
     const [totalRecords, setTotalRecords] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
-
-    // ===== PAGINATION PERSISTENCE =====
-    // The main MRT is not mounted until the first fetch resolves (see the
-    // render gate at the bottom). That prevents MRT from ever seeing the
-    // "empty data → populated data" transition with a non-zero restored
-    // pageIndex, which is what triggered its internal reset to page 0.
     const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-
     const [mainRowSelection, setMainRowSelection] = useState({});
     const [poolRowSelection, setPoolRowSelection] = useState({});
 
     // ===== PAGINATION PERSISTENCE =====
     const [pagination, setPagination] = useState(() => {
-      console.log(
-        "[PAGINATION] init — reading sessionStorage key:",
-        paginationStorageKey,
-      );
       try {
         const raw = sessionStorage.getItem(paginationStorageKey);
-        console.log("[PAGINATION] init — raw stored value:", raw);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (
@@ -426,18 +460,8 @@ const ServerSideTable = React.forwardRef(
             Number.isInteger(parsed?.pageSize) &&
             parsed.pageSize > 0
           ) {
-            console.log("[PAGINATION] RESTORED →", parsed);
-            return {
-              pageIndex: parsed.pageIndex,
-              pageSize: parsed.pageSize,
-            };
+            return { pageIndex: parsed.pageIndex, pageSize: parsed.pageSize };
           }
-          console.warn(
-            "[PAGINATION] stored value failed validation, using default:",
-            parsed,
-          );
-        } else {
-          console.log("[PAGINATION] nothing stored, using default");
         }
       } catch (err) {
         console.warn("[PAGINATION] restore failed:", err);
@@ -445,23 +469,18 @@ const ServerSideTable = React.forwardRef(
       return { pageIndex: 0, pageSize: 10 };
     });
 
-    // ===== PAGINATION TRACE =====
-    useEffect(() => {
-      console.log("[PAGINATION] state →", {
-        pageIndex: pagination.pageIndex,
-        pageSize: pagination.pageSize,
-      });
-    }, [pagination]);
-
     const [hasActions, setHasActions] = useState(false);
     const [columnOrder, setColumnOrder] = useState([]);
     const [columnVisibility, setColumnVisibility] = useState({});
+    const [columnFilters, setColumnFilters] = useState([]);
+    const [sorting, setSorting] = useState([]); // ★ Sorting state
     const [anchorEl, setAnchorEl] = useState(null);
     const [downloadType, setDownloadType] = useState(null);
     const [inputValues, setInputValues] = useState({});
-
     const [globalFilter, setGlobalFilter] = useState("");
+
     const debouncedGlobalFilter = useDebounce(globalFilter, 500);
+    const debouncedColumnFilters = useDebounce(columnFilters, 500);
 
     const [settingsLoaded, setSettingsLoaded] = useState(false);
     const [settingsLoadSuccess, setSettingsLoadSuccess] = useState(false);
@@ -469,6 +488,8 @@ const ServerSideTable = React.forwardRef(
     // ---------- Refs ----------
     const paginationRef = useRef(pagination);
     const globalFilterRef = useRef(debouncedGlobalFilter);
+    const columnFiltersRef = useRef(debouncedColumnFilters);
+    const sortingRef = useRef(sorting); // ★ Ref for sorting
     const extraParamsRef = useRef(extraParams);
     const urlRef = useRef(url);
     const searchableFieldsRef = useRef(searchableFields);
@@ -486,34 +507,15 @@ const ServerSideTable = React.forwardRef(
 
     useEffect(() => {
       paginationRef.current = pagination;
-      // ===== PAGINATION TRACE =====
-      console.log("[PAGINATION] ref.current synced →", {
-        pageIndex: paginationRef.current.pageIndex,
-        pageSize: paginationRef.current.pageSize,
-      });
     }, [pagination]);
 
-    // ===== PAGINATION PERSISTENCE =====
-    // Persist only AFTER the first fetch completes. This ensures the
-    // restored value can never be clobbered by a transient state during
-    // the initial load window.
     useEffect(() => {
-      if (!hasLoadedOnce) {
-        console.log(
-          "[PAGINATION] persist SKIPPED (initial load not complete yet)",
-        );
-        return;
-      }
+      if (!hasLoadedOnce) return;
       try {
-        const nextSerialized = JSON.stringify(pagination);
-        const prevSerialized = sessionStorage.getItem(paginationStorageKey);
-        if (prevSerialized !== nextSerialized) {
-          console.log("[PAGINATION] persist CHANGING storage:", {
-            prev: prevSerialized ? JSON.parse(prevSerialized) : null,
-            next: pagination,
-          });
-        }
-        sessionStorage.setItem(paginationStorageKey, nextSerialized);
+        sessionStorage.setItem(
+          paginationStorageKey,
+          JSON.stringify(pagination),
+        );
       } catch (err) {
         console.warn("[PAGINATION] persist failed:", err);
       }
@@ -522,6 +524,12 @@ const ServerSideTable = React.forwardRef(
     useEffect(() => {
       globalFilterRef.current = debouncedGlobalFilter;
     }, [debouncedGlobalFilter]);
+    useEffect(() => {
+      columnFiltersRef.current = debouncedColumnFilters;
+    }, [debouncedColumnFilters]);
+    useEffect(() => {
+      sortingRef.current = sorting;
+    }, [sorting]); // ★ Sync sorting ref
     useEffect(() => {
       extraParamsRef.current = extraParams;
     }, [extraParams]);
@@ -710,8 +718,15 @@ const ServerSideTable = React.forwardRef(
           params.searchFields = JSON.stringify(searchableFieldsRef.current);
         }
 
-        // ===== PAGINATION TRACE =====
-        console.log("[PAGINATION] fetchData → GET", currentUrl, params);
+        if (columnFiltersRef.current && columnFiltersRef.current.length > 0) {
+          params.columnFilters = JSON.stringify(columnFiltersRef.current);
+        }
+
+        // ★ Send sorting params to backend
+        if (sortingRef.current && sortingRef.current.length > 0) {
+          params.sortBy = sortingRef.current[0].id;
+          params.sortOrder = sortingRef.current[0].desc ? "desc" : "asc";
+        }
 
         const response = await axiosInstance.get(currentUrl, { params });
         const json = response.data;
@@ -735,27 +750,60 @@ const ServerSideTable = React.forwardRef(
           sampleRow,
         );
 
-        let updatedColumns = normalizedColumns.map((col) =>
-          getColumnId(col) === "sno" ? { ...col, size: 20 } : col,
-        );
+        let updatedColumns = normalizedColumns.map((col) => {
+          const colId = getColumnId(col);
 
-        updatedColumns = updatedColumns.map((col) => {
-          if (col.accessorKey === "userType" || col.id === "userType") {
+          if (colId === "sno") {
+            return { ...col, size: 20 };
+          }
+
+          // ★ Calculate dynamic width based on the header text length
+          // 8.5px per character + 40px padding for the sort/filter icons
+          let dynamicSize = 180; // Default MRT width
+          if (col.header) {
+            const calculatedWidth = String(col.header).length * 8.5 + 40;
+            // Set a minimum width of 120px to prevent overly squished columns
+            dynamicSize = Math.max(calculatedWidth, 120);
+          }
+
+          // Timeline column specific styling
+          if (colId === "timeline") {
             return {
               ...col,
-              size: 120,
-              enableSorting: false,
+              size: dynamicSize,
+              Header: () => (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                  <span>{col.header}</span>
+                  {json.orderDocumentId && (
+                    <Tooltip title="View Official Order PDF">
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={() =>
+                          window.open(
+                            `/Base/DisplayFile?filename=${json.orderDocumentId}`,
+                            "_blank",
+                          )
+                        }
+                      >
+                        <PictureAsPdfIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Box>
+              ),
               Cell: ({ row }) => (
-                <UserTypeSelect
-                  row={row}
-                  onChange={(username, newType) =>
-                    handleUserTypeChangeRef.current?.(username, newType)
-                  }
+                <TimelineCell
+                  timeline={row.original.timeline}
+                  timelineStatus={row.original.timelineStatus}
+                  deadlineDate={row.original.deadlineDate}
                 />
               ),
             };
           }
-          return col;
+
+          // Apply the dynamic size to all other standard columns
+          return { ...col, size: dynamicSize };
         });
 
         const hasInputColumn = json.data?.some((row) => row.input === true);
@@ -796,28 +844,11 @@ const ServerSideTable = React.forwardRef(
         const total = json.totalRecords ?? json.totalCount ?? 0;
         const poolTotal = json.poolTotalRecords ?? json.poolData?.length ?? 0;
 
-        // ===== PAGINATION TRACE =====
-        console.log("[PAGINATION] fetchData ← response:", {
-          requestedPageIndex: params.pageIndex,
-          requestedPageSize: params.pageSize,
-          totalRecords: total,
-          computedPageCount: Math.ceil(total / paginationRef.current.pageSize),
-          returnedRows: json.data?.length ?? 0,
-          poolRows: json.poolData?.length ?? 0,
-        });
-
-        // ===== PAGINATION PERSISTENCE =====
         const serverPageCount = Math.ceil(
           total / paginationRef.current.pageSize,
         );
         const maxPageIndex = Math.max(0, serverPageCount - 1);
         if (paginationRef.current.pageIndex > maxPageIndex) {
-          console.warn(
-            "[PAGINATION] pageIndex out of range, clamping:",
-            paginationRef.current.pageIndex,
-            "→",
-            maxPageIndex,
-          );
           setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
           return;
         }
@@ -847,15 +878,7 @@ const ServerSideTable = React.forwardRef(
         });
       } finally {
         setIsLoading(false);
-        // ===== PAGINATION PERSISTENCE =====
-        // First successful (or attempted) load completed → the main MRT can
-        // safely mount now with the restored pagination.
-        setHasLoadedOnce((prev) => {
-          if (!prev) {
-            console.log("[PAGINATION] first load complete — MRT may now mount");
-          }
-          return true;
-        });
+        setHasLoadedOnce((prev) => true);
       }
     }, []);
 
@@ -891,33 +914,18 @@ const ServerSideTable = React.forwardRef(
     }, [handleUserTypeChange]);
 
     useEffect(() => {
-      // ===== PAGINATION TRACE =====
-      console.log("[PAGINATION] effect → fetchData()", {
-        pageIndex: pagination.pageIndex,
-        pageSize: pagination.pageSize,
-        globalFilter: debouncedGlobalFilter,
-      });
       fetchData();
     }, [
       fetchData,
       pagination.pageIndex,
       pagination.pageSize,
       debouncedGlobalFilter,
+      debouncedColumnFilters,
+      sorting, // ★ Add sorting dependency
       extraParams,
       url,
       refreshTrigger,
     ]);
-
-    // ===== PAGINATION TRACE =====
-    useEffect(() => {
-      console.log("[PAGINATION] render snapshot:", {
-        pagination,
-        pageCount,
-        totalRecords,
-        poolTotalRecords,
-        hasLoadedOnce,
-      });
-    }, [pagination, pageCount, totalRecords, poolTotalRecords, hasLoadedOnce]);
 
     useImperativeHandle(ref, () => ({ refetch: fetchData }), [fetchData]);
 
@@ -983,9 +991,16 @@ const ServerSideTable = React.forwardRef(
         const formData = new FormData();
         formData.append("columnOrder", JSON.stringify(columnOrder));
         formData.append("columnVisibility", JSON.stringify(columnVisibility));
+        formData.append("columnFilters", JSON.stringify(columnFilters));
         formData.append("scope", scope);
         formData.append("format", format);
         formData.append("function", url.split("/").filter(Boolean).pop());
+
+        // ★ Append sorting params
+        if (sorting && sorting.length > 0) {
+          formData.append("sortBy", sorting[0].id);
+          formData.append("sortOrder", sorting[0].desc ? "desc" : "asc");
+        }
 
         if (scope === "InView") {
           formData.append("pageIndex", pagination.pageIndex.toString());
@@ -1257,10 +1272,14 @@ const ServerSideTable = React.forwardRef(
                   enableRowSelection={canHavePool}
                   enableSelectAll={canHavePool}
                   getRowId={getRowId}
+                  manualFiltering // ★
+                  manualSorting // ★ Enable manual sorting
                   state={{
                     isLoading,
                     columnOrder,
                     columnVisibility,
+                    columnFilters,
+                    sorting, // ★ Bind sorting state
                     ...(canHavePool && { rowSelection: poolRowSelection }),
                   }}
                   onRowSelectionChange={
@@ -1268,6 +1287,8 @@ const ServerSideTable = React.forwardRef(
                   }
                   onColumnOrderChange={setColumnOrder}
                   onColumnVisibilityChange={setColumnVisibility}
+                  onColumnFiltersChange={setColumnFilters}
+                  onSortingChange={setSorting} // ★
                   muiTablePaperProps={{
                     sx: {
                       borderRadius: 0,
@@ -1294,6 +1315,8 @@ const ServerSideTable = React.forwardRef(
                       position: "sticky",
                       top: 0,
                       zIndex: 2,
+                      whiteSpace: "normal",
+                      wordBreak: "break-word",
                     },
                   }}
                   muiTableBodyRowProps={{
@@ -1404,11 +1427,6 @@ const ServerSideTable = React.forwardRef(
           )}
 
           {/* ── Main table — server-side paginated ─────────────────────── */}
-          {/* ===== PAGINATION PERSISTENCE =====
-              Do NOT mount MRT until the first fetch has resolved. Mounting it
-              with `data=[]`, `pageCount=0` while `state.pagination.pageIndex>0`
-              causes MRT to emit an onPaginationChange reset-to-0 the moment
-              data arrives, overwriting the restored sessionStorage value. */}
           {hasLoadedOnce ? (
             <MaterialReactTable
               key={`main-${Title}`}
@@ -1416,30 +1434,24 @@ const ServerSideTable = React.forwardRef(
               data={memoizedInboxData}
               enableStickyHeader
               autoResetPageIndex={false}
+              manualPagination
+              manualFiltering // ★
+              manualSorting // ★ Enable manual sorting
               state={{
                 pagination,
                 isLoading,
                 columnOrder,
                 columnVisibility,
+                columnFilters,
+                sorting, // ★ Bind sorting state
                 ...(canSanction &&
                   pendingApplications && {
                     rowSelection: mainRowSelection,
                   }),
               }}
               onPaginationChange={(updater) => {
-                // ===== PAGINATION TRACE =====
                 const next =
                   typeof updater === "function" ? updater(pagination) : updater;
-                console.log("[PAGINATION] MRT onPaginationChange:", {
-                  prev: pagination,
-                  next,
-                  reason:
-                    next.pageIndex !== pagination.pageIndex
-                      ? "page change"
-                      : next.pageSize !== pagination.pageSize
-                        ? "pageSize change"
-                        : "unknown",
-                });
                 setPagination(next);
               }}
               onRowSelectionChange={
@@ -1449,10 +1461,11 @@ const ServerSideTable = React.forwardRef(
               }
               onColumnOrderChange={setColumnOrder}
               onColumnVisibilityChange={setColumnVisibility}
+              onColumnFiltersChange={setColumnFilters}
+              onSortingChange={setSorting} // ★
               enableRowSelection={canSanction && pendingApplications}
               enableColumnOrdering
               enableColumnHiding
-              manualPagination
               enablePagination
               getRowId={getRowId}
               pageCount={pageCount}
@@ -1492,6 +1505,9 @@ const ServerSideTable = React.forwardRef(
                   position: "sticky",
                   top: 0,
                   zIndex: 2,
+                  // ★ ADDED: Allow header text to wrap so the full text is visible
+                  whiteSpace: "normal",
+                  wordBreak: "break-word",
                 },
               }}
               muiTableBodyRowProps={{
