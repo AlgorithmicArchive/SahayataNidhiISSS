@@ -532,9 +532,9 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                     // Case-insensitive uniqueness check, excluding this row.
                     // ⚠ Adjust `u.Id` to your actual PK property if different.
                     var usernameTaken = await dbcontext.Users.AnyAsync(u =>
-                        u.Userid != existingUser.Userid &&
-                        u.Username != null &&
-                        u.Username.Equals(desiredLower, StringComparison.CurrentCultureIgnoreCase));
+                    u.Userid != existingUser.Userid &&
+                    u.Username != null &&
+                    u.Username.ToLower() == desiredLower);  // ✅ EF Core CAN translate this
 
                     if (!usernameTaken)
                     {
@@ -610,8 +610,8 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         await dbcontext.SaveChangesAsync();
         return newUser;
     }
-   
-   
+
+
     private static bool LooksLikeEmail(string? value) =>
         !string.IsNullOrWhiteSpace(value)
         && value.Contains('@')
