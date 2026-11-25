@@ -387,29 +387,58 @@ export default function ApplicationTablePage() {
   // ── Push to pool ────────────────────────────────────────────────────
   const handlePushToPool = useCallback(
     async (selectedRows) => {
-      if (!selectedRows?.length)
+      if (!selectedRows?.length) {
         return toast.error("No applications selected.", {
           position: "top-right",
           theme: "colored",
         });
-      const list = JSON.stringify(
-        selectedRows.map((r) => r.original.referenceNumber),
-      );
+      }
+
+      // Validate the service context before calling — this is the guard
+      // that would have caught the "serviceId = ''" failure that silently
+      // wrote to service 0.
+      const svcId = Number(serviceId);
+      if (!Number.isInteger(svcId) || svcId <= 0) {
+        return toast.error(
+          "Invalid service context — please return to the dashboard and reopen this page.",
+          {
+            position: "top-right",
+            theme: "colored",
+          },
+        );
+      }
+
       try {
-        await withLoader(
+        const { data } = await withLoader(
           () =>
-            axiosInstance.post("/Officer/UpdatePool", null, {
-              params: { Serviceid: serviceId, list },
+            axiosInstance.post("/Officer/UpdatePool", {
+              serviceid: svcId,
+              list: selectedRows.map((r) => r.original.referenceNumber),
             }),
           "Pushing to pool…",
         );
-        toast.success("Pushed to pool!", {
+
+        if (!data?.status) {
+          return toast.error(data?.message || "Failed to push to pool.", {
+            position: "top-right",
+            theme: "colored",
+          });
+        }
+
+        if (!data.matched) {
+          return toast.error("No matching applications for this service.", {
+            position: "top-right",
+            theme: "colored",
+          });
+        }
+
+        toast.success(`Pushed ${data.updated} of ${data.requested} to pool.`, {
           position: "top-right",
           theme: "colored",
         });
         refreshTable();
-      } catch {
-        toast.error("Failed to push to pool.", {
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to push to pool.", {
           position: "top-right",
           theme: "colored",
         });

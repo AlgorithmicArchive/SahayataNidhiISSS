@@ -70,6 +70,12 @@ namespace SahayataNidhi.Controllers
                                   $"&string={encryptedClientSessionId}";
 
                 _logger.LogInformation("Redirecting to JanParichay: {Url}", redirectUrl);
+
+                // Browser navigation? -> 302 redirect
+                // XHR/fetch call?     -> JSON payload for JS to handle
+                if (IsBrowserNavigation())
+                    return Redirect(redirectUrl);
+
                 return Json(new { redirectUrl });
             }
             catch (Exception ex)
@@ -79,6 +85,24 @@ namespace SahayataNidhi.Controllers
             }
         }
 
+        private bool IsBrowserNavigation()
+        {
+            // Modern browsers send this on top-level navigation
+            var fetchMode = Request.Headers["Sec-Fetch-Mode"].ToString();
+            if (!string.IsNullOrEmpty(fetchMode))
+                return fetchMode.Equals("navigate", StringComparison.OrdinalIgnoreCase);
+
+            // Fallback for older clients
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return false;
+
+            var accept = Request.Headers["Accept"].ToString();
+            if (accept.Contains("application/json", StringComparison.OrdinalIgnoreCase) &&
+                !accept.Contains("text/html", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return true;
+        }
 
         public async Task<IActionResult> SSOCallback([FromQuery] string @string)
         {
@@ -282,6 +306,8 @@ namespace SahayataNidhi.Controllers
                 return StatusCode(500, new { status = false, response = "SSO processing failed", details = ex.Message });
             }
         }
+
+
 
 
         [HttpGet]

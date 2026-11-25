@@ -64,6 +64,7 @@ import NotValidated from "../screens/home/NotValidated";
 import OfficerChoice from "../screens/home/OfficerChoice";
 import CreateExpirations from "../screens/designer/CreateExpirations";
 import WebServiceLogs from "../screens/admin/WebServiceLogs";
+import WebServiceOfficerLogs from "../screens/officer/WebServiceLogs";
 import ApplicationTablePage from "../screens/officer/ApplicationTablePage";
 
 const RoutesComponent = () => {
@@ -110,6 +111,7 @@ const RoutesComponent = () => {
           <Route path="registerdsc" element={<RegisterDSC />} />
           <Route path="issuecorrigendum" element={<IssueCorrigendum />} />
           <Route path="withheld" element={<Withheld />} />
+          <Route path="webservicelogs" element={<WebServiceOfficerLogs />} />
           <Route
             path="/officer/applications"
             element={<ApplicationTablePage />}

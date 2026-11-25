@@ -13,6 +13,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SahayataNidhi.Models.Entities;
 using JsonSerializer = System.Text.Json.JsonSerializer;
+using System.Text.RegularExpressions;
 
 public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkContext dbcontext, ILogger<UserHelperFunctions> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
 {
@@ -370,6 +371,7 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         return result.Status?.ToLower() == "success" && result.TokenValid == "true";
     }
 
+
     public async Task<Users> FindOrCreateJanParichayUser(UserSignature userSignature)
     {
         if (userSignature == null)
@@ -381,6 +383,9 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         // the user logged in. We store it as Username (the stable login key)
         // and populate Email / Mobilenumber by TYPE, never by name.
         // ──────────────────────────────────────────────────────────────────
+        var csc_id = userSignature.CscId;
+        var issuer = userSignature.Issuer;
+
         var canonicalId = userSignature.UserId?.Trim();
         if (string.IsNullOrEmpty(canonicalId))
             throw new ArgumentException("Invalid JanParichay user data: Missing UserId");

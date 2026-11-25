@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using SahayataNidhi.Services;
+using System.Text.RegularExpressions;
 
 namespace SahayataNidhi.Controllers.User
 {
@@ -88,6 +89,60 @@ namespace SahayataNidhi.Controllers.User
             }
         }
 
+        public static async Task<string?> ValidateSubmission(
+        SwdjkContext dbcontext,
+        JToken formDetails,
+        int serviceId,
+        int userId,
+        HttpContext httpContext,
+        string? excludeReferenceNumber = null)
+        {
+            // ── 1. Duplicate Account Number ─────────────────────────────
+            var accountNumber = FormJsonHelper
+                .FindFieldRecursively(formDetails, "AccountNumber")?["value"]?.ToString();
+
+            if (!string.IsNullOrWhiteSpace(accountNumber))
+            {
+                var duplicate = await dbcontext.Database
+                    .SqlQueryRaw<string>(
+                        @"SELECT ca.referencenumber AS ""Value""
+                          FROM public.citizen_applications ca
+                          WHERE ca.serviceid = {0}
+                            AND ca.status <> 'Rejected'
+                            AND ca.formdetails_flat->>'AccountNumber' = {1}
+                            AND ({2}::text IS NULL OR ca.referencenumber <> {2})
+                          LIMIT 1",
+                        serviceId, accountNumber, (object?)excludeReferenceNumber ?? DBNull.Value)
+                    .FirstOrDefaultAsync();
+
+                if (duplicate != null)
+                    return "This Account Number is already registered for this service.";
+            }
+
+            // ── 2. IFSC Code Format ─────────────────────────────────────
+            var ifsc = FormJsonHelper
+                .FindFieldRecursively(formDetails, "IfscCode")?["value"]?.ToString();
+
+            if (!string.IsNullOrWhiteSpace(ifsc) &&
+                !Regex.IsMatch(ifsc, @"^[A-Za-z]{4}0[A-Za-z0-9]{6}$"))
+            {
+                return "Invalid IFSC code. Must be 11 characters (e.g. ABCD0123456).";
+            }
+
+            // ── 3. Aadhaar Verification (Session-based, no table) ───────
+            var aadhaar = FormJsonHelper
+                .FindFieldRecursively(formDetails, "AadharNumber")?["value"]?.ToString();
+
+            if (!string.IsNullOrWhiteSpace(aadhaar))
+            {
+                var verified = httpContext.Session.GetString($"AadhaarVerified_{userId}");
+                if (string.IsNullOrEmpty(verified))
+                    return "Aadhaar verification is required before submitting the application.";
+            }
+
+            return null;
+        }
+
 
 
         [HttpPost]
@@ -137,6 +192,12 @@ namespace SahayataNidhi.Controllers.User
             int divisionCode = 0;
             int locationValue;
             string locationLevel;
+
+
+            var validationError = await ValidateSubmission(dbcontext, formdetailsToken, serviceId, userId, HttpContext, excludeReferenceNumber: string.IsNullOrEmpty(ReferenceNumber) ? null : ReferenceNumber);
+
+            if (validationError != null)
+                return Json(new { status = false, message = validationError });
 
             string? tehsilValue = FormJsonHelper.FindFieldRecursively(formdetailsToken, "Tehsil")?["value"]?.ToString();
             if (!string.IsNullOrWhiteSpace(tehsilValue))
@@ -392,7 +453,6 @@ namespace SahayataNidhi.Controllers.User
             }
         }
 
-
         [HttpPost]
         public async Task<IActionResult> UpdateApplicationDetails([FromForm] IFormCollection form)
         {
@@ -417,6 +477,15 @@ namespace SahayataNidhi.Controllers.User
             var submittedLocation = submittedFormDetails["Location"];
             if (submittedLocation != null && submittedLocation.HasValues)
                 shiftedTo = GetShiftedFromTo(submittedLocation.ToString());
+
+            var validationError = await ValidateSubmission(
+                dbcontext, submittedFormDetails, application.Serviceid,
+                Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value),
+                HttpContext,
+                excludeReferenceNumber: referenceNumber);
+
+            if (validationError != null)
+                return Json(new { status = false, message = validationError });
 
             // === Helper: Find field by name (supports nested additionalFields) ===
             JObject FindFieldByName(JObject root, string name)
@@ -601,6 +670,8 @@ namespace SahayataNidhi.Controllers.User
                 referenceNumber
             });
         }
+
+
 
         [HttpPost]
         public async Task<IActionResult> UpdateExpiringDocumentDetails([FromForm] IFormCollection form)

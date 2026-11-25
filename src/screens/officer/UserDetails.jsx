@@ -1739,18 +1739,26 @@ export default function UserDetails() {
                 id={field.id}
                 label={field.label}
                 value={value || ""}
-                onChange={onChange}
+                onChange={(e) => {
+                  // ✅ Hard-stop input (covers paste too) at field.maxLength
+                  //    so the officer can never exceed the configured limit.
+                  const max = field.maxLength;
+                  const next = max
+                    ? String(e.target.value).slice(0, max)
+                    : e.target.value;
+                  onChange(next);
+                }}
                 inputRef={ref}
                 error={Boolean(errors[field.name])}
                 helperText={errors[field.name]?.message}
                 fullWidth
                 margin="normal"
                 inputProps={{
-                  maxLength: field.validationFunctions?.includes(
-                    "specificLength",
-                  )
-                    ? field.maxLength
-                    : undefined,
+                  // ✅ Apply maxLength whenever the field declares it —
+                  //    previously this was gated on the "specificLength"
+                  //    validator, so any other field (Remarks etc.) silently
+                  //    ignored its configured limit.
+                  maxLength: field.maxLength || undefined,
                 }}
                 sx={commonStyles}
                 aria-describedby={`field-${field.id}-error`}
@@ -2060,7 +2068,15 @@ export default function UserDetails() {
                 id={field.id}
                 label={field.label}
                 value={value || ""}
-                onChange={onChange}
+                onChange={(e) => {
+                  // ✅ Hard-stop input (covers paste too) at field.maxLength
+                  //    so the officer can never exceed the configured limit.
+                  const max = field.maxLength;
+                  const next = max
+                    ? String(e.target.value).slice(0, max)
+                    : e.target.value;
+                  onChange(next);
+                }}
                 inputRef={ref}
                 error={Boolean(errors[field.name])}
                 helperText={errors[field.name]?.message}
@@ -2068,6 +2084,11 @@ export default function UserDetails() {
                 margin="normal"
                 multiline
                 rows={field.rows || 4}
+                inputProps={{
+                  // ✅ maxLength was missing entirely for textareas — that is
+                  //    why the Remarks limit of 100 was never enforced.
+                  maxLength: field.maxLength || undefined,
+                }}
                 sx={commonStyles}
                 aria-describedby={`field-${field.id}-error`}
               />
@@ -2541,88 +2562,108 @@ export default function UserDetails() {
           </DialogActions>
         </Dialog>
 
-        <UserDetailsBasicModal
-          open={pdfModalOpen}
-          handleClose={handleModalClose}
-          handleActionButton={
-            isSanctionLetter && !isSignedPdf ? handleSign : null
-          }
-          buttonText={isSanctionLetter && !isSignedPdf ? "Sign PDF" : null}
-          Title={isSignedPdf ? "Signed Document" : "Document Preview"}
-          pdf={pdfUrl}
-          sx={{
-            "& .MuiDialog-paper": {
-              width: { xs: "90%", md: "80%" },
-              maxWidth: "800px",
-              height: "80vh",
+        {isSanctionLetter ? (
+          <BasicModal
+            open={pdfModalOpen}
+            handleClose={handleModalClose}
+            handleActionButton={!isSignedPdf ? handleSign : null}
+            buttonText={!isSignedPdf ? "Sign PDF" : ""}
+            Title={isSignedPdf ? "Signed Document" : "Document Preview"}
+            pdf={pdfUrl}
+            sx={{
+              width: { xs: "95%", md: "80%" },
+              maxWidth: "900px",
+              height: "auto",
+              maxHeight: "85vh",
               borderRadius: "12px",
-            },
-          }}
-          additionalContent={
-            isSanctionLetter && !isSignedPdf ? (
-              <Box sx={{ mt: 2, mb: 2 }}>
-                <Typography variant="h6" sx={{ mb: 2 }}>
-                  Select Signing Method
-                </Typography>
-                <FormControl fullWidth margin="normal" sx={commonStyles}>
-                  <InputLabel id="signing-method-label">
-                    Signing Method
-                  </InputLabel>
-                  <Select
-                    labelId="signing-method-label"
-                    value={signingMethod}
-                    label="Signing Method"
-                    onChange={(e) => setSigningMethod(e.target.value)}
-                  >
-                    <MenuItem value="dsc">DSC (USB Token)</MenuItem>
-                  </Select>
-                </FormControl>
-                {signingMethod === "esign" && (
-                  <>
-                    <TextField
-                      label="User Name for eSign"
-                      value={esignUserName}
-                      onChange={(e) => setEsignUserName(e.target.value)}
-                      fullWidth
-                      margin="normal"
-                      sx={commonStyles}
-                      error={!esignUserName}
-                      helperText={!esignUserName ? "User Name is required" : ""}
-                    />
-                    <TextField
-                      type="number"
-                      label="Page Number"
-                      value={esignPageNo}
-                      onChange={(e) => setEsignPageNo(parseInt(e.target.value))}
-                      fullWidth
-                      margin="normal"
-                      sx={commonStyles}
-                      inputProps={{ min: 1 }}
-                      error={esignPageNo < 1}
-                      helperText={
-                        esignPageNo < 1 ? "Page number must be at least 1" : ""
-                      }
-                    />
-                    <FormControl fullWidth margin="normal" sx={commonStyles}>
-                      <InputLabel id="sign-position-label">
-                        Sign Position
-                      </InputLabel>
-                      <Select
-                        labelId="sign-position-label"
-                        value={esignSignPosition}
-                        label="Sign Position"
-                        onChange={(e) => setEsignSignPosition(e.target.value)}
-                      >
-                        <MenuItem value="1">Left</MenuItem>
-                        <MenuItem value="2">Right</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </>
-                )}
-              </Box>
-            ) : null
-          }
-        />
+            }}
+            additionalContent={
+              !isSignedPdf ? (
+                <Box sx={{ mt: 2, mb: 2 }}>
+                  <Typography variant="h6" sx={{ mb: 2 }}>
+                    Select Signing Method
+                  </Typography>
+                  <FormControl fullWidth margin="normal" sx={commonStyles}>
+                    <InputLabel id="signing-method-label">
+                      Signing Method
+                    </InputLabel>
+                    <Select
+                      labelId="signing-method-label"
+                      value={signingMethod}
+                      label="Signing Method"
+                      onChange={(e) => setSigningMethod(e.target.value)}
+                    >
+                      <MenuItem value="dsc">DSC (USB Token)</MenuItem>
+                    </Select>
+                  </FormControl>
+                  {signingMethod === "esign" && (
+                    <>
+                      <TextField
+                        label="User Name for eSign"
+                        value={esignUserName}
+                        onChange={(e) => setEsignUserName(e.target.value)}
+                        fullWidth
+                        margin="normal"
+                        sx={commonStyles}
+                        error={!esignUserName}
+                        helperText={
+                          !esignUserName ? "User Name is required" : ""
+                        }
+                      />
+                      <TextField
+                        type="number"
+                        label="Page Number"
+                        value={esignPageNo}
+                        onChange={(e) =>
+                          setEsignPageNo(parseInt(e.target.value))
+                        }
+                        fullWidth
+                        margin="normal"
+                        sx={commonStyles}
+                        inputProps={{ min: 1 }}
+                        error={esignPageNo < 1}
+                        helperText={
+                          esignPageNo < 1
+                            ? "Page number must be at least 1"
+                            : ""
+                        }
+                      />
+                      <FormControl fullWidth margin="normal" sx={commonStyles}>
+                        <InputLabel id="sign-position-label">
+                          Sign Position
+                        </InputLabel>
+                        <Select
+                          labelId="sign-position-label"
+                          value={esignSignPosition}
+                          label="Sign Position"
+                          onChange={(e) => setEsignSignPosition(e.target.value)}
+                        >
+                          <MenuItem value="1">Left</MenuItem>
+                          <MenuItem value="2">Right</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </>
+                  )}
+                </Box>
+              ) : null
+            }
+          />
+        ) : (
+          <UserDetailsBasicModal
+            open={pdfModalOpen}
+            handleClose={handleModalClose}
+            Title={isSignedPdf ? "Signed Document" : "Document Preview"}
+            pdf={pdfUrl}
+            sx={{
+              "& .MuiDialog-paper": {
+                width: { xs: "90%", md: "80%" },
+                maxWidth: "800px",
+                height: "80vh",
+                borderRadius: "12px",
+              },
+            }}
+          />
+        )}
       </Box>
       <ToastContainer />
     </Container>

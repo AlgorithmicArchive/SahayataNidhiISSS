@@ -12,6 +12,7 @@ import {
   ArrowForward,
   CheckCircleOutline,
 } from "@mui/icons-material";
+import { toast } from "react-toastify";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,7 +25,47 @@ export default function HomeScreen() {
   const card3Ref = useRef(null);
 
   const API_BASE = window.__CONFIG__?.API_URL || "";
+  const handleNavigate = async (path) => {
+    if (path === "/login") {
+      try {
+        setLoginLoading(true);
+        toast.info("Attempting SSO login...", { autoClose: 2000 });
 
+        const SSO_TIMEOUT = 5000;
+        const ssoPromise = fetch(`${API_BASE}/Home/InitiateSSO`, {
+          method: "GET",
+        });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("SSO timeout")), SSO_TIMEOUT),
+        );
+
+        const response = await Promise.race([ssoPromise, timeoutPromise]);
+        const d = await response.json();
+
+        if (d.redirectUrl) {
+          toast.success("Redirecting to SSO provider...");
+          setTimeout(() => (window.location.href = d.redirectUrl), 300);
+        } else {
+          toast.warning(d.message || "SSO failed, using manual login");
+          setLoginLoading(false);
+          navigate("/");
+        }
+      } catch (error) {
+        let errorMessage = "Login error";
+        if (error.message === "SSO timeout") {
+          errorMessage = "SSO service timeout - using manual login";
+        } else if (error.name === "TypeError") {
+          errorMessage = "Network error - using manual login";
+        }
+        toast.warning(errorMessage);
+        setLoginLoading(false);
+        navigate("/");
+      }
+    } else {
+      navigate(path);
+      closeAllMenus();
+    }
+  };
   useEffect(() => {
     const cards = [card1Ref.current, card2Ref.current, card3Ref.current].filter(
       Boolean,
@@ -180,7 +221,7 @@ export default function HomeScreen() {
                     variant="contained"
                     size="large"
                     endIcon={<ArrowForward />}
-                    onClick={() => navigate("/login")}
+                    onClick={() => handleNavigate("/login")}
                     sx={{
                       background: "linear-gradient(to right, #2562E9, #1F43B5)",
                       color: "#fff",

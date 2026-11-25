@@ -277,6 +277,38 @@ export default function AdminHome() {
         });
       }
     },
+    // ✅ NEW: Function to handle viewing the uploaded Government Order
+    ViewGovOrder: async (row) => {
+      const filename = row.original.govOrderFileName;
+
+      if (!filename) {
+        toast.error("No document attached to this registration.", {
+          position: "top-right",
+          theme: "colored",
+        });
+        return;
+      }
+
+      try {
+        const response = await axiosInstance.get("/Base/DisplayFile", {
+          params: { fileName: filename },
+          responseType: "blob",
+        });
+
+        // Create a local URL for the blob and open it in a new tab
+        const blob = new Blob([response.data], {
+          type: response.headers["content-type"],
+        });
+        const fileUrl = window.URL.createObjectURL(blob);
+        window.open(fileUrl, "_blank");
+      } catch (error) {
+        console.error("Error viewing document:", error);
+        toast.error("Failed to load the Government Order document.", {
+          position: "top-right",
+          theme: "colored",
+        });
+      }
+    },
   };
 
   useEffect(() => {

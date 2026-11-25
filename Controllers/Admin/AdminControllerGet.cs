@@ -139,7 +139,8 @@ namespace SahayataNidhi.Controllers.Admin
                     return BadRequest(new { error = "Officer details not found" });
                 }
 
-                // ── Base query: ALL certificates (pending, approved, rejected) ────
+                // ── 1. Base query: Certificates JOIN Users ──────────────────────────
+                // We only join the core tables here to avoid EF Core translation errors.
                 var query = from c in dbcontext.Certificates
                             join u in dbcontext.Users on c.Officerid equals u.Userid
                             select new
@@ -148,41 +149,58 @@ namespace SahayataNidhi.Controllers.Admin
                                 OfficerId = u.Userid,
                                 OfficerName = u.Name,
                                 OfficerEmail = u.Email,
-                                AdditionalDetails = u.Additionaldetails, // JSON text
+                                AdditionalDetails = u.Additionaldetails,
                                 CertSubjectName = c.CertSubjectName,
                                 CertifyingAuthority = c.Certifiyingauthority,
                                 ExpirationDate = c.Expirationdate,
                                 Status = c.Status
                             };
 
-                // ── Total count BEFORE paging (now includes every row) ────────────
+                // ── 2. Total count BEFORE paging ────────────────────────────────────
                 var totalRecords = query.Count();
 
-                // ── Paged data (still includes raw JSON) ──────────────────────────
+                // ── 3. Paged data ───────────────────────────────────────────────────
                 var pagedData = query
                     .OrderByDescending(x => x.CertificateId)
                     .Skip(pageIndex * pageSize)
                     .Take(pageSize)
                     .ToList();
 
-                // ── District lookup once ──────────────────────────────────────────
+                // ── 4. Fetch Gov Order documents for the current page ONLY ──────────
+                // We create the string IDs in memory (LINQ to Objects) to avoid 
+                // the EF Core string.Format translation error.
+                var certificateIds = pagedData.Select(x => x.CertificateId).ToList();
+                var docTypeStrings = certificateIds.Select(id => $"DSC_GOV_ORDER_{id}").ToList();
+
+                var documents = dbcontext.Userdocuments
+                    .Where(d => docTypeStrings.Contains(d.Documenttype))
+                    .Select(d => new { d.Documenttype, d.Filename })
+                    .ToList();
+
+                // Create a dictionary for fast lookup: "DSC_GOV_ORDER_12" -> "unique-file-name.pdf"
+                var docMap = documents.ToDictionary(
+                    d => d.Documenttype,
+                    d => d.Filename
+                );
+
+                // ── 5. District lookup once ─────────────────────────────────────────
                 var districts = dbcontext.District
                     .ToDictionary(d => d.Districtid, d => d.Districtname);
 
-                // ── Columns shown in the grid ─────────────────────────────────────
+                // ── 6. Columns shown in the grid ────────────────────────────────────
                 var columns = new List<object>
-                    {
-                        new { accessorKey = "officerName",        header = "Officer Name (DB)" },
-                        new { accessorKey = "officerEmail",       header = "Email" },
-                        new { accessorKey = "accessLevel",        header = "Access Level" },
-                        new { accessorKey = "areaCode",           header = "Area" },
-                        new { accessorKey = "certSubjectName",    header = "Certificate Name (DSC)" },
-                        new { accessorKey = "certifyingAuthority",header = "Certifying Authority" },
-                        new { accessorKey = "expirationDate",     header = "Expiration Date" },
-                        new { accessorKey = "status",             header = "Status" }
-                    };
+        {
+            new { accessorKey = "officerName",        header = "Officer Name (DB)" },
+            new { accessorKey = "officerEmail",       header = "Email" },
+            new { accessorKey = "accessLevel",        header = "Access Level" },
+            new { accessorKey = "areaCode",           header = "Area" },
+            new { accessorKey = "certSubjectName",    header = "Certificate Name (DSC)" },
+            new { accessorKey = "certifyingAuthority",header = "Certifying Authority" },
+            new { accessorKey = "expirationDate",     header = "Expiration Date" },
+            new { accessorKey = "status",             header = "Status" }
+        };
 
-                // ── Shape output + parse JSON for AccessLevel / AreaCode ──────────
+                // ── 7. Shape output + parse JSON for AccessLevel / AreaCode ─────────
                 var data = pagedData.Select(item =>
                 {
                     string? accessLevel = null;
@@ -210,7 +228,6 @@ namespace SahayataNidhi.Controllers.Admin
                                     accessCode = parsed;
                             }
 
-                            // Fallback for DSWO rows that only carry DistrictId
                             if (accessCode == null &&
                                 root.TryGetProperty("DistrictId", out var did))
                             {
@@ -229,7 +246,7 @@ namespace SahayataNidhi.Controllers.Admin
                         }
                     }
 
-                    // ── Human-readable AreaCode ───────────────────────────────────
+                    // ── Human-readable AreaCode ─────────────────────────────────────
                     string? areaCode = accessLevel switch
                     {
                         "District" =>
@@ -248,9 +265,25 @@ namespace SahayataNidhi.Controllers.Admin
                         _ => null
                     };
 
-                    // ── Conditional actions based on status ───────────────────────
+                    // ── Resolve Gov Order filename from the map ─────────────────────
+                    string docTypeKey = $"DSC_GOV_ORDER_{item.CertificateId}";
+                    string govOrderFileName = docMap.TryGetValue(docTypeKey, out var fname) ? fname : null;
+
+                    // ── Conditional actions based on status ─────────────────────────
                     string status = (item.Status ?? "").Trim().ToUpperInvariant();
                     var customActions = new List<dynamic>();
+
+                    // ✅ View Gov Order Button if document exists
+                    if (!string.IsNullOrEmpty(govOrderFileName))
+                    {
+                        customActions.Add(new
+                        {
+                            type = "ViewDocument",
+                            tooltip = "View Government Order",
+                            color = "#0284C7", // Blue
+                            actionFunction = "ViewGovOrder"
+                        });
+                    }
 
                     if (status == "PENDING")
                     {
@@ -301,6 +334,7 @@ namespace SahayataNidhi.Controllers.Admin
                         certifyingAuthority = item.CertifyingAuthority,
                         expirationDate = item.ExpirationDate?.ToString("dd MMM yyyy"),
                         status = item.Status,
+                        govOrderFileName = govOrderFileName, // ✅ Pass to frontend
                         customActions = customActions
                     };
                 }).ToList();
@@ -373,7 +407,7 @@ namespace SahayataNidhi.Controllers.Admin
                     {
                         type = "Validate",
                         tooltip = "Validate",
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction = "ValidateOfficer"
                     }
                 };
@@ -700,7 +734,7 @@ namespace SahayataNidhi.Controllers.Admin
                     {
                         type = isValidated ? "Unvalidate" : "Validate",
                         tooltip = isValidated ? "Unvalidate" : "Validate",
-                        color = isValidated ? "#FF6B6B" : "#F0C38E",
+                        color = isValidated ? "#FF6B6B" : "#10B981",
                         actionFunction = "ValidateOfficer"
                     };
                 }).ToList();
@@ -822,8 +856,8 @@ namespace SahayataNidhi.Controllers.Admin
                     accessLevel = d.AccessLevel,
                     customActions = new List<object>
                     {
-                        new { tooltip = "Update", color = "#F0C38E", actionFunction = "UpdateDesignation" },
-                        new { tooltip = "Delete", color = "#F0C38E", actionFunction = "DeleteDesignation" }
+                        new { tooltip = "Update", color = "#10B981", actionFunction = "UpdateDesignation" },
+                        new { tooltip = "Delete", color = "#10B981", actionFunction = "DeleteDesignation" }
                     }
                 }).ToList();
 
@@ -876,8 +910,8 @@ namespace SahayataNidhi.Controllers.Admin
                     departmentName = d.DepartmentName,
                     customActions = new List<object>
                     {
-                        new { tooltip = "Update", color = "#F0C38E", actionFunction = "UpdateDepartment" },
-                        new { tooltip = "Delete", color = "#F0C38E", actionFunction = "DeleteDepartment" }
+                        new { tooltip = "Update", color = "#10B981", actionFunction = "UpdateDepartment" },
+                        new { tooltip = "Delete", color = "#10B981", actionFunction = "DeleteDepartment" }
                     }
                 }).ToList();
 
@@ -943,8 +977,8 @@ namespace SahayataNidhi.Controllers.Admin
                     accessLevel = o.Accesslevel,
                     customActions = new List<object>
             {
-                new { tooltip = "Update", color = "#F0C38E", actionFunction = "UpdateOffice" },
-                new { tooltip = "Delete", color = "#F0C38E", actionFunction = "DeleteOffice" }
+                new { tooltip = "Update", color = "#10B981", actionFunction = "UpdateOffice" },
+                new { tooltip = "Delete", color = "#10B981", actionFunction = "DeleteOffice" }
             }
                 }).ToList();
 
@@ -1047,8 +1081,8 @@ namespace SahayataNidhi.Controllers.Admin
                     areaName = x.Areaname,
                     customActions = new List<object>
             {
-                new { tooltip = "Update", color = "#F0C38E", actionFunction = "UpdateOfficeDetail" },
-                new { tooltip = "Delete", color = "#F0C38E", actionFunction = "DeleteOfficeDetail" }
+                new { tooltip = "Update", color = "#10B981", actionFunction = "UpdateOfficeDetail" },
+                new { tooltip = "Delete", color = "#10B981", actionFunction = "DeleteOfficeDetail" }
             }
                 }).ToList();
 

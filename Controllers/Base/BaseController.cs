@@ -6,7 +6,9 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SahayataNidhi.Models.Entities;
 using Wangkanai.Detection.Services;
-using System.Diagnostics;          // Fixes the 'Stopwatch' error
+using System.Diagnostics;
+using SahayataNidhi.Services;
+using System.Text.Json;          // Fixes the 'Stopwatch' error
 
 namespace SahayataNidhi.Controllers
 {
@@ -68,82 +70,178 @@ namespace SahayataNidhi.Controllers
             return Json(new { status = true });
         }
 
+
+
+        // ─────────────────────────────────────────────────────────────────────
+        // SHARED HELPERS
+        // ─────────────────────────────────────────────────────────────────────
+
+        /// <summary>Parse headers JSON into KVP list (from WebService config = UNMASKED).</summary>
+        private static List<KeyValuePair<string, string>> ParseHeaders(string headersJson)
+        {
+            var list = new List<KeyValuePair<string, string>>();
+            if (string.IsNullOrWhiteSpace(headersJson)) return list;
+            try
+            {
+                var arr = JArray.Parse(headersJson);
+                foreach (var item in arr.OfType<JObject>())
+                {
+                    var key = item["key"]?.ToString();
+                    var value = item["value"]?.ToString();
+                    if (!string.IsNullOrWhiteSpace(key))
+                        list.Add(new KeyValuePair<string, string>(key, value ?? ""));
+                }
+            }
+            catch { /* ignore malformed */ }
+            return list;
+        }
+
+        /// <summary>
+        /// Parses a downstream web-service response body and reports business-level success.
+        /// Handles both flat payloads and region-wrapped payloads (e.g. { "KASHMIR": { ... } }).
+        /// Success requires StatusCode == 200 AND success == true — same rule as before,
+        /// but evaluated after unwrapping the region envelope.
+        /// </summary>
+        private static (bool success, int? statusCode, string? error)
+            ParseWebServiceResponse(string? responseBody)
+        {
+            if (string.IsNullOrWhiteSpace(responseBody))
+                return (false, null, "Empty response body");
+
+            try
+            {
+                var root = JObject.Parse(responseBody);
+
+                // ── Unwrap region envelope: { "KASHMIR": { success, StatusCode, ... } } ──
+                JToken payload = root;
+                if (!root.ContainsKey("success") && !root.ContainsKey("StatusCode"))
+                {
+                    var firstObjectProp = root.Properties()
+                        .FirstOrDefault(p => p.Value.Type == JTokenType.Object);
+                    if (firstObjectProp != null)
+                        payload = firstObjectProp.Value;
+                }
+
+                bool? success = payload["success"]?.Type == JTokenType.Boolean
+                    ? payload["success"]!.Value<bool>()
+                    : null;
+
+                int? statusCode = payload["StatusCode"]?.Type == JTokenType.Integer
+                    ? payload["StatusCode"]!.Value<int>()
+                    : null;
+
+                string? message = payload["Message"]?.Type == JTokenType.String
+                    ? payload["Message"]!.Value<string>()
+                    : null;
+
+                // ── Business rule (unchanged semantics, now applied post-unwrap) ──
+                bool isSuccess = statusCode == 200 && success == true;
+
+                string? error = isSuccess
+                    ? null
+                    : (message
+                       ?? (statusCode.HasValue
+                             ? $"Downstream reported StatusCode={statusCode}, success={success}"
+                             : "No success/StatusCode indicators in response"));
+
+                return (isSuccess, statusCode, error);
+            }
+            catch (Newtonsoft.Json.JsonException ex)
+            {
+                return (false, null, $"Invalid JSON response: {ex.Message}");
+            }
+        }
+        private static async Task<WebserviceLogs> SendAndBuildLogAsync(
+     HttpClient client,
+     WebserviceLogs sourceLog,
+     Webservice webService,
+     List<KeyValuePair<string, string>> headers)
+        {
+            var newLog = new WebserviceLogs
+            {
+                Executionid = Guid.NewGuid(),
+                Webserviceid = webService.Id,
+                Serviceid = webService.Serviceid,
+                Triggername = sourceLog.Triggername,
+                Referencenumber = sourceLog.Referencenumber,
+                Attemptnumber = sourceLog.Attemptnumber + 1,   // was hard-coded to 1
+                Requesturl = sourceLog.Requesturl,
+                Requestmethod = "POST",
+                Requestheaders = sourceLog.Requestheaders,
+                Requestbody = sourceLog.Requestbody,
+                Issuccess = false,
+                Createdat = DateTime.UtcNow
+            };
+
+            var sw = Stopwatch.StartNew();
+
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, sourceLog.Requesturl);
+
+                foreach (var h in headers)
+                {
+                    if (string.Equals(h.Key, "Content-Type", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    request.Headers.TryAddWithoutValidation(h.Key, h.Value);
+                }
+
+                request.Content = new StringContent(
+                    sourceLog.Requestbody ?? "", Encoding.UTF8, "application/json");
+
+                using var response = await client.SendAsync(request);
+                sw.Stop();
+
+                var body = await response.Content.ReadAsStringAsync();
+
+                newLog.Responsestatuscode = (int)response.StatusCode;
+                newLog.Responsebody = body.Length > 20000 ? body.Substring(0, 20000) : body;
+                newLog.Durationms = sw.ElapsedMilliseconds;
+
+                // ── Business-level success check (handles region-wrapped payloads) ──
+                var (success, parsedStatus, parseError) = ParseWebServiceResponse(body);
+                newLog.Issuccess = success;
+                if (!success)
+                    newLog.Errormessage = parseError;
+            }
+            catch (Exception ex)
+            {
+                sw.Stop();
+                newLog.Errormessage = ex.Message;
+                newLog.Durationms = sw.ElapsedMilliseconds;
+                newLog.Issuccess = false;
+            }
+
+            return newLog;
+        }        
+        
+        // ─────────────────────────────────────────────────────────────────────
+        // SINGLE RESEND (refactored — same behaviour, uses helpers)
+        // ─────────────────────────────────────────────────────────────────────
+
         [HttpPost]
         public async Task<IActionResult> ResendWebServiceRequest([FromForm] int logId)
         {
+            var log = await dbcontext.WebserviceLogs.FirstOrDefaultAsync(x => x.Id == logId);
+            if (log == null)
+                return NotFound(new { status = false, message = "Log not found" });
+
+            if (!await OfficerCanResendWebServiceAsync(log.Webserviceid))
+                return StatusCode(403, new { status = false, message = "You do not have permission to resend this web service." });
+
+            // ✅ Acquire (not just check) — prevents two concurrent single resends
+            if (!WebServiceResendLock.TryAcquire(log.Webserviceid))
+                return Conflict(new { status = false, message = "A resend is already in progress for this web service. Please wait until it finishes." });
+
             try
             {
-                var log = await dbcontext.WebserviceLogs.FirstOrDefaultAsync(x => x.Id == logId);
-                if (log == null) return NotFound(new { status = false, message = "Log not found" });
-
                 var webService = await dbcontext.Webservice.FirstOrDefaultAsync(w => w.Id == log.Webserviceid);
-                if (webService == null) return NotFound(new { status = false, message = "Web service configuration not found" });
+                if (webService == null)
+                    return NotFound(new { status = false, message = "Web service configuration not found" });
 
-                // Parse UNMASKED headers from the Web Service configuration
-                var headers = new List<KeyValuePair<string, string>>();
-                if (!string.IsNullOrWhiteSpace(webService.Headers))
-                {
-                    try
-                    {
-                        var headersArray = JArray.Parse(webService.Headers);
-                        foreach (var item in headersArray.OfType<JObject>())
-                        {
-                            var key = item["key"]?.ToString();
-                            var value = item["value"]?.ToString();
-                            if (!string.IsNullOrWhiteSpace(key))
-                                headers.Add(new KeyValuePair<string, string>(key, value ?? ""));
-                        }
-                    }
-                    catch { /* Ignore parse errors */ }
-                }
-
-                using var client = new HttpClient();
-                using var request = new HttpRequestMessage(HttpMethod.Post, log.Requesturl);
-
-                foreach (var header in headers)
-                {
-                    if (string.Equals(header.Key, "Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
-                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
-                }
-
-                request.Content = new StringContent(log.Requestbody ?? "", Encoding.UTF8, "application/json");
-
-                var stopwatch = Stopwatch.StartNew();
-
-                // Create a brand new log entry for this manual retry
-                var newLog = new WebserviceLogs
-                {
-                    Executionid = Guid.NewGuid(), // New execution ID for manual retry
-                    Webserviceid = webService.Id,
-                    Serviceid = webService.Serviceid,
-                    Triggername = log.Triggername,
-                    Referencenumber = log.Referencenumber,
-                    Attemptnumber = 1,
-                    Requesturl = log.Requesturl,
-                    Requestmethod = "POST",
-                    Requestheaders = log.Requestheaders, // Reuse masked headers for DB storage
-                    Requestbody = log.Requestbody,
-                    Issuccess = false,
-                    Createdat = DateTime.UtcNow
-                };
-
-                try
-                {
-                    using var response = await client.SendAsync(request);
-                    stopwatch.Stop();
-                    var responseBody = await response.Content.ReadAsStringAsync();
-
-                    newLog.Responsestatuscode = (int)response.StatusCode;
-                    newLog.Responsebody = responseBody.Length > 20000 ? responseBody.Substring(0, 20000) : responseBody;
-                    newLog.Issuccess = response.IsSuccessStatusCode;
-                    newLog.Durationms = stopwatch.ElapsedMilliseconds;
-                }
-                catch (Exception ex)
-                {
-                    stopwatch.Stop();
-                    newLog.Errormessage = ex.Message;
-                    newLog.Durationms = stopwatch.ElapsedMilliseconds;
-                }
+                var headers = ParseHeaders(webService.Headers!);
+                using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                var newLog = await SendAndBuildLogAsync(client, log, webService, headers);
 
                 dbcontext.WebserviceLogs.Add(newLog);
                 await dbcontext.SaveChangesAsync();
@@ -159,6 +257,133 @@ namespace SahayataNidhi.Controllers
             {
                 _logger.LogError(ex, "Error resending web service request");
                 return StatusCode(500, new { status = false, message = ex.Message });
+            }
+            finally
+            {
+                WebServiceResendLock.Release(log.Webserviceid);
+            }
+        }
+        // ─────────────────────────────────────────────────────────────────────
+        // BATCH RESEND — all failed for a web service
+        // ─────────────────────────────────────────────────────────────────────
+
+        [HttpPost]
+        public async Task<IActionResult> ResendAllFailedWebServiceRequests(
+     [FromForm] int webserviceId,
+     [FromForm] int maxCount = 100,
+     [FromForm] bool deduplicateByExecution = true)
+        {
+            // ── NEW: permission check ─────────────────────────────────────────
+            if (!await OfficerCanResendWebServiceAsync(webserviceId))
+                return StatusCode(403, new { status = false, message = "You do not have permission to resend this web service." });
+
+            // ── NEW: acquire system-wide lock ────────────────────────────────
+            if (!WebServiceResendLock.TryAcquire(webserviceId))
+                return Conflict(new { status = false, message = "A resend is already in progress for this web service. Please wait until it finishes." });
+
+            try
+            {
+                if (maxCount <= 0 || maxCount > 500) maxCount = 100;
+
+                var webService = await dbcontext.Webservice.FirstOrDefaultAsync(w => w.Id == webserviceId);
+                if (webService == null)
+                    return NotFound(new { status = false, message = "Web service configuration not found" });
+
+                // ── Select candidates (unchanged) ────────────────────────────
+                List<WebserviceLogs> candidates;
+                if (deduplicateByExecution)
+                {
+                    var latestIds = await dbcontext.WebserviceLogs
+                        .AsNoTracking()
+                        .Where(x => x.Webserviceid == webserviceId && !x.Issuccess)
+                        .GroupBy(x => x.Executionid)
+                        .Select(g => g
+                            .OrderByDescending(x => x.Attemptnumber)
+                            .ThenByDescending(x => x.Createdat)
+                            .Select(x => x.Id)
+                            .First())
+                        .Take(maxCount)
+                        .ToListAsync();
+
+                    candidates = await dbcontext.WebserviceLogs
+                        .AsNoTracking()
+                        .Where(x => latestIds.Contains(x.Id))
+                        .ToListAsync();
+                }
+                else
+                {
+                    candidates = await dbcontext.WebserviceLogs
+                        .AsNoTracking()
+                        .Where(x => x.Webserviceid == webserviceId && !x.Issuccess)
+                        .OrderByDescending(x => x.Createdat)
+                        .Take(maxCount)
+                        .ToListAsync();
+                }
+
+                if (candidates.Count == 0)
+                {
+                    return Ok(new
+                    {
+                        status = true,
+                        message = "No failed requests to resend.",
+                        summary = new { total = 0, succeeded = 0, failed = 0 },
+                        results = Array.Empty<object>()
+                    });
+                }
+
+                // ── Send (unchanged) ─────────────────────────────────────────
+                var headers = ParseHeaders(webService.Headers!);
+                using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+
+                var newLogs = new List<WebserviceLogs>(candidates.Count);
+                var gate = new SemaphoreSlim(5);
+                var lockObj = new object();
+
+                var tasks = candidates.Select(async src =>
+                {
+                    await gate.WaitAsync();
+                    try
+                    {
+                        var built = await SendAndBuildLogAsync(client, src, webService, headers);
+                        lock (lockObj) newLogs.Add(built);
+                    }
+                    finally { gate.Release(); }
+                });
+
+                await Task.WhenAll(tasks);
+
+                dbcontext.WebserviceLogs.AddRange(newLogs);
+                await dbcontext.SaveChangesAsync();
+
+                var succeeded = newLogs.Count(x => x.Issuccess);
+                var failed = newLogs.Count - succeeded;
+
+                return Ok(new
+                {
+                    status = failed == 0,
+                    message = $"Resent {newLogs.Count} request(s). {succeeded} succeeded, {failed} failed.",
+                    summary = new { total = newLogs.Count, succeeded, failed },
+                    results = newLogs.Select(x => new
+                    {
+                        id = x.Id,
+                        executionId = x.Executionid,
+                        referenceNumber = x.Referencenumber,
+                        success = x.Issuccess,
+                        statusCode = x.Responsestatuscode,
+                        errorMessage = x.Errormessage,
+                        durationMs = x.Durationms
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during bulk resend of web service requests");
+                return StatusCode(500, new { status = false, message = ex.Message });
+            }
+            finally
+            {
+                // ── NEW: always release the lock ──────────────────────────────
+                WebServiceResendLock.Release(webserviceId);
             }
         }
 

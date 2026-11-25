@@ -779,7 +779,7 @@ namespace SahayataNidhi.Controllers.Officer
         // ─────────────────────────────────────────────────────────────────────────────
         private static (bool Success, string? Error) EvaluateApiResult(ApiCallResult result)
         {
-            // 1. Transport-level failure → already failed
+            // 1. Transport-level failure
             if (!result.Success)
             {
                 return (false, result.Error
@@ -788,30 +788,36 @@ namespace SahayataNidhi.Controllers.Officer
                             : "HTTP request failed"));
             }
 
-            // 2. No body → nothing to inspect, trust the HTTP result
+            // 2. No body → trust the HTTP result
             if (string.IsNullOrWhiteSpace(result.ResponseBody))
                 return (true, null);
 
-            // 3. Try to detect an application-level error envelope
+            // 3. Inspect application-level envelope
             try
             {
-                var token = JToken.Parse(result.ResponseBody);
+                var root = JToken.Parse(result.ResponseBody);
 
-                // Shape A: explicit "success" flag (bool or string) set to false
+                // ── Unwrap region envelope: { "KASHMIR": { success, StatusCode, ... } } ──
+                JToken token = root;
+                if (root is JObject obj
+                    && obj["success"] == null
+                    && obj["Success"] == null
+                    && obj["StatusCode"] == null
+                    && obj["statusCode"] == null)
+                {
+                    var firstObjectProp = obj.Properties()
+                        .FirstOrDefault(p => p.Value is JObject);
+                    if (firstObjectProp != null)
+                        token = firstObjectProp.Value;
+                }
+
+                // Shape A: explicit success flag (bool or "true"/"false" string)
                 var successProp = token["success"] ?? token["Success"];
                 if (successProp != null)
                 {
-                    bool isSuccess;
-                    if (successProp.Type == JTokenType.Boolean)
-                    {
-                        isSuccess = successProp.Value<bool>();
-                    }
-                    else
-                    {
-                        // handle "false" / "true" as strings
-                        isSuccess = !string.Equals(successProp.ToString(), "false",
-                                                   StringComparison.OrdinalIgnoreCase);
-                    }
+                    bool isSuccess = successProp.Type == JTokenType.Boolean
+                        ? successProp.Value<bool>()
+                        : !string.Equals(successProp.ToString(), "false", StringComparison.OrdinalIgnoreCase);
 
                     if (!isSuccess)
                     {
@@ -840,9 +846,9 @@ namespace SahayataNidhi.Controllers.Officer
                     return (false, $"[{appStatus}] {msg}");
                 }
             }
-            catch (JsonException)
+            catch (Newtonsoft.Json.JsonException)
             {
-                // Body isn't JSON — fall back to the HTTP result
+                // Not JSON — fall back to HTTP result
             }
 
             return (true, null);

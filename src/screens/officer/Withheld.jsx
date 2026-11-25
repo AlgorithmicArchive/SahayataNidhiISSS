@@ -140,6 +140,7 @@ export default function Withheld() {
   const [existingFilesToKeep, setExistingFilesToKeep] = useState([]);
   const [canChooseWithheldType, setCanChooseWithheldType] = useState(false);
   const [isFirstOfficer, setIsFirstOfficer] = useState(false);
+  const [canChooseIsWithheld, setCanChooseIsWithheld] = useState(false);
   const [hasPendingReleaseRequest, setHasPendingReleaseRequest] =
     useState(false);
   const [pendingReleaseFromPlayer, setPendingReleaseFromPlayer] = useState("");
@@ -149,6 +150,11 @@ export default function Withheld() {
   const [canDirectWithheld, setCanDirectWithheld] = useState(false);
   const [canWithhold, setCanWithhold] = useState(false);
 
+  // ── NEW: duplicate-payment guard state ──────────────────────────────
+  const [canRelease, setCanRelease] = useState(true);
+  const [releaseBlockerRef, setReleaseBlockerRef] = useState("");
+  const [releaseBlockerMessage, setReleaseBlockerMessage] = useState("");
+
   const hasAutoSearchedRef = useRef(false);
 
   const serviceId = useMemo(() => {
@@ -157,21 +163,24 @@ export default function Withheld() {
     return id === undefined || id === null ? "" : String(id);
   }, [selectedService]);
 
-  // ─────────────────────────────────────────────────────────────────────
-  // Mode derived from BOTH isWithheld AND status === "Approved".
-  //
-  //   Withheld + Approved       → release mode   (cycle final; submit releases)
-  //   Withheld + NOT Approved   → update mode    (cycle still in workflow)
-  //   Not withheld              → withhold mode  (create a new cycle)
-  //
-  // Compare is case-insensitive so "APPROVED" / "approved" both match.
-  // Missing status → not approved (safe default).
-  // ─────────────────────────────────────────────────────────────────────
   const isApproved =
     String(application?.status ?? "").toLowerCase() === "approved";
 
+  // Narrow: record is currently withheld & approved — the original "release" case
   const isAlreadyWithheld = application?.isWithheld === true && isApproved;
-  const isReleaseMode = isAlreadyWithheld;
+
+  // Broad: a release cycle is in flight (record already released, workflow pending)
+  const isReleaseCycleInProgress =
+    hasActiveRecord &&
+    !canChooseIsWithheld &&
+    application?.isWithheld === false;
+
+  // Used for styling / labels — covers both release-like states
+  const isReleaseMode = isAlreadyWithheld || isReleaseCycleInProgress;
+
+  // Only the narrow case uses the hardcoded "release action" dropdown.
+  // For the broad case we use the real backend options.
+  const isLockedReleaseAction = isAlreadyWithheld;
 
   const canReleaseApprove =
     isWithholdingOfficer || isLastPlayer || canDirectWithheld;
@@ -179,8 +188,14 @@ export default function Withheld() {
   const canPerformRelease = canReleaseApprove || canReleaseForward;
 
   const releaseAction = canReleaseApprove ? "approve" : "forward";
-  const effectiveAction = isReleaseMode ? releaseAction : action;
-  const statusDropdownValue = isReleaseMode ? "no" : "yes";
+  const effectiveAction = isLockedReleaseAction ? releaseAction : action;
+
+  // Only warn about re-withholding when the form will actually withhold again
+  const willReWithhold =
+    !isReleaseMode &&
+    hasActiveRecord &&
+    application?.isWithheld === false &&
+    formData.isWithheld === "yes";
 
   useEffect(() => {
     let alive = true;
@@ -255,9 +270,6 @@ export default function Withheld() {
     }, 100);
   };
 
-  // handleCheck uses the composite "Approved && isWithheld" rule for mode,
-  // but keeps `currentStateIsWithheld` raw so initialFormData / dirty-check
-  // compare like-for-like.
   const handleCheck = async () => {
     if (!referenceNumber.trim()) {
       setError("Please enter a valid Reference Number.");
@@ -290,12 +302,16 @@ export default function Withheld() {
     setPendingReleaseFromPlayer("");
     setCanChooseWithheldType(false);
     setIsFirstOfficer(false);
+    setCanChooseIsWithheld(false);
     setFileError("");
     setHasActiveRecord(false);
     setIsWithholdingOfficer(false);
     setIsLastPlayer(false);
     setCanDirectWithheld(false);
     setCanWithhold(false);
+    setCanRelease(true);
+    setReleaseBlockerRef("");
+    setReleaseBlockerMessage("");
 
     try {
       const res = await axiosInstance.get("/Officer/GetWithheldApplication", {
@@ -311,17 +327,6 @@ export default function Withheld() {
         return;
       }
 
-      // ─────────────────────────────────────────────────────────────
-      // Two distinct values — do NOT collapse them:
-      //
-      //   currentStateIsWithheld : RAW DB truth (isWithheld only)
-      //                            → initialFormData (dirty-check)
-      //                            → Application Details card
-      //
-      //   localIsAlreadyWithheld : isWithheld AND status === "Approved"
-      //                            → drives release-vs-update mode
-      //                            → drives target value written to form
-      // ─────────────────────────────────────────────────────────────
       const currentStateIsWithheld = res.data.application?.isWithheld === true;
 
       const currentIsApproved =
@@ -346,12 +351,18 @@ export default function Withheld() {
           res.data.application?.isFirstOfficer ||
           false,
       );
+      setCanChooseIsWithheld(res.data.canChooseIsWithheld || false);
       setIsWithholdingOfficer(res.data.isWithholdingOfficer || false);
       setIsLastPlayer(res.data.isLastPlayer || false);
       setCanDirectWithheld(res.data.canDirectWithheld || false);
       setCanWithhold(res.data.canWithhold || false);
       setHasPendingReleaseRequest(res.data.hasPendingReleaseRequest || false);
       setPendingReleaseFromPlayer(res.data.pendingReleaseFromPlayer || "");
+
+      // ── NEW: duplicate-payment guard ─────────────────────────────
+      setCanRelease(res.data.canRelease !== false);
+      setReleaseBlockerRef(res.data.releaseBlockerRef || "");
+      setReleaseBlockerMessage(res.data.releaseBlockerMessage || "");
 
       let withheldFiles = res.data.application?.files || [];
       if (typeof withheldFiles === "string") {
@@ -368,11 +379,14 @@ export default function Withheld() {
         ? ""
         : res.data.application?.withheldReason || "";
 
-      // Target = inverse of RELEASE mode (not of raw isWithheld).
-      //   release mode   → "no"  (release)
-      //   update mode    → "yes" (stay withheld)
-      //   withhold mode  → "yes" (withhold)
-      const targetIsWithheld = localIsAlreadyWithheld ? "no" : "yes";
+      const localCanChooseIsWithheld = res.data.canChooseIsWithheld === true;
+      const targetIsWithheld = localIsAlreadyWithheld
+        ? "no"
+        : localCanChooseIsWithheld
+          ? "yes"
+          : currentStateIsWithheld
+            ? "yes"
+            : "no";
 
       setFormData({
         withheldType: prefilledWithheldType,
@@ -383,8 +397,6 @@ export default function Withheld() {
       setExistingFilesToKeep(res.data.isNewRecordMode ? [] : withheldFiles);
 
       if (res.data.application) {
-        // initialFormData always mirrors the RAW current DB state so the
-        // dirty-check compares like-for-like.
         setInitialFormData({
           withheldType: prefilledWithheldType,
           withheldReason: prefilledWithheldReason,
@@ -404,8 +416,6 @@ export default function Withheld() {
         isWithheld: res.data.application?.isWithheld ? "Yes" : "No",
       });
 
-      // Auto-select the sole option ONLY when not in release mode
-      // (release mode derives its action from canReleaseApprove/Forward).
       if (
         !localIsAlreadyWithheld &&
         Array.isArray(res.data.options) &&
@@ -473,7 +483,17 @@ export default function Withheld() {
     setError("");
     setFileError("");
 
-    if (isReleaseMode && !canPerformRelease) {
+    // ── NEW: block release if duplicate payment conflict exists ────
+    if (isLockedReleaseAction && !canRelease) {
+      setError(
+        releaseBlockerMessage ||
+          `Cannot release — another sanctioned application (${releaseBlockerRef || "unknown"}) on the same bank account is not withheld.`,
+      );
+      scrollToError();
+      return;
+    }
+
+    if (isLockedReleaseAction && !canPerformRelease) {
       setError(
         "You don't have authority to release this application. Please return it to the previous officer.",
       );
@@ -545,13 +565,6 @@ export default function Withheld() {
       ].sort();
       const hasFileChanges = allCurrentFiles.join() !== allInitialFiles.join();
 
-      // ★ NEW — selecting a workflow action (forward / return / approve)
-      //   is itself a meaningful change: it advances the record to the
-      //   next player or to a final state. Downstream officers are here
-      //   to ACT, not to edit fields. Do not block workflow progress on
-      //   a no-op field diff — otherwise an officer sitting on the
-      //   record with the correct action already selected (e.g. a
-      //   Director whose only option is "Approve") can never submit.
       const isWorkflowProgress = !!effectiveAction && actionOptions.length > 0;
 
       if (!hasFieldChanges && !hasFileChanges && !isWorkflowProgress) {
@@ -566,6 +579,16 @@ export default function Withheld() {
   };
 
   const confirmSave = async () => {
+    // ── NEW: defense-in-depth guard at confirm time ───────────────
+    if (isLockedReleaseAction && !canRelease) {
+      setConfirmDialogOpen(false);
+      setError(
+        releaseBlockerMessage || "Cannot release — duplicate payment risk.",
+      );
+      scrollToError();
+      return;
+    }
+
     setConfirmLoading(true);
     try {
       const form = new FormData();
@@ -618,12 +641,16 @@ export default function Withheld() {
       setPendingReleaseFromPlayer("");
       setCanChooseWithheldType(false);
       setIsFirstOfficer(false);
+      setCanChooseIsWithheld(false);
       setFileError("");
       setIsNewRecordMode(false);
       setIsWithholdingOfficer(false);
       setIsLastPlayer(false);
       setCanDirectWithheld(false);
       setCanWithhold(false);
+      setCanRelease(true);
+      setReleaseBlockerRef("");
+      setReleaseBlockerMessage("");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -663,12 +690,16 @@ export default function Withheld() {
     setPendingReleaseFromPlayer("");
     setCanChooseWithheldType(false);
     setIsFirstOfficer(false);
+    setCanChooseIsWithheld(false);
     setFileError("");
     setIsNewRecordMode(false);
     setIsWithholdingOfficer(false);
     setIsLastPlayer(false);
     setCanDirectWithheld(false);
     setCanWithhold(false);
+    setCanRelease(true);
+    setReleaseBlockerRef("");
+    setReleaseBlockerMessage("");
     hasAutoSearchedRef.current = false;
   };
 
@@ -1276,24 +1307,28 @@ export default function Withheld() {
                       variant="h5"
                       sx={{ fontWeight: 800, color: "#0F172A", mb: 0.5 }}
                     >
-                      {isReleaseMode
+                      {isLockedReleaseAction
                         ? canReleaseApprove
                           ? "Release Withheld Application"
                           : "Request Release (Forward to Next Officer)"
-                        : isNewRecordMode
-                          ? "Create New Withheld Record"
-                          : hasActiveRecord
-                            ? "Update Withheld Application"
-                            : "Create Withheld Application"}
+                        : isReleaseCycleInProgress
+                          ? "Release Workflow in Progress"
+                          : isNewRecordMode
+                            ? "Create New Withheld Record"
+                            : hasActiveRecord
+                              ? "Update Withheld Application"
+                              : "Create Withheld Application"}
                     </Typography>
                     <Typography variant="body2" sx={{ color: "#64748B" }}>
-                      {isReleaseMode
+                      {isLockedReleaseAction
                         ? "Withheld Type and Status are locked during release. Provide a reason and submit."
-                        : isNewRecordMode
-                          ? "Previous record is preserved in history. Create a new withhold entry."
-                          : isFirstOfficer
-                            ? "You are the first officer – you can modify all fields"
-                            : "You can only add remarks and take action"}
+                        : isReleaseCycleInProgress
+                          ? "The release cycle is already in progress. Choose to approve or return the workflow."
+                          : isNewRecordMode
+                            ? "Previous record is preserved in history. Create a new withhold entry."
+                            : isFirstOfficer
+                              ? "You are the first officer – you can modify all fields"
+                              : "You can only add remarks and take action"}
                     </Typography>
                   </Box>
                 </Box>
@@ -1317,16 +1352,20 @@ export default function Withheld() {
                     <Typography variant="subtitle2" fontWeight={700}>
                       {hasPendingReleaseRequest
                         ? "Pending Release Request"
-                        : canReleaseApprove
-                          ? "Release Mode"
-                          : "Request-Release Mode"}
+                        : isReleaseCycleInProgress
+                          ? "Release Workflow In Progress"
+                          : canReleaseApprove
+                            ? "Release Mode"
+                            : "Request-Release Mode"}
                     </Typography>
                     <Typography variant="body2">
                       {hasPendingReleaseRequest
                         ? `A release request from ${pendingReleaseFromPlayer} is pending. ${canReleaseApprove ? "Approving will release the application." : "Forwarding will send it to the next officer."}`
-                        : canReleaseApprove
-                          ? "This will release the application from withheld status."
-                          : "This will create a release request and forward it to the next officer."}{" "}
+                        : isReleaseCycleInProgress
+                          ? "This release cycle is already in progress. Confirm the workflow action to finalize or return it."
+                          : canReleaseApprove
+                            ? "This will release the application from withheld status."
+                            : "This will create a release request and forward it to the next officer."}{" "}
                       Withheld Type is locked to{" "}
                       <strong>{application?.withheldType}</strong>.
                     </Typography>
@@ -1342,7 +1381,45 @@ export default function Withheld() {
                   </Alert>
                 )}
 
-                {isReleaseMode && !canPerformRelease && (
+                {/* ── NEW: duplicate-payment conflict alert ──────── */}
+                {isLockedReleaseAction && !canRelease && (
+                  <Alert
+                    severity="error"
+                    icon={<WarningIcon />}
+                    sx={{
+                      mb: 4,
+                      borderRadius: 2,
+                      border: "2px solid #FECACA",
+                    }}
+                  >
+                    <Typography
+                      variant="subtitle2"
+                      fontWeight={700}
+                      sx={{ mb: 1 }}
+                    >
+                      Cannot Release — Duplicate Payment Risk
+                    </Typography>
+                    <Typography variant="body2" sx={{ mb: 1 }}>
+                      {releaseBlockerMessage ||
+                        "Another sanctioned application on the same bank account is not withheld."}
+                    </Typography>
+                    {releaseBlockerRef && (
+                      <Typography variant="body2" fontWeight={700}>
+                        Conflicting Reference:{" "}
+                        <strong>{releaseBlockerRef}</strong>
+                      </Typography>
+                    )}
+                    <Typography
+                      variant="caption"
+                      sx={{ mt: 1, display: "block", color: "#64748B" }}
+                    >
+                      Wait until the conflicting application is withdrawn or
+                      otherwise deactivated, then retry.
+                    </Typography>
+                  </Alert>
+                )}
+
+                {isLockedReleaseAction && !canPerformRelease && (
                   <Alert
                     severity="error"
                     icon={<WarningIcon />}
@@ -1398,54 +1475,71 @@ export default function Withheld() {
                   {/* Withheld Type */}
                   <Grid item xs={12} md={6}>
                     {isReleaseMode || !canChooseWithheldType ? (
-                      <Paper
-                        variant="outlined"
-                        sx={{
-                          p: 2,
-                          borderRadius: 2,
-                          bgcolor: "#F8FAFC",
-                          border: `2px solid ${getWithheldTypeColor(formData.withheldType)}`,
-                          height: "100%",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
+                      <FormControl fullWidth disabled>
+                        <InputLabel
                           sx={{
-                            color: "#64748B",
-                            fontWeight: 600,
-                            textTransform: "uppercase",
-                            letterSpacing: 0.5,
-                            display: "block",
-                            mb: 1,
+                            "&.Mui-disabled": { color: "#64748B" },
                           }}
                         >
                           Withheld Type (Locked)
-                        </Typography>
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                        </InputLabel>
+                        <Select
+                          label="Withheld Type (Locked)"
+                          value={formData.withheldType}
+                          renderValue={(selected) => (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontWeight: 700,
+                                  color:
+                                    selected === "Permanent"
+                                      ? "#DC2626"
+                                      : selected === "Temporary"
+                                        ? "#F59E0B"
+                                        : "#0F172A",
+                                }}
+                              >
+                                {selected === "Permanent"
+                                  ? "Permanent (Weedout)"
+                                  : selected === "Temporary"
+                                    ? "Temporary"
+                                    : "Not set"}
+                              </Typography>
+                              <LockIcon
+                                fontSize="small"
+                                sx={{ color: "#64748B" }}
+                              />
+                            </Box>
+                          )}
+                          sx={{
+                            "&.Mui-disabled": {
+                              WebkitTextFillColor: "unset",
+                            },
+                            "& .MuiOutlinedInput-notchedOutline": {
+                              borderColor:
+                                formData.withheldType === "Permanent"
+                                  ? "#DC2626"
+                                  : formData.withheldType === "Temporary"
+                                    ? "#F59E0B"
+                                    : "#CBD5E1",
+                            },
+                          }}
                         >
-                          <Chip
-                            label={
-                              formData.withheldType === "Permanent"
-                                ? "Permanent (Weedout)"
-                                : formData.withheldType === "Temporary"
-                                  ? "Temporary"
-                                  : "Not set"
-                            }
-                            color={
-                              formData.withheldType === "Permanent"
-                                ? "error"
-                                : "warning"
-                            }
-                            variant="outlined"
-                            sx={{ fontWeight: 700 }}
-                          />
-                          <LockIcon
-                            fontSize="small"
-                            sx={{ color: "#64748B" }}
-                          />
-                        </Box>
-                      </Paper>
+                          <MenuItem value="Permanent">
+                            Permanent (Weedout)
+                          </MenuItem>
+                          <MenuItem value="Temporary">Temporary</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          🔒 Withheld Type is fixed for this cycle.
+                        </FormHelperText>
+                      </FormControl>
                     ) : (
                       <FormControl fullWidth>
                         <InputLabel>
@@ -1483,47 +1577,95 @@ export default function Withheld() {
                     )}
                   </Grid>
 
-                  {/* Withheld Status — dropdown with one option appropriate to the state */}
+                  {/* Withheld Status */}
                   <Grid item xs={12} md={6}>
-                    <FormControl fullWidth>
-                      <InputLabel>
-                        {isReleaseMode
-                          ? "Withheld Status (Release Only)"
-                          : "Withheld Status (Withhold Only)"}
-                      </InputLabel>
-                      <Select
-                        label={
-                          isReleaseMode
-                            ? "Withheld Status (Release Only)"
-                            : "Withheld Status (Withhold Only)"
-                        }
-                        value={statusDropdownValue}
-                        onChange={() =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            isWithheld: statusDropdownValue,
-                          }))
-                        }
-                      >
-                        {isReleaseMode ? (
-                          <MenuItem value="no">
-                            No – Release from Withheld
-                          </MenuItem>
-                        ) : (
-                          <MenuItem value="yes">Yes – Keep Withheld</MenuItem>
-                        )}
-                      </Select>
-                      {/* ★ CHANGED — three-state helper text so an
-                          in-workflow withheld record no longer claims
-                          "Application is not currently withheld". */}
-                      <FormHelperText sx={{ mt: 1 }}>
-                        {isReleaseMode
-                          ? "🔓 Application is currently withheld — the only available option is to release it."
-                          : application?.isWithheld === true
-                            ? "🔒 Application is currently withheld and this cycle is still in the workflow — submission keeps it withheld and moves it to the next officer."
-                            : "🔒 Application is not currently withheld — it will be withheld on submit."}
-                      </FormHelperText>
-                    </FormControl>
+                    {isLockedReleaseAction ? (
+                      <FormControl fullWidth>
+                        <InputLabel>Withheld Status (Release Only)</InputLabel>
+                        <Select
+                          label="Withheld Status (Release Only)"
+                          value="no"
+                          onChange={() => {}}
+                        >
+                          <MenuItem value="no">Release from Withheld</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          🔓 Application is currently withheld — the only
+                          available option is to release it.
+                        </FormHelperText>
+                      </FormControl>
+                    ) : hasActiveRecord && !canChooseIsWithheld ? (
+                      <FormControl fullWidth disabled>
+                        <InputLabel>Withheld Status (Locked)</InputLabel>
+                        <Select
+                          label="Withheld Status (Locked)"
+                          value={application?.isWithheld ? "yes" : "no"}
+                          renderValue={(selected) => (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                color: "rgba(0, 0, 0, 0.38)",
+                              }}
+                            >
+                              {selected === "yes"
+                                ? "Keep Withheld"
+                                : "Release from Withheld"}
+                              <LockIcon
+                                fontSize="small"
+                                sx={{ color: "rgba(0, 0, 0, 0.38)" }}
+                              />
+                            </Box>
+                          )}
+                        >
+                          <MenuItem value="yes">Keep Withheld</MenuItem>
+                          <MenuItem value="no">Release from Withheld</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          {application?.isWithheld
+                            ? "🔒 Set by the initiating officer — only they can change this."
+                            : "🔒 Submitted as 'not withheld' — only the initiating officer can change this."}
+                        </FormHelperText>
+                      </FormControl>
+                    ) : hasActiveRecord ? (
+                      <FormControl fullWidth>
+                        <InputLabel>Withheld Status</InputLabel>
+                        <Select
+                          label="Withheld Status"
+                          value={formData.isWithheld}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              isWithheld: e.target.value,
+                            }))
+                          }
+                        >
+                          <MenuItem value="yes">Keep Withheld</MenuItem>
+                          <MenuItem value="no">Release from Withheld</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          {application?.isWithheld === true
+                            ? "🔒 Application is currently withheld — you can keep it withheld or change the decision."
+                            : "🔒 Application is currently not withheld — you can change the decision back to withheld."}
+                        </FormHelperText>
+                      </FormControl>
+                    ) : (
+                      <FormControl fullWidth>
+                        <InputLabel>Withheld Status</InputLabel>
+                        <Select
+                          label="Withheld Status"
+                          value="yes"
+                          onChange={() => {}}
+                        >
+                          <MenuItem value="yes">Keep Withheld</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          🔒 Creating a new withhold cycle — the application
+                          will be withheld on submit.
+                        </FormHelperText>
+                      </FormControl>
+                    )}
                   </Grid>
 
                   <Grid item xs={12}>
@@ -1553,7 +1695,7 @@ export default function Withheld() {
 
                   {/* Action */}
                   <Grid item xs={12} md={6}>
-                    {isReleaseMode ? (
+                    {isLockedReleaseAction ? (
                       <FormControl fullWidth>
                         <InputLabel>Action (Release)</InputLabel>
                         <Select
@@ -1866,7 +2008,8 @@ export default function Withheld() {
                         disabled={
                           loading ||
                           !effectiveAction ||
-                          (isReleaseMode && !canPerformRelease)
+                          (isLockedReleaseAction && !canPerformRelease) ||
+                          (isLockedReleaseAction && !canRelease)
                         }
                         startIcon={
                           loading ? (
@@ -1889,15 +2032,21 @@ export default function Withheld() {
                             : "0 4px 12px rgba(16, 185, 129, 0.3)",
                         }}
                       >
-                        {isReleaseMode
+                        {isLockedReleaseAction
                           ? canReleaseApprove
                             ? "Release Application"
                             : "Request Release"
-                          : isNewRecordMode
-                            ? "Create New Record"
-                            : hasActiveRecord
-                              ? "Update Application"
-                              : "Submit Application"}
+                          : isReleaseCycleInProgress
+                            ? effectiveAction === "return"
+                              ? "Return Application"
+                              : effectiveAction === "forward"
+                                ? "Forward Application"
+                                : "Approve Application"
+                            : isNewRecordMode
+                              ? "Create New Record"
+                              : hasActiveRecord
+                                ? "Update Application"
+                                : "Submit Application"}
                       </Button>
                     </Stack>
                   </Grid>
@@ -1932,15 +2081,17 @@ export default function Withheld() {
               borderTopRightRadius: 3,
             }}
           >
-            {isReleaseMode
+            {isLockedReleaseAction
               ? canReleaseApprove
                 ? "Release Withheld Application"
                 : "Request Release (Forward)"
-              : isNewRecordMode
-                ? "Create New Withheld Record"
-                : hasActiveRecord
-                  ? "Update Withheld Application"
-                  : "Create Withheld Application"}
+              : isReleaseCycleInProgress
+                ? "Confirm Release Workflow Action"
+                : isNewRecordMode
+                  ? "Create New Withheld Record"
+                  : hasActiveRecord
+                    ? "Update Withheld Application"
+                    : "Create Withheld Application"}
           </DialogTitle>
           <DialogContent sx={{ p: 4 }}>
             {confirmLoading ? (
@@ -2009,7 +2160,7 @@ export default function Withheld() {
                         variant="h6"
                         sx={{ color: "#0F172A" }}
                       >
-                        {isReleaseMode
+                        {isLockedReleaseAction
                           ? canReleaseApprove
                             ? "Release Application"
                             : "Request Release (Forward)"
@@ -2054,20 +2205,27 @@ export default function Withheld() {
                     </Typography>
                     <Chip
                       label={
-                        formData.isWithheld === "yes"
-                          ? "Keep Withheld"
-                          : canReleaseApprove
+                        isLockedReleaseAction
+                          ? canReleaseApprove
                             ? "Release Application"
                             : "Request Release"
+                          : formData.isWithheld === "yes"
+                            ? "Keep Withheld"
+                            : "Release (Locked)"
                       }
                       color={
-                        formData.isWithheld === "yes" ? "error" : "success"
+                        isLockedReleaseAction
+                          ? "success"
+                          : formData.isWithheld === "yes"
+                            ? "error"
+                            : "default"
                       }
                       icon={
-                        formData.isWithheld === "yes" ? (
-                          <LockIcon />
-                        ) : (
+                        isLockedReleaseAction ||
+                        formData.isWithheld !== "yes" ? (
                           <LockOpenIcon />
+                        ) : (
+                          <LockIcon />
                         )
                       }
                       sx={{ mt: 1 }}
@@ -2102,33 +2260,35 @@ export default function Withheld() {
                       <Typography variant="subtitle2" fontWeight={700}>
                         {application?.withheldType === "Permanent"
                           ? "Permanent Record Release"
-                          : canReleaseApprove
-                            ? "Release Action"
-                            : "Release Request"}
+                          : isReleaseCycleInProgress
+                            ? "Release Workflow In Progress"
+                            : canReleaseApprove
+                              ? "Release Action"
+                              : "Release Request"}
                       </Typography>
                       <Typography variant="body2">
                         {application?.withheldType === "Permanent"
                           ? "You are releasing a Permanent (Weedout) application. This is an exceptional action and will reinstate the applicant."
-                          : canReleaseApprove
-                            ? "This will remove the application from withheld status."
-                            : "This will forward a release request to the next officer."}
+                          : isReleaseCycleInProgress
+                            ? "This release cycle is already in progress. Confirm the workflow action to finalize or return it."
+                            : canReleaseApprove
+                              ? "This will remove the application from withheld status."
+                              : "This will forward a release request to the next officer."}
                       </Typography>
                     </Alert>
                   )}
 
-                  {!isReleaseMode &&
-                    hasActiveRecord &&
-                    application?.isWithheld === false && (
-                      <Alert severity="info" sx={{ borderRadius: 2 }}>
-                        <Typography variant="subtitle2" fontWeight={600}>
-                          Re-withhold Application
-                        </Typography>
-                        <Typography variant="body2">
-                          Application is currently not withheld. This will
-                          re-withhold it.
-                        </Typography>
-                      </Alert>
-                    )}
+                  {willReWithhold && (
+                    <Alert severity="info" sx={{ borderRadius: 2 }}>
+                      <Typography variant="subtitle2" fontWeight={600}>
+                        Re-withhold Application
+                      </Typography>
+                      <Typography variant="body2">
+                        Application is currently not withheld. This will
+                        re-withhold it.
+                      </Typography>
+                    </Alert>
+                  )}
 
                   {isNewRecordMode && (
                     <Alert severity="info" sx={{ borderRadius: 2 }}>
@@ -2181,7 +2341,7 @@ export default function Withheld() {
             >
               {confirmLoading
                 ? "Submitting..."
-                : isReleaseMode && canReleaseApprove
+                : isLockedReleaseAction && canReleaseApprove
                   ? "Confirm & Release"
                   : "Confirm & Submit"}
             </Button>

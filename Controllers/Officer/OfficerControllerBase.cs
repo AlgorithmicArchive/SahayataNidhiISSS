@@ -481,6 +481,10 @@ namespace SahayataNidhi.Controllers.Officer
             _logger.LogInformation("HandleAction called | AppID: {ApplicationId} | Action: {Action} | Officer: {OfficerRole} ({OfficerId})",
                 applicationId, action, officer.Role, officer.UserId);
 
+
+            // After currentPlayer bounds check, before any mutation
+
+
             // Parse additionalDetails
             JObject additionalDetailsObj = new JObject();
             if (!string.IsNullOrWhiteSpace(additionalDetailsStr))
@@ -528,6 +532,24 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 var players = JArray.Parse(workFlow);
+
+                string expectedDesignation = players[currentPlayer]?["designation"]?.ToString() ?? "";
+
+                if (!string.IsNullOrEmpty(expectedDesignation) &&
+                    !string.Equals(officer.Role, expectedDesignation, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning(
+                        "Authz mismatch | AppID={AppId} | Action={Action} | " +
+                        "OfficerRole={Role} | Expected={Expected} | CP={CP}",
+                        applicationId, action, officer.Role, expectedDesignation, currentPlayer);
+
+                    return Json(new
+                    {
+                        status = false,
+                        response = "This application has moved to a different stage. Please refresh."
+                    });
+                }
+
 
                 // ---------- Bounds checks ----------
                 if (currentPlayer < 0 || currentPlayer >= players.Count)
@@ -595,56 +617,41 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 else if (action == "PushToPool")
                 {
-                    // 1. Write pool (unchanged logic)
-                    var pool = await dbcontext.Pool.FirstOrDefaultAsync(p =>
-                        p.Serviceid == formdetails.Serviceid &&
-                        p.Listtype == "Pool" &&
-                        p.Accesslevel == officer.AccessLevel &&
-                        p.Accesscode == officer.AccessCode);
+                    // 1. Atomic append
+                    var rows = await dbcontext.Database.ExecuteSqlRawAsync(
+                        @"UPDATE ""pool"" 
+                        SET ""list"" = COALESCE(""pool"".""list"", '[]'::jsonb) || jsonb_build_array({0}::text) 
+                        WHERE ""serviceid"" = {1} 
+                            AND ""listtype"" = 'Pool' 
+                            AND ""accesslevel"" = {2} 
+                            AND ""accesscode"" = {3}
+                            AND NOT (COALESCE(""pool"".""list"", '[]'::jsonb) @> jsonb_build_array({0}::text))",
+                        applicationId, formdetails.Serviceid, officer.AccessLevel!, (int)officer.AccessCode!);
 
-                    List<string> poolList = string.IsNullOrWhiteSpace(pool?.List)
-                        ? new List<string>()
-                        : System.Text.Json.JsonSerializer.Deserialize<List<string>>(pool.List) ?? new List<string>();
-
-                    if (!poolList.Contains(applicationId))
-                        poolList.Add(applicationId);
-
-                    var serialized = System.Text.Json.JsonSerializer.Serialize(poolList);
-
-                    if (pool == null)
+                    // 2. If no row existed, create it
+                    if (rows == 0)
                     {
-                        dbcontext.Pool.Add(new Pool
+                        var exists = await dbcontext.Pool.AnyAsync(p =>
+                            p.Serviceid == formdetails.Serviceid &&
+                            p.Listtype == "Pool" &&
+                            p.Accesslevel == officer.AccessLevel &&
+                            p.Accesscode == officer.AccessCode);
+
+                        if (!exists)
                         {
-                            Serviceid = formdetails.Serviceid,
-                            Listtype = "Pool",
-                            Accesslevel = officer.AccessLevel!,
-                            Accesscode = (int)officer.AccessCode!,
-                            List = serialized
-                        });
+                            dbcontext.Pool.Add(new Pool
+                            {
+                                Serviceid = formdetails.Serviceid,
+                                Listtype = "Pool",
+                                Accesslevel = officer.AccessLevel!,
+                                Accesscode = (int)officer.AccessCode!,
+                                List = System.Text.Json.JsonSerializer.Serialize(new[] { applicationId })
+                            });
+                            await dbcontext.SaveChangesAsync(); // Save immediately so it exists
+                        }
                     }
-                    else
-                    {
-                        pool.List = serialized;
-                    }
 
-                    // 2. Commit the pool write on its own
-                    await dbcontext.SaveChangesAsync();
-
-                    // 3. Verify it actually landed
-                    var landed = await dbcontext.Pool.AnyAsync(p =>
-                        p.Serviceid == formdetails.Serviceid &&
-                        p.Listtype == "Pool" &&
-                        p.List != null &&
-                        p.List.Contains(applicationId));
-
-                    if (!landed)
-                        return Json(new
-                        {
-                            status = false,
-                            response = "Failed to save the application to the pool. Please retry."
-                        });
-
-                    // 4. Only after verification — set the workflow status
+                    // 3. ONLY after pool is saved, update workflow status
                     players[currentPlayer]["status"] = "pushedtopool";
                 }
 
@@ -990,34 +997,20 @@ namespace SahayataNidhi.Controllers.Officer
 
         private async Task RemoveApplicationFromOfficerPoolAsync(string serviceId, OfficerDetailsModal officer, string applicationId)
         {
-            var pool = await dbcontext.Pool.FirstOrDefaultAsync(p =>
-                p.Serviceid == Convert.ToInt32(serviceId) &&
-                p.Listtype == "Pool" &&
-                p.Accesslevel == officer.AccessLevel &&
-                p.Accesscode == officer.AccessCode);
+            // Atomic SQL: removes ONLY this applicationId from the live jsonb array.
+            // It will NEVER overwrite other items that were pushed concurrently or manually.
+            await dbcontext.Database.ExecuteSqlRawAsync(
+    @"UPDATE ""pool"" 
+      SET ""list"" = COALESCE(""list"", '[]'::jsonb) - {0}::text 
+      WHERE ""serviceid"" = {1} 
+        AND ""listtype"" = 'Pool' 
+        AND ""accesslevel"" = {2} 
+        AND ""accesscode"" = {3}
+        AND COALESCE(""list"", '[]'::jsonb) @> jsonb_build_array({0}::text)",
+    applicationId, Convert.ToInt32(serviceId), officer.AccessLevel!, (int)officer.AccessCode!);
 
-            if (pool == null || string.IsNullOrWhiteSpace(pool.List))
-                return;
-
-            List<string> poolList;
-            try
-            {
-                poolList = System.Text.Json.JsonSerializer.Deserialize<List<string>>(pool.List!)
-                           ?? new List<string>();
-            }
-            catch
-            {
-                poolList = new List<string>();
-            }
-
-            int removed = poolList.RemoveAll(x => x == applicationId);
-            if (removed == 0)
-                return;
-
-            // if (poolList.Count == 0)
-            //     dbcontext.Pool.Remove(pool);
-            // else
-            pool.List = System.Text.Json.JsonSerializer.Serialize(poolList);
+            // We do NOT delete the row if it becomes empty.
+            // Keeping empty rows prevents concurrent INSERT race conditions later.
         }
 
 

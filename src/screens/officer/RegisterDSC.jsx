@@ -16,6 +16,7 @@ import {
   DialogActions,
 } from "@mui/material";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import axiosInstance from "../../axiosConfig";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CustomButton from "../../components/CustomButton";
@@ -33,6 +34,7 @@ const normalizeSerial = (v) =>
 
 export default function RegisterDSC() {
   const [pin, setPin] = useState("");
+  const [govOrderFile, setGovOrderFile] = useState(null); // New state for Document
   const [loading, setLoading] = useState(false);
   const [isAlreadyRegistered, SetIsAlreadyRegistered] = useState(false);
   const [certificateId, setCertificateId] = useState(0);
@@ -147,6 +149,11 @@ export default function RegisterDSC() {
     formdata.append("expiration_date", certificate.expiration_date);
     formdata.append("cert_subject_name", certificate.common_name);
 
+    // ✅ Append the Government Order Document
+    if (govOrderFile) {
+      formdata.append("govOrderDocument", govOrderFile);
+    }
+
     const response = await axiosInstance.post("/Officer/RegisterDSC", formdata);
     console.log("=== DSC REGISTER RESPONSE ===", response.data);
 
@@ -164,6 +171,22 @@ export default function RegisterDSC() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
+
+    // ✅ Frontend validation for the document
+    if (!govOrderFile) {
+      showErrorPopup(
+        "Please upload the Government Order document stating your designation.",
+      );
+      setLoading(false);
+      return;
+    }
+
+    // Check file size (e.g., max 5MB)
+    if (govOrderFile.size > 5 * 1024 * 1024) {
+      showErrorPopup("The Government Order document must be less than 5MB.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const certificates = await fetchCertificates(pin);
@@ -322,6 +345,43 @@ export default function RegisterDSC() {
                 running.
               </Typography>
 
+              {/* ✅ Document Upload Field */}
+              <Box>
+                <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
+                  Upload Government Order (GO) *
+                </Typography>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  display="block"
+                  sx={{ mb: 2 }}
+                >
+                  Please upload a PDF of the Government Order stating your place
+                  of posting. (Max 5MB)
+                </Typography>
+
+                <Button
+                  component="label"
+                  variant="outlined"
+                  startIcon={<CloudUploadIcon />}
+                  fullWidth
+                  sx={{ py: 1.5, borderStyle: "dashed" }}
+                  disabled={loading}
+                >
+                  {govOrderFile ? govOrderFile.name : "Choose File (PDF)"}
+                  <input
+                    type="file"
+                    hidden
+                    accept=".pdf"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        setGovOrderFile(e.target.files[0]);
+                      }
+                    }}
+                  />
+                </Button>
+              </Box>
+
               <TextField
                 label="USB Token PIN"
                 type="password"
@@ -335,7 +395,7 @@ export default function RegisterDSC() {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={loading}
+                disabled={loading || !govOrderFile}
                 size="large"
                 sx={{ py: 1.5, fontWeight: "bold", fontSize: "1rem" }}
               >

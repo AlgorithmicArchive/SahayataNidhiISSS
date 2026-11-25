@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using Npgsql;
 using System.Data;
 using SahayataNidhi.Models.Entities;
+using NpgsqlTypes;
 
 namespace SahayataNidhi.Controllers.Admin
 {
@@ -129,14 +130,18 @@ namespace SahayataNidhi.Controllers.Admin
                     return Json(new { status = false, response = "Missing required fields" });
                 }
 
-                // Prepare parameters for PostgreSQL function
                 var fullName = form["name"].ToString();
                 var username = form["username"].ToString();
                 var password = form["password"].ToString();
                 var email = form["email"].ToString();
                 var mobileNumber = form["mobileNumber"].ToString();
                 var profile = "/assets/images/profile.jpg";
-                var userType = form["role"].ToString().Contains("Admin") ? "Admin" : "Officer";
+
+                // 🔽 CHANGED: infer UserType correctly (the old code stored "Viewer" as "Officer")
+                var roleName = form["role"].ToString();
+                var userType = roleName.Contains("Viewer", StringComparison.OrdinalIgnoreCase) ? "Viewer"
+                             : roleName.Contains("Admin", StringComparison.OrdinalIgnoreCase) ? "Admin"
+                             : "Officer";
 
                 var backupCodes = new
                 {
@@ -147,34 +152,38 @@ namespace SahayataNidhi.Controllers.Admin
 
                 var additionalDetailsJson = form["Additionaldetails"].ToString();
                 if (string.IsNullOrEmpty(additionalDetailsJson))
-                {
                     return Json(new { status = false, response = "Additionaldetails is required" });
-                }
 
                 dynamic additionalDetails = JsonConvert.DeserializeObject(additionalDetailsJson)!;
                 if (!string.IsNullOrEmpty(form["department"]))
-                {
                     additionalDetails.Department = int.Parse(form["department"]!);
-                }
                 var additionalDetailsJsonFinal = JsonConvert.SerializeObject(additionalDetails);
 
                 var registeredDate = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
 
-                // Call PostgreSQL function using FromSqlRaw
+                var pBackupCodes = new NpgsqlParameter
+                {
+                    ParameterName = "p_backupcodes",
+                    NpgsqlDbType = NpgsqlDbType.Jsonb,
+                    Value = backupCodesJson
+                };
+                var pAdditionalDetails = new NpgsqlParameter
+                {
+                    ParameterName = "p_additionaldetails",
+                    NpgsqlDbType = NpgsqlDbType.Jsonb,
+                    Value = (string)additionalDetailsJsonFinal
+                };
+
                 var result = dbcontext.Users.FromSqlRaw(
-                        "SELECT * FROM registeruser({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})",
-                        fullName, username, password, email, mobileNumber, profile, userType,
-                        backupCodesJson, (string)additionalDetailsJsonFinal, registeredDate)
+                    "SELECT * FROM registeruser({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})",
+                    fullName, username, password, email, mobileNumber, profile, userType,
+                    pBackupCodes, pAdditionalDetails, registeredDate)
                     .ToList();
 
                 if (result.Count > 0)
-                {
                     return Json(new { status = true, userId = result[0].Userid });
-                }
-                else
-                {
-                    return Json(new { status = false, response = "Registration failed." });
-                }
+
+                return Json(new { status = false, response = "Registration failed." });
             }
             catch (Exception ex)
             {
@@ -182,6 +191,7 @@ namespace SahayataNidhi.Controllers.Admin
                 return Json(new { status = false, response = $"Error creating admin: {ex.Message}" });
             }
         }
+
 
         [HttpPost]
         public IActionResult AddDesignation()
@@ -693,7 +703,7 @@ namespace SahayataNidhi.Controllers.Admin
 
                 // ConditionField should be valid JSON (a JSON object like {"KindOfDisability":"Temporary"})
                 // The column is json type - empty strings are not valid JSON, so normalize "" to null.
-                string conditionField = string.IsNullOrWhiteSpace(dto.ConditionField) ? null : dto.ConditionField;
+                string? conditionField = string.IsNullOrWhiteSpace(dto.ConditionField) ? null : dto.ConditionField;
                 if (!string.IsNullOrWhiteSpace(conditionField))
                 {
                     try { JObject.Parse(conditionField); }

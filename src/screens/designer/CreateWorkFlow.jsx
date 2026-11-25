@@ -31,21 +31,18 @@ import SaveIcon from "@mui/icons-material/Save";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/DeleteOutline";
 
-// UPDATED: Enhanced sanitizeActionForm with declaration support
 const sanitizeActionForm = (actionForm) => {
   if (!Array.isArray(actionForm)) return [];
 
   return actionForm.map((field) => {
     const sanitizedField = {
       ...field,
-      // Ensure all fields have basic properties
       id: field.id || `field-${Date.now()}`,
       name: field.name || `field_${Date.now()}`,
       label: field.label || "Unnamed Field",
       type: field.type || "text",
       span: field.span || 12,
       editable: field.editable ?? true,
-      // Declaration-specific properties
       isConsentCheckbox: field.isConsentCheckbox || false,
       isDeclaration: field.isDeclaration || false,
       declaration: field.declaration || "",
@@ -54,14 +51,12 @@ const sanitizeActionForm = (actionForm) => {
         : [],
     };
 
-    // Handle options
     if (field.options && Array.isArray(field.options)) {
       sanitizedField.options = field.options;
     } else {
       sanitizedField.options = [];
     }
 
-    // Handle dependentOptions
     if (field.dependentOptions && typeof field.dependentOptions === "object") {
       sanitizedField.dependentOptions = Object.fromEntries(
         Object.entries(field.dependentOptions).map(([key, opts]) => [
@@ -71,7 +66,6 @@ const sanitizeActionForm = (actionForm) => {
       );
     }
 
-    // Recursively sanitize additionalFields
     if (field.additionalFields && typeof field.additionalFields === "object") {
       sanitizedField.additionalFields = Object.fromEntries(
         Object.entries(field.additionalFields).map(([key, fields]) => [
@@ -95,7 +89,6 @@ const sanitizeActionForm = (actionForm) => {
   });
 };
 
-// Button styles
 const buttonStyles = {
   backgroundColor: "primary.main",
   color: "background.paper",
@@ -111,7 +104,6 @@ const buttonStyles = {
   },
 };
 
-// Form control styles
 const formControlStyles = {
   "& .MuiOutlinedInput-root": {
     "& fieldset": { borderColor: "divider" },
@@ -149,16 +141,13 @@ export default function CreateWorkflow() {
     canWithhold: false,
     canPushtoPool: false,
     canValidateAadhaar: false,
+    canViewWebServiceLogs: false,
+    canResendWebServiceLogs: false, // NEW
     customPermissions: [],
     actionForm: [],
+    authorityLevels: {},
     actionFormOptions: {
-      canSanction: false,
-      canReturnToPlayer: false,
-      canReturnToCitizen: false,
-      canForwardToPlayer: false,
-      canReject: false,
-      canWithhold: false,
-      customPermissions: {},
+      /* unchanged */
     },
     prevPlayerId: null,
     nextPlayerId: null,
@@ -230,7 +219,6 @@ export default function CreateWorkflow() {
       actionOptions.push({ value: "PushToPool", label: "Push to Pool" });
     }
 
-    // Add custom permissions to action options
     if (optionsConfig.customPermissions) {
       player.customPermissions?.forEach((perm) => {
         if (perm.enabled && optionsConfig.customPermissions[perm.name]) {
@@ -344,6 +332,7 @@ export default function CreateWorkflow() {
           ...player,
           accessLevel: player.accessLevel || "",
           customPermissions: player.customPermissions || [],
+          authorityLevels: player.authorityLevels || {},
           actionForm: sanitizeActionForm(player.actionForm || []),
         }));
         setPlayers(updatedWorkflow);
@@ -387,8 +376,11 @@ export default function CreateWorkflow() {
       canWithhold: false,
       canPushtoPool: false,
       canValidateAadhaar: false,
+      canViewWebServiceLogs: false,
+      canResendWebServiceLogs: false, // NEW
       customPermissions: [],
       actionForm: [],
+      authorityLevels: {},
       actionFormOptions: {
         canSanction: false,
         canReturnToPlayer: false,
@@ -405,19 +397,15 @@ export default function CreateWorkflow() {
     toast.success("New player added");
   };
 
-  // UPDATED: saveWorkflow with declaration check
   const saveWorkflow = async () => {
     if (!selectedServiceId) {
       toast.error("Please select a service first.");
       return;
     }
 
-    // Debug: Check for declaration data
     console.log("=== DEBUG: Checking declaration data before save ===");
     players.forEach((player, playerIndex) => {
       console.log(`\nPlayer ${playerIndex}: ${player.designation}`);
-
-      // Check main actionForm
       player.actionForm?.forEach((field, fieldIndex) => {
         if (field.type === "checkbox" && field.isConsentCheckbox) {
           console.log(`  Main field ${fieldIndex}:`, {
@@ -428,8 +416,6 @@ export default function CreateWorkflow() {
           });
         }
       });
-
-      // Check additionalFields
       player.actionForm?.forEach((field, fieldIndex) => {
         if (field.additionalFields) {
           Object.entries(field.additionalFields).forEach(
@@ -458,7 +444,6 @@ export default function CreateWorkflow() {
     });
     console.log("=== END DEBUG ===");
 
-    // Check for multiple players with exclusive authorities
     const corrigendumCount = players.filter((p) => p.canCorrigendum).length;
     const bankFilesCount = players.filter((p) => p.canManageBankFiles).length;
     const validateAadhaarCount = players.filter(
@@ -481,7 +466,6 @@ export default function CreateWorkflow() {
     const formdata = new FormData();
     formdata.append("serviceId", selectedServiceId);
 
-    // Ensure all data is properly sanitized
     const sanitizedPlayers = players.map((player) => ({
       ...player,
       actionForm: sanitizeActionForm(player.actionForm || []),
@@ -536,9 +520,7 @@ export default function CreateWorkflow() {
     setIsEditModalOpen(true);
   };
 
-  // UPDATED: updatePlayer with declaration support
   const updatePlayer = (updatedPlayer) => {
-    // Check for multiple players with exclusive authorities
     if (updatedPlayer.canCorrigendum) {
       const otherCorrigendum = players.find(
         (p) => p.playerId !== updatedPlayer.playerId && p.canCorrigendum,
@@ -573,7 +555,6 @@ export default function CreateWorkflow() {
       }
     }
 
-    // Ensure actionForm is properly sanitized
     const sanitizedPlayer = {
       ...updatedPlayer,
       actionForm: sanitizeActionForm(updatedPlayer.actionForm || []),
@@ -705,9 +686,7 @@ export default function CreateWorkflow() {
                           sx={{ fontWeight: 600, color: "primary.main", mb: 1 }}
                         >
                           {player.designation
-                            ? `${player.designation} (${
-                                player.accessLevel || "N/A"
-                              })`
+                            ? `${player.designation} (${player.accessLevel || "N/A"})`
                             : "Unnamed Player"}
                         </Typography>
                         <Box sx={{ pl: 2 }}>
@@ -759,12 +738,35 @@ export default function CreateWorkflow() {
                             <strong>Validate Aadhaar:</strong>{" "}
                             {player.canValidateAadhaar ? "Yes" : "No"}
                           </Typography>
+                          <Typography variant="body2">
+                            <strong>View Web Service Logs:</strong>{" "}
+                            {player.canViewWebServiceLogs ? "Yes" : "No"}
+                          </Typography>
+                          <Typography variant="body2">
+                            <strong>Resend Web Service Logs:</strong>{" "}
+                            {player.canResendWebServiceLogs ? "Yes" : "No"}
+                          </Typography>
                           {player.customPermissions?.map((perm) => (
                             <Typography variant="body2" key={perm.name}>
                               <strong>{perm.label}:</strong>{" "}
                               {perm.enabled ? "Yes" : "No"}
                             </Typography>
                           ))}
+                          {player.authorityLevels &&
+                            Object.keys(player.authorityLevels).length > 0 && (
+                              <Typography
+                                variant="body2"
+                                sx={{ mt: 1, color: "warning.main" }}
+                              >
+                                <strong>Authority Scope:</strong>{" "}
+                                {Object.entries(player.authorityLevels)
+                                  .map(
+                                    ([k, v]) =>
+                                      `${k.replace(/^can/, "")}: ${v.join("/")}`,
+                                  )
+                                  .join(", ")}
+                              </Typography>
+                            )}
                         </Box>
                         <Box sx={{ mt: 2, display: "flex", gap: 2 }}>
                           <Button

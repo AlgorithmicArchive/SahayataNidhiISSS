@@ -486,16 +486,16 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpGet]
-        public IActionResult CheckEmail(string email, string userType)
+        public IActionResult CheckEmail(string email)
         {
-            bool exists = _dbContext.Users.Any(u => u.Email == email && u.Usertype == userType);
+            bool exists = _dbContext.Users.Any(u => u.Email == email);
             return Json(new { status = true, isUnique = !exists });
         }
 
         [HttpGet]
-        public IActionResult CheckMobileNumber(string number, string userType)
+        public IActionResult CheckMobileNumber(string number)
         {
-            bool exists = _dbContext.Users.Any(u => u.Mobilenumber == number && u.Usertype == userType);
+            bool exists = _dbContext.Users.Any(u => u.Mobilenumber == number);
             return Json(new { status = true, isUnique = !exists });
         }
 

@@ -111,168 +111,7 @@ module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%
 
 /***/ }),
 
-/***/ 17640:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 18590:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 23237:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 30644:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31368:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31451:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23052c65%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31815:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 35372:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%23dc3545%27%3e%3ccircle cx=%276%27 cy=%276%27 r=%274.5%27/%3e%3cpath stroke-linejoin=%27round%27 d=%27M5.8 3.6h.4L6 6.5z%27/%3e%3ccircle cx=%276%27 cy=%278.2%27 r=%27.6%27 fill=%27%23dc3545%27 stroke=%27none%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 35531:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23343a40%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 35782:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%2386b7fe%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 36366:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27rgba%28255, 255, 255, 0.55%29%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 41234:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 45419:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27m6 10 3 3 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 47115:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23dee2e6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 48734:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%28255, 255, 255, 0.25%29%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 50310:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 50311:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23212529%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 54718:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%23fff%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 57154:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%280, 0, 0, 0.25%29%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 66671:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 68661:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 8%27%3e%3cpath fill=%27%23198754%27 d=%27M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 69138:
+/***/ 16299:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1067,7 +906,12 @@ var ArrowForward = __webpack_require__(53771);
 var FavoriteBorderOutlined = __webpack_require__(64157);
 // EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/AccountBalanceSharp.js
 var AccountBalanceSharp = __webpack_require__(93010);
+// EXTERNAL MODULE: ./node_modules/react-toastify/dist/index.mjs
+var react_toastify_dist = __webpack_require__(61409);
 ;// ./src/screens/home/HomeScreen.jsx
+
+
+
 
 
 
@@ -1086,6 +930,78 @@ function HomeScreen() {
   var card2Ref = (0,react.useRef)(null);
   var card3Ref = (0,react.useRef)(null);
   var API_BASE = ((_window$__CONFIG__ = window.__CONFIG__) === null || _window$__CONFIG__ === void 0 ? void 0 : _window$__CONFIG__.API_URL) || "";
+  var handleNavigate = /*#__PURE__*/function () {
+    var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee(path) {
+      var SSO_TIMEOUT, ssoPromise, timeoutPromise, response, d, errorMessage, _t;
+      return regenerator_default().wrap(function (_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            if (!(path === "/login")) {
+              _context.next = 6;
+              break;
+            }
+            _context.prev = 1;
+            setLoginLoading(true);
+            react_toastify_dist/* toast */.oR.info("Attempting SSO login...", {
+              autoClose: 2000
+            });
+            SSO_TIMEOUT = 5000;
+            ssoPromise = fetch("".concat(API_BASE, "/Home/InitiateSSO"), {
+              method: "GET"
+            });
+            timeoutPromise = new Promise(function (_, reject) {
+              return setTimeout(function () {
+                return reject(new Error("SSO timeout"));
+              }, SSO_TIMEOUT);
+            });
+            _context.next = 2;
+            return Promise.race([ssoPromise, timeoutPromise]);
+          case 2:
+            response = _context.sent;
+            _context.next = 3;
+            return response.json();
+          case 3:
+            d = _context.sent;
+            if (d.redirectUrl) {
+              react_toastify_dist/* toast */.oR.success("Redirecting to SSO provider...");
+              setTimeout(function () {
+                return window.location.href = d.redirectUrl;
+              }, 300);
+            } else {
+              react_toastify_dist/* toast */.oR.warning(d.message || "SSO failed, using manual login");
+              setLoginLoading(false);
+              navigate("/");
+            }
+            _context.next = 5;
+            break;
+          case 4:
+            _context.prev = 4;
+            _t = _context["catch"](1);
+            errorMessage = "Login error";
+            if (_t.message === "SSO timeout") {
+              errorMessage = "SSO service timeout - using manual login";
+            } else if (_t.name === "TypeError") {
+              errorMessage = "Network error - using manual login";
+            }
+            react_toastify_dist/* toast */.oR.warning(errorMessage);
+            setLoginLoading(false);
+            navigate("/");
+          case 5:
+            _context.next = 7;
+            break;
+          case 6:
+            navigate(path);
+            closeAllMenus();
+          case 7:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[1, 4]]);
+    }));
+    return function handleNavigate(_x) {
+      return _ref.apply(this, arguments);
+    };
+  }();
   (0,react.useEffect)(function () {
     var cards = [card1Ref.current, card2Ref.current, card3Ref.current].filter(Boolean);
 
@@ -1251,7 +1167,7 @@ function HomeScreen() {
     size: "large",
     endIcon: /*#__PURE__*/react.createElement(ArrowForward/* default */.A, null),
     onClick: function onClick() {
-      return navigate("/login");
+      return handleNavigate("/login");
     },
     sx: {
       background: "linear-gradient(to right, #2562E9, #1F43B5)",
@@ -1591,8 +1507,6 @@ var UserProvider = function UserProvider(_ref) {
     }
   }, children);
 };
-// EXTERNAL MODULE: ./node_modules/react-toastify/dist/index.mjs
-var react_toastify_dist = __webpack_require__(61409);
 // EXTERNAL MODULE: ./node_modules/react-toastify/dist/ReactToastify.css
 var ReactToastify = __webpack_require__(83967);
 // EXTERNAL MODULE: ./node_modules/@babel/runtime/helpers/esm/classCallCheck.js
@@ -8323,6 +8237,8 @@ function Dashboard() {
 var tfjs_backend_webgl_dist = __webpack_require__(63115);
 // EXTERNAL MODULE: ./node_modules/@tensorflow-models/coco-ssd/dist/coco-ssd.es2017.esm.min.js
 var coco_ssd_es2017_esm_min = __webpack_require__(10234);
+// EXTERNAL MODULE: ./node_modules/@firecrawl/pdf-inspector-wasm/pdf_inspector_wasm.js
+var pdf_inspector_wasm = __webpack_require__(15676);
 ;// ./src/assets/formvalidations.js
 
 
@@ -8336,6 +8252,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
  // Then core TF
 
 
+
 // Make tf globally available (temporarily for debugging)
 if (typeof window !== "undefined") {
   window.tf = dist;
@@ -8343,11 +8260,97 @@ if (typeof window !== "undefined") {
 
 // Global API base (same pattern used in all your other components)
 var formvalidations_API_BASE = ((formvalidations_window$_CONFIG_ = window.__CONFIG__) === null || formvalidations_window$_CONFIG_ === void 0 ? void 0 : formvalidations_window$_CONFIG_.API_URL) || "";
-
-// ────────────────────────────────────────────────
+var pdfInspectorReady = false;
+function ensurePdfInspector() {
+  return _ensurePdfInspector.apply(this, arguments);
+} // ────────────────────────────────────────────────
 // Validation functions
 // ────────────────────────────────────────────────
-
+// ────────────────────────────────────────────────
+// PDF Inspector / Human-Readable PDF Detection
+// ────────────────────────────────────────────────
+function _ensurePdfInspector() {
+  _ensurePdfInspector = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
+    return regenerator_default().wrap(function (_context2) {
+      while (1) switch (_context2.prev = _context2.next) {
+        case 0:
+          if (pdfInspectorReady) {
+            _context2.next = 2;
+            break;
+          }
+          _context2.next = 1;
+          return (0,pdf_inspector_wasm/* default */.Ay)();
+        case 1:
+          pdfInspectorReady = true;
+        case 2:
+        case "end":
+          return _context2.stop();
+      }
+    }, _callee2);
+  }));
+  return _ensurePdfInspector.apply(this, arguments);
+}
+function detectHumanReadablePdf(_x, _x2) {
+  return _detectHumanReadablePdf.apply(this, arguments);
+}
+function _detectHumanReadablePdf() {
+  _detectHumanReadablePdf = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(field, value) {
+    var arrayBuffer, pdfBytes, result, readableTypes, _t3;
+    return regenerator_default().wrap(function (_context3) {
+      while (1) switch (_context3.prev = _context3.next) {
+        case 0:
+          if (!(!value || !(value instanceof File))) {
+            _context3.next = 1;
+            break;
+          }
+          return _context3.abrupt("return", "No valid PDF file provided.");
+        case 1:
+          if (!(value.type !== "application/pdf")) {
+            _context3.next = 2;
+            break;
+          }
+          return _context3.abrupt("return", "The uploaded file is not a PDF.");
+        case 2:
+          _context3.prev = 2;
+          _context3.next = 3;
+          return ensurePdfInspector();
+        case 3:
+          _context3.next = 4;
+          return value.arrayBuffer();
+        case 4:
+          arrayBuffer = _context3.sent;
+          pdfBytes = new Uint8Array(arrayBuffer); // 4. Classify the PDF (this is the core check)
+          _context3.next = 5;
+          return (0,pdf_inspector_wasm/* classifyPdf */.XE)(pdfBytes);
+        case 5:
+          result = _context3.sent;
+          // 5. Interpret the result.
+          //    "TextBased" or "Mixed" means there is a human-readable text layer.
+          //    "Scanned" or "ImageBased" means the PDF is just images.
+          readableTypes = ["TextBased", "Mixed"]; // You can include "Mixed" if partial text is acceptable
+          if (!readableTypes.includes(result.pdfType)) {
+            _context3.next = 6;
+            break;
+          }
+          return _context3.abrupt("return", true);
+        case 6:
+          return _context3.abrupt("return", "The uploaded PDF does not appear to be human-readable (it may be a scanned image). Please upload a PDF with selectable text.");
+        case 7:
+          _context3.next = 9;
+          break;
+        case 8:
+          _context3.prev = 8;
+          _t3 = _context3["catch"](2);
+          console.error("Error in detectHumanReadablePdf with pdf-inspector:", _t3);
+          return _context3.abrupt("return", "PDF readability check failed due to an error. Please try again.");
+        case 9:
+        case "end":
+          return _context3.stop();
+      }
+    }, _callee3, null, [[2, 8]]);
+  }));
+  return _detectHumanReadablePdf.apply(this, arguments);
+}
 function notEmpty(field, value) {
   if (value === "" || value == "Please Select") {
     return "This field is required.";
@@ -8526,19 +8529,19 @@ function isEmailValid(field, value) {
   }
   return true;
 }
-function duplicateAccountNumber(_x, _x2, _x3, _x4, _x5, _x6) {
+function duplicateAccountNumber(_x3, _x4, _x5, _x6, _x7, _x8) {
   return _duplicateAccountNumber.apply(this, arguments);
 }
 function _duplicateAccountNumber() {
-  _duplicateAccountNumber = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2(field, value, formData, referenceNumber, setValue,
+  _duplicateAccountNumber = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(field, value, formData, referenceNumber, setValue,
   // 5th — unused here, kept for positional consistency
   selectedServiceId // 6th — the actual service id
   ) {
-    var bankName, ifscCode, serviceIdToSend, fd, res, errorText, data, _t3;
-    return regenerator_default().wrap(function (_context2) {
-      while (1) switch (_context2.prev = _context2.next) {
+    var bankName, ifscCode, serviceIdToSend, fd, res, errorText, data, _t4;
+    return regenerator_default().wrap(function (_context4) {
+      while (1) switch (_context4.prev = _context4.next) {
         case 0:
-          _context2.prev = 0;
+          _context4.prev = 0;
           bankName = formData["BankDetail"] != null ? formData["Bank Details"][0].value : formData.BankName;
           ifscCode = formData["BankDetail"] != null ? formData["Bank Details"][2].value : formData.IfscCode; // Guard so we never POST a function/undefined as serviceid.
           serviceIdToSend = selectedServiceId !== undefined && selectedServiceId !== null && typeof selectedServiceId !== "function" && String(selectedServiceId).trim() !== "" ? String(selectedServiceId) : "";
@@ -8548,85 +8551,85 @@ function _duplicateAccountNumber() {
           fd.append("ifscCode", ifscCode);
           fd.append("accNo", value);
           fd.append("applicationId", referenceNumber !== null && referenceNumber !== void 0 ? referenceNumber : "");
-          _context2.next = 1;
+          _context4.next = 1;
           return fetch("".concat(formvalidations_API_BASE, "/Base/IsDuplicateAccNo"), {
             method: "POST",
             body: fd
           });
         case 1:
-          res = _context2.sent;
+          res = _context4.sent;
           if (res.ok) {
-            _context2.next = 3;
+            _context4.next = 3;
             break;
           }
-          _context2.next = 2;
+          _context4.next = 2;
           return res.text();
         case 2:
-          errorText = _context2.sent;
+          errorText = _context4.sent;
           console.error("Server error: ".concat(res.status, " - Response: ").concat(errorText));
-          return _context2.abrupt("return", "Validation failed due to a server error.");
+          return _context4.abrupt("return", "Validation failed due to a server error.");
         case 3:
-          _context2.next = 4;
+          _context4.next = 4;
           return res.json();
         case 4:
-          data = _context2.sent;
+          data = _context4.sent;
           if (!data.status) {
-            _context2.next = 5;
+            _context4.next = 5;
             break;
           }
-          return _context2.abrupt("return", "Account Number already exists.");
+          return _context4.abrupt("return", "Account Number already exists.");
         case 5:
-          return _context2.abrupt("return", true);
+          return _context4.abrupt("return", true);
         case 6:
-          _context2.prev = 6;
-          _t3 = _context2["catch"](0);
-          console.error("Error in duplicateAccountNumber:", _t3);
-          return _context2.abrupt("return", "Validation failed due to a server error.");
+          _context4.prev = 6;
+          _t4 = _context4["catch"](0);
+          console.error("Error in duplicateAccountNumber:", _t4);
+          return _context4.abrupt("return", "Validation failed due to a server error.");
         case 7:
         case "end":
-          return _context2.stop();
+          return _context4.stop();
       }
-    }, _callee2, null, [[0, 6]]);
+    }, _callee4, null, [[0, 6]]);
   }));
   return _duplicateAccountNumber.apply(this, arguments);
 }
-function validateIfscCode(_x7, _x8, _x9, _x0, _x1) {
+function validateIfscCode(_x9, _x0, _x1, _x10, _x11) {
   return _validateIfscCode.apply(this, arguments);
 }
 function _validateIfscCode() {
-  _validateIfscCode = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(field, value, formData, referenceNumber, setValue // Keep parameter but handle it safely
+  _validateIfscCode = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5(field, value, formData, referenceNumber, setValue // Keep parameter but handle it safely
   ) {
-    var ifscCode, bankName, fd, res, data, _t4;
-    return regenerator_default().wrap(function (_context3) {
-      while (1) switch (_context3.prev = _context3.next) {
+    var ifscCode, bankName, fd, res, data, _t5;
+    return regenerator_default().wrap(function (_context5) {
+      while (1) switch (_context5.prev = _context5.next) {
         case 0:
           ifscCode = formData.IfscCode || value;
           bankName = formData.BankName; // Ensure IFSC code exists
           if (!(!ifscCode || !ifscCode.trim())) {
-            _context3.next = 1;
+            _context5.next = 1;
             break;
           }
-          return _context3.abrupt("return", true);
+          return _context5.abrupt("return", true);
         case 1:
           if (!(!bankName || bankName === "Please Select")) {
-            _context3.next = 2;
+            _context5.next = 2;
             break;
           }
-          return _context3.abrupt("return", "Please select a bank name first");
+          return _context5.abrupt("return", "Please select a bank name first");
         case 2:
-          _context3.prev = 2;
+          _context5.prev = 2;
           fd = new FormData();
           fd.append("bankName", bankName);
           fd.append("ifscCode", ifscCode.trim().toUpperCase());
-          _context3.next = 3;
+          _context5.next = 3;
           return fetch("".concat(formvalidations_API_BASE, "/Base/ValidateIfscCode"), {
             method: "POST",
             body: fd
           });
         case 3:
-          res = _context3.sent;
+          res = _context5.sent;
           if (res.ok) {
-            _context3.next = 4;
+            _context5.next = 4;
             break;
           }
           if (typeof setValue === "function") {
@@ -8634,14 +8637,14 @@ function _validateIfscCode() {
               shouldValidate: true
             });
           }
-          return _context3.abrupt("return", "Failed to validate IFSC code. Please try again.");
+          return _context5.abrupt("return", "Failed to validate IFSC code. Please try again.");
         case 4:
-          _context3.next = 5;
+          _context5.next = 5;
           return res.json();
         case 5:
-          data = _context3.sent;
+          data = _context5.sent;
           if (!(!data || !data.status || !data.bankDetails)) {
-            _context3.next = 6;
+            _context5.next = 6;
             break;
           }
           if (typeof setValue === "function") {
@@ -8652,7 +8655,7 @@ function _validateIfscCode() {
           // ← CHANGED: return a sentinel so the caller can distinguish
           //   "IFSC not found in DB" (allow manual BranchName entry) from
           //   real hard errors (empty field, fetch failure, etc).
-          return _context3.abrupt("return", {
+          return _context5.abrupt("return", {
             status: false,
             code: "IFSC_NOT_IN_DB",
             message: "IFSC Code is incorrect or branch details not available."
@@ -8664,26 +8667,26 @@ function _validateIfscCode() {
               shouldValidate: true
             });
           }
-          return _context3.abrupt("return", true);
+          return _context5.abrupt("return", true);
         case 7:
-          _context3.prev = 7;
-          _t4 = _context3["catch"](2);
-          console.error("Error validating IFSC:", _t4);
+          _context5.prev = 7;
+          _t5 = _context5["catch"](2);
+          console.error("Error validating IFSC:", _t5);
           if (typeof setValue === "function") {
             setValue("BranchName", "", {
               shouldValidate: true
             });
           }
-          return _context3.abrupt("return", "Error validating IFSC code. Please try again.");
+          return _context5.abrupt("return", "Error validating IFSC code. Please try again.");
         case 8:
         case "end":
-          return _context3.stop();
+          return _context5.stop();
       }
-    }, _callee3, null, [[2, 7]]);
+    }, _callee5, null, [[2, 7]]);
   }));
   return _validateIfscCode.apply(this, arguments);
 }
-function validateFile(_x10, _x11) {
+function validateFile(_x12, _x13) {
   return _validateFile.apply(this, arguments);
 }
 
@@ -8691,68 +8694,68 @@ function validateFile(_x10, _x11) {
 // this fell off the end of the function and returned `undefined`, which
 // caused `runValidations` to short-circuit the entire validator chain.
 function _validateFile() {
-  _validateFile = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(field, value) {
-    var formData, notRequired, res, data, _t5;
-    return regenerator_default().wrap(function (_context4) {
-      while (1) switch (_context4.prev = _context4.next) {
+  _validateFile = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6(field, value) {
+    var formData, notRequired, res, data, _t6;
+    return regenerator_default().wrap(function (_context6) {
+      while (1) switch (_context6.prev = _context6.next) {
         case 0:
-          _context4.prev = 0;
+          _context6.prev = 0;
           formData = new FormData();
           if (!field.accept.includes(".jpg")) {
-            _context4.next = 1;
+            _context6.next = 1;
             break;
           }
           formData.append("fileType", "image");
-          _context4.next = 3;
+          _context6.next = 3;
           break;
         case 1:
           if (!field.accept.includes(".pdf")) {
-            _context4.next = 2;
+            _context6.next = 2;
             break;
           }
           formData.append("fileType", "pdf");
-          _context4.next = 3;
+          _context6.next = 3;
           break;
         case 2:
-          return _context4.abrupt("return", true);
+          return _context6.abrupt("return", true);
         case 3:
           // ← FIX: was bare `return;` which yielded undefined
           notRequired = !field.validationFunctions.includes("notEmpty");
           formData.append("file", value);
-          _context4.next = 4;
+          _context6.next = 4;
           return fetch("".concat(formvalidations_API_BASE, "/Base/Validate"), {
             method: "POST",
             body: formData
           });
         case 4:
-          res = _context4.sent;
-          _context4.next = 5;
+          res = _context6.sent;
+          _context6.next = 5;
           return res.json();
         case 5:
-          data = _context4.sent;
+          data = _context6.sent;
           if (data.isValid) {
-            _context4.next = 7;
+            _context6.next = 7;
             break;
           }
           if (!(data.errorMessage == "No file uploaded." && notRequired)) {
-            _context4.next = 6;
+            _context6.next = 6;
             break;
           }
-          return _context4.abrupt("return", true);
+          return _context6.abrupt("return", true);
         case 6:
-          return _context4.abrupt("return", data.errorMessage);
+          return _context6.abrupt("return", data.errorMessage);
         case 7:
-          return _context4.abrupt("return", true);
+          return _context6.abrupt("return", true);
         case 8:
-          _context4.prev = 8;
-          _t5 = _context4["catch"](0);
-          console.error("Error in validateFile:", _t5);
-          return _context4.abrupt("return", "File validation failed due to a server error.");
+          _context6.prev = 8;
+          _t6 = _context6["catch"](0);
+          console.error("Error in validateFile:", _t6);
+          return _context6.abrupt("return", "File validation failed due to a server error.");
         case 9:
         case "end":
-          return _context4.stop();
+          return _context6.stop();
       }
-    }, _callee4, null, [[0, 8]]);
+    }, _callee6, null, [[0, 8]]);
   }));
   return _validateFile.apply(this, arguments);
 }
@@ -8848,62 +8851,188 @@ function isDateWithinRange(field, value, formData) {
 //   return true;
 // }
 
-function tehsilForDistrict(_x12, _x13) {
+function tehsilForDistrict(_x14, _x15) {
   return _tehsilForDistrict.apply(this, arguments);
 }
-
-// Improved error message for age validation
 function _tehsilForDistrict() {
-  _tehsilForDistrict = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee5(field, districtValue) {
-    var fd, response, data, _t6;
-    return _regeneratorRuntime.wrap(function (_context5) {
-      while (1) switch (_context5.prev = _context5.next) {
+  _tehsilForDistrict = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee7(field, districtValue) {
+    var fd, response, data, _t7;
+    return _regeneratorRuntime.wrap(function (_context7) {
+      while (1) switch (_context7.prev = _context7.next) {
         case 0:
           if (districtValue) {
-            _context5.next = 1;
+            _context7.next = 1;
             break;
           }
-          return _context5.abrupt("return", []);
+          return _context7.abrupt("return", []);
         case 1:
-          _context5.prev = 1;
+          _context7.prev = 1;
           fd = new FormData();
           fd.append("districtId", districtValue);
-          _context5.next = 2;
+          _context7.next = 2;
           return fetch("".concat(formvalidations_API_BASE, "/Base/GetTeshilForDistrict"), {
             method: "POST",
             body: fd
           });
         case 2:
-          response = _context5.sent;
-          _context5.next = 3;
+          response = _context7.sent;
+          _context7.next = 3;
           return response.json();
         case 3:
-          data = _context5.sent;
+          data = _context7.sent;
           if (!(data.status && Array.isArray(data.tehsils))) {
-            _context5.next = 4;
+            _context7.next = 4;
             break;
           }
-          return _context5.abrupt("return", data.tehsils.map(function (tehsil) {
+          return _context7.abrupt("return", data.tehsils.map(function (tehsil) {
             return {
               value: tehsil.tehsilId,
               label: tehsil.tehsilName
             };
           }));
         case 4:
-          return _context5.abrupt("return", []);
+          return _context7.abrupt("return", []);
         case 5:
-          _context5.prev = 5;
-          _t6 = _context5["catch"](1);
-          console.error("Error in tehsilForDistrict:", _t6);
-          return _context5.abrupt("return", []);
+          _context7.prev = 5;
+          _t7 = _context7["catch"](1);
+          console.error("Error in tehsilForDistrict:", _t7);
+          return _context7.abrupt("return", []);
         case 6:
         case "end":
-          return _context5.stop();
+          return _context7.stop();
       }
-    }, _callee5, null, [[1, 5]]);
+    }, _callee7, null, [[1, 5]]);
   }));
   return _tehsilForDistrict.apply(this, arguments);
 }
+function isAgeBetween(field, value, formData) {
+  // ── 1. Resolve bounds from any of the supported sources ─────────────
+  var _resolveAgeBounds = resolveAgeBounds(field),
+    minAgeRaw = _resolveAgeBounds.minAgeRaw,
+    maxAgeRaw = _resolveAgeBounds.maxAgeRaw,
+    source = _resolveAgeBounds.source;
+  if (minAgeRaw == null && maxAgeRaw == null) {
+    var keys = Object.keys(field).join(", ");
+    return "Age validation is misconfigured on \"".concat(field.name || field.label, "\": ") + "set field.minAge and/or field.maxAge (present keys: ".concat(keys, ").");
+  }
+  var minAge = null;
+  var maxAge = null;
+  try {
+    if (minAgeRaw != null) {
+      var r = resolveLengthConfig(minAgeRaw, formData, "minimum age");
+      if (r.error) return r.error;
+      minAge = r.value;
+    }
+    if (maxAgeRaw != null) {
+      var _r = resolveLengthConfig(maxAgeRaw, formData, "maximum age");
+      if (_r.error) return _r.error;
+      maxAge = _r.value;
+    }
+  } catch (err) {
+    var _err$message;
+    return (_err$message = err === null || err === void 0 ? void 0 : err.message) !== null && _err$message !== void 0 ? _err$message : "Unable to validate age.";
+  }
+  console.log("[isAgeBetween] bounds resolved", {
+    name: field.name,
+    source: source,
+    minAge: minAge,
+    maxAge: maxAge
+  });
+  if (minAge != null && !Number.isFinite(minAge)) {
+    return "Invalid minimum age configuration: ".concat(minAgeRaw, ".");
+  }
+  if (maxAge != null && !Number.isFinite(maxAge)) {
+    return "Invalid maximum age configuration: ".concat(maxAgeRaw, ".");
+  }
+  if (minAge != null && maxAge != null && minAge > maxAge) {
+    return "Age must be bwetween (".concat(minAge, ") and (").concat(maxAge, ").");
+  }
+
+  // ── 2. Parse the input date ──────────────────────────────────────────
+  var inputDate = parseDDMMYYYY(value);
+  if (!inputDate) {
+    return "".concat(field.label || "Date", " must be in DD/MM/YYYY format and valid.");
+  }
+
+  // ── 3. Compute whole-year age by components ──────────────────────────
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var age = today.getFullYear() - inputDate.getFullYear();
+  var monthDiff = today.getMonth() - inputDate.getMonth();
+  if (monthDiff < 0 || monthDiff === 0 && today.getDate() < inputDate.getDate()) {
+    age--;
+  }
+
+  // ── 4. Apply bounds (INCLUSIVE) ──────────────────────────────────────
+  var hasMin = minAge != null;
+  var hasMax = maxAge != null;
+  if (hasMin && hasMax) {
+    if (age < minAge || age > maxAge) {
+      return "Age must be between ".concat(minAge, " and ").concat(maxAge, " years (you are ").concat(age, ").");
+    }
+  } else if (hasMin) {
+    if (age < minAge) {
+      return "You must be at least ".concat(minAge, " years old (you are ").concat(age, ").");
+    }
+  } else if (hasMax) {
+    if (age > maxAge) {
+      return "You must be at most ".concat(maxAge, " years old (you are ").concat(age, ").");
+    }
+  }
+  return true;
+}
+function resolveAgeBounds(field) {
+  // 1. Explicit
+  if (field.minAge != null || field.maxAge != null) {
+    var _field$minAge, _field$maxAge;
+    return {
+      minAgeRaw: (_field$minAge = field.minAge) !== null && _field$minAge !== void 0 ? _field$minAge : null,
+      maxAgeRaw: (_field$maxAge = field.maxAge) !== null && _field$maxAge !== void 0 ? _field$maxAge : null,
+      source: "minAge/maxAge"
+    };
+  }
+
+  // 2. dateGreaterThanConfig as object
+  var cfg = field.dateGreaterThanConfig;
+  if (cfg && (0,esm_typeof/* default */.A)(cfg) === "object") {
+    var _ref, _ref2, _ref3, _cfg$minAge, _ref4, _cfg$maxAge;
+    var min = (_ref = (_ref2 = (_ref3 = (_cfg$minAge = cfg.minAge) !== null && _cfg$minAge !== void 0 ? _cfg$minAge : cfg.minimumAge) !== null && _ref3 !== void 0 ? _ref3 : cfg.age) !== null && _ref2 !== void 0 ? _ref2 : cfg.value) !== null && _ref !== void 0 ? _ref : null;
+    var max = (_ref4 = (_cfg$maxAge = cfg.maxAge) !== null && _cfg$maxAge !== void 0 ? _cfg$maxAge : cfg.maximumAge) !== null && _ref4 !== void 0 ? _ref4 : null;
+    if (min != null || max != null) {
+      return {
+        minAgeRaw: min,
+        maxAgeRaw: max,
+        source: "dateGreaterThanConfig"
+      };
+    }
+  }
+
+  // 3. dateGreaterThanConfig as scalar → minAge
+  if (cfg != null && (0,esm_typeof/* default */.A)(cfg) !== "object") {
+    return {
+      minAgeRaw: cfg,
+      maxAgeRaw: null,
+      source: "dateGreaterThanConfig(scalar)"
+    };
+  }
+
+  // 4. Legacy maxLength / minLength
+  if (field.maxLength != null || field.minLength != null) {
+    var _field$minLength, _field$maxLength;
+    return {
+      minAgeRaw: (_field$minLength = field.minLength) !== null && _field$minLength !== void 0 ? _field$minLength : null,
+      maxAgeRaw: (_field$maxLength = field.maxLength) !== null && _field$maxLength !== void 0 ? _field$maxLength : null,
+      source: "maxLength/minLength"
+    };
+  }
+  return {
+    minAgeRaw: null,
+    maxAgeRaw: null,
+    source: "none"
+  };
+}
+
+// Improved error message for age validation
 function isAgeGreaterThan(field, value, formData) {
   var maxLengthValue;
   try {
@@ -9012,43 +9141,43 @@ function loadCocoSsdModel() {
   return _loadCocoSsdModel.apply(this, arguments);
 }
 function _loadCocoSsdModel() {
-  _loadCocoSsdModel = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6() {
+  _loadCocoSsdModel = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee8() {
     var backendNames, backendToUse, MODEL_URL;
-    return regenerator_default().wrap(function (_context6) {
-      while (1) switch (_context6.prev = _context6.next) {
+    return regenerator_default().wrap(function (_context8) {
+      while (1) switch (_context8.prev = _context8.next) {
         case 0:
           if (!modelLoaded) {
-            _context6.next = 1;
+            _context8.next = 1;
             break;
           }
-          return _context6.abrupt("return", cocoSsdModel);
+          return _context8.abrupt("return", cocoSsdModel);
         case 1:
           backendNames = dist.engine().backendNames();
           backendToUse = backendNames.includes("webgl") ? "webgl" : "cpu";
-          _context6.next = 2;
+          _context8.next = 2;
           return dist.setBackend(backendToUse);
         case 2:
-          _context6.next = 3;
+          _context8.next = 3;
           return dist.ready();
         case 3:
           MODEL_URL = "".concat(formvalidations_API_BASE, "/models/coco-ssd/model/model.json");
-          _context6.next = 4;
+          _context8.next = 4;
           return coco_ssd_es2017_esm_min.load({
             modelUrl: MODEL_URL
           });
         case 4:
-          cocoSsdModel = _context6.sent;
+          cocoSsdModel = _context8.sent;
           modelLoaded = true;
-          return _context6.abrupt("return", cocoSsdModel);
+          return _context8.abrupt("return", cocoSsdModel);
         case 5:
         case "end":
-          return _context6.stop();
+          return _context8.stop();
       }
-    }, _callee6);
+    }, _callee8);
   }));
   return _loadCocoSsdModel.apply(this, arguments);
 }
-function detectHuman(_x14, _x15) {
+function detectHuman(_x16, _x17) {
   return _detectHuman.apply(this, arguments);
 }
 
@@ -9056,22 +9185,22 @@ function detectHuman(_x14, _x15) {
 // Main validation runner
 // ────────────────────────────────────────────────
 function _detectHuman() {
-  _detectHuman = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee7(field, value) {
-    var img, predictions, personPrediction, _t7;
-    return regenerator_default().wrap(function (_context7) {
-      while (1) switch (_context7.prev = _context7.next) {
+  _detectHuman = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee9(field, value) {
+    var img, predictions, personPrediction, _t8;
+    return regenerator_default().wrap(function (_context9) {
+      while (1) switch (_context9.prev = _context9.next) {
         case 0:
           if (!(!value || !(value instanceof File))) {
-            _context7.next = 1;
+            _context9.next = 1;
             break;
           }
-          return _context7.abrupt("return", "No valid image file provided.");
+          return _context9.abrupt("return", "No valid image file provided.");
         case 1:
-          _context7.prev = 1;
-          _context7.next = 2;
+          _context9.prev = 1;
+          _context9.next = 2;
           return loadCocoSsdModel();
         case 2:
-          _context7.next = 3;
+          _context9.next = 3;
           return new Promise(function (resolve, reject) {
             var image = new Image();
             image.onload = function () {
@@ -9083,46 +9212,46 @@ function _detectHuman() {
             image.src = URL.createObjectURL(value);
           });
         case 3:
-          img = _context7.sent;
-          _context7.next = 4;
+          img = _context9.sent;
+          _context9.next = 4;
           return cocoSsdModel.detect(img);
         case 4:
-          predictions = _context7.sent;
+          predictions = _context9.sent;
           URL.revokeObjectURL(img.src);
           personPrediction = predictions.find(function (pred) {
             return pred["class"] === "person" && pred.score > 0.5;
           });
           if (!personPrediction) {
-            _context7.next = 5;
+            _context9.next = 5;
             break;
           }
-          return _context7.abrupt("return", true);
+          return _context9.abrupt("return", true);
         case 5:
-          return _context7.abrupt("return", "No human detected in the image. Please upload a photo containing a human.");
+          return _context9.abrupt("return", "No human detected in the image. Please upload a photo containing a human.");
         case 6:
-          _context7.next = 9;
+          _context9.next = 9;
           break;
         case 7:
-          _context7.prev = 7;
-          _t7 = _context7["catch"](1);
-          console.error("Error in detectHuman with COCO-SSD:", _t7);
-          if (!(_t7.message.includes("backend") || _t7.message.includes("Backend"))) {
-            _context7.next = 8;
+          _context9.prev = 7;
+          _t8 = _context9["catch"](1);
+          console.error("Error in detectHuman with COCO-SSD:", _t8);
+          if (!(_t8.message.includes("backend") || _t8.message.includes("Backend"))) {
+            _context9.next = 8;
             break;
           }
-          return _context7.abrupt("return", "Human detection failed: Graphics/GPU issue. Please try again or use a different browser.");
+          return _context9.abrupt("return", "Human detection failed: Graphics/GPU issue. Please try again or use a different browser.");
         case 8:
-          return _context7.abrupt("return", "Human detection failed due to an error. Please try again.");
+          return _context9.abrupt("return", "Human detection failed due to an error. Please try again.");
         case 9:
         case "end":
-          return _context7.stop();
+          return _context9.stop();
       }
-    }, _callee7, null, [[1, 7]]);
+    }, _callee9, null, [[1, 7]]);
   }));
   return _detectHuman.apply(this, arguments);
 }
 var runValidations = /*#__PURE__*/function () {
-  var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee(field, value, formData, referenceNumber, setValue, selectedServiceId) {
+  var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee(field, value, formData, referenceNumber, setValue, selectedServiceId) {
     var isEmpty, isRequired, _iterator, _step, validationFn, fun, error, _t, _t2;
     return regenerator_default().wrap(function (_context) {
       while (1) switch (_context.prev = _context.next) {
@@ -9201,8 +9330,8 @@ var runValidations = /*#__PURE__*/function () {
       }
     }, _callee, null, [[3, 11, 12, 13], [5, 8]]);
   }));
-  return function runValidations(_x16, _x17, _x18, _x19, _x20, _x21) {
-    return _ref.apply(this, arguments);
+  return function runValidations(_x18, _x19, _x20, _x21, _x22, _x23) {
+    return _ref5.apply(this, arguments);
   };
 }();
 
@@ -9229,6 +9358,7 @@ var ValidationFunctionsList = {
   onlyAlphaNumeric: onlyAlphaNumeric,
   specificLength: specificLength,
   isAgeGreaterThan: isAgeGreaterThan,
+  isAgeBetween: isAgeBetween,
   isEmailValid: isEmailValid,
   isDateWithinRange: isDateWithinRange,
   duplicateAccountNumber: duplicateAccountNumber,
@@ -9238,7 +9368,8 @@ var ValidationFunctionsList = {
   isDateAfterCurrentDate: isDateAfterCurrentDate,
   isDateBeforeCurrentDate: isDateBeforeCurrentDate,
   isDateGreaterThan: isDateGreaterThan,
-  detectHuman: detectHuman
+  detectHuman: detectHuman,
+  detectHumanReadablePdf: detectHumanReadablePdf
 };
 var TransformationFunctionsList = {
   CaptilizeAlphabet: function CaptilizeAlphabet(value) {
@@ -9271,6 +9402,9 @@ var validationFunctionsList = [{
   id: "isAgeGreaterThan",
   label: "Age Limit"
 }, {
+  id: "isAgeBetween",
+  label: "Age Between"
+}, {
   id: "isEmailValid",
   label: "Email Format"
 }, {
@@ -9300,6 +9434,9 @@ var validationFunctionsList = [{
 }, {
   id: "detectHuman",
   label: "Detect Human"
+}, {
+  id: "detectHumanReadablePdf",
+  label: "Detect Human-Readable PDF"
 }];
 var transformationFunctionsList = [{
   id: "CaptilizeAlphabet",
@@ -14559,7 +14696,7 @@ var CustomTable = function CustomTable(_ref) {
   }, /*#__PURE__*/react.createElement(TableHead/* default */.A, null, /*#__PURE__*/react.createElement(TableRow/* default */.A, {
     sx: {
       backgroundColor: "primary.main",
-      border: "2px solid #F0C38E"
+      border: "2px solid #10B981"
     }
   }, showCheckbox && /*#__PURE__*/react.createElement(TableCell/* default */.A, {
     padding: "checkbox"
@@ -14603,7 +14740,7 @@ var CustomTable = function CustomTable(_ref) {
     return /*#__PURE__*/react.createElement(TableRow/* default */.A, {
       key: rowIndex,
       sx: {
-        border: "2px solid #F0C38E"
+        border: "2px solid #10B981"
       },
       hover: true,
       role: "checkbox",
@@ -14645,7 +14782,7 @@ var CustomTable = function CustomTable(_ref) {
         key: columnIndex,
         sx: {
           color: "primary.main",
-          borderRight: "2px solid #F0C38E"
+          borderRight: "2px solid #10B981"
         }
       }, (0,esm_typeof/* default */.A)(row[value]) === "object" && row[value] !== null ? JSON.stringify(row[value]) : row[value]);
     }));
@@ -21120,9 +21257,9 @@ function UserDetails() {
             }()
           },
           render: function render(_ref17) {
-            var _errors$field$name, _field$validationFunc;
+            var _errors$field$name;
             var _ref17$field = _ref17.field,
-              onChange = _ref17$field.onChange,
+              _onChange = _ref17$field.onChange,
               value = _ref17$field.value,
               ref = _ref17$field.ref;
             return /*#__PURE__*/react.createElement(TextField/* default */.A, {
@@ -21130,14 +21267,24 @@ function UserDetails() {
               id: field.id,
               label: field.label,
               value: value || "",
-              onChange: onChange,
+              onChange: function onChange(e) {
+                // ✅ Hard-stop input (covers paste too) at field.maxLength
+                //    so the officer can never exceed the configured limit.
+                var max = field.maxLength;
+                var next = max ? String(e.target.value).slice(0, max) : e.target.value;
+                _onChange(next);
+              },
               inputRef: ref,
               error: Boolean(errors[field.name]),
               helperText: (_errors$field$name = errors[field.name]) === null || _errors$field$name === void 0 ? void 0 : _errors$field$name.message,
               fullWidth: true,
               margin: "normal",
               inputProps: {
-                maxLength: (_field$validationFunc = field.validationFunctions) !== null && _field$validationFunc !== void 0 && _field$validationFunc.includes("specificLength") ? field.maxLength : undefined
+                // ✅ Apply maxLength whenever the field declares it —
+                //    previously this was gated on the "specificLength"
+                //    validator, so any other field (Remarks etc.) silently
+                //    ignored its configured limit.
+                maxLength: field.maxLength || undefined
               },
               sx: commonStyles,
               "aria-describedby": "field-".concat(field.id, "-error")
@@ -21176,7 +21323,7 @@ function UserDetails() {
           render: function render(_ref18) {
             var _errors$field$name2;
             var _ref18$field = _ref18.field,
-              _onChange = _ref18$field.onChange,
+              _onChange2 = _ref18$field.onChange,
               ref = _ref18$field.ref;
             return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
               fullWidth: true,
@@ -21195,7 +21342,7 @@ function UserDetails() {
               type: "file",
               hidden: true,
               onChange: function onChange(e) {
-                return _onChange(e.target.files[0]);
+                return _onChange2(e.target.files[0]);
               },
               ref: ref,
               accept: field.accept || "*/*"
@@ -21243,7 +21390,7 @@ function UserDetails() {
           render: function render(_ref19) {
             var _field$dependentOptio, _errors$field$name3;
             var _ref19$field = _ref19.field,
-              _onChange2 = _ref19$field.onChange,
+              _onChange3 = _ref19$field.onChange,
               value = _ref19$field.value,
               ref = _ref19$field.ref;
             var options = field.optionsType === "dependent" && field.dependentOn ? ((_field$dependentOptio = field.dependentOptions) === null || _field$dependentOptio === void 0 ? void 0 : _field$dependentOptio[watch(field.dependentOn)]) || [] : field.options || [];
@@ -21264,7 +21411,7 @@ function UserDetails() {
               value: value || "Please Select",
               label: field.label,
               onChange: function onChange(e) {
-                _onChange2(e);
+                _onChange3(e);
                 if (field.additionalFields) {
                   Object.keys(field.additionalFields).forEach(function (key) {
                     if (key !== e.target.value) {
@@ -21316,7 +21463,7 @@ function UserDetails() {
                   render: function render(_ref20) {
                     var _errors$additionalFie;
                     var _ref20$field = _ref20.field,
-                      _onChange3 = _ref20$field.onChange,
+                      _onChange4 = _ref20$field.onChange,
                       value = _ref20$field.value;
                     return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
                       fullWidth: true,
@@ -21327,7 +21474,7 @@ function UserDetails() {
                       control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
                         checked: value === declarationText,
                         onChange: function onChange(e) {
-                          _onChange3(e.target.checked ? declarationText : "");
+                          _onChange4(e.target.checked ? declarationText : "");
                         },
                         color: "primary"
                       }),
@@ -21393,7 +21540,7 @@ function UserDetails() {
           render: function render(_ref21) {
             var _errors$field$name4, _errors$field$name5, _errors$field$name6, _errors$field$name7;
             var _ref21$field = _ref21.field,
-              _onChange4 = _ref21$field.onChange,
+              _onChange5 = _ref21$field.onChange,
               value = _ref21$field.value,
               ref = _ref21$field.ref;
             return /*#__PURE__*/react.createElement(Box/* default */.A, {
@@ -21413,7 +21560,7 @@ function UserDetails() {
               value: (value === null || value === void 0 ? void 0 : value.selected) || "",
               label: field.label,
               onChange: function onChange(e) {
-                return _onChange4(UserDetails_objectSpread(UserDetails_objectSpread({}, value), {}, {
+                return _onChange5(UserDetails_objectSpread(UserDetails_objectSpread({}, value), {}, {
                   selected: e.target.value
                 }));
               },
@@ -21451,7 +21598,7 @@ function UserDetails() {
               type: "file",
               hidden: true,
               onChange: function onChange(e) {
-                return _onChange4(UserDetails_objectSpread(UserDetails_objectSpread({}, value), {}, {
+                return _onChange5(UserDetails_objectSpread(UserDetails_objectSpread({}, value), {}, {
                   file: e.target.files[0]
                 }));
               },
@@ -21495,14 +21642,20 @@ function UserDetails() {
           render: function render(_ref22) {
             var _errors$field$name8;
             var _ref22$field = _ref22.field,
-              onChange = _ref22$field.onChange,
+              _onChange6 = _ref22$field.onChange,
               value = _ref22$field.value,
               ref = _ref22$field.ref;
             return /*#__PURE__*/react.createElement(TextField/* default */.A, {
               id: field.id,
               label: field.label,
               value: value || "",
-              onChange: onChange,
+              onChange: function onChange(e) {
+                // ✅ Hard-stop input (covers paste too) at field.maxLength
+                //    so the officer can never exceed the configured limit.
+                var max = field.maxLength;
+                var next = max ? String(e.target.value).slice(0, max) : e.target.value;
+                _onChange6(next);
+              },
               inputRef: ref,
               error: Boolean(errors[field.name]),
               helperText: (_errors$field$name8 = errors[field.name]) === null || _errors$field$name8 === void 0 ? void 0 : _errors$field$name8.message,
@@ -21510,6 +21663,11 @@ function UserDetails() {
               margin: "normal",
               multiline: true,
               rows: field.rows || 4,
+              inputProps: {
+                // ✅ maxLength was missing entirely for textareas — that is
+                //    why the Remarks limit of 100 was never enforced.
+                maxLength: field.maxLength || undefined
+              },
               sx: commonStyles,
               "aria-describedby": "field-".concat(field.id, "-error")
             });
@@ -21875,25 +22033,24 @@ function UserDetails() {
     color: "primary",
     disabled: buttonLoading || !pin,
     "aria-label": "Submit PIN"
-  }, "Submit"))), /*#__PURE__*/react.createElement(components_UserDetailsBasicModal, {
+  }, "Submit"))), isSanctionLetter ? /*#__PURE__*/react.createElement(components_BasicModal, {
     open: pdfModalOpen,
     handleClose: handleModalClose,
-    handleActionButton: isSanctionLetter && !isSignedPdf ? handleSign : null,
-    buttonText: isSanctionLetter && !isSignedPdf ? "Sign PDF" : null,
+    handleActionButton: !isSignedPdf ? handleSign : null,
+    buttonText: !isSignedPdf ? "Sign PDF" : "",
     Title: isSignedPdf ? "Signed Document" : "Document Preview",
     pdf: pdfUrl,
     sx: {
-      "& .MuiDialog-paper": {
-        width: {
-          xs: "90%",
-          md: "80%"
-        },
-        maxWidth: "800px",
-        height: "80vh",
-        borderRadius: "12px"
-      }
+      width: {
+        xs: "95%",
+        md: "80%"
+      },
+      maxWidth: "900px",
+      height: "auto",
+      maxHeight: "85vh",
+      borderRadius: "12px"
     },
-    additionalContent: isSanctionLetter && !isSignedPdf ? /*#__PURE__*/react.createElement(Box/* default */.A, {
+    additionalContent: !isSignedPdf ? /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         mt: 2,
         mb: 2
@@ -21962,6 +22119,22 @@ function UserDetails() {
     }, "Left"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
       value: "2"
     }, "Right"))))) : null
+  }) : /*#__PURE__*/react.createElement(components_UserDetailsBasicModal, {
+    open: pdfModalOpen,
+    handleClose: handleModalClose,
+    Title: isSignedPdf ? "Signed Document" : "Document Preview",
+    pdf: pdfUrl,
+    sx: {
+      "& .MuiDialog-paper": {
+        width: {
+          xs: "90%",
+          md: "80%"
+        },
+        maxWidth: "800px",
+        height: "80vh",
+        borderRadius: "12px"
+      }
+    }
   })), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, null));
 }
 ;// ./src/screens/admin/AdminLayout.jsx
@@ -22376,43 +22549,98 @@ function AdminHome() {
         return _RejectDSC.apply(this, arguments);
       }
       return RejectDSC;
+    }(),
+    // ✅ NEW: Function to handle viewing the uploaded Government Order
+    ViewGovOrder: function () {
+      var _ViewGovOrder = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(row) {
+        var filename, response, blob, fileUrl, _t4;
+        return regenerator_default().wrap(function (_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
+            case 0:
+              filename = row.original.govOrderFileName;
+              if (filename) {
+                _context4.next = 1;
+                break;
+              }
+              react_toastify_dist/* toast */.oR.error("No document attached to this registration.", {
+                position: "top-right",
+                theme: "colored"
+              });
+              return _context4.abrupt("return");
+            case 1:
+              _context4.prev = 1;
+              _context4.next = 2;
+              return axiosConfig.get("/Base/DisplayFile", {
+                params: {
+                  fileName: filename
+                },
+                responseType: "blob"
+              });
+            case 2:
+              response = _context4.sent;
+              // Create a local URL for the blob and open it in a new tab
+              blob = new Blob([response.data], {
+                type: response.headers["content-type"]
+              });
+              fileUrl = window.URL.createObjectURL(blob);
+              window.open(fileUrl, "_blank");
+              _context4.next = 4;
+              break;
+            case 3:
+              _context4.prev = 3;
+              _t4 = _context4["catch"](1);
+              console.error("Error viewing document:", _t4);
+              react_toastify_dist/* toast */.oR.error("Failed to load the Government Order document.", {
+                position: "top-right",
+                theme: "colored"
+              });
+            case 4:
+            case "end":
+              return _context4.stop();
+          }
+        }, _callee4, null, [[1, 3]]);
+      }));
+      function ViewGovOrder(_x4) {
+        return _ViewGovOrder.apply(this, arguments);
+      }
+      return ViewGovOrder;
     }()
   };
   (0,react.useEffect)(function () {
     var fetchDashboardData = /*#__PURE__*/function () {
-      var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4() {
-        var response, _t4;
-        return regenerator_default().wrap(function (_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
+      var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
+        var response, _t5;
+        return regenerator_default().wrap(function (_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
             case 0:
-              _context4.prev = 0;
+              _context5.prev = 0;
               setLoading(true);
-              _context4.next = 1;
+              _context5.next = 1;
               return axiosConfig.get("/Admin/GetDetailsForDashboard");
             case 1:
-              response = _context4.sent;
+              response = _context5.sent;
               setDashboardData(response.data);
               setError(null);
-              _context4.next = 3;
+              _context5.next = 3;
               break;
             case 2:
-              _context4.prev = 2;
-              _t4 = _context4["catch"](0);
-              console.error("Error fetching dashboard data:", _t4);
+              _context5.prev = 2;
+              _t5 = _context5["catch"](0);
+              console.error("Error fetching dashboard data:", _t5);
               setError("Failed to load dashboard data");
               react_toastify_dist/* toast */.oR.error("Failed to load dashboard data", {
                 position: "top-right",
                 theme: "colored"
               });
             case 3:
-              _context4.prev = 3;
+              _context5.prev = 3;
               setLoading(false);
-              return _context4.finish(3);
+              return _context5.finish(3);
             case 4:
             case "end":
-              return _context4.stop();
+              return _context5.stop();
           }
-        }, _callee4, null, [[0, 2, 3, 4]]);
+        }, _callee5, null, [[0, 2, 3, 4]]);
       }));
       return function fetchDashboardData() {
         return _ref2.apply(this, arguments);
@@ -32708,6 +32936,7 @@ var Form_DynamicScrollableForm = function DynamicScrollableForm(_ref) {
 
 
 
+
 function PlayerEditModal_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function PlayerEditModal_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? PlayerEditModal_ownKeys(Object(t), !0).forEach(function (r) { (0,defineProperty/* default */.A)(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : PlayerEditModal_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 
@@ -32720,13 +32949,68 @@ function PlayerEditModal_objectSpread(e) { for (var r = 1; r < arguments.length;
 
 
 
+/* ------------------------------------------------------------------ */
+/* Constants                                                           */
+/* ------------------------------------------------------------------ */
 
+var DIVISIONS = [{
+  id: 1,
+  name: "Jammu"
+}, {
+  id: 2,
+  name: "Kashmir"
+}];
+var BUILT_IN_AUTHORITIES = [{
+  key: "canSanction",
+  label: "Can Sanction"
+}, {
+  key: "canReturnToPlayer",
+  label: "Can Return to Player"
+}, {
+  key: "canReturnToCitizen",
+  label: "Can Return to Citizen"
+}, {
+  key: "canForwardToPlayer",
+  label: "Can Forward to Player"
+}, {
+  key: "canReject",
+  label: "Can Reject"
+}, {
+  key: "canPull",
+  label: "Can Pull"
+}, {
+  key: "canHavePool",
+  label: "Can Bulk Applications"
+}, {
+  key: "canCorrigendum",
+  label: "Can Corrigendum"
+}, {
+  key: "canManageBankFiles",
+  label: "Can Manage Bank Files"
+}, {
+  key: "canWithhold",
+  label: "Can Withhold"
+}, {
+  key: "canPushToPool",
+  label: "Can Push to Pool"
+}, {
+  key: "canValidateAadhaar",
+  label: "Can Validate Aadhaar"
+}, {
+  key: "canDirectWithheld",
+  label: "Can Direct Withheld"
+}, {
+  key: "canViewWebServiceLogs",
+  label: "Can View Web Service Logs"
+}, {
+  key: "canResendWebServiceLogs",
+  label: "Can Resend Web Service Logs"
+}];
 
+/* ------------------------------------------------------------------ */
+/* Sanitizers / helpers                                                */
+/* ------------------------------------------------------------------ */
 
-
-
-
-// Helper function to clean declaration data
 var PlayerEditModal_cleanDeclarationData = function cleanDeclarationData(fieldData) {
   if (fieldData.isConsentCheckbox && fieldData.type === "checkbox") {
     return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, fieldData), {}, {
@@ -32746,38 +33030,31 @@ var PlayerEditModal_cleanDeclarationData = function cleanDeclarationData(fieldDa
   }
   return fieldData;
 };
-
-// Sanitize action form with declaration support
 var sanitizeActionForm = function sanitizeActionForm(actionForm) {
   return (actionForm || []).map(function (field) {
     var _field$editable;
     var sanitizedField = PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, field), {}, {
-      // Ensure declaration data is preserved
       isConsentCheckbox: field.isConsentCheckbox || false,
       isDeclaration: field.isDeclaration || false,
       declaration: field.declaration || "",
       declarationFields: Array.isArray(field.declarationFields) ? field.declarationFields : [],
       editable: (_field$editable = field.editable) !== null && _field$editable !== void 0 ? _field$editable : true
     });
-    if (field.options) {
-      sanitizedField.options = field.options;
-    }
+    if (field.options) sanitizedField.options = field.options;
     if (field.dependentOptions) {
       sanitizedField.dependentOptions = Object.fromEntries(Object.entries(field.dependentOptions).map(function (_ref) {
         var _ref2 = (0,slicedToArray/* default */.A)(_ref, 2),
-          key = _ref2[0],
-          opts = _ref2[1];
-        return [key, opts];
+          k = _ref2[0],
+          v = _ref2[1];
+        return [k, v];
       }));
     }
-
-    // Recursively sanitize additionalFields
     if (field.additionalFields) {
       sanitizedField.additionalFields = Object.fromEntries(Object.entries(field.additionalFields).map(function (_ref3) {
         var _ref4 = (0,slicedToArray/* default */.A)(_ref3, 2),
-          key = _ref4[0],
-          fields = _ref4[1];
-        return [key, fields.map(function (f) {
+          k = _ref4[0],
+          v = _ref4[1];
+        return [k, v.map(function (f) {
           return PlayerEditModal_cleanDeclarationData(f);
         })];
       }));
@@ -32785,8 +33062,6 @@ var sanitizeActionForm = function sanitizeActionForm(actionForm) {
     return sanitizedField;
   });
 };
-
-// Helper functions
 var formatColumnLabel = function formatColumnLabel(columnName) {
   if (!columnName) return "";
   return columnName.replace(/([A-Z])/g, " $1").replace(/_/g, " ").replace(/^./, function (str) {
@@ -32797,12 +33072,17 @@ var shouldSkipField = function shouldSkipField(fieldName) {
   if (!fieldName) return true;
   var lowerName = fieldName.toLowerCase();
   var skipPatterns = ["id$", "^created", "^updated", "^deleted", "password", "token", "hash", "salt", "secret", "withhold"];
-  return skipPatterns.some(function (pattern) {
-    return new RegExp(pattern).test(lowerName);
+  return skipPatterns.some(function (p) {
+    return new RegExp(p).test(lowerName);
   });
 };
+
+/* ------------------------------------------------------------------ */
+/* Component                                                           */
+/* ------------------------------------------------------------------ */
+
 var PlayerEditModal = function PlayerEditModal(_ref5) {
-  var _editedPlayer$customP2, _editedPlayer$customP3;
+  var _editedPlayer$customP4, _editedPlayer$customP5;
   var player = _ref5.player,
     onClose = _ref5.onClose,
     onSave = _ref5.onSave,
@@ -32818,13 +33098,285 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       canPushToPool: player.canPushToPool || false,
       canValidateAadhaar: player.canValidateAadhaar || false,
       canDirectWithheld: player.canDirectWithheld || false,
+      canViewWebServiceLogs: player.canViewWebServiceLogs || false,
+      canResendWebServiceLogs: player.canResendWebServiceLogs || false,
       actionForm: sanitizeActionForm(player.actionForm || []),
-      customPermissions: player.customPermissions || []
+      customPermissions: player.customPermissions || [],
+      authorityAreas: player.authorityAreas || {}
     })),
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
     editedPlayer = _useState2[0],
     setEditedPlayer = _useState2[1];
-  var _useState3 = (0,react.useState)(function () {
+
+  /* ---- Reference data ---- */
+  var _useState3 = (0,react.useState)([]),
+    _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
+    districts = _useState4[0],
+    setDistricts = _useState4[1];
+  // Tehsils keyed by district id: { [districtId]: [{id, name, districtId}] }
+  var _useState5 = (0,react.useState)({}),
+    _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
+    tehsilsByDistrict = _useState6[0],
+    setTehsilsByDistrict = _useState6[1];
+  var _useState7 = (0,react.useState)(false),
+    _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
+    tehsilsLoaded = _useState8[0],
+    setTehsilsLoaded = _useState8[1];
+
+  /* ---- UI-only filter state per authority ---- */
+  // District filter selected by the user in the Step-1 autocomplete.
+  // NOT persisted to the workflow JSON — only `authorityAreas` is.
+  var _useState9 = (0,react.useState)({}),
+    _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
+    authorityDistricts = _useState0[0],
+    setAuthorityDistricts = _useState0[1];
+  var isTehsilLevel = (editedPlayer.accessLevel || "").toLowerCase() === "tehsil";
+  var allLoadedTehsils = (0,react.useMemo)(function () {
+    return Object.values(tehsilsByDistrict).flat();
+  }, [tehsilsByDistrict]);
+
+  /* -------------------------------------------------------------- */
+  /* Reference data loaders                                          */
+  /* -------------------------------------------------------------- */
+
+  // Districts (used both for the area restriction and for filtering tehsils)
+  (0,react.useEffect)(function () {
+    var isMounted = true;
+    (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+      var _res$data, res, _t;
+      return regenerator_default().wrap(function (_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            _context.prev = 0;
+            _context.next = 1;
+            return axiosConfig.get("/Base/GetDistricts");
+          case 1:
+            res = _context.sent;
+            if (isMounted) {
+              _context.next = 2;
+              break;
+            }
+            return _context.abrupt("return");
+          case 2:
+            if ((_res$data = res.data) !== null && _res$data !== void 0 && _res$data.status) {
+              setDistricts((res.data.districts || []).map(function (d) {
+                return {
+                  id: d.districtid,
+                  name: d.districtname,
+                  division: d.division,
+                  uuid: d.uuid
+                };
+              }).filter(function (d) {
+                return d.id != null && d.name;
+              }));
+            }
+            _context.next = 4;
+            break;
+          case 3:
+            _context.prev = 3;
+            _t = _context["catch"](0);
+            console.error("Failed to load districts", _t);
+            react_toastify_dist/* toast */.oR.error("Failed to load districts");
+          case 4:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[0, 3]]);
+    }))();
+    return function () {
+      isMounted = false;
+    };
+  }, []);
+
+  /* -------------------------------------------------------------- */
+  /* Tehsil lazy load + helpers                                      */
+  /* -------------------------------------------------------------- */
+
+  // Fetch tehsils for every district exactly once.
+  // Returns the map (so callers can use the result immediately, before
+  // React has applied the state update).
+  var tehsilsLoadingRef = (0,react.useRef)(false);
+  var ensureTehsilsLoaded = (0,react.useCallback)(/*#__PURE__*/(0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
+    var results;
+    return regenerator_default().wrap(function (_context3) {
+      while (1) switch (_context3.prev = _context3.next) {
+        case 0:
+          if (!tehsilsLoaded) {
+            _context3.next = 1;
+            break;
+          }
+          return _context3.abrupt("return", tehsilsByDistrict);
+        case 1:
+          if (!tehsilsLoadingRef.current) {
+            _context3.next = 2;
+            break;
+          }
+          return _context3.abrupt("return", tehsilsByDistrict);
+        case 2:
+          if (!(districts.length === 0)) {
+            _context3.next = 3;
+            break;
+          }
+          return _context3.abrupt("return", {});
+        case 3:
+          tehsilsLoadingRef.current = true;
+          _context3.prev = 4;
+          results = {};
+          _context3.next = 5;
+          return Promise.all(districts.map(/*#__PURE__*/function () {
+            var _ref8 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2(d) {
+              var _res$data2, res, _t2;
+              return regenerator_default().wrap(function (_context2) {
+                while (1) switch (_context2.prev = _context2.next) {
+                  case 0:
+                    _context2.prev = 0;
+                    _context2.next = 1;
+                    return axiosConfig.get("/Base/GetTeshilForDistrict", {
+                      params: {
+                        districtId: d.id
+                      }
+                    });
+                  case 1:
+                    res = _context2.sent;
+                    if ((_res$data2 = res.data) !== null && _res$data2 !== void 0 && _res$data2.status) {
+                      results[d.id] = (res.data.tehsils || []).map(function (t) {
+                        var _ref9, _ref0, _t$tehsilId, _ref1, _ref10, _t$tehsilName;
+                        return {
+                          id: (_ref9 = (_ref0 = (_t$tehsilId = t.tehsilId) !== null && _t$tehsilId !== void 0 ? _t$tehsilId : t.tehsilUid) !== null && _ref0 !== void 0 ? _ref0 : t.tehsilid) !== null && _ref9 !== void 0 ? _ref9 : t.value,
+                          name: (_ref1 = (_ref10 = (_t$tehsilName = t.tehsilName) !== null && _t$tehsilName !== void 0 ? _t$tehsilName : t.tehsilname) !== null && _ref10 !== void 0 ? _ref10 : t.name) !== null && _ref1 !== void 0 ? _ref1 : t.label,
+                          districtId: d.id
+                        };
+                      }).filter(function (t) {
+                        return t.id != null && t.name;
+                      });
+                    }
+                    _context2.next = 3;
+                    break;
+                  case 2:
+                    _context2.prev = 2;
+                    _t2 = _context2["catch"](0);
+                    console.error("Failed to load tehsils for district", d.id, _t2);
+                  case 3:
+                  case "end":
+                    return _context2.stop();
+                }
+              }, _callee2, null, [[0, 2]]);
+            }));
+            return function (_x) {
+              return _ref8.apply(this, arguments);
+            };
+          }()));
+        case 5:
+          setTehsilsByDistrict(results);
+          setTehsilsLoaded(true);
+          return _context3.abrupt("return", results);
+        case 6:
+          _context3.prev = 6;
+          tehsilsLoadingRef.current = false;
+          return _context3.finish(6);
+        case 7:
+        case "end":
+          return _context3.stop();
+      }
+    }, _callee3, null, [[4,, 6, 7]]);
+  })), [districts, tehsilsLoaded, tehsilsByDistrict]);
+
+  // NEW — on mount, if any saved tehsil restriction exists, trigger loading
+  // so the prefill effect below can derive district filters.
+  (0,react.useEffect)(function () {
+    if (!isTehsilLevel) return;
+    if (tehsilsLoaded) return;
+    if (districts.length === 0) return;
+    var keys = [].concat((0,toConsumableArray/* default */.A)(BUILT_IN_AUTHORITIES.map(function (a) {
+      return a.key;
+    })), (0,toConsumableArray/* default */.A)((editedPlayer.customPermissions || []).map(function (p) {
+      return p.name;
+    })));
+    var hasSavedTehsils = keys.some(function (key) {
+      var _editedPlayer$authori;
+      return (((_editedPlayer$authori = editedPlayer.authorityAreas) === null || _editedPlayer$authori === void 0 ? void 0 : _editedPlayer$authori[key]) || []).length > 0;
+    });
+    if (hasSavedTehsils) {
+      ensureTehsilsLoaded();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTehsilLevel, tehsilsLoaded, districts.length]);
+  var getTehsilById = function getTehsilById(id) {
+    return allLoadedTehsils.find(function (t) {
+      return String(t.id) === String(id);
+    });
+  };
+
+  // Tehsil options visible for a given authority = union of its
+  // selected districts' tehsils.
+  var getTehsilOptionsForAuthority = function getTehsilOptionsForAuthority(key) {
+    var districtIds = authorityDistricts[key] || [];
+    if (districtIds.length === 0) return [];
+    return districtIds.flatMap(function (id) {
+      return tehsilsByDistrict[id] || [];
+    });
+  };
+
+  // When a user changes the district filter for an authority, prune
+  // any tehsil selections that no longer belong to the new district set.
+  var handleAuthorityDistrictsChange = function handleAuthorityDistrictsChange(key, newDistrictIds) {
+    setAuthorityDistricts(function (prev) {
+      return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, (0,defineProperty/* default */.A)({}, key, newDistrictIds));
+    });
+    var validTehsilIds = new Set(newDistrictIds.flatMap(function (id) {
+      return (tehsilsByDistrict[id] || []).map(function (t) {
+        return String(t.id);
+      });
+    }));
+    setEditedPlayer(function (prev) {
+      var _prev$authorityAreas;
+      var existing = ((_prev$authorityAreas = prev.authorityAreas) === null || _prev$authorityAreas === void 0 ? void 0 : _prev$authorityAreas[key]) || [];
+      var filtered = existing.filter(function (tid) {
+        return validTehsilIds.has(String(tid));
+      });
+      return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+        authorityAreas: PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev.authorityAreas || {}), {}, (0,defineProperty/* default */.A)({}, key, filtered))
+      });
+    });
+  };
+
+  /* -------------------------------------------------------------- */
+  /* Prefill district filter from existing tehsil selections         */
+  /* -------------------------------------------------------------- */
+  (0,react.useEffect)(function () {
+    if (!tehsilsLoaded) return;
+    var keys = [].concat((0,toConsumableArray/* default */.A)(BUILT_IN_AUTHORITIES.map(function (a) {
+      return a.key;
+    })), (0,toConsumableArray/* default */.A)((editedPlayer.customPermissions || []).map(function (p) {
+      return p.name;
+    })));
+    var updates = {};
+    keys.forEach(function (key) {
+      var _editedPlayer$authori2;
+      var tehsilIds = ((_editedPlayer$authori2 = editedPlayer.authorityAreas) === null || _editedPlayer$authori2 === void 0 ? void 0 : _editedPlayer$authori2[key]) || [];
+      if (tehsilIds.length === 0) return;
+      if ((authorityDistricts[key] || []).length > 0) return;
+      var derivedDistricts = (0,toConsumableArray/* default */.A)(new Set(tehsilIds.map(function (id) {
+        var _getTehsilById;
+        return (_getTehsilById = getTehsilById(id)) === null || _getTehsilById === void 0 ? void 0 : _getTehsilById.districtId;
+      }).filter(Boolean)));
+      if (derivedDistricts.length > 0) {
+        updates[key] = derivedDistricts;
+      }
+    });
+    if (Object.keys(updates).length > 0) {
+      setAuthorityDistricts(function (prev) {
+        return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), updates);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tehsilsLoaded]);
+
+  /* -------------------------------------------------------------- */
+  /* Other loaders (designations / form fields)                      */
+  /* -------------------------------------------------------------- */
+
+  var _useState1 = (0,react.useState)(function () {
       var _saved$canForwardToPl, _saved$canSanction, _saved$canReturnToPla, _saved$canReturnToCit, _saved$canReject, _saved$canWithhold, _saved$canPushToPool, _saved$canDirectWithh;
       var saved = player.actionFormOptions || {};
       var getCustomPermState = function getCustomPermState() {
@@ -32848,78 +33400,66 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
         customPermissions: getCustomPermState()
       };
     }),
-    _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
-    actionFormOptions = _useState4[0],
-    setActionFormOptions = _useState4[1];
-  var _useState5 = (0,react.useState)(false),
-    _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
-    isFieldModalOpen = _useState6[0],
-    setIsFieldModalOpen = _useState6[1];
-  var _useState7 = (0,react.useState)(null),
-    _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
-    selectedField = _useState8[0],
-    setSelectedField = _useState8[1];
-  var _useState9 = (0,react.useState)([]),
-    _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
-    designations = _useState0[0],
-    setDesignations = _useState0[1];
-  var _useState1 = (0,react.useState)(true),
     _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
-    isLoadingDesignations = _useState10[0],
-    setIsLoadingDesignations = _useState10[1];
-  var _useState11 = (0,react.useState)([]),
+    actionFormOptions = _useState10[0],
+    setActionFormOptions = _useState10[1];
+  var _useState11 = (0,react.useState)(false),
     _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-    formFields = _useState12[0],
-    setFormFields = _useState12[1];
-  var _useState13 = (0,react.useState)(false),
+    isFieldModalOpen = _useState12[0],
+    setIsFieldModalOpen = _useState12[1];
+  var _useState13 = (0,react.useState)(null),
     _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
-    isFetchingFormFields = _useState14[0],
-    setIsFetchingFormFields = _useState14[1];
-  var _useState15 = (0,react.useState)(false),
+    selectedField = _useState14[0],
+    setSelectedField = _useState14[1];
+  var _useState15 = (0,react.useState)([]),
     _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
-    hasFetchedFormFields = _useState16[0],
-    setHasFetchedFormFields = _useState16[1];
-  var _useState17 = (0,react.useState)(false),
+    designations = _useState16[0],
+    setDesignations = _useState16[1];
+  var _useState17 = (0,react.useState)(true),
     _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
-    isAdditionalModalOpen = _useState18[0],
-    setIsAdditionalModalOpen = _useState18[1];
-  var _useState19 = (0,react.useState)(null),
+    isLoadingDesignations = _useState18[0],
+    setIsLoadingDesignations = _useState18[1];
+  var _useState19 = (0,react.useState)([]),
     _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
-    fieldForAdditionalModal = _useState20[0],
-    setFieldForAdditionalModal = _useState20[1];
+    formFields = _useState20[0],
+    setFormFields = _useState20[1];
+  var _useState21 = (0,react.useState)(false),
+    _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
+    isFetchingFormFields = _useState22[0],
+    setIsFetchingFormFields = _useState22[1];
+  var _useState23 = (0,react.useState)(false),
+    _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
+    hasFetchedFormFields = _useState24[0],
+    setHasFetchedFormFields = _useState24[1];
+  var _useState25 = (0,react.useState)(false),
+    _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
+    isAdditionalModalOpen = _useState26[0],
+    setIsAdditionalModalOpen = _useState26[1];
+  var _useState27 = (0,react.useState)(null),
+    _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
+    fieldForAdditionalModal = _useState28[0],
+    setFieldForAdditionalModal = _useState28[1];
   var sensors = (0,core_esm/* useSensors */.FR)((0,core_esm/* useSensor */.MS)(core_esm/* PointerSensor */.AN, {
     activationConstraint: {
       distance: 5
     }
   }));
   var getServiceInfo = function getServiceInfo() {
-    if (!serviceId || !services || !Array.isArray(services)) {
+    var _s$departmentId;
+    if (!serviceId || !Array.isArray(services)) {
       return {
         serviceName: "Unknown Service",
         departmentId: null
       };
     }
-    var service = services.find(function (s) {
-      return s.ServiceId === serviceId;
+    var s = services.find(function (x) {
+      return x.ServiceId === serviceId;
+    }) || services.find(function (x) {
+      return x.serviceId === serviceId;
     });
-    if (service) {
-      return {
-        serviceName: service.serviceName || "Unknown Service",
-        departmentId: service.departmentId || service.departmentId
-      };
-    }
-    var serviceAlt = services.find(function (s) {
-      return s.serviceId === serviceId;
-    });
-    if (serviceAlt) {
-      return {
-        serviceName: serviceAlt.serviceName || "Unknown Service",
-        departmentId: serviceAlt.departmentId
-      };
-    }
     return {
-      serviceName: "Unknown Service",
-      departmentId: null
+      serviceName: (s === null || s === void 0 ? void 0 : s.serviceName) || "Unknown Service",
+      departmentId: (_s$departmentId = s === null || s === void 0 ? void 0 : s.departmentId) !== null && _s$departmentId !== void 0 ? _s$departmentId : null
     };
   };
   var _getServiceInfo = getServiceInfo(),
@@ -32930,245 +33470,147 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       return _getDesignations.apply(this, arguments);
     }
     function _getDesignations() {
-      _getDesignations = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
-        var response, _t;
-        return regenerator_default().wrap(function (_context) {
-          while (1) switch (_context.prev = _context.next) {
+      _getDesignations = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4() {
+        var res, _t3;
+        return regenerator_default().wrap(function (_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
             case 0:
               if (departmentId) {
-                _context.next = 1;
+                _context4.next = 1;
                 break;
               }
               setIsLoadingDesignations(false);
-              return _context.abrupt("return");
+              return _context4.abrupt("return");
             case 1:
-              _context.prev = 1;
-              _context.next = 2;
+              _context4.prev = 1;
+              _context4.next = 2;
               return axiosConfig.get("/Base/GetDesignations", {
                 params: {
                   departmentId: departmentId
                 }
               });
             case 2:
-              response = _context.sent;
-              if (response.data.status && response.data.designations) {
-                setDesignations(response.data.designations);
+              res = _context4.sent;
+              if (res.data.status && res.data.designations) {
+                setDesignations(res.data.designations);
               } else {
                 react_toastify_dist/* toast */.oR.error("Failed to load designations");
               }
-              _context.next = 4;
+              _context4.next = 4;
               break;
             case 3:
-              _context.prev = 3;
-              _t = _context["catch"](1);
-              console.error("Error fetching designations:", _t);
+              _context4.prev = 3;
+              _t3 = _context4["catch"](1);
+              console.error("Error fetching designations:", _t3);
               react_toastify_dist/* toast */.oR.error("Error loading designations");
             case 4:
-              _context.prev = 4;
+              _context4.prev = 4;
               setIsLoadingDesignations(false);
-              return _context.finish(4);
+              return _context4.finish(4);
             case 5:
             case "end":
-              return _context.stop();
+              return _context4.stop();
           }
-        }, _callee, null, [[1, 3, 4, 5]]);
+        }, _callee4, null, [[1, 3, 4, 5]]);
       }));
       return _getDesignations.apply(this, arguments);
     }
     getDesignations();
   }, [departmentId]);
-
-  // Fetch form fields
   (0,react.useEffect)(function () {
     function fetchFormFields() {
       return _fetchFormFields.apply(this, arguments);
     }
     function _fetchFormFields() {
-      _fetchFormFields = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-        var response, allFields, fieldMap, _t2;
-        return regenerator_default().wrap(function (_context2) {
-          while (1) switch (_context2.prev = _context2.next) {
+      _fetchFormFields = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
+        var res, allFields, fieldMap, _t4;
+        return regenerator_default().wrap(function (_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
             case 0:
               if (serviceId) {
-                _context2.next = 1;
+                _context5.next = 1;
                 break;
               }
               setFormFields([]);
               setHasFetchedFormFields(false);
-              return _context2.abrupt("return");
+              return _context5.abrupt("return");
             case 1:
-              _context2.prev = 1;
+              _context5.prev = 1;
               setIsFetchingFormFields(true);
-              _context2.next = 2;
+              _context5.next = 2;
               return axiosConfig.get("/Designer/GetFormElements", {
                 params: {
                   serviceId: serviceId
                 }
               });
             case 2:
-              response = _context2.sent;
-              if (response.data.status) {
-                allFields = [];
-                fieldMap = new Map(); // Extract fields from sections
-                if (response.data.sections && Array.isArray(response.data.sections)) {
-                  response.data.sections.forEach(function (section) {
-                    if (section.fields && Array.isArray(section.fields)) {
-                      section.fields.forEach(function (field) {
-                        if (field.name && field.label) {
-                          var fieldData = {
-                            id: field.name,
-                            name: field.name,
-                            label: field.label,
-                            type: field.type || "text",
-                            source: "form_designer"
-                          };
-                          if (!fieldMap.has(field.name)) {
-                            fieldMap.set(field.name, fieldData);
-                            allFields.push(fieldData);
-                          }
-                        }
-                      });
-                    }
-                  });
-                }
-
-                // Extract fields from columnNames
-                if (response.data.columnNames && Array.isArray(response.data.columnNames)) {
-                  response.data.columnNames.forEach(function (columnName) {
-                    if (shouldSkipField(columnName)) return;
-                    var label = formatColumnLabel(columnName);
-                    var fieldData = {
-                      id: columnName,
-                      name: columnName,
-                      label: label,
-                      type: "text",
-                      source: "application_table"
-                    };
-                    if (!fieldMap.has(columnName)) {
-                      fieldMap.set(columnName, fieldData);
-                      allFields.push(fieldData);
-                    }
-                  });
-                }
-                setFormFields(allFields);
-                setHasFetchedFormFields(true);
-                if (allFields.length === 0) {
-                  react_toastify_dist/* toast */.oR.warning("No form fields found for this service");
-                }
-              } else {
-                react_toastify_dist/* toast */.oR.warning("No form fields found for this service");
-                setFormFields([]);
+              res = _context5.sent;
+              if (res.data.status) {
+                _context5.next = 3;
+                break;
               }
-              _context2.next = 4;
-              break;
+              react_toastify_dist/* toast */.oR.warning("No form fields found for this service");
+              setFormFields([]);
+              return _context5.abrupt("return");
             case 3:
-              _context2.prev = 3;
-              _t2 = _context2["catch"](1);
-              console.error("Error fetching form fields:", _t2);
+              allFields = [];
+              fieldMap = new Map();
+              (res.data.sections || []).forEach(function (section) {
+                (section.fields || []).forEach(function (field) {
+                  if (field.name && field.label && !fieldMap.has(field.name)) {
+                    var fd = {
+                      id: field.name,
+                      name: field.name,
+                      label: field.label,
+                      type: field.type || "text",
+                      source: "form_designer"
+                    };
+                    fieldMap.set(field.name, fd);
+                    allFields.push(fd);
+                  }
+                });
+              });
+              (res.data.columnNames || []).forEach(function (col) {
+                if (shouldSkipField(col) || fieldMap.has(col)) return;
+                var fd = {
+                  id: col,
+                  name: col,
+                  label: formatColumnLabel(col),
+                  type: "text",
+                  source: "application_table"
+                };
+                fieldMap.set(col, fd);
+                allFields.push(fd);
+              });
+              setFormFields(allFields);
+              setHasFetchedFormFields(true);
+              _context5.next = 5;
+              break;
+            case 4:
+              _context5.prev = 4;
+              _t4 = _context5["catch"](1);
+              console.error("Error fetching form fields:", _t4);
               react_toastify_dist/* toast */.oR.error("Failed to load form fields");
               setFormFields([]);
-            case 4:
-              _context2.prev = 4;
-              setIsFetchingFormFields(false);
-              return _context2.finish(4);
             case 5:
+              _context5.prev = 5;
+              setIsFetchingFormFields(false);
+              return _context5.finish(5);
+            case 6:
             case "end":
-              return _context2.stop();
+              return _context5.stop();
           }
-        }, _callee2, null, [[1, 3, 4, 5]]);
+        }, _callee5, null, [[1, 4, 5, 6]]);
       }));
       return _fetchFormFields.apply(this, arguments);
     }
     fetchFormFields();
   }, [serviceId]);
-  var handleRefreshFormFields = /*#__PURE__*/function () {
-    var _ref6 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
-      var response, allFields, fieldMap, _t3;
-      return regenerator_default().wrap(function (_context3) {
-        while (1) switch (_context3.prev = _context3.next) {
-          case 0:
-            if (serviceId) {
-              _context3.next = 1;
-              break;
-            }
-            react_toastify_dist/* toast */.oR.warning("Please select a service first");
-            return _context3.abrupt("return");
-          case 1:
-            _context3.prev = 1;
-            setIsFetchingFormFields(true);
-            _context3.next = 2;
-            return axiosConfig.get("/Designer/GetFormElements", {
-              params: {
-                serviceId: serviceId
-              }
-            });
-          case 2:
-            response = _context3.sent;
-            if (response.data.status) {
-              allFields = [];
-              fieldMap = new Map();
-              if (response.data.sections && Array.isArray(response.data.sections)) {
-                response.data.sections.forEach(function (section) {
-                  if (section.fields && Array.isArray(section.fields)) {
-                    section.fields.forEach(function (field) {
-                      if (field.name && field.label) {
-                        var fieldData = {
-                          id: field.name,
-                          name: field.name,
-                          label: field.label,
-                          type: field.type || "text",
-                          source: "form_designer"
-                        };
-                        if (!fieldMap.has(field.name)) {
-                          fieldMap.set(field.name, fieldData);
-                          allFields.push(fieldData);
-                        }
-                      }
-                    });
-                  }
-                });
-              }
-              if (response.data.columnNames && Array.isArray(response.data.columnNames)) {
-                response.data.columnNames.forEach(function (columnName) {
-                  if (shouldSkipField(columnName)) return;
-                  var label = formatColumnLabel(columnName);
-                  var fieldData = {
-                    id: columnName,
-                    name: columnName,
-                    label: label,
-                    type: "text",
-                    source: "application_table"
-                  };
-                  if (!fieldMap.has(columnName)) {
-                    fieldMap.set(columnName, fieldData);
-                    allFields.push(fieldData);
-                  }
-                });
-              }
-              setFormFields(allFields);
-              react_toastify_dist/* toast */.oR.success("Refreshed ".concat(allFields.length, " fields"));
-            }
-            _context3.next = 4;
-            break;
-          case 3:
-            _context3.prev = 3;
-            _t3 = _context3["catch"](1);
-            console.error("Error refreshing form fields:", _t3);
-            react_toastify_dist/* toast */.oR.error("Failed to refresh form fields");
-          case 4:
-            _context3.prev = 4;
-            setIsFetchingFormFields(false);
-            return _context3.finish(4);
-          case 5:
-          case "end":
-            return _context3.stop();
-        }
-      }, _callee3, null, [[1, 3, 4, 5]]);
-    }));
-    return function handleRefreshFormFields() {
-      return _ref6.apply(this, arguments);
-    };
-  }();
+
+  /* -------------------------------------------------------------- */
+  /* Drag & field helpers                                            */
+  /* -------------------------------------------------------------- */
+
   var handleDragEnd = function handleDragEnd(event) {
     var active = event.active,
       over = event.over;
@@ -33186,6 +33628,27 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
     });
   };
   var handleChange = function handleChange(field, value) {
+    if (field === "canResendWebServiceLogs" && value) {
+      setEditedPlayer(function (prev) {
+        return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+          canViewWebServiceLogs: true,
+          // auto-check
+          canResendWebServiceLogs: true
+        });
+      });
+      return;
+    }
+
+    // View off ⇒ Resend must go off too
+    if (field === "canViewWebServiceLogs" && !value) {
+      setEditedPlayer(function (prev) {
+        return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+          canViewWebServiceLogs: false,
+          canResendWebServiceLogs: false // auto-uncheck
+        });
+      });
+      return;
+    }
     if (field === "canCorrigendum" && value) {
       var other = players.find(function (p) {
         return p.playerId !== editedPlayer.playerId && p.canCorrigendum;
@@ -33226,8 +33689,8 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       return;
     }
     if (field === "designation" && value) {
-      var selected = designations.find(function (des) {
-        return des.designation === value;
+      var selected = designations.find(function (d) {
+        return d.designation === value;
       });
       if (selected) {
         setEditedPlayer(function (prev) {
@@ -33243,19 +33706,107 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, (0,defineProperty/* default */.A)({}, field, value));
     });
   };
-  var handleActionFormOptionChange = function handleActionFormOptionChange(field, value) {
-    if (field.startsWith("custom_")) {
-      setActionFormOptions(function (prev) {
-        return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
-          customPermissions: PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev.customPermissions), {}, (0,defineProperty/* default */.A)({}, field, value))
-        });
-      });
-    } else {
-      setActionFormOptions(function (prev) {
-        return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, (0,defineProperty/* default */.A)({}, field, value));
-      });
-    }
+
+  /* -------------------------------------------------------------- */
+  /* Area restriction logic                                          */
+  /* -------------------------------------------------------------- */
+
+  var getAreaOptions = function getAreaOptions() {
+    var level = (editedPlayer.accessLevel || "").toLowerCase();
+    if (level === "division") return DIVISIONS;
+    if (level === "district") return districts;
+    return [];
   };
+  var selectedAreaOptions = function selectedAreaOptions(key) {
+    var _editedPlayer$authori3;
+    var options = getAreaOptions();
+    var selectedIds = ((_editedPlayer$authori3 = editedPlayer.authorityAreas) === null || _editedPlayer$authori3 === void 0 ? void 0 : _editedPlayer$authori3[key]) || [];
+    return options.filter(function (o) {
+      return selectedIds.some(function (s) {
+        return String(s) === String(o.id);
+      });
+    });
+  };
+
+  // Enable / disable restriction for a single authority.
+  // Tehsil level also kicks off tehsil loading and derives the district filter.
+  var toggleAreaRestriction = /*#__PURE__*/function () {
+    var _ref11 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6(key, isRestricted) {
+      var tehsilData, initialAreaId, all, t;
+      return regenerator_default().wrap(function (_context6) {
+        while (1) switch (_context6.prev = _context6.next) {
+          case 0:
+            if (isRestricted) {
+              _context6.next = 1;
+              break;
+            }
+            setEditedPlayer(function (prev) {
+              var next = PlayerEditModal_objectSpread({}, prev.authorityAreas || {});
+              delete next[key];
+              return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+                authorityAreas: next
+              });
+            });
+            setAuthorityDistricts(function (prev) {
+              var next = PlayerEditModal_objectSpread({}, prev);
+              delete next[key];
+              return next;
+            });
+            return _context6.abrupt("return");
+          case 1:
+            tehsilData = tehsilsByDistrict;
+            if (!(isTehsilLevel && !tehsilsLoaded)) {
+              _context6.next = 3;
+              break;
+            }
+            _context6.next = 2;
+            return ensureTehsilsLoaded();
+          case 2:
+            tehsilData = _context6.sent;
+          case 3:
+            initialAreaId = editedPlayer.accessCode != null && editedPlayer.accessCode !== "" ? editedPlayer.accessCode : null;
+            setEditedPlayer(function (prev) {
+              var next = PlayerEditModal_objectSpread({}, prev.authorityAreas || {});
+              next[key] = initialAreaId ? [initialAreaId] : [];
+              return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+                authorityAreas: next
+              });
+            });
+            if (isTehsilLevel && initialAreaId) {
+              all = Object.values(tehsilData).flat();
+              t = all.find(function (x) {
+                return String(x.id) === String(initialAreaId);
+              });
+              if (t !== null && t !== void 0 && t.districtId) {
+                setAuthorityDistricts(function (prev) {
+                  return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, (0,defineProperty/* default */.A)({}, key, [t.districtId]));
+                });
+              }
+            }
+          case 4:
+          case "end":
+            return _context6.stop();
+        }
+      }, _callee6);
+    }));
+    return function toggleAreaRestriction(_x2, _x3) {
+      return _ref11.apply(this, arguments);
+    };
+  }();
+
+  // Update tehsil selections for an authority.
+  var updateAuthorityAreas = function updateAuthorityAreas(key, selectedIds) {
+    setEditedPlayer(function (prev) {
+      return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
+        authorityAreas: PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev.authorityAreas || {}), {}, (0,defineProperty/* default */.A)({}, key, selectedIds || []))
+      });
+    });
+  };
+
+  /* -------------------------------------------------------------- */
+  /* Bulk permission toggles                                        */
+  /* -------------------------------------------------------------- */
+
   var selectAllPermissions = function selectAllPermissions() {
     setEditedPlayer(function (prev) {
       return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
@@ -33272,6 +33823,8 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
         canPushToPool: true,
         canValidateAadhaar: true,
         canDirectWithheld: true,
+        canViewWebServiceLogs: true,
+        canResendWebServiceLogs: true,
         customPermissions: (prev.customPermissions || []).map(function (p) {
           return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, p), {}, {
             enabled: true
@@ -33296,6 +33849,8 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
         canPushToPool: false,
         canValidateAadhaar: false,
         canDirectWithheld: false,
+        canViewWebServiceLogs: false,
+        canResendWebServiceLogs: false,
         customPermissions: (prev.customPermissions || []).map(function (p) {
           return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, p), {}, {
             enabled: false
@@ -33334,6 +33889,11 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       customPermissions: {}
     });
   };
+
+  /* -------------------------------------------------------------- */
+  /* Action form field helpers                                      */
+  /* -------------------------------------------------------------- */
+
   var addActionFormField = function addActionFormField() {
     fieldCounter.current += 1;
     var newField = {
@@ -33373,28 +33933,13 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
     setFieldForAdditionalModal(field);
     setIsAdditionalModalOpen(true);
   };
-
-  // NEW: Handle field updates from AdditionalFieldsModal
   var handleFieldUpdateFromAdditional = function handleFieldUpdateFromAdditional(updatedField) {
-    var _updatedField$declara;
-    console.log("PlayerEditModal received updated field:", {
-      id: updatedField.id,
-      name: updatedField.name,
-      isConsentCheckbox: updatedField.isConsentCheckbox,
-      hasDeclaration: !!updatedField.declaration,
-      declarationFields: (_updatedField$declara = updatedField.declarationFields) === null || _updatedField$declara === void 0 ? void 0 : _updatedField$declara.length
-    });
-
-    // Clean the field data
-    var cleanedField = PlayerEditModal_cleanDeclarationData(updatedField);
-
-    // Update the field in actionForm
-    var updatedActionForm = editedPlayer.actionForm.map(function (f) {
-      return f.id === cleanedField.id ? cleanedField : f;
-    });
+    var cleaned = PlayerEditModal_cleanDeclarationData(updatedField);
     setEditedPlayer(function (prev) {
       return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
-        actionForm: sanitizeActionForm(updatedActionForm)
+        actionForm: sanitizeActionForm(prev.actionForm.map(function (f) {
+          return f.id === cleaned.id ? cleaned : f;
+        }))
       });
     });
     react_toastify_dist/* toast */.oR.success("Field updated successfully");
@@ -33408,39 +33953,23 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       });
     });
   };
-
-  // UPDATED: Handle field updates with declaration data
   var updateField = function updateField(updatedField) {
-    var _updatedField$declara2, _cleanedField$declara, _cleanedField$declara2;
-    console.log("PlayerEditModal updateField called:", {
-      id: updatedField.id,
-      name: updatedField.name,
-      type: updatedField.type,
-      isConsentCheckbox: updatedField.isConsentCheckbox,
-      hasDeclaration: !!updatedField.declaration,
-      declarationFields: (_updatedField$declara2 = updatedField.declarationFields) === null || _updatedField$declara2 === void 0 ? void 0 : _updatedField$declara2.length
-    });
-
-    // Clean the field data
-    var cleanedField = PlayerEditModal_cleanDeclarationData(updatedField);
-
-    // Update the field in actionForm
-    var updatedActionForm = editedPlayer.actionForm.map(function (f) {
-      return f.id === cleanedField.id ? cleanedField : f;
-    });
+    var cleaned = PlayerEditModal_cleanDeclarationData(updatedField);
     setEditedPlayer(function (prev) {
       return PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, prev), {}, {
-        actionForm: sanitizeActionForm(updatedActionForm)
+        actionForm: sanitizeActionForm(prev.actionForm.map(function (f) {
+          return f.id === cleaned.id ? cleaned : f;
+        }))
       });
     });
     setIsFieldModalOpen(false);
     setSelectedField(null);
-    console.log("Field updated successfully:", {
-      hasDeclaration: !!cleanedField.declaration,
-      declarationLength: (_cleanedField$declara = cleanedField.declaration) === null || _cleanedField$declara === void 0 ? void 0 : _cleanedField$declara.length,
-      fieldsCount: (_cleanedField$declara2 = cleanedField.declarationFields) === null || _cleanedField$declara2 === void 0 ? void 0 : _cleanedField$declara2.length
-    });
   };
+
+  /* -------------------------------------------------------------- */
+  /* Action form option generation                                  */
+  /* -------------------------------------------------------------- */
+
   var generateActionFormOptions = function generateActionFormOptions() {
     var _editedPlayer$customP;
     var options = [];
@@ -33505,7 +34034,43 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
     });
     return options;
   };
+
+  /* -------------------------------------------------------------- */
+  /* Save                                                            */
+  /* -------------------------------------------------------------- */
+
   var handleSave = function handleSave() {
+    // Validate: any active restriction must have at least one area selected
+    var restrictedKeys = Object.keys(editedPlayer.authorityAreas || {});
+    var _loop = function _loop() {
+        var _editedPlayer$customP2;
+        var key = _restrictedKeys[_i];
+        var enabled = key.startsWith("custom_") ? (_editedPlayer$customP2 = editedPlayer.customPermissions) === null || _editedPlayer$customP2 === void 0 || (_editedPlayer$customP2 = _editedPlayer$customP2.find(function (p) {
+          return p.name === key;
+        })) === null || _editedPlayer$customP2 === void 0 ? void 0 : _editedPlayer$customP2.enabled : editedPlayer[key];
+        if (!enabled) return 0; // continue
+        // restriction on a disabled authority — ignore
+
+        var areas = editedPlayer.authorityAreas[key];
+        if (!Array.isArray(areas) || areas.length === 0) {
+          var _BUILT_IN_AUTHORITIES, _editedPlayer$customP3;
+          var label = ((_BUILT_IN_AUTHORITIES = BUILT_IN_AUTHORITIES.find(function (a) {
+            return a.key === key;
+          })) === null || _BUILT_IN_AUTHORITIES === void 0 ? void 0 : _BUILT_IN_AUTHORITIES.label) || ((_editedPlayer$customP3 = editedPlayer.customPermissions) === null || _editedPlayer$customP3 === void 0 || (_editedPlayer$customP3 = _editedPlayer$customP3.find(function (p) {
+            return p.name === key;
+          })) === null || _editedPlayer$customP3 === void 0 ? void 0 : _editedPlayer$customP3.label) || key;
+          react_toastify_dist/* toast */.oR.error("\"".concat(label, "\" is restricted but no areas are selected. Pick at least one area, or uncheck the restriction."));
+          return {
+            v: void 0
+          };
+        }
+      },
+      _ret;
+    for (var _i = 0, _restrictedKeys = restrictedKeys; _i < _restrictedKeys.length; _i++) {
+      _ret = _loop();
+      if (_ret === 0) continue;
+      if (_ret) return _ret.v;
+    }
     var actionOptions = generateActionFormOptions();
     var updatedActionForm = editedPlayer.actionForm.map(function (field) {
       return field.name === "defaultAction" ? PlayerEditModal_objectSpread(PlayerEditModal_objectSpread({}, field), {}, {
@@ -33540,23 +34105,136 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       actionFormOptions: actionFormOptions,
       actionForm: sanitizeActionForm(updatedActionForm)
     });
-
-    // Debug: Check declaration data before saving
-    console.log("PlayerEditModal saving player with declaration data:");
-    finalPlayer.actionForm.forEach(function (field, index) {
-      if (field.type === "checkbox" && field.isConsentCheckbox) {
-        var _field$declaration, _field$declarationFie;
-        console.log("Field ".concat(index, ":"), {
-          name: field.name,
-          isConsentCheckbox: field.isConsentCheckbox,
-          declaration: (_field$declaration = field.declaration) === null || _field$declaration === void 0 ? void 0 : _field$declaration.substring(0, 50),
-          declarationFields: (_field$declarationFie = field.declarationFields) === null || _field$declarationFie === void 0 ? void 0 : _field$declarationFie.length
-        });
-      }
-    });
     onSave(finalPlayer);
     onClose();
   };
+
+  /* -------------------------------------------------------------- */
+  /* Area restriction — extracted renderer                          */
+  /* -------------------------------------------------------------- */
+
+  var renderAreaRestriction = function renderAreaRestriction(key, isRestricted, accessLevel) {
+    var _editedPlayer$authori4;
+    if (!isRestricted) return null;
+    var canRestrict = ["Division", "District", "Tehsil"].includes(accessLevel);
+    if (!canRestrict) return null;
+    var areaLabel = accessLevel ? "".concat(accessLevel, "s") : "Areas";
+
+    // ── Division / District: single multi-select (unchanged) ─────
+    if (accessLevel !== "Tehsil") {
+      var areaOptions = getAreaOptions();
+      return /*#__PURE__*/react.createElement(Box/* default */.A, {
+        sx: {
+          mt: 1,
+          pl: 4
+        }
+      }, /*#__PURE__*/react.createElement(Autocomplete/* default */.A, {
+        multiple: true,
+        size: "small",
+        options: areaOptions,
+        getOptionLabel: function getOptionLabel(o) {
+          return o.name || "";
+        },
+        value: selectedAreaOptions(key),
+        onChange: function onChange(_, selected) {
+          return updateAuthorityAreas(key, selected.map(function (o) {
+            return o.id;
+          }));
+        },
+        isOptionEqualToValue: function isOptionEqualToValue(o, v) {
+          return String(o.id) === String(v.id);
+        },
+        renderInput: function renderInput(params) {
+          return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, params, {
+            placeholder: "Select ".concat(areaLabel),
+            helperText: areaOptions.length === 0 ? "No ".concat(areaLabel.toLowerCase(), " available") : "Select at least one ".concat(areaLabel.toLowerCase(), " (required)"),
+            sx: {
+              mt: 1,
+              mb: 2
+            }
+          }));
+        }
+      }));
+    }
+
+    // ── Tehsil: Step 1 (District filter) + Step 2 (Tehsils) ──────
+    var selectedDistricts = districts.filter(function (d) {
+      return (authorityDistricts[key] || []).some(function (id) {
+        return String(id) === String(d.id);
+      });
+    });
+    var tehsilOptions = getTehsilOptionsForAuthority(key);
+    var selectedTehsilIds = ((_editedPlayer$authori4 = editedPlayer.authorityAreas) === null || _editedPlayer$authori4 === void 0 ? void 0 : _editedPlayer$authori4[key]) || [];
+    var selectedTehsils = tehsilOptions.filter(function (t) {
+      return selectedTehsilIds.some(function (id) {
+        return String(id) === String(t.id);
+      });
+    });
+    var hasDistrictsSelected = selectedDistricts.length > 0;
+    return /*#__PURE__*/react.createElement(Box/* default */.A, {
+      sx: {
+        mt: 1,
+        pl: 4
+      }
+    }, /*#__PURE__*/react.createElement(Autocomplete/* default */.A, {
+      multiple: true,
+      size: "small",
+      options: districts,
+      getOptionLabel: function getOptionLabel(o) {
+        return o.name || "";
+      },
+      value: selectedDistricts,
+      onChange: function onChange(_, selected) {
+        return handleAuthorityDistrictsChange(key, selected.map(function (d) {
+          return d.id;
+        }));
+      },
+      isOptionEqualToValue: function isOptionEqualToValue(o, v) {
+        return String(o.id) === String(v.id);
+      },
+      renderInput: function renderInput(params) {
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, params, {
+          placeholder: "Step 1 \u2014 Select districts",
+          helperText: "Pick one or more districts, then choose tehsils below",
+          sx: {
+            mt: 1
+          }
+        }));
+      }
+    }), /*#__PURE__*/react.createElement(Autocomplete/* default */.A, {
+      multiple: true,
+      size: "small",
+      options: tehsilOptions,
+      getOptionLabel: function getOptionLabel(o) {
+        return o.name || "";
+      },
+      value: selectedTehsils,
+      onChange: function onChange(_, selected) {
+        return updateAuthorityAreas(key, selected.map(function (t) {
+          return t.id;
+        }));
+      },
+      isOptionEqualToValue: function isOptionEqualToValue(o, v) {
+        return String(o.id) === String(v.id);
+      },
+      disabled: !hasDistrictsSelected,
+      renderInput: function renderInput(params) {
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, params, {
+          placeholder: hasDistrictsSelected ? "Step 2 — Select tehsils" : "Select districts first",
+          helperText: !hasDistrictsSelected ? "Choose at least one district above to enable tehsil selection" : tehsilOptions.length === 0 ? "No tehsils found for the selected districts" : "Select at least one tehsil (required)",
+          sx: {
+            mt: 1,
+            mb: 2
+          }
+        }));
+      }
+    }));
+  };
+
+  /* -------------------------------------------------------------- */
+  /* Render                                                          */
+  /* -------------------------------------------------------------- */
+
   return /*#__PURE__*/react.createElement(Modal/* default */.A, {
     open: true,
     onClose: onClose
@@ -33584,10 +34262,12 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       fontWeight: 600,
       color: "primary.main"
     }
-  }, "Edit Player"), serviceId && /*#__PURE__*/react.createElement(Alert/* default */.A, {
-    severity: "info",
+  }, "Edit Player"), serviceId && /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
-      mb: 3
+      mb: 3,
+      p: 2,
+      bgcolor: "#EFF6FF",
+      borderRadius: 2
     }
   }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2"
@@ -33632,77 +34312,68 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
     }
   }), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     container: true,
-    spacing: 1,
+    spacing: 2,
     sx: {
       pl: 2
     }
-  }, [{
-    key: "canSanction",
-    label: "Can Sanction"
-  }, {
-    key: "canReturnToPlayer",
-    label: "Can Return to Player"
-  }, {
-    key: "canReturnToCitizen",
-    label: "Can Return to Citizen"
-  }, {
-    key: "canForwardToPlayer",
-    label: "Can Forward to Player"
-  }, {
-    key: "canReject",
-    label: "Can Reject"
-  }, {
-    key: "canPull",
-    label: "Can Pull"
-  }, {
-    key: "canHavePool",
-    label: "Can Bulk Applications"
-  }, {
-    key: "canCorrigendum",
-    label: "Can Corrigendum"
-  }, {
-    key: "canManageBankFiles",
-    label: "Can Manage Bank Files"
-  }, {
-    key: "canWithhold",
-    label: "Can Withhold"
-  }, {
-    key: "canPushToPool",
-    label: "Can Push to Pool"
-  }, {
-    key: "canValidateAadhaar",
-    label: "Can Validate Aadhaar"
-  }, {
-    key: "canDirectWithheld",
-    label: "Can Direct Withheld"
-  }].map(function (p) {
+  }, BUILT_IN_AUTHORITIES.map(function (authority) {
+    var isRestricted = Object.prototype.hasOwnProperty.call(editedPlayer.authorityAreas || {}, authority.key);
+    var accessLevel = editedPlayer.accessLevel || "";
     return /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
       item: true,
-      xs: 6,
-      key: p.key
+      xs: 12,
+      md: 6,
+      key: authority.key
     }, /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
       control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
-        checked: !!editedPlayer[p.key],
+        checked: !!editedPlayer[authority.key],
         onChange: function onChange(e) {
-          return handleChange(p.key, e.target.checked);
+          return handleChange(authority.key, e.target.checked);
         }
       }),
-      label: p.label
-    }));
-  }), (_editedPlayer$customP2 = editedPlayer.customPermissions) === null || _editedPlayer$customP2 === void 0 ? void 0 : _editedPlayer$customP2.map(function (perm) {
+      label: authority.label
+    }), editedPlayer[authority.key] && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
+      control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
+        size: "small",
+        checked: isRestricted,
+        onChange: function onChange(e) {
+          return toggleAreaRestriction(authority.key, e.target.checked);
+        }
+      }),
+      label: /*#__PURE__*/react.createElement(Typography/* default */.A, {
+        variant: "body2",
+        color: "text.secondary"
+      }, "Restrict to specific ", accessLevel || "Areas")
+    }), renderAreaRestriction(authority.key, isRestricted, accessLevel)));
+  }), (_editedPlayer$customP4 = editedPlayer.customPermissions) === null || _editedPlayer$customP4 === void 0 ? void 0 : _editedPlayer$customP4.map(function (permission) {
+    var isRestricted = Object.prototype.hasOwnProperty.call(editedPlayer.authorityAreas || {}, permission.name);
+    var accessLevel = editedPlayer.accessLevel || "";
     return /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
       item: true,
-      xs: 6,
-      key: perm.name
+      xs: 12,
+      md: 6,
+      key: permission.name
     }, /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
       control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
-        checked: perm.enabled,
+        checked: !!permission.enabled,
         onChange: function onChange(e) {
-          return handleChange(perm.name, e.target.checked);
+          return handleChange(permission.name, e.target.checked);
         }
       }),
-      label: perm.label
-    }));
+      label: permission.label
+    }), permission.enabled && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
+      control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
+        size: "small",
+        checked: isRestricted,
+        onChange: function onChange(e) {
+          return toggleAreaRestriction(permission.name, e.target.checked);
+        }
+      }),
+      label: /*#__PURE__*/react.createElement(Typography/* default */.A, {
+        variant: "body2",
+        color: "text.secondary"
+      }, "Restrict to specific ", accessLevel || "Areas")
+    }), renderAreaRestriction(permission.name, isRestricted, accessLevel)));
   })), /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       display: "flex",
@@ -33779,7 +34450,7 @@ var PlayerEditModal = function PlayerEditModal(_ref5) {
       }),
       label: opt.label
     }));
-  }), (_editedPlayer$customP3 = editedPlayer.customPermissions) === null || _editedPlayer$customP3 === void 0 ? void 0 : _editedPlayer$customP3.map(function (perm) {
+  }), (_editedPlayer$customP5 = editedPlayer.customPermissions) === null || _editedPlayer$customP5 === void 0 ? void 0 : _editedPlayer$customP5.map(function (perm) {
     var _actionFormOptions$cu2;
     return /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
       item: true,
@@ -33915,35 +34586,27 @@ function CreateWorkFlow_objectSpread(e) { for (var r = 1; r < arguments.length; 
 
 
 
-
-// UPDATED: Enhanced sanitizeActionForm with declaration support
 var CreateWorkFlow_sanitizeActionForm = function sanitizeActionForm(actionForm) {
   if (!Array.isArray(actionForm)) return [];
   return actionForm.map(function (field) {
     var _field$editable;
     var sanitizedField = CreateWorkFlow_objectSpread(CreateWorkFlow_objectSpread({}, field), {}, {
-      // Ensure all fields have basic properties
       id: field.id || "field-".concat(Date.now()),
       name: field.name || "field_".concat(Date.now()),
       label: field.label || "Unnamed Field",
       type: field.type || "text",
       span: field.span || 12,
       editable: (_field$editable = field.editable) !== null && _field$editable !== void 0 ? _field$editable : true,
-      // Declaration-specific properties
       isConsentCheckbox: field.isConsentCheckbox || false,
       isDeclaration: field.isDeclaration || false,
       declaration: field.declaration || "",
       declarationFields: Array.isArray(field.declarationFields) ? field.declarationFields : []
     });
-
-    // Handle options
     if (field.options && Array.isArray(field.options)) {
       sanitizedField.options = field.options;
     } else {
       sanitizedField.options = [];
     }
-
-    // Handle dependentOptions
     if (field.dependentOptions && (0,esm_typeof/* default */.A)(field.dependentOptions) === "object") {
       sanitizedField.dependentOptions = Object.fromEntries(Object.entries(field.dependentOptions).map(function (_ref) {
         var _ref2 = (0,slicedToArray/* default */.A)(_ref, 2),
@@ -33952,8 +34615,6 @@ var CreateWorkFlow_sanitizeActionForm = function sanitizeActionForm(actionForm) 
         return [key, Array.isArray(opts) ? opts : []];
       }));
     }
-
-    // Recursively sanitize additionalFields
     if (field.additionalFields && (0,esm_typeof/* default */.A)(field.additionalFields) === "object") {
       sanitizedField.additionalFields = Object.fromEntries(Object.entries(field.additionalFields).map(function (_ref3) {
         var _ref4 = (0,slicedToArray/* default */.A)(_ref3, 2),
@@ -33972,8 +34633,6 @@ var CreateWorkFlow_sanitizeActionForm = function sanitizeActionForm(actionForm) 
     return sanitizedField;
   });
 };
-
-// Button styles
 var CreateWorkFlow_buttonStyles = {
   backgroundColor: "primary.main",
   color: "background.paper",
@@ -33988,8 +34647,6 @@ var CreateWorkFlow_buttonStyles = {
     transition: "all 0.2s ease"
   }
 };
-
-// Form control styles
 var formControlStyles = {
   "& .MuiOutlinedInput-root": {
     "& fieldset": {
@@ -34035,16 +34692,14 @@ function CreateWorkflow() {
       canWithhold: false,
       canPushtoPool: false,
       canValidateAadhaar: false,
+      canViewWebServiceLogs: false,
+      canResendWebServiceLogs: false,
+      // NEW
       customPermissions: [],
       actionForm: [],
+      authorityLevels: {},
       actionFormOptions: {
-        canSanction: false,
-        canReturnToPlayer: false,
-        canReturnToCitizen: false,
-        canForwardToPlayer: false,
-        canReject: false,
-        canWithhold: false,
-        customPermissions: {}
+        /* unchanged */
       },
       prevPlayerId: null,
       nextPlayerId: null,
@@ -34144,8 +34799,6 @@ function CreateWorkflow() {
         label: "Push to Pool"
       });
     }
-
-    // Add custom permissions to action options
     if (optionsConfig.customPermissions) {
       var _player$customPermiss;
       (_player$customPermiss = player.customPermissions) === null || _player$customPermiss === void 0 || _player$customPermiss.forEach(function (perm) {
@@ -34281,6 +34934,7 @@ function CreateWorkflow() {
           return CreateWorkFlow_objectSpread(CreateWorkFlow_objectSpread({}, player), {}, {
             accessLevel: player.accessLevel || "",
             customPermissions: player.customPermissions || [],
+            authorityLevels: player.authorityLevels || {},
             actionForm: CreateWorkFlow_sanitizeActionForm(player.actionForm || [])
           });
         });
@@ -34323,8 +34977,12 @@ function CreateWorkflow() {
       canWithhold: false,
       canPushtoPool: false,
       canValidateAadhaar: false,
+      canViewWebServiceLogs: false,
+      canResendWebServiceLogs: false,
+      // NEW
       customPermissions: [],
       actionForm: [],
+      authorityLevels: {},
       actionFormOptions: {
         canSanction: false,
         canReturnToPlayer: false,
@@ -34340,8 +34998,6 @@ function CreateWorkflow() {
     });
     react_toastify_dist/* toast */.oR.success("New player added");
   };
-
-  // UPDATED: saveWorkflow with declaration check
   var saveWorkflow = /*#__PURE__*/function () {
     var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
       var corrigendumCount, bankFilesCount, validateAadhaarCount, formdata, sanitizedPlayers, response, result, _t2;
@@ -34355,13 +35011,10 @@ function CreateWorkflow() {
             react_toastify_dist/* toast */.oR.error("Please select a service first.");
             return _context2.abrupt("return");
           case 1:
-            // Debug: Check for declaration data
             console.log("=== DEBUG: Checking declaration data before save ===");
             players.forEach(function (player, playerIndex) {
               var _player$actionForm, _player$actionForm2;
               console.log("\nPlayer ".concat(playerIndex, ": ").concat(player.designation));
-
-              // Check main actionForm
               (_player$actionForm = player.actionForm) === null || _player$actionForm === void 0 || _player$actionForm.forEach(function (field, fieldIndex) {
                 if (field.type === "checkbox" && field.isConsentCheckbox) {
                   var _field$declaration, _field$declarationFie;
@@ -34373,8 +35026,6 @@ function CreateWorkflow() {
                   });
                 }
               });
-
-              // Check additionalFields
               (_player$actionForm2 = player.actionForm) === null || _player$actionForm2 === void 0 || _player$actionForm2.forEach(function (field, fieldIndex) {
                 if (field.additionalFields) {
                   Object.entries(field.additionalFields).forEach(function (_ref6) {
@@ -34397,8 +35048,6 @@ function CreateWorkflow() {
               });
             });
             console.log("=== END DEBUG ===");
-
-            // Check for multiple players with exclusive authorities
             corrigendumCount = players.filter(function (p) {
               return p.canCorrigendum;
             }).length;
@@ -34431,8 +35080,6 @@ function CreateWorkflow() {
           case 4:
             formdata = new FormData();
             formdata.append("serviceId", selectedServiceId);
-
-            // Ensure all data is properly sanitized
             sanitizedPlayers = players.map(function (player) {
               return CreateWorkFlow_objectSpread(CreateWorkFlow_objectSpread({}, player), {}, {
                 actionForm: CreateWorkFlow_sanitizeActionForm(player.actionForm || [])
@@ -34496,10 +35143,7 @@ function CreateWorkflow() {
     setSelectedPlayer(player);
     setIsEditModalOpen(true);
   };
-
-  // UPDATED: updatePlayer with declaration support
   var updatePlayer = function updatePlayer(updatedPlayer) {
-    // Check for multiple players with exclusive authorities
     if (updatedPlayer.canCorrigendum) {
       var otherCorrigendum = players.find(function (p) {
         return p.playerId !== updatedPlayer.playerId && p.canCorrigendum;
@@ -34527,8 +35171,6 @@ function CreateWorkflow() {
         return;
       }
     }
-
-    // Ensure actionForm is properly sanitized
     var sanitizedPlayer = CreateWorkFlow_objectSpread(CreateWorkFlow_objectSpread({}, updatedPlayer), {}, {
       actionForm: CreateWorkFlow_sanitizeActionForm(updatedPlayer.actionForm || [])
     });
@@ -34686,12 +35328,27 @@ function CreateWorkflow() {
       variant: "body2"
     }, /*#__PURE__*/react.createElement("strong", null, "Push to Pool:"), " ", player.canPushToPool ? "Yes" : "No"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
       variant: "body2"
-    }, /*#__PURE__*/react.createElement("strong", null, "Validate Aadhaar:"), " ", player.canValidateAadhaar ? "Yes" : "No"), (_player$customPermiss2 = player.customPermissions) === null || _player$customPermiss2 === void 0 ? void 0 : _player$customPermiss2.map(function (perm) {
+    }, /*#__PURE__*/react.createElement("strong", null, "Validate Aadhaar:"), " ", player.canValidateAadhaar ? "Yes" : "No"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2"
+    }, /*#__PURE__*/react.createElement("strong", null, "View Web Service Logs:"), " ", player.canViewWebServiceLogs ? "Yes" : "No"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2"
+    }, /*#__PURE__*/react.createElement("strong", null, "Resend Web Service Logs:"), " ", player.canResendWebServiceLogs ? "Yes" : "No"), (_player$customPermiss2 = player.customPermissions) === null || _player$customPermiss2 === void 0 ? void 0 : _player$customPermiss2.map(function (perm) {
       return /*#__PURE__*/react.createElement(Typography/* default */.A, {
         variant: "body2",
         key: perm.name
       }, /*#__PURE__*/react.createElement("strong", null, perm.label, ":"), " ", perm.enabled ? "Yes" : "No");
-    })), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    }), player.authorityLevels && Object.keys(player.authorityLevels).length > 0 && /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2",
+      sx: {
+        mt: 1,
+        color: "warning.main"
+      }
+    }, /*#__PURE__*/react.createElement("strong", null, "Authority Scope:"), " ", Object.entries(player.authorityLevels).map(function (_ref8) {
+      var _ref9 = (0,slicedToArray/* default */.A)(_ref8, 2),
+        k = _ref9[0],
+        v = _ref9[1];
+      return "".concat(k.replace(/^can/, ""), ": ").concat(v.join("/"));
+    }).join(", "))), /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         mt: 2,
         display: "flex",
@@ -36461,7 +37118,10 @@ var CreateLetterPdf = function CreateLetterPdf() {
 /* harmony default export */ const designer_CreateLetterPdf = (CreateLetterPdf);
 // EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/ErrorOutline.js
 var ErrorOutline = __webpack_require__(16317);
+// EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/CloudUpload.js
+var CloudUpload = __webpack_require__(80669);
 ;// ./src/screens/officer/RegisterDSC.jsx
+
 
 
 
@@ -36489,32 +37149,36 @@ function RegisterDSC() {
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
     pin = _useState2[0],
     setPin = _useState2[1];
-  var _useState3 = (0,react.useState)(false),
+  var _useState3 = (0,react.useState)(null),
     _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
-    loading = _useState4[0],
-    setLoading = _useState4[1];
+    govOrderFile = _useState4[0],
+    setGovOrderFile = _useState4[1]; // New state for Document
   var _useState5 = (0,react.useState)(false),
     _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
-    isAlreadyRegistered = _useState6[0],
-    SetIsAlreadyRegistered = _useState6[1];
-  var _useState7 = (0,react.useState)(0),
+    loading = _useState6[0],
+    setLoading = _useState6[1];
+  var _useState7 = (0,react.useState)(false),
     _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
-    certificateId = _useState8[0],
-    setCertificateId = _useState8[1];
-  var _useState9 = (0,react.useState)(true),
+    isAlreadyRegistered = _useState8[0],
+    SetIsAlreadyRegistered = _useState8[1];
+  var _useState9 = (0,react.useState)(0),
     _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
-    isCheckingRegistration = _useState0[0],
-    setIsCheckingRegistration = _useState0[1];
+    certificateId = _useState0[0],
+    setCertificateId = _useState0[1];
+  var _useState1 = (0,react.useState)(true),
+    _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
+    isCheckingRegistration = _useState10[0],
+    setIsCheckingRegistration = _useState10[1];
 
   // State for Error Popup
-  var _useState1 = (0,react.useState)(false),
-    _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
-    errorDialogOpen = _useState10[0],
-    setErrorDialogOpen = _useState10[1];
-  var _useState11 = (0,react.useState)(""),
+  var _useState11 = (0,react.useState)(false),
     _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-    errorMessage = _useState12[0],
-    setErrorMessage = _useState12[1];
+    errorDialogOpen = _useState12[0],
+    setErrorDialogOpen = _useState12[1];
+  var _useState13 = (0,react.useState)(""),
+    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
+    errorMessage = _useState14[0],
+    setErrorMessage = _useState14[1];
 
   // Helper to show error popup
   var showErrorPopup = function showErrorPopup(message) {
@@ -36665,6 +37329,11 @@ function RegisterDSC() {
             formdata.append("certifying_authority", certificate.certifying_authority);
             formdata.append("expiration_date", certificate.expiration_date);
             formdata.append("cert_subject_name", certificate.common_name);
+
+            // ✅ Append the Government Order Document
+            if (govOrderFile) {
+              formdata.append("govOrderDocument", govOrderFile);
+            }
             _context4.next = 1;
             return axiosConfig.post("/Officer/RegisterDSC", formdata);
           case 1:
@@ -36696,46 +37365,64 @@ function RegisterDSC() {
           case 0:
             event.preventDefault();
             setLoading(true);
-            _context5.prev = 1;
-            _context5.next = 2;
-            return fetchCertificates(pin);
+
+            // ✅ Frontend validation for the document
+            if (govOrderFile) {
+              _context5.next = 1;
+              break;
+            }
+            showErrorPopup("Please upload the Government Order document stating your designation.");
+            setLoading(false);
+            return _context5.abrupt("return");
+          case 1:
+            if (!(govOrderFile.size > 5 * 1024 * 1024)) {
+              _context5.next = 2;
+              break;
+            }
+            showErrorPopup("The Government Order document must be less than 5MB.");
+            setLoading(false);
+            return _context5.abrupt("return");
           case 2:
+            _context5.prev = 2;
+            _context5.next = 3;
+            return fetchCertificates(pin);
+          case 3:
             certificates = _context5.sent;
             if (!(!certificates || certificates.length === 0)) {
-              _context5.next = 3;
+              _context5.next = 4;
               break;
             }
             throw new Error("No certificates found on the USB token. Please check if it is plugged in correctly.");
-          case 3:
+          case 4:
             selectedCertificate = certificates[0]; // ✅ Fail fast — mirrors the guard in UserDetails.handlePinSubmit so a
             //    bad read from the token never gets persisted.
             normalized = normalizeSerial(selectedCertificate.serial_number);
             if (normalized) {
-              _context5.next = 4;
+              _context5.next = 5;
               break;
             }
             throw new Error("The token did not return a valid serial number. Re-insert the token and try again.");
-          case 4:
-            _context5.next = 5;
-            return registerDSC(selectedCertificate);
           case 5:
-            react_toastify_dist/* toast */.oR.success("DSC registered successfully! Pending Admin Approval.");
-            _context5.next = 7;
-            break;
+            _context5.next = 6;
+            return registerDSC(selectedCertificate);
           case 6:
-            _context5.prev = 6;
-            _t4 = _context5["catch"](1);
-            // Show the error in the prominent popup instead of a fleeting toast
-            showErrorPopup(_t4.message || "An unexpected error occurred during registration.");
+            react_toastify_dist/* toast */.oR.success("DSC registered successfully! Pending Admin Approval.");
+            _context5.next = 8;
+            break;
           case 7:
             _context5.prev = 7;
-            setLoading(false);
-            return _context5.finish(7);
+            _t4 = _context5["catch"](2);
+            // Show the error in the prominent popup instead of a fleeting toast
+            showErrorPopup(_t4.message || "An unexpected error occurred during registration.");
           case 8:
+            _context5.prev = 8;
+            setLoading(false);
+            return _context5.finish(8);
+          case 9:
           case "end":
             return _context5.stop();
         }
-      }, _callee5, null, [[1, 6, 7, 8]]);
+      }, _callee5, null, [[2, 7, 8, 9]]);
     }));
     return function handleSubmit(_x3) {
       return _ref5.apply(this, arguments);
@@ -36873,7 +37560,39 @@ function RegisterDSC() {
   }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2",
     color: "text.secondary"
-  }, "Ensure the USB Token is plugged in and the Desktop Signer App is running."), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+  }, "Ensure the USB Token is plugged in and the Desktop Signer App is running."), /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle2",
+    sx: {
+      mb: 1,
+      fontWeight: 600
+    }
+  }, "Upload Government Order (GO) *"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    color: "text.secondary",
+    display: "block",
+    sx: {
+      mb: 2
+    }
+  }, "Please upload a PDF of the Government Order stating your place of posting. (Max 5MB)"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    component: "label",
+    variant: "outlined",
+    startIcon: /*#__PURE__*/react.createElement(CloudUpload/* default */.A, null),
+    fullWidth: true,
+    sx: {
+      py: 1.5,
+      borderStyle: "dashed"
+    },
+    disabled: loading
+  }, govOrderFile ? govOrderFile.name : "Choose File (PDF)", /*#__PURE__*/react.createElement("input", {
+    type: "file",
+    hidden: true,
+    accept: ".pdf",
+    onChange: function onChange(e) {
+      if (e.target.files && e.target.files[0]) {
+        setGovOrderFile(e.target.files[0]);
+      }
+    }
+  }))), /*#__PURE__*/react.createElement(TextField/* default */.A, {
     label: "USB Token PIN",
     type: "password",
     value: pin,
@@ -36886,7 +37605,7 @@ function RegisterDSC() {
   }), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
     type: "submit",
     variant: "contained",
-    disabled: loading,
+    disabled: loading || !govOrderFile,
     size: "large",
     sx: {
       py: 1.5,
@@ -39454,10 +40173,64 @@ var AdminPanelSettings = __webpack_require__(42243);
 
 
 
+// 🔽 REMOVED: OtpModal import
+// 🔽 REMOVED: CheckCircle, ToastContainer's toast (no OTP toasts needed)
 
 
-
-// Admin hierarchy configuration
+// Viewer hierarchy — State Admin can also create State Viewer
+var viewerHierarchy = {
+  System: {
+    allowedToCreate: ["State", "Division", "District"],
+    roles: [{
+      Role: "State Viewer",
+      RoleShort: "SV",
+      AccessLevel: "State",
+      AccessCode: 0
+    }, {
+      Role: "Division Viewer",
+      RoleShort: "DV",
+      AccessLevel: "Division",
+      AccessCode: 1
+    }, {
+      Role: "District Viewer",
+      RoleShort: "DIV",
+      AccessLevel: "District",
+      AccessCode: 2
+    }]
+  },
+  State: {
+    allowedToCreate: ["State", "Division", "District"],
+    roles: [{
+      Role: "State Viewer",
+      RoleShort: "SV",
+      AccessLevel: "State",
+      AccessCode: 0
+    }, {
+      Role: "Division Viewer",
+      RoleShort: "DV",
+      AccessLevel: "Division",
+      AccessCode: 1
+    }, {
+      Role: "District Viewer",
+      RoleShort: "DIV",
+      AccessLevel: "District",
+      AccessCode: 2
+    }]
+  },
+  Division: {
+    allowedToCreate: ["District"],
+    roles: [{
+      Role: "District Viewer",
+      RoleShort: "DIV",
+      AccessLevel: "District",
+      AccessCode: 2
+    }]
+  },
+  District: {
+    allowedToCreate: [],
+    roles: []
+  }
+};
 var adminHierarchy = {
   System: {
     allowedToCreate: ["State", "Division", "District"],
@@ -39506,8 +40279,6 @@ var adminHierarchy = {
     roles: []
   }
 };
-
-// Mock divisions (replace with API data if available)
 var divisions = [{
   id: 1,
   name: "Jammu"
@@ -39515,8 +40286,6 @@ var divisions = [{
   id: 2,
   name: "Kashmir"
 }];
-
-// Mock districts as fallback
 var mockDistricts = [{
   id: 1,
   name: "District 1",
@@ -39551,8 +40320,6 @@ function AddAdmin() {
     handleSubmit = _useForm.handleSubmit,
     watch = _useForm.watch,
     setValue = _useForm.setValue,
-    getValues = _useForm.getValues,
-    trigger = _useForm.trigger,
     errors = _useForm.formState.errors;
   var _useState = (0,react.useState)(""),
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
@@ -39568,68 +40335,57 @@ function AddAdmin() {
     setCurrentAdminDivision = _useState6[1];
   var _useState7 = (0,react.useState)([]),
     _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
-    availableRoles = _useState8[0],
-    setAvailableRoles = _useState8[1];
+    allDistricts = _useState8[0],
+    setAllDistricts = _useState8[1];
   var _useState9 = (0,react.useState)([]),
     _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
-    allDistricts = _useState0[0],
-    setAllDistricts = _useState0[1];
+    filteredDistricts = _useState0[0],
+    setFilteredDistricts = _useState0[1];
   var _useState1 = (0,react.useState)([]),
     _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
-    filteredDistricts = _useState10[0],
-    setFilteredDistricts = _useState10[1];
-  var _useState11 = (0,react.useState)([]),
+    departments = _useState10[0],
+    setDepartments = _useState10[1];
+  var _useState11 = (0,react.useState)(""),
     _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-    departments = _useState12[0],
-    setDepartments = _useState12[1];
-  var _useState13 = (0,react.useState)(""),
+    errorMessage = _useState12[0],
+    setErrorMessage = _useState12[1];
+  var _useState13 = (0,react.useState)(true),
     _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
-    errorMessage = _useState14[0],
-    setErrorMessage = _useState14[1];
-  var _useState15 = (0,react.useState)(true),
+    isLoading = _useState14[0],
+    setIsLoading = _useState14[1];
+  var _useState15 = (0,react.useState)(false),
     _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
-    isLoading = _useState16[0],
-    setIsLoading = _useState16[1];
-  var _useState17 = (0,react.useState)(false),
+    showMessageModal = _useState16[0],
+    setShowMessageModal = _useState16[1];
+
+  // 🔽 REMOVED: isOtpModalOpen, otpType, userId,
+  //            isEmailOtpSent, isEmailOtpVerified,
+  //            isMobileOtpSent, isMobileOtpVerified
+
+  var _useState17 = (0,react.useState)("Admin"),
     _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
-    showMessageModal = _useState18[0],
-    setShowMessageModal = _useState18[1];
-  var _useState19 = (0,react.useState)(false),
-    _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
-    isOtpModalOpen = _useState20[0],
-    setIsOtpModalOpen = _useState20[1];
-  var _useState21 = (0,react.useState)(null),
-    _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
-    otpType = _useState22[0],
-    setOtpType = _useState22[1];
-  var _useState23 = (0,react.useState)(0),
-    _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
-    userId = _useState24[0],
-    setUserId = _useState24[1];
-  var _useState25 = (0,react.useState)(false),
-    _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
-    isEmailOtpSent = _useState26[0],
-    setIsEmailOtpSent = _useState26[1];
-  var _useState27 = (0,react.useState)(false),
-    _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
-    isEmailOtpVerified = _useState28[0],
-    setIsEmailOtpVerified = _useState28[1];
-  var _useState29 = (0,react.useState)(false),
-    _useState30 = (0,slicedToArray/* default */.A)(_useState29, 2),
-    isMobileOtpSent = _useState30[0],
-    setIsMobileOtpSent = _useState30[1];
-  var _useState31 = (0,react.useState)(false),
-    _useState32 = (0,slicedToArray/* default */.A)(_useState31, 2),
-    isMobileOtpVerified = _useState32[0],
-    setIsMobileOtpVerified = _useState32[1];
+    userType = _useState18[0],
+    setUserType = _useState18[1];
   var selectedRole = watch("role");
   var selectedDivision = watch("division");
-  var emailValue = watch("email");
-  var mobileValue = watch("mobileNumber");
+  var availableRoles = (0,react.useMemo)(function () {
+    var _hierarchy$roleLevel$, _hierarchy$roleLevel;
+    if (!currentAdminLevel) return [];
+    var hierarchy = userType === "Viewer" ? viewerHierarchy : adminHierarchy;
+    var roleLevel = currentAdminRole === "System Admin" ? "System" : currentAdminLevel;
+    return (_hierarchy$roleLevel$ = (_hierarchy$roleLevel = hierarchy[roleLevel]) === null || _hierarchy$roleLevel === void 0 ? void 0 : _hierarchy$roleLevel.roles) !== null && _hierarchy$roleLevel$ !== void 0 ? _hierarchy$roleLevel$ : [];
+  }, [currentAdminLevel, currentAdminRole, userType]);
+  var selectedRoleObj = (0,react.useMemo)(function () {
+    return availableRoles.find(function (r) {
+      return r.Role === selectedRole;
+    });
+  }, [availableRoles, selectedRole]);
+  var needsDivision = !!selectedRoleObj && (selectedRoleObj.AccessLevel === "Division" || selectedRoleObj.AccessLevel === "District");
+  var needsDistrict = (selectedRoleObj === null || selectedRoleObj === void 0 ? void 0 : selectedRoleObj.AccessLevel) === "District";
   (0,react.useEffect)(function () {
     var fetchData = /*#__PURE__*/function () {
       var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
-        var adminResponse, details, roleLevel, fetchedDistricts, _deptResponse$data$de, deptResponse, _t;
+        var adminResponse, details, fetchedDistricts, _deptResponse$data$de, deptResponse, _t;
         return regenerator_default().wrap(function (_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -39654,56 +40410,43 @@ function AddAdmin() {
             case 4:
               setCurrentAdminLevel(details.AccessLevel);
               setCurrentAdminRole(details.Role || "");
-              if (details.DivisionId) {
-                setCurrentAdminDivision(details.DivisionId);
-              }
-              roleLevel = details.Role === "System Admin" ? "System" : details.AccessLevel;
-              if (!adminHierarchy[roleLevel]) {
-                _context.next = 5;
-                break;
-              }
-              setAvailableRoles(adminHierarchy[roleLevel].roles);
-              _context.next = 6;
-              break;
-            case 5:
-              throw new Error("No roles defined for AccessLevel: ".concat(roleLevel));
-            case 6:
+              if (details.DivisionId) setCurrentAdminDivision(details.DivisionId);
               fetchedDistricts = adminResponse.data.districts || mockDistricts;
               setAllDistricts(fetchedDistricts);
               setFilteredDistricts(fetchedDistricts);
               if (!(details.Role === "System Admin")) {
-                _context.next = 9;
+                _context.next = 7;
                 break;
               }
-              _context.next = 7;
+              _context.next = 5;
               return axiosConfig.get("/Base/GetDepartments");
-            case 7:
+            case 5:
               deptResponse = _context.sent;
               if (!(deptResponse.data.status && ((_deptResponse$data$de = deptResponse.data.departments) === null || _deptResponse$data$de === void 0 ? void 0 : _deptResponse$data$de.length) > 0)) {
-                _context.next = 8;
+                _context.next = 6;
                 break;
               }
               setDepartments(deptResponse.data.departments);
+              _context.next = 7;
+              break;
+            case 6:
+              throw new Error("Failed to load departments or no departments available");
+            case 7:
               _context.next = 9;
               break;
             case 8:
-              throw new Error("Failed to load departments or no departments available");
-            case 9:
-              _context.next = 11;
-              break;
-            case 10:
-              _context.prev = 10;
+              _context.prev = 8;
               _t = _context["catch"](1);
               setErrorMessage("Error loading data: ".concat(_t.message));
-            case 11:
-              _context.prev = 11;
+            case 9:
+              _context.prev = 9;
               setIsLoading(false);
-              return _context.finish(11);
-            case 12:
+              return _context.finish(9);
+            case 10:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[1, 10, 11, 12]]);
+        }, _callee, null, [[1, 8, 9, 10]]);
       }));
       return function fetchData() {
         return _ref.apply(this, arguments);
@@ -39712,245 +40455,56 @@ function AddAdmin() {
     fetchData();
   }, []);
   (0,react.useEffect)(function () {
-    if ((selectedRole === "District Admin" || selectedRole === "Division Admin") && selectedDivision) {
+    if (needsDivision && selectedDivision) {
       setFilteredDistricts(allDistricts.filter(function (d) {
         return d.divisionId === parseInt(selectedDivision);
       }));
       setValue("district", "");
     }
-  }, [selectedDivision, selectedRole, setValue, allDistricts]);
-  var handleEmailValidate = /*#__PURE__*/function () {
-    var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-      var isValid, email, response, _t2;
+  }, [selectedDivision, needsDivision, setValue, allDistricts]);
+  var handleUserTypeChange = function handleUserTypeChange(newType) {
+    setUserType(newType);
+    setValue("role", "");
+    setValue("division", "");
+    setValue("district", "");
+    setErrorMessage("");
+  };
+
+  // 🔽 REMOVED: handleEmailValidate, handleMobileValidate, handleOtpSubmit
+
+  var onSubmit = /*#__PURE__*/function () {
+    var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2(data) {
+      var roleObj, additionalDetails, formData, response, _t2;
       return regenerator_default().wrap(function (_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
-            _context2.next = 1;
-            return trigger("email");
-          case 1:
-            isValid = _context2.sent;
-            if (!(isValid && !errors.email)) {
-              _context2.next = 6;
-              break;
-            }
-            setIsLoading(true);
-            _context2.prev = 2;
-            email = getValues("email");
-            _context2.next = 3;
-            return axiosConfig.get("/Home/SendOtp", {
-              params: {
-                email: email
-              }
-            });
-          case 3:
-            response = _context2.sent;
-            if (response.data.status) {
-              setIsEmailOtpSent(true);
-              setIsOtpModalOpen(true);
-              setOtpType("email");
-              setUserId(response.data.userId);
-              react_toastify_dist/* toast */.oR.success("OTP sent to your email!", {
-                position: "top-center"
-              });
-            } else {
-              react_toastify_dist/* toast */.oR.error("Failed to send OTP. Please try again.", {
-                position: "top-center"
-              });
-            }
-            _context2.next = 5;
-            break;
-          case 4:
-            _context2.prev = 4;
-            _t2 = _context2["catch"](2);
-            react_toastify_dist/* toast */.oR.error("Error sending OTP to email.", {
-              position: "top-center"
-            });
-          case 5:
-            _context2.prev = 5;
-            setIsLoading(false);
-            return _context2.finish(5);
-          case 6:
-          case "end":
-            return _context2.stop();
-        }
-      }, _callee2, null, [[2, 4, 5, 6]]);
-    }));
-    return function handleEmailValidate() {
-      return _ref2.apply(this, arguments);
-    };
-  }();
-  var handleMobileValidate = /*#__PURE__*/function () {
-    var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
-      var isValid, mobile, response, _t3;
-      return regenerator_default().wrap(function (_context3) {
-        while (1) switch (_context3.prev = _context3.next) {
-          case 0:
-            _context3.next = 1;
-            return trigger("mobileNumber");
-          case 1:
-            isValid = _context3.sent;
-            if (!(isValid && !errors.mobileNumber)) {
-              _context3.next = 6;
-              break;
-            }
-            setIsLoading(true);
-            _context3.prev = 2;
-            mobile = getValues("mobileNumber"); // Fixed bug: was sending mobile to 'email' param in original code
-            _context3.next = 3;
-            return axiosConfig.get("/Home/SendOtp", {
-              params: {
-                mobile: mobile
-              }
-            });
-          case 3:
-            response = _context3.sent;
-            if (response.data.status) {
-              setIsMobileOtpSent(true);
-              setIsOtpModalOpen(true);
-              setOtpType("mobile");
-              setUserId(response.data.userId);
-              react_toastify_dist/* toast */.oR.success("OTP sent to your mobile number!", {
-                position: "top-center"
-              });
-            } else {
-              react_toastify_dist/* toast */.oR.error("Failed to send OTP. Please try again.", {
-                position: "top-center"
-              });
-            }
-            _context3.next = 5;
-            break;
-          case 4:
-            _context3.prev = 4;
-            _t3 = _context3["catch"](2);
-            react_toastify_dist/* toast */.oR.error("Error sending OTP to mobile.", {
-              position: "top-center"
-            });
-          case 5:
-            _context3.prev = 5;
-            setIsLoading(false);
-            return _context3.finish(5);
-          case 6:
-          case "end":
-            return _context3.stop();
-        }
-      }, _callee3, null, [[2, 4, 5, 6]]);
-    }));
-    return function handleMobileValidate() {
-      return _ref3.apply(this, arguments);
-    };
-  }();
-  var handleOtpSubmit = /*#__PURE__*/function () {
-    var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(otp) {
-      var formData, response, _t4;
-      return regenerator_default().wrap(function (_context4) {
-        while (1) switch (_context4.prev = _context4.next) {
-          case 0:
-            if (otp) {
-              _context4.next = 1;
-              break;
-            }
-            react_toastify_dist/* toast */.oR.error("Please enter an OTP.", {
-              position: "top-center"
-            });
-            return _context4.abrupt("return");
-          case 1:
-            setIsLoading(true);
-            formData = new FormData();
-            formData.append("otp", otp);
-            if (otpType === "email") {
-              formData.append("email", getValues("email"));
-            } else if (otpType === "mobile") {
-              formData.append("email", getValues("mobileNumber"));
-            }
-            _context4.prev = 2;
-            _context4.next = 3;
-            return axiosConfig.post("/Home/OTPValidation", formData);
-          case 3:
-            response = _context4.sent;
-            if (response.data.status) {
-              if (otpType === "email") setIsEmailOtpVerified(true);else if (otpType === "mobile") setIsMobileOtpVerified(true);
-              setIsOtpModalOpen(false);
-              setOtpType(null);
-              react_toastify_dist/* toast */.oR.success("".concat(otpType === "email" ? "Email" : "Mobile", " OTP verified successfully!"), {
-                position: "top-center"
-              });
-            } else {
-              react_toastify_dist/* toast */.oR.error("Invalid OTP. Please try again.", {
-                position: "top-center"
-              });
-            }
-            _context4.next = 5;
-            break;
-          case 4:
-            _context4.prev = 4;
-            _t4 = _context4["catch"](2);
-            react_toastify_dist/* toast */.oR.error("Error validating ".concat(otpType === "email" ? "email" : "mobile", " OTP."), {
-              position: "top-center"
-            });
-          case 5:
-            _context4.prev = 5;
-            setIsLoading(false);
-            return _context4.finish(5);
-          case 6:
-          case "end":
-            return _context4.stop();
-        }
-      }, _callee4, null, [[2, 4, 5, 6]]);
-    }));
-    return function handleOtpSubmit(_x) {
-      return _ref4.apply(this, arguments);
-    };
-  }();
-  var onSubmit = /*#__PURE__*/function () {
-    var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5(data) {
-      var selectedRoleObj, additionalDetails, formData, response, _t5;
-      return regenerator_default().wrap(function (_context5) {
-        while (1) switch (_context5.prev = _context5.next) {
-          case 0:
-            if (isEmailOtpVerified) {
-              _context5.next = 1;
-              break;
-            }
-            react_toastify_dist/* toast */.oR.error("Please verify email OTP before creating admin.", {
-              position: "top-center"
-            });
-            return _context5.abrupt("return");
-          case 1:
-            if (isMobileOtpVerified) {
-              _context5.next = 2;
-              break;
-            }
-            react_toastify_dist/* toast */.oR.error("Please verify mobile OTP before creating admin.", {
-              position: "top-center"
-            });
-            return _context5.abrupt("return");
-          case 2:
-            selectedRoleObj = availableRoles.find(function (r) {
+            roleObj = availableRoles.find(function (r) {
               return r.Role === data.role;
             });
-            if (selectedRoleObj) {
-              _context5.next = 3;
+            if (roleObj) {
+              _context2.next = 1;
               break;
             }
             setErrorMessage("Invalid role selected");
-            return _context5.abrupt("return");
-          case 3:
+            return _context2.abrupt("return");
+          case 1:
             if (!(currentAdminRole === "System Admin" && !data.department)) {
-              _context5.next = 4;
+              _context2.next = 2;
               break;
             }
             setErrorMessage("Department is required for System Admin");
-            return _context5.abrupt("return");
-          case 4:
+            return _context2.abrupt("return");
+          case 2:
             additionalDetails = {
-              Role: selectedRoleObj.Role,
-              RoleShort: selectedRoleObj.RoleShort,
-              AccessLevel: selectedRoleObj.AccessLevel,
-              AccessCode: data.district || data.division || selectedRoleObj.AccessCode,
+              Role: roleObj.Role,
+              RoleShort: roleObj.RoleShort,
+              AccessLevel: roleObj.AccessLevel,
+              AccessCode: data.district || data.division || roleObj.AccessCode,
               Department: parseInt(data.department) || 0,
               Validate: true
             };
-            _context5.prev = 5;
+            setIsLoading(true);
+            _context2.prev = 3;
             formData = new FormData();
             formData.append("name", data.name);
             formData.append("username", data.username);
@@ -39958,14 +40512,15 @@ function AddAdmin() {
             formData.append("password", data.password);
             formData.append("mobileNumber", data.mobileNumber);
             formData.append("role", data.role);
+            formData.append("userType", userType);
             formData.append("division", data.division);
             formData.append("district", data.district);
             formData.append("department", data.department);
             formData.append("AdditionalDetails", JSON.stringify(additionalDetails));
-            _context5.next = 6;
+            _context2.next = 4;
             return axiosConfig.post("/Admin/AddAdmin", formData);
-          case 6:
-            response = _context5.sent;
+          case 4:
+            response = _context2.sent;
             if (response.data.status) {
               setShowMessageModal(true);
               setValue("name", "");
@@ -39978,25 +40533,28 @@ function AddAdmin() {
               setValue("district", "");
               setValue("department", "");
               setErrorMessage("");
-              setIsEmailOtpSent(false);
-              setIsEmailOtpVerified(false);
-              setIsMobileOtpSent(false);
-              setIsMobileOtpVerified(false);
+              // 🔽 REMOVED: OTP state resets
+            } else {
+              setErrorMessage(response.data.response || "Failed to create user");
             }
-            _context5.next = 8;
+            _context2.next = 6;
             break;
+          case 5:
+            _context2.prev = 5;
+            _t2 = _context2["catch"](3);
+            setErrorMessage("Error creating admin: ".concat(_t2.message));
+          case 6:
+            _context2.prev = 6;
+            setIsLoading(false);
+            return _context2.finish(6);
           case 7:
-            _context5.prev = 7;
-            _t5 = _context5["catch"](5);
-            setErrorMessage("Error creating admin: ".concat(_t5.message));
-          case 8:
           case "end":
-            return _context5.stop();
+            return _context2.stop();
         }
-      }, _callee5, null, [[5, 7]]);
+      }, _callee2, null, [[3, 5, 6, 7]]);
     }));
-    return function onSubmit(_x2) {
-      return _ref5.apply(this, arguments);
+    return function onSubmit(_x) {
+      return _ref2.apply(this, arguments);
     };
   }();
   if (isLoading) {
@@ -40015,7 +40573,8 @@ function AddAdmin() {
       }
     }));
   }
-  if (currentAdminLevel === "District") {
+  var isViewer = !!currentAdminRole && currentAdminRole.toLowerCase().includes("viewer");
+  if (currentAdminLevel === "District" || isViewer) {
     return /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         bgcolor: "#F8FAFC",
@@ -40032,7 +40591,7 @@ function AddAdmin() {
       }
     }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
       fontWeight: 600
-    }, "District Admins are not authorized to create new admins."))));
+    }, isViewer ? "Viewers are not authorized to create new users." : "District Admins are not authorized to create new admins."))));
   }
   return /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
@@ -40075,12 +40634,12 @@ function AddAdmin() {
       color: "#0F172A",
       letterSpacing: "-0.5px"
     }
-  }, "Add New Administrator"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, "Add New ", userType), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body1",
     sx: {
       color: "#64748B"
     }
-  }, "Create a new admin account with specific jurisdiction and role permissions")))), errorMessage && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+  }, "Create a new ", userType.toLowerCase(), " account with specific jurisdiction and role permissions")))), errorMessage && /*#__PURE__*/react.createElement(Alert/* default */.A, {
     severity: "error",
     sx: {
       mb: 3,
@@ -40120,6 +40679,60 @@ function AddAdmin() {
       gap: 1,
       mb: 3
     }
+  }, /*#__PURE__*/react.createElement(Visibility/* default */.A, {
+    sx: {
+      color: "#2562E9"
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "h6",
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "User Type")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    container: true,
+    spacing: 3
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6
+  }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "User Type"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    value: userType,
+    label: "User Type",
+    onChange: function onChange(e) {
+      return handleUserTypeChange(e.target.value);
+    },
+    disabled: isLoading
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "Admin"
+  }, "Admin"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "Viewer"
+  }, "Viewer")))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6
+  }, /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "info",
+    sx: {
+      borderRadius: 2
+    }
+  }, userType === "Admin" ? "Admins can manage officers, applications, and configurations." : "Viewers have read-only access to reports and dashboards.")))), /*#__PURE__*/react.createElement(Divider/* default */.A, {
+    sx: {
+      my: 4
+    }
+  }), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      mb: 4
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1,
+      mb: 3
+    }
   }, /*#__PURE__*/react.createElement(Person/* default */.A, {
     sx: {
       color: "#2562E9"
@@ -40147,9 +40760,9 @@ function AddAdmin() {
         message: "Minimum 5 characters"
       }
     },
-    render: function render(_ref6) {
+    render: function render(_ref3) {
       var _errors$name;
-      var field = _ref6.field;
+      var field = _ref3.field;
       return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
         fullWidth: true,
         label: "Full Name",
@@ -40173,46 +40786,46 @@ function AddAdmin() {
         message: "Minimum 5 characters"
       },
       validate: function () {
-        var _validate = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6(value) {
-          var _res$data, res, _t6;
-          return regenerator_default().wrap(function (_context6) {
-            while (1) switch (_context6.prev = _context6.next) {
+        var _validate = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(value) {
+          var _res$data, res, _t3;
+          return regenerator_default().wrap(function (_context3) {
+            while (1) switch (_context3.prev = _context3.next) {
               case 0:
                 if (value) {
-                  _context6.next = 1;
+                  _context3.next = 1;
                   break;
                 }
-                return _context6.abrupt("return", "Username is required");
+                return _context3.abrupt("return", "Username is required");
               case 1:
-                _context6.prev = 1;
-                _context6.next = 2;
+                _context3.prev = 1;
+                _context3.next = 2;
                 return axiosConfig.get("/Home/CheckUsername", {
                   params: {
                     username: value
                   }
                 });
               case 2:
-                res = _context6.sent;
-                return _context6.abrupt("return", ((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.isUnique) || "Username already exists");
+                res = _context3.sent;
+                return _context3.abrupt("return", ((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.isUnique) || "Username already exists");
               case 3:
-                _context6.prev = 3;
-                _t6 = _context6["catch"](1);
-                return _context6.abrupt("return", "Error checking username");
+                _context3.prev = 3;
+                _t3 = _context3["catch"](1);
+                return _context3.abrupt("return", "Error checking username");
               case 4:
               case "end":
-                return _context6.stop();
+                return _context3.stop();
             }
-          }, _callee6, null, [[1, 3]]);
+          }, _callee3, null, [[1, 3]]);
         }));
-        function validate(_x3) {
+        function validate(_x2) {
           return _validate.apply(this, arguments);
         }
         return validate;
       }()
     },
-    render: function render(_ref7) {
+    render: function render(_ref4) {
       var _errors$username;
-      var field = _ref7.field;
+      var field = _ref4.field;
       return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
         fullWidth: true,
         label: "Username",
@@ -40247,7 +40860,7 @@ function AddAdmin() {
       fontWeight: 700,
       color: "#0F172A"
     }
-  }, "Contact & Verification")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  }, "Contact Information")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     container: true,
     spacing: 3
   }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
@@ -40264,47 +40877,47 @@ function AddAdmin() {
         message: "Invalid email format"
       },
       validate: function () {
-        var _validate2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee7(value) {
-          var _res$data2, res, _t7;
-          return regenerator_default().wrap(function (_context7) {
-            while (1) switch (_context7.prev = _context7.next) {
+        var _validate2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(value) {
+          var _res$data2, res, _t4;
+          return regenerator_default().wrap(function (_context4) {
+            while (1) switch (_context4.prev = _context4.next) {
               case 0:
                 if (value) {
-                  _context7.next = 1;
+                  _context4.next = 1;
                   break;
                 }
-                return _context7.abrupt("return", "Email is required");
+                return _context4.abrupt("return", "Email is required");
               case 1:
-                _context7.prev = 1;
-                _context7.next = 2;
+                _context4.prev = 1;
+                _context4.next = 2;
                 return axiosConfig.get("/Home/CheckEmail", {
                   params: {
                     email: value,
-                    UserType: "Admin"
+                    UserType: userType
                   }
                 });
               case 2:
-                res = _context7.sent;
-                return _context7.abrupt("return", ((_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.isUnique) || "Email already exists");
+                res = _context4.sent;
+                return _context4.abrupt("return", ((_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.isUnique) || "Email already exists");
               case 3:
-                _context7.prev = 3;
-                _t7 = _context7["catch"](1);
-                return _context7.abrupt("return", "Error checking email");
+                _context4.prev = 3;
+                _t4 = _context4["catch"](1);
+                return _context4.abrupt("return", "Error checking email");
               case 4:
               case "end":
-                return _context7.stop();
+                return _context4.stop();
             }
-          }, _callee7, null, [[1, 3]]);
+          }, _callee4, null, [[1, 3]]);
         }));
-        function validate(_x4) {
+        function validate(_x3) {
           return _validate2.apply(this, arguments);
         }
         return validate;
       }()
     },
-    render: function render(_ref8) {
+    render: function render(_ref5) {
       var _errors$email;
-      var field = _ref8.field;
+      var field = _ref5.field;
       return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
         fullWidth: true,
         label: "Email Address",
@@ -40312,41 +40925,10 @@ function AddAdmin() {
         type: "email",
         error: !!errors.email,
         helperText: (_errors$email = errors.email) === null || _errors$email === void 0 ? void 0 : _errors$email.message,
-        disabled: isLoading || isEmailOtpVerified,
-        InputProps: {
-          endAdornment: isEmailOtpVerified ? /*#__PURE__*/react.createElement(Chip/* default */.A, {
-            label: "Verified",
-            icon: /*#__PURE__*/react.createElement(CheckCircle/* default */.A, {
-              sx: {
-                fontSize: 16
-              }
-            }),
-            color: "success",
-            size: "small",
-            sx: {
-              fontWeight: 600,
-              mr: -1
-            }
-          }) : null
-        }
+        disabled: isLoading
       }));
     }
-  }), !isEmailOtpVerified && emailValue && !errors.email && /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-    variant: "outlined",
-    size: "small",
-    onClick: handleEmailValidate,
-    disabled: isLoading,
-    fullWidth: true,
-    sx: {
-      mt: 1.5,
-      textTransform: "none",
-      borderColor: "#2562E9",
-      color: "#2562E9",
-      "&:hover": {
-        bgcolor: "#EFF6FF"
-      }
-    }
-  }, "Send OTP to Email")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  })), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
     sm: 6
@@ -40360,47 +40942,47 @@ function AddAdmin() {
         message: "Enter 10 digit number"
       },
       validate: function () {
-        var _validate3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee8(value) {
-          var _res$data3, res, _t8;
-          return regenerator_default().wrap(function (_context8) {
-            while (1) switch (_context8.prev = _context8.next) {
+        var _validate3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5(value) {
+          var _res$data3, res, _t5;
+          return regenerator_default().wrap(function (_context5) {
+            while (1) switch (_context5.prev = _context5.next) {
               case 0:
                 if (value) {
-                  _context8.next = 1;
+                  _context5.next = 1;
                   break;
                 }
-                return _context8.abrupt("return", "Mobile Number is required");
+                return _context5.abrupt("return", "Mobile Number is required");
               case 1:
-                _context8.prev = 1;
-                _context8.next = 2;
+                _context5.prev = 1;
+                _context5.next = 2;
                 return axiosConfig.get("/Home/CheckMobileNumber", {
                   params: {
                     number: value,
-                    UserType: "Admin"
+                    UserType: userType
                   }
                 });
               case 2:
-                res = _context8.sent;
-                return _context8.abrupt("return", ((_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.isUnique) || "Mobile Number already exists");
+                res = _context5.sent;
+                return _context5.abrupt("return", ((_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.isUnique) || "Mobile Number already exists");
               case 3:
-                _context8.prev = 3;
-                _t8 = _context8["catch"](1);
-                return _context8.abrupt("return", "Error checking mobile number");
+                _context5.prev = 3;
+                _t5 = _context5["catch"](1);
+                return _context5.abrupt("return", "Error checking mobile number");
               case 4:
               case "end":
-                return _context8.stop();
+                return _context5.stop();
             }
-          }, _callee8, null, [[1, 3]]);
+          }, _callee5, null, [[1, 3]]);
         }));
-        function validate(_x5) {
+        function validate(_x4) {
           return _validate3.apply(this, arguments);
         }
         return validate;
       }()
     },
-    render: function render(_ref9) {
+    render: function render(_ref6) {
       var _errors$mobileNumber;
-      var field = _ref9.field;
+      var field = _ref6.field;
       return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
         fullWidth: true,
         label: "Mobile Number",
@@ -40408,44 +40990,13 @@ function AddAdmin() {
         type: "tel",
         error: !!errors.mobileNumber,
         helperText: (_errors$mobileNumber = errors.mobileNumber) === null || _errors$mobileNumber === void 0 ? void 0 : _errors$mobileNumber.message,
-        disabled: isLoading || isMobileOtpVerified,
+        disabled: isLoading,
         inputProps: {
           maxLength: 10
-        },
-        InputProps: {
-          endAdornment: isMobileOtpVerified ? /*#__PURE__*/react.createElement(Chip/* default */.A, {
-            label: "Verified",
-            icon: /*#__PURE__*/react.createElement(CheckCircle/* default */.A, {
-              sx: {
-                fontSize: 16
-              }
-            }),
-            color: "success",
-            size: "small",
-            sx: {
-              fontWeight: 600,
-              mr: -1
-            }
-          }) : null
         }
       }));
     }
-  }), !isMobileOtpVerified && mobileValue && !errors.mobileNumber && /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-    variant: "outlined",
-    size: "small",
-    onClick: handleMobileValidate,
-    disabled: isLoading,
-    fullWidth: true,
-    sx: {
-      mt: 1.5,
-      textTransform: "none",
-      borderColor: "#2562E9",
-      color: "#2562E9",
-      "&:hover": {
-        bgcolor: "#EFF6FF"
-      }
-    }
-  }, "Send OTP to Mobile")))), /*#__PURE__*/react.createElement(Divider/* default */.A, {
+  })))), /*#__PURE__*/react.createElement(Divider/* default */.A, {
     sx: {
       my: 4
     }
@@ -40495,9 +41046,9 @@ function AddAdmin() {
         message: "Must include upper, lower, number, special char"
       }
     },
-    render: function render(_ref0) {
+    render: function render(_ref7) {
       var _errors$password;
-      var field = _ref0.field;
+      var field = _ref7.field;
       return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
         fullWidth: true,
         label: "Password",
@@ -40546,8 +41097,8 @@ function AddAdmin() {
     rules: {
       required: "Department is required for System Admin"
     },
-    render: function render(_ref1) {
-      var field = _ref1.field;
+    render: function render(_ref8) {
+      var field = _ref8.field;
       return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
         fullWidth: true,
         error: !!errors.department
@@ -40580,8 +41131,8 @@ function AddAdmin() {
     rules: {
       required: "Role is required"
     },
-    render: function render(_ref10) {
-      var field = _ref10.field;
+    render: function render(_ref9) {
+      var field = _ref9.field;
       return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
         fullWidth: true,
         error: !!errors.role
@@ -40604,7 +41155,7 @@ function AddAdmin() {
         }
       }, errors.role.message));
     }
-  })), (selectedRole === "Division Admin" || selectedRole === "District Admin") && (currentAdminLevel === "System" || currentAdminLevel === "State") && /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  })), needsDivision && (currentAdminLevel === "System" || currentAdminLevel === "State") && /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
     sm: 6
@@ -40614,8 +41165,8 @@ function AddAdmin() {
     rules: {
       required: "Division is required"
     },
-    render: function render(_ref11) {
-      var field = _ref11.field;
+    render: function render(_ref0) {
+      var field = _ref0.field;
       return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
         fullWidth: true,
         error: !!errors.division
@@ -40638,7 +41189,7 @@ function AddAdmin() {
         }
       }, errors.division.message));
     }
-  })), selectedRole === "District Admin" && /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  })), needsDistrict && /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
     sm: 6
@@ -40648,8 +41199,8 @@ function AddAdmin() {
     rules: {
       required: "District is required"
     },
-    render: function render(_ref12) {
-      var field = _ref12.field;
+    render: function render(_ref1) {
+      var field = _ref1.field;
       return /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
         fullWidth: true,
         error: !!errors.district
@@ -40677,7 +41228,7 @@ function AddAdmin() {
     variant: "contained",
     size: "large",
     fullWidth: true,
-    disabled: isLoading || !isEmailOtpVerified || !isMobileOtpVerified,
+    disabled: isLoading,
     sx: {
       mt: 2,
       py: 1.5,
@@ -40693,24 +41244,15 @@ function AddAdmin() {
   }, isLoading ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
     size: 24,
     color: "inherit"
-  }) : "Create Administrator"))), /*#__PURE__*/react.createElement(components_MessageModal, {
+  }) : "Create ".concat(userType)))), /*#__PURE__*/react.createElement(components_MessageModal, {
     title: "Add Admin",
-    message: "Admin Added Successfully.",
+    message: "".concat(userType, " Added Successfully."),
     type: "success",
     key: "addadmin",
     open: showMessageModal,
     onClose: function onClose() {
       return setShowMessageModal(false);
     }
-  }), OtpModal && /*#__PURE__*/react.createElement(OtpModal, {
-    open: isOtpModalOpen,
-    onClose: function onClose() {
-      setIsOtpModalOpen(false);
-      setOtpType(null);
-    },
-    onSubmit: handleOtpSubmit,
-    registeredAt: otpType,
-    title: "Enter ".concat(otpType === "email" ? "Email" : "Mobile", " OTP")
   }), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
     position: "top-right",
     autoClose: 3000,
@@ -50461,58 +51003,78 @@ function Withheld() {
     setIsFirstOfficer = _useState52[1];
   var _useState53 = (0,react.useState)(false),
     _useState54 = (0,slicedToArray/* default */.A)(_useState53, 2),
-    hasPendingReleaseRequest = _useState54[0],
-    setHasPendingReleaseRequest = _useState54[1];
-  var _useState55 = (0,react.useState)(""),
+    canChooseIsWithheld = _useState54[0],
+    setCanChooseIsWithheld = _useState54[1];
+  var _useState55 = (0,react.useState)(false),
     _useState56 = (0,slicedToArray/* default */.A)(_useState55, 2),
-    pendingReleaseFromPlayer = _useState56[0],
-    setPendingReleaseFromPlayer = _useState56[1];
+    hasPendingReleaseRequest = _useState56[0],
+    setHasPendingReleaseRequest = _useState56[1];
   var _useState57 = (0,react.useState)(""),
     _useState58 = (0,slicedToArray/* default */.A)(_useState57, 2),
-    fileError = _useState58[0],
-    setFileError = _useState58[1];
-  var _useState59 = (0,react.useState)(false),
+    pendingReleaseFromPlayer = _useState58[0],
+    setPendingReleaseFromPlayer = _useState58[1];
+  var _useState59 = (0,react.useState)(""),
     _useState60 = (0,slicedToArray/* default */.A)(_useState59, 2),
-    isWithholdingOfficer = _useState60[0],
-    setIsWithholdingOfficer = _useState60[1];
+    fileError = _useState60[0],
+    setFileError = _useState60[1];
   var _useState61 = (0,react.useState)(false),
     _useState62 = (0,slicedToArray/* default */.A)(_useState61, 2),
-    isLastPlayer = _useState62[0],
-    setIsLastPlayer = _useState62[1];
+    isWithholdingOfficer = _useState62[0],
+    setIsWithholdingOfficer = _useState62[1];
   var _useState63 = (0,react.useState)(false),
     _useState64 = (0,slicedToArray/* default */.A)(_useState63, 2),
-    canDirectWithheld = _useState64[0],
-    setCanDirectWithheld = _useState64[1];
+    isLastPlayer = _useState64[0],
+    setIsLastPlayer = _useState64[1];
   var _useState65 = (0,react.useState)(false),
     _useState66 = (0,slicedToArray/* default */.A)(_useState65, 2),
-    canWithhold = _useState66[0],
-    setCanWithhold = _useState66[1];
+    canDirectWithheld = _useState66[0],
+    setCanDirectWithheld = _useState66[1];
+  var _useState67 = (0,react.useState)(false),
+    _useState68 = (0,slicedToArray/* default */.A)(_useState67, 2),
+    canWithhold = _useState68[0],
+    setCanWithhold = _useState68[1];
+
+  // ── NEW: duplicate-payment guard state ──────────────────────────────
+  var _useState69 = (0,react.useState)(true),
+    _useState70 = (0,slicedToArray/* default */.A)(_useState69, 2),
+    canRelease = _useState70[0],
+    setCanRelease = _useState70[1];
+  var _useState71 = (0,react.useState)(""),
+    _useState72 = (0,slicedToArray/* default */.A)(_useState71, 2),
+    releaseBlockerRef = _useState72[0],
+    setReleaseBlockerRef = _useState72[1];
+  var _useState73 = (0,react.useState)(""),
+    _useState74 = (0,slicedToArray/* default */.A)(_useState73, 2),
+    releaseBlockerMessage = _useState74[0],
+    setReleaseBlockerMessage = _useState74[1];
   var hasAutoSearchedRef = (0,react.useRef)(false);
   var serviceId = (0,react.useMemo)(function () {
     if (!selectedService) return "";
     var id = pickServiceId(selectedService);
     return id === undefined || id === null ? "" : String(id);
   }, [selectedService]);
-
-  // ─────────────────────────────────────────────────────────────────────
-  // Mode derived from BOTH isWithheld AND status === "Approved".
-  //
-  //   Withheld + Approved       → release mode   (cycle final; submit releases)
-  //   Withheld + NOT Approved   → update mode    (cycle still in workflow)
-  //   Not withheld              → withhold mode  (create a new cycle)
-  //
-  // Compare is case-insensitive so "APPROVED" / "approved" both match.
-  // Missing status → not approved (safe default).
-  // ─────────────────────────────────────────────────────────────────────
   var isApproved = String((_application$status = application === null || application === void 0 ? void 0 : application.status) !== null && _application$status !== void 0 ? _application$status : "").toLowerCase() === "approved";
+
+  // Narrow: record is currently withheld & approved — the original "release" case
   var isAlreadyWithheld = (application === null || application === void 0 ? void 0 : application.isWithheld) === true && isApproved;
-  var isReleaseMode = isAlreadyWithheld;
+
+  // Broad: a release cycle is in flight (record already released, workflow pending)
+  var isReleaseCycleInProgress = hasActiveRecord && !canChooseIsWithheld && (application === null || application === void 0 ? void 0 : application.isWithheld) === false;
+
+  // Used for styling / labels — covers both release-like states
+  var isReleaseMode = isAlreadyWithheld || isReleaseCycleInProgress;
+
+  // Only the narrow case uses the hardcoded "release action" dropdown.
+  // For the broad case we use the real backend options.
+  var isLockedReleaseAction = isAlreadyWithheld;
   var canReleaseApprove = isWithholdingOfficer || isLastPlayer || canDirectWithheld;
   var canReleaseForward = canWithhold && !isLastPlayer;
   var canPerformRelease = canReleaseApprove || canReleaseForward;
   var releaseAction = canReleaseApprove ? "approve" : "forward";
-  var effectiveAction = isReleaseMode ? releaseAction : action;
-  var statusDropdownValue = isReleaseMode ? "no" : "yes";
+  var effectiveAction = isLockedReleaseAction ? releaseAction : action;
+
+  // Only warn about re-withholding when the form will actually withhold again
+  var willReWithhold = !isReleaseMode && hasActiveRecord && (application === null || application === void 0 ? void 0 : application.isWithheld) === false && formData.isWithheld === "yes";
   (0,react.useEffect)(function () {
     var alive = true;
     (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
@@ -50574,13 +51136,9 @@ function Withheld() {
       });
     }, 100);
   };
-
-  // handleCheck uses the composite "Approved && isWithheld" rule for mode,
-  // but keeps `currentStateIsWithheld` raw so initialFormData / dirty-check
-  // compare like-for-like.
   var handleCheck = /*#__PURE__*/function () {
     var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-      var effectiveServiceId, _res$data$application, _res$data$application2, _res$data$application3, _res$data$application4, _res$data$application5, _res$data$application6, _res$data$application7, _res$data$application8, _res$data$application9, _res$data$application0, res, currentStateIsWithheld, currentIsApproved, localIsAlreadyWithheld, withheldFiles, prefilledWithheldType, prefilledWithheldReason, targetIsWithheld, appDetails, _t2;
+      var effectiveServiceId, _res$data$application, _res$data$application2, _res$data$application3, _res$data$application4, _res$data$application5, _res$data$application6, _res$data$application7, _res$data$application8, _res$data$application9, _res$data$application0, res, currentStateIsWithheld, currentIsApproved, localIsAlreadyWithheld, withheldFiles, prefilledWithheldType, prefilledWithheldReason, localCanChooseIsWithheld, targetIsWithheld, appDetails, _t2;
       return regenerator_default().wrap(function (_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
@@ -50619,12 +51177,16 @@ function Withheld() {
             setPendingReleaseFromPlayer("");
             setCanChooseWithheldType(false);
             setIsFirstOfficer(false);
+            setCanChooseIsWithheld(false);
             setFileError("");
             setHasActiveRecord(false);
             setIsWithholdingOfficer(false);
             setIsLastPlayer(false);
             setCanDirectWithheld(false);
             setCanWithhold(false);
+            setCanRelease(true);
+            setReleaseBlockerRef("");
+            setReleaseBlockerMessage("");
             _context2.prev = 3;
             _context2.next = 4;
             return axiosConfig.get("/Officer/GetWithheldApplication", {
@@ -50646,17 +51208,6 @@ function Withheld() {
             setHasChecked(false);
             return _context2.abrupt("return");
           case 5:
-            // ─────────────────────────────────────────────────────────────
-            // Two distinct values — do NOT collapse them:
-            //
-            //   currentStateIsWithheld : RAW DB truth (isWithheld only)
-            //                            → initialFormData (dirty-check)
-            //                            → Application Details card
-            //
-            //   localIsAlreadyWithheld : isWithheld AND status === "Approved"
-            //                            → drives release-vs-update mode
-            //                            → drives target value written to form
-            // ─────────────────────────────────────────────────────────────
             currentStateIsWithheld = ((_res$data$application = res.data.application) === null || _res$data$application === void 0 ? void 0 : _res$data$application.isWithheld) === true;
             currentIsApproved = String((_res$data$application2 = (_res$data$application3 = res.data.application) === null || _res$data$application3 === void 0 ? void 0 : _res$data$application3.status) !== null && _res$data$application2 !== void 0 ? _res$data$application2 : "").toLowerCase() === "approved";
             localIsAlreadyWithheld = currentStateIsWithheld && currentIsApproved;
@@ -50672,12 +51223,18 @@ function Withheld() {
             setIsNewRecordMode(res.data.isNewRecordMode || false);
             setCanChooseWithheldType(res.data.canChooseWithheldType || false);
             setIsFirstOfficer(res.data.isFirstOfficer || ((_res$data$application4 = res.data.application) === null || _res$data$application4 === void 0 ? void 0 : _res$data$application4.isFirstOfficer) || false);
+            setCanChooseIsWithheld(res.data.canChooseIsWithheld || false);
             setIsWithholdingOfficer(res.data.isWithholdingOfficer || false);
             setIsLastPlayer(res.data.isLastPlayer || false);
             setCanDirectWithheld(res.data.canDirectWithheld || false);
             setCanWithhold(res.data.canWithhold || false);
             setHasPendingReleaseRequest(res.data.hasPendingReleaseRequest || false);
             setPendingReleaseFromPlayer(res.data.pendingReleaseFromPlayer || "");
+
+            // ── NEW: duplicate-payment guard ─────────────────────────────
+            setCanRelease(res.data.canRelease !== false);
+            setReleaseBlockerRef(res.data.releaseBlockerRef || "");
+            setReleaseBlockerMessage(res.data.releaseBlockerMessage || "");
             withheldFiles = ((_res$data$application5 = res.data.application) === null || _res$data$application5 === void 0 ? void 0 : _res$data$application5.files) || [];
             if (typeof withheldFiles === "string") {
               try {
@@ -50688,11 +51245,9 @@ function Withheld() {
             }
             if (!Array.isArray(withheldFiles)) withheldFiles = [];
             prefilledWithheldType = ((_res$data$application6 = res.data.application) === null || _res$data$application6 === void 0 ? void 0 : _res$data$application6.withheldType) || "";
-            prefilledWithheldReason = res.data.isNewRecordMode ? "" : ((_res$data$application7 = res.data.application) === null || _res$data$application7 === void 0 ? void 0 : _res$data$application7.withheldReason) || ""; // Target = inverse of RELEASE mode (not of raw isWithheld).
-            //   release mode   → "no"  (release)
-            //   update mode    → "yes" (stay withheld)
-            //   withhold mode  → "yes" (withhold)
-            targetIsWithheld = localIsAlreadyWithheld ? "no" : "yes";
+            prefilledWithheldReason = res.data.isNewRecordMode ? "" : ((_res$data$application7 = res.data.application) === null || _res$data$application7 === void 0 ? void 0 : _res$data$application7.withheldReason) || "";
+            localCanChooseIsWithheld = res.data.canChooseIsWithheld === true;
+            targetIsWithheld = localIsAlreadyWithheld ? "no" : localCanChooseIsWithheld ? "yes" : currentStateIsWithheld ? "yes" : "no";
             setFormData({
               withheldType: prefilledWithheldType,
               withheldReason: prefilledWithheldReason,
@@ -50701,8 +51256,6 @@ function Withheld() {
             });
             setExistingFilesToKeep(res.data.isNewRecordMode ? [] : withheldFiles);
             if (res.data.application) {
-              // initialFormData always mirrors the RAW current DB state so the
-              // dirty-check compares like-for-like.
               setInitialFormData({
                 withheldType: prefilledWithheldType,
                 withheldReason: prefilledWithheldReason,
@@ -50720,9 +51273,6 @@ function Withheld() {
               withheldReason: ((_res$data$application9 = res.data.application) === null || _res$data$application9 === void 0 ? void 0 : _res$data$application9.withheldReason) || "N/A",
               isWithheld: (_res$data$application0 = res.data.application) !== null && _res$data$application0 !== void 0 && _res$data$application0.isWithheld ? "Yes" : "No"
             });
-
-            // Auto-select the sole option ONLY when not in release mode
-            // (release mode derives its action from canReleaseApprove/Forward).
             if (!localIsAlreadyWithheld && Array.isArray(res.data.options) && res.data.options.length === 1) {
               setAction(res.data.options[0].value);
             }
@@ -50796,73 +51346,83 @@ function Withheld() {
           case 0:
             setError("");
             setFileError("");
-            if (!(isReleaseMode && !canPerformRelease)) {
+
+            // ── NEW: block release if duplicate payment conflict exists ────
+            if (!(isLockedReleaseAction && !canRelease)) {
               _context3.next = 1;
+              break;
+            }
+            setError(releaseBlockerMessage || "Cannot release \u2014 another sanctioned application (".concat(releaseBlockerRef || "unknown", ") on the same bank account is not withheld."));
+            scrollToError();
+            return _context3.abrupt("return");
+          case 1:
+            if (!(isLockedReleaseAction && !canPerformRelease)) {
+              _context3.next = 2;
               break;
             }
             setError("You don't have authority to release this application. Please return it to the previous officer.");
             scrollToError();
             return _context3.abrupt("return");
-          case 1:
+          case 2:
             if (formData.withheldType) {
-              _context3.next = 2;
+              _context3.next = 3;
               break;
             }
             setError("Please select a Withheld Type.");
             scrollToError();
             return _context3.abrupt("return");
-          case 2:
+          case 3:
             if (formData.withheldReason.trim()) {
-              _context3.next = 3;
+              _context3.next = 4;
               break;
             }
             setError("Please provide a Withheld Reason.");
             scrollToError();
             return _context3.abrupt("return");
-          case 3:
+          case 4:
             if (!(formData.isWithheld !== "yes" && formData.isWithheld !== "no")) {
-              _context3.next = 4;
+              _context3.next = 5;
               break;
             }
             setError("Please select Withheld Status.");
             scrollToError();
             return _context3.abrupt("return");
-          case 4:
+          case 5:
             if (effectiveAction) {
-              _context3.next = 5;
+              _context3.next = 6;
               break;
             }
             setError("Please select an action.");
             scrollToError();
             return _context3.abrupt("return");
-          case 5:
+          case 6:
             totalFiles = existingFilesToKeep.length + formData.files.length;
             if (!(totalFiles === 0)) {
-              _context3.next = 6;
+              _context3.next = 7;
               break;
             }
             setFileError("At least one supporting document is required.");
             scrollToError();
             return _context3.abrupt("return");
-          case 6:
+          case 7:
             if (!(hasActiveRecord && !isReleaseMode && !canChooseWithheldType && formData.withheldType !== (application === null || application === void 0 ? void 0 : application.withheldType))) {
-              _context3.next = 7;
+              _context3.next = 8;
               break;
             }
             setError("Only the first officer can modify Withheld Type.");
             scrollToError();
             return _context3.abrupt("return");
-          case 7:
+          case 8:
             if (!(hasActiveRecord && (initialFormData === null || initialFormData === void 0 ? void 0 : initialFormData.withheldType) === "Permanent" && formData.withheldType !== "Permanent")) {
-              _context3.next = 8;
+              _context3.next = 9;
               break;
             }
             setError("Withheld Type of a Permanent record cannot be changed.");
             scrollToError();
             return _context3.abrupt("return");
-          case 8:
+          case 9:
             if (!(hasActiveRecord && initialFormData)) {
-              _context3.next = 9;
+              _context3.next = 10;
               break;
             }
             hasFieldChanges = formData.withheldType !== initialFormData.withheldType || formData.withheldReason.trim() !== initialFormData.withheldReason || formData.isWithheld !== initialFormData.isWithheld;
@@ -50872,24 +51432,18 @@ function Withheld() {
             allInitialFiles = (0,toConsumableArray/* default */.A)((initialFormData.files || []).map(function (f) {
               return typeof f === "string" ? f : f.name;
             })).sort();
-            hasFileChanges = allCurrentFiles.join() !== allInitialFiles.join(); // ★ NEW — selecting a workflow action (forward / return / approve)
-            //   is itself a meaningful change: it advances the record to the
-            //   next player or to a final state. Downstream officers are here
-            //   to ACT, not to edit fields. Do not block workflow progress on
-            //   a no-op field diff — otherwise an officer sitting on the
-            //   record with the correct action already selected (e.g. a
-            //   Director whose only option is "Approve") can never submit.
+            hasFileChanges = allCurrentFiles.join() !== allInitialFiles.join();
             isWorkflowProgress = !!effectiveAction && actionOptions.length > 0;
             if (!(!hasFieldChanges && !hasFileChanges && !isWorkflowProgress)) {
-              _context3.next = 9;
+              _context3.next = 10;
               break;
             }
             setError("No changes detected. Please modify the application details or files to update.");
             scrollToError();
             return _context3.abrupt("return");
-          case 9:
-            setConfirmDialogOpen(true);
           case 10:
+            setConfirmDialogOpen(true);
+          case 11:
           case "end":
             return _context3.stop();
         }
@@ -50905,8 +51459,17 @@ function Withheld() {
       return regenerator_default().wrap(function (_context4) {
         while (1) switch (_context4.prev = _context4.next) {
           case 0:
+            if (!(isLockedReleaseAction && !canRelease)) {
+              _context4.next = 1;
+              break;
+            }
+            setConfirmDialogOpen(false);
+            setError(releaseBlockerMessage || "Cannot release — duplicate payment risk.");
+            scrollToError();
+            return _context4.abrupt("return");
+          case 1:
             setConfirmLoading(true);
-            _context4.prev = 1;
+            _context4.prev = 2;
             form = new FormData();
             form.append("ServiceId", serviceId);
             form.append("ReferenceNumber", referenceNumber);
@@ -50919,21 +51482,21 @@ function Withheld() {
               if (file instanceof File) form.append("Files", file);
             });
             if (!hasActiveRecord) {
-              _context4.next = 3;
+              _context4.next = 4;
               break;
             }
-            _context4.next = 2;
+            _context4.next = 3;
             return axiosConfig.post("/Officer/UpdateWithheldApplication", form);
-          case 2:
-            _t3 = _context4.sent;
-            _context4.next = 5;
-            break;
           case 3:
-            _context4.next = 4;
-            return axiosConfig.post("/Officer/CreateWithheldApplication", form);
-          case 4:
             _t3 = _context4.sent;
+            _context4.next = 6;
+            break;
+          case 4:
+            _context4.next = 5;
+            return axiosConfig.post("/Officer/CreateWithheldApplication", form);
           case 5:
+            _t3 = _context4.sent;
+          case 6:
             res = _t3;
             setSuccessMessage(res.data.message || "Operation completed successfully.");
             setFormData({
@@ -50962,28 +51525,32 @@ function Withheld() {
             setPendingReleaseFromPlayer("");
             setCanChooseWithheldType(false);
             setIsFirstOfficer(false);
+            setCanChooseIsWithheld(false);
             setFileError("");
             setIsNewRecordMode(false);
             setIsWithholdingOfficer(false);
             setIsLastPlayer(false);
             setCanDirectWithheld(false);
             setCanWithhold(false);
-            _context4.next = 7;
+            setCanRelease(true);
+            setReleaseBlockerRef("");
+            setReleaseBlockerMessage("");
+            _context4.next = 8;
             break;
-          case 6:
-            _context4.prev = 6;
-            _t4 = _context4["catch"](1);
-            setError(((_err$response = _t4.response) === null || _err$response === void 0 || (_err$response = _err$response.data) === null || _err$response === void 0 ? void 0 : _err$response.message) || ((_err$response2 = _t4.response) === null || _err$response2 === void 0 || (_err$response2 = _err$response2.data) === null || _err$response2 === void 0 ? void 0 : _err$response2.response) || "Failed to save application. Please try again.");
           case 7:
             _context4.prev = 7;
+            _t4 = _context4["catch"](2);
+            setError(((_err$response = _t4.response) === null || _err$response === void 0 || (_err$response = _err$response.data) === null || _err$response === void 0 ? void 0 : _err$response.message) || ((_err$response2 = _t4.response) === null || _err$response2 === void 0 || (_err$response2 = _err$response2.data) === null || _err$response2 === void 0 ? void 0 : _err$response2.response) || "Failed to save application. Please try again.");
+          case 8:
+            _context4.prev = 8;
             setConfirmLoading(false);
             setConfirmDialogOpen(false);
-            return _context4.finish(7);
-          case 8:
+            return _context4.finish(8);
+          case 9:
           case "end":
             return _context4.stop();
         }
-      }, _callee4, null, [[1, 6, 7, 8]]);
+      }, _callee4, null, [[2, 7, 8, 9]]);
     }));
     return function confirmSave() {
       return _ref5.apply(this, arguments);
@@ -51016,12 +51583,16 @@ function Withheld() {
     setPendingReleaseFromPlayer("");
     setCanChooseWithheldType(false);
     setIsFirstOfficer(false);
+    setCanChooseIsWithheld(false);
     setFileError("");
     setIsNewRecordMode(false);
     setIsWithholdingOfficer(false);
     setIsLastPlayer(false);
     setCanDirectWithheld(false);
     setCanWithhold(false);
+    setCanRelease(true);
+    setReleaseBlockerRef("");
+    setReleaseBlockerMessage("");
     hasAutoSearchedRef.current = false;
   };
   var formatKey = function formatKey(key) {
@@ -51589,12 +52160,12 @@ function Withheld() {
       color: "#0F172A",
       mb: 0.5
     }
-  }, isReleaseMode ? canReleaseApprove ? "Release Withheld Application" : "Request Release (Forward to Next Officer)" : isNewRecordMode ? "Create New Withheld Record" : hasActiveRecord ? "Update Withheld Application" : "Create Withheld Application"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, isLockedReleaseAction ? canReleaseApprove ? "Release Withheld Application" : "Request Release (Forward to Next Officer)" : isReleaseCycleInProgress ? "Release Workflow in Progress" : isNewRecordMode ? "Create New Withheld Record" : hasActiveRecord ? "Update Withheld Application" : "Create Withheld Application"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2",
     sx: {
       color: "#64748B"
     }
-  }, isReleaseMode ? "Withheld Type and Status are locked during release. Provide a reason and submit." : isNewRecordMode ? "Previous record is preserved in history. Create a new withhold entry." : isFirstOfficer ? "You are the first officer – you can modify all fields" : "You can only add remarks and take action"))), isReleaseMode && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+  }, isLockedReleaseAction ? "Withheld Type and Status are locked during release. Provide a reason and submit." : isReleaseCycleInProgress ? "The release cycle is already in progress. Choose to approve or return the workflow." : isNewRecordMode ? "Previous record is preserved in history. Create a new withhold entry." : isFirstOfficer ? "You are the first officer – you can modify all fields" : "You can only add remarks and take action"))), isReleaseMode && /*#__PURE__*/react.createElement(Alert/* default */.A, {
     severity: (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? "error" : "warning",
     icon: (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? /*#__PURE__*/react.createElement(Warning/* default */.A, null) : /*#__PURE__*/react.createElement(LockOpen/* default */.A, null),
     sx: {
@@ -51604,16 +52175,45 @@ function Withheld() {
   }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "subtitle2",
     fontWeight: 700
-  }, hasPendingReleaseRequest ? "Pending Release Request" : canReleaseApprove ? "Release Mode" : "Request-Release Mode"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, hasPendingReleaseRequest ? "Pending Release Request" : isReleaseCycleInProgress ? "Release Workflow In Progress" : canReleaseApprove ? "Release Mode" : "Request-Release Mode"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2"
-  }, hasPendingReleaseRequest ? "A release request from ".concat(pendingReleaseFromPlayer, " is pending. ").concat(canReleaseApprove ? "Approving will release the application." : "Forwarding will send it to the next officer.") : canReleaseApprove ? "This will release the application from withheld status." : "This will create a release request and forward it to the next officer.", " ", "Withheld Type is locked to", " ", /*#__PURE__*/react.createElement("strong", null, application === null || application === void 0 ? void 0 : application.withheldType), "."), (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" && /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, hasPendingReleaseRequest ? "A release request from ".concat(pendingReleaseFromPlayer, " is pending. ").concat(canReleaseApprove ? "Approving will release the application." : "Forwarding will send it to the next officer.") : isReleaseCycleInProgress ? "This release cycle is already in progress. Confirm the workflow action to finalize or return it." : canReleaseApprove ? "This will release the application from withheld status." : "This will create a release request and forward it to the next officer.", " ", "Withheld Type is locked to", " ", /*#__PURE__*/react.createElement("strong", null, application === null || application === void 0 ? void 0 : application.withheldType), "."), (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" && /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2",
     sx: {
       mt: 1,
       fontWeight: 700,
       color: "#991B1B"
     }
-  }, "\u26A0 Permanent (Weedout) record \u2014 releasing it is an exceptional action that will reinstate the applicant.")), isReleaseMode && !canPerformRelease && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+  }, "\u26A0 Permanent (Weedout) record \u2014 releasing it is an exceptional action that will reinstate the applicant.")), isLockedReleaseAction && !canRelease && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "error",
+    icon: /*#__PURE__*/react.createElement(Warning/* default */.A, null),
+    sx: {
+      mb: 4,
+      borderRadius: 2,
+      border: "2px solid #FECACA"
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle2",
+    fontWeight: 700,
+    sx: {
+      mb: 1
+    }
+  }, "Cannot Release \u2014 Duplicate Payment Risk"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      mb: 1
+    }
+  }, releaseBlockerMessage || "Another sanctioned application on the same bank account is not withheld."), releaseBlockerRef && /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    fontWeight: 700
+  }, "Conflicting Reference:", " ", /*#__PURE__*/react.createElement("strong", null, releaseBlockerRef)), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    sx: {
+      mt: 1,
+      display: "block",
+      color: "#64748B"
+    }
+  }, "Wait until the conflicting application is withdrawn or otherwise deactivated, then retry.")), isLockedReleaseAction && !canPerformRelease && /*#__PURE__*/react.createElement(Alert/* default */.A, {
     severity: "error",
     icon: /*#__PURE__*/react.createElement(Warning/* default */.A, null),
     sx: {
@@ -51658,44 +52258,54 @@ function Withheld() {
     item: true,
     xs: 12,
     md: 6
-  }, isReleaseMode || !canChooseWithheldType ? /*#__PURE__*/react.createElement(Paper/* default */.A, {
-    variant: "outlined",
+  }, isReleaseMode || !canChooseWithheldType ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true,
+    disabled: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
     sx: {
-      p: 2,
-      borderRadius: 2,
-      bgcolor: "#F8FAFC",
-      border: "2px solid ".concat(getWithheldTypeColor(formData.withheldType)),
-      height: "100%"
+      "&.Mui-disabled": {
+        color: "#64748B"
+      }
     }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
+  }, "Withheld Type (Locked)"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    label: "Withheld Type (Locked)",
+    value: formData.withheldType,
+    renderValue: function renderValue(selected) {
+      return /*#__PURE__*/react.createElement(Box/* default */.A, {
+        sx: {
+          display: "flex",
+          alignItems: "center",
+          gap: 1
+        }
+      }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+        sx: {
+          fontWeight: 700,
+          color: selected === "Permanent" ? "#DC2626" : selected === "Temporary" ? "#F59E0B" : "#0F172A"
+        }
+      }, selected === "Permanent" ? "Permanent (Weedout)" : selected === "Temporary" ? "Temporary" : "Not set"), /*#__PURE__*/react.createElement(Lock/* default */.A, {
+        fontSize: "small",
+        sx: {
+          color: "#64748B"
+        }
+      }));
+    },
     sx: {
-      color: "#64748B",
-      fontWeight: 600,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      display: "block",
-      mb: 1
+      "&.Mui-disabled": {
+        WebkitTextFillColor: "unset"
+      },
+      "& .MuiOutlinedInput-notchedOutline": {
+        borderColor: formData.withheldType === "Permanent" ? "#DC2626" : formData.withheldType === "Temporary" ? "#F59E0B" : "#CBD5E1"
+      }
     }
-  }, "Withheld Type (Locked)"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "Permanent"
+  }, "Permanent (Weedout)"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "Temporary"
+  }, "Temporary")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
     sx: {
-      display: "flex",
-      alignItems: "center",
-      gap: 1
+      mt: 1
     }
-  }, /*#__PURE__*/react.createElement(Chip/* default */.A, {
-    label: formData.withheldType === "Permanent" ? "Permanent (Weedout)" : formData.withheldType === "Temporary" ? "Temporary" : "Not set",
-    color: formData.withheldType === "Permanent" ? "error" : "warning",
-    variant: "outlined",
-    sx: {
-      fontWeight: 700
-    }
-  }), /*#__PURE__*/react.createElement(Lock/* default */.A, {
-    fontSize: "small",
-    sx: {
-      color: "#64748B"
-    }
-  }))) : /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+  }, "\uD83D\uDD12 Withheld Type is fixed for this cycle.")) : /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
     fullWidth: true
   }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, isNewRecordMode ? "Withheld Type for New Cycle *" : "Withheld Type *"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
     label: isNewRecordMode ? "Withheld Type for New Cycle *" : "Withheld Type *",
@@ -51719,27 +52329,80 @@ function Withheld() {
     item: true,
     xs: 12,
     md: 6
-  }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+  }, isLockedReleaseAction ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
     fullWidth: true
-  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, isReleaseMode ? "Withheld Status (Release Only)" : "Withheld Status (Withhold Only)"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-    label: isReleaseMode ? "Withheld Status (Release Only)" : "Withheld Status (Withhold Only)",
-    value: statusDropdownValue,
-    onChange: function onChange() {
-      return setFormData(function (prev) {
-        return Withheld_objectSpread(Withheld_objectSpread({}, prev), {}, {
-          isWithheld: statusDropdownValue
-        });
-      });
-    }
-  }, isReleaseMode ? /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Withheld Status (Release Only)"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    label: "Withheld Status (Release Only)",
+    value: "no",
+    onChange: function onChange() {}
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
     value: "no"
-  }, "No \u2013 Release from Withheld") : /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-    value: "yes"
-  }, "Yes \u2013 Keep Withheld")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
+  }, "Release from Withheld")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
     sx: {
       mt: 1
     }
-  }, isReleaseMode ? "🔓 Application is currently withheld — the only available option is to release it." : (application === null || application === void 0 ? void 0 : application.isWithheld) === true ? "🔒 Application is currently withheld and this cycle is still in the workflow — submission keeps it withheld and moves it to the next officer." : "🔒 Application is not currently withheld — it will be withheld on submit."))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  }, "\uD83D\uDD13 Application is currently withheld \u2014 the only available option is to release it.")) : hasActiveRecord && !canChooseIsWithheld ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true,
+    disabled: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Withheld Status (Locked)"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    label: "Withheld Status (Locked)",
+    value: application !== null && application !== void 0 && application.isWithheld ? "yes" : "no",
+    renderValue: function renderValue(selected) {
+      return /*#__PURE__*/react.createElement(Box/* default */.A, {
+        sx: {
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          color: "rgba(0, 0, 0, 0.38)"
+        }
+      }, selected === "yes" ? "Keep Withheld" : "Release from Withheld", /*#__PURE__*/react.createElement(Lock/* default */.A, {
+        fontSize: "small",
+        sx: {
+          color: "rgba(0, 0, 0, 0.38)"
+        }
+      }));
+    }
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "yes"
+  }, "Keep Withheld"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "no"
+  }, "Release from Withheld")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
+    sx: {
+      mt: 1
+    }
+  }, application !== null && application !== void 0 && application.isWithheld ? "🔒 Set by the initiating officer — only they can change this." : "🔒 Submitted as 'not withheld' — only the initiating officer can change this.")) : hasActiveRecord ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Withheld Status"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    label: "Withheld Status",
+    value: formData.isWithheld,
+    onChange: function onChange(e) {
+      return setFormData(function (prev) {
+        return Withheld_objectSpread(Withheld_objectSpread({}, prev), {}, {
+          isWithheld: e.target.value
+        });
+      });
+    }
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "yes"
+  }, "Keep Withheld"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "no"
+  }, "Release from Withheld")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
+    sx: {
+      mt: 1
+    }
+  }, (application === null || application === void 0 ? void 0 : application.isWithheld) === true ? "🔒 Application is currently withheld — you can keep it withheld or change the decision." : "🔒 Application is currently not withheld — you can change the decision back to withheld.")) : /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Withheld Status"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    label: "Withheld Status",
+    value: "yes",
+    onChange: function onChange() {}
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "yes"
+  }, "Keep Withheld")), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, {
+    sx: {
+      mt: 1
+    }
+  }, "\uD83D\uDD12 Creating a new withhold cycle \u2014 the application will be withheld on submit."))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12
   }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
@@ -51760,7 +52423,7 @@ function Withheld() {
     item: true,
     xs: 12,
     md: 6
-  }, isReleaseMode ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+  }, isLockedReleaseAction ? /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
     fullWidth: true
   }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Action (Release)"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
     label: "Action (Release)",
@@ -52015,7 +52678,7 @@ function Withheld() {
   }, "Cancel"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
     variant: "contained",
     onClick: handleSave,
-    disabled: loading || !effectiveAction || isReleaseMode && !canPerformRelease,
+    disabled: loading || !effectiveAction || isLockedReleaseAction && !canPerformRelease || isLockedReleaseAction && !canRelease,
     startIcon: loading ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
       size: 20,
       color: "inherit"
@@ -52031,7 +52694,7 @@ function Withheld() {
       px: 4,
       boxShadow: isReleaseMode ? "0 4px 12px rgba(220, 38, 38, 0.3)" : "0 4px 12px rgba(16, 185, 129, 0.3)"
     }
-  }, isReleaseMode ? canReleaseApprove ? "Release Application" : "Request Release" : isNewRecordMode ? "Create New Record" : hasActiveRecord ? "Update Application" : "Submit Application")))))), /*#__PURE__*/react.createElement(components_BasicModal, {
+  }, isLockedReleaseAction ? canReleaseApprove ? "Release Application" : "Request Release" : isReleaseCycleInProgress ? effectiveAction === "return" ? "Return Application" : effectiveAction === "forward" ? "Forward Application" : "Approve Application" : isNewRecordMode ? "Create New Record" : hasActiveRecord ? "Update Application" : "Submit Application")))))), /*#__PURE__*/react.createElement(components_BasicModal, {
     open: modalOpen,
     handleClose: handleModalClose,
     Title: "View Document",
@@ -52056,7 +52719,7 @@ function Withheld() {
       borderTopLeftRadius: 3,
       borderTopRightRadius: 3
     }
-  }, isReleaseMode ? canReleaseApprove ? "Release Withheld Application" : "Request Release (Forward)" : isNewRecordMode ? "Create New Withheld Record" : hasActiveRecord ? "Update Withheld Application" : "Create Withheld Application"), /*#__PURE__*/react.createElement(DialogContent/* default */.A, {
+  }, isLockedReleaseAction ? canReleaseApprove ? "Release Withheld Application" : "Request Release (Forward)" : isReleaseCycleInProgress ? "Confirm Release Workflow Action" : isNewRecordMode ? "Create New Withheld Record" : hasActiveRecord ? "Update Withheld Application" : "Create Withheld Application"), /*#__PURE__*/react.createElement(DialogContent/* default */.A, {
     sx: {
       p: 4
     }
@@ -52126,7 +52789,7 @@ function Withheld() {
     sx: {
       color: "#0F172A"
     }
-  }, isReleaseMode ? canReleaseApprove ? "Release Application" : "Request Release (Forward)" : effectiveAction === "forward" ? "Forward" : effectiveAction === "return" ? "Return" : "Approve"))), /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, isLockedReleaseAction ? canReleaseApprove ? "Release Application" : "Request Release (Forward)" : effectiveAction === "forward" ? "Forward" : effectiveAction === "return" ? "Return" : "Approve"))), /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2",
     sx: {
       color: "#64748B",
@@ -52146,9 +52809,9 @@ function Withheld() {
       fontWeight: 600
     }
   }, "Withheld Status"), /*#__PURE__*/react.createElement(Chip/* default */.A, {
-    label: formData.isWithheld === "yes" ? "Keep Withheld" : canReleaseApprove ? "Release Application" : "Request Release",
-    color: formData.isWithheld === "yes" ? "error" : "success",
-    icon: formData.isWithheld === "yes" ? /*#__PURE__*/react.createElement(Lock/* default */.A, null) : /*#__PURE__*/react.createElement(LockOpen/* default */.A, null),
+    label: isLockedReleaseAction ? canReleaseApprove ? "Release Application" : "Request Release" : formData.isWithheld === "yes" ? "Keep Withheld" : "Release (Locked)",
+    color: isLockedReleaseAction ? "success" : formData.isWithheld === "yes" ? "error" : "default",
+    icon: isLockedReleaseAction || formData.isWithheld !== "yes" ? /*#__PURE__*/react.createElement(LockOpen/* default */.A, null) : /*#__PURE__*/react.createElement(Lock/* default */.A, null),
     sx: {
       mt: 1
     }
@@ -52173,9 +52836,9 @@ function Withheld() {
   }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "subtitle2",
     fontWeight: 700
-  }, (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? "Permanent Record Release" : canReleaseApprove ? "Release Action" : "Release Request"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? "Permanent Record Release" : isReleaseCycleInProgress ? "Release Workflow In Progress" : canReleaseApprove ? "Release Action" : "Release Request"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2"
-  }, (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? "You are releasing a Permanent (Weedout) application. This is an exceptional action and will reinstate the applicant." : canReleaseApprove ? "This will remove the application from withheld status." : "This will forward a release request to the next officer.")), !isReleaseMode && hasActiveRecord && (application === null || application === void 0 ? void 0 : application.isWithheld) === false && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+  }, (application === null || application === void 0 ? void 0 : application.withheldType) === "Permanent" ? "You are releasing a Permanent (Weedout) application. This is an exceptional action and will reinstate the applicant." : isReleaseCycleInProgress ? "This release cycle is already in progress. Confirm the workflow action to finalize or return it." : canReleaseApprove ? "This will remove the application from withheld status." : "This will forward a release request to the next officer.")), willReWithhold && /*#__PURE__*/react.createElement(Alert/* default */.A, {
     severity: "info",
     sx: {
       borderRadius: 2
@@ -52233,7 +52896,7 @@ function Withheld() {
       fontWeight: 700,
       px: 4
     }
-  }, confirmLoading ? "Submitting..." : isReleaseMode && canReleaseApprove ? "Confirm & Release" : "Confirm & Submit")))));
+  }, confirmLoading ? "Submitting..." : isLockedReleaseAction && canReleaseApprove ? "Confirm & Release" : "Confirm & Submit")))));
 }
 // EXTERNAL MODULE: ./node_modules/@mui/material/Snackbar/Snackbar.js + 4 modules
 var Snackbar = __webpack_require__(95557);
@@ -64676,17 +65339,161 @@ var CreateExpirations = function CreateExpirations() {
 
 
 
-// Helper to format JSON strings for the modal
-var formatJson = function formatJson(str) {
-  if (!str) return "Empty";
+
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+var formatJson = function formatJson(data) {
+  if (data === null || data === undefined || data === "") return "—";
+  if ((0,esm_typeof/* default */.A)(data) === "object") {
+    try {
+      return JSON.stringify(data, null, 2);
+    } catch (_unused) {
+      return String(data);
+    }
+  }
+  var str = String(data).trim();
+  if (!str) return "—";
+  var looksJson = str.startsWith("{") && str.endsWith("}") || str.startsWith("[") && str.endsWith("]");
+  if (looksJson) {
+    try {
+      var parsed = JSON.parse(str);
+      if (typeof parsed === "string") {
+        var t = parsed.trim();
+        if (t.startsWith("{") && t.endsWith("}") || t.startsWith("[") && t.endsWith("]")) {
+          try {
+            parsed = JSON.parse(t);
+          } catch (_unused2) {
+            /* keep single parse */
+          }
+        }
+      }
+      return JSON.stringify(parsed, null, 2);
+    } catch (_unused3) {
+      return str;
+    }
+  }
+  return str;
+};
+var pick = function pick(obj) {
+  if (!obj) return undefined;
+  for (var _len = arguments.length, keys = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+    keys[_key - 1] = arguments[_key];
+  }
+  for (var _i = 0, _keys = keys; _i < _keys.length; _i++) {
+    var _ref, _ref2, _obj$key;
+    var key = _keys[_i];
+    var pascal = key.charAt(0).toUpperCase() + key.slice(1);
+    var lower = key.toLowerCase();
+    var snake = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+    var val = (_ref = (_ref2 = (_obj$key = obj[key]) !== null && _obj$key !== void 0 ? _obj$key : obj[pascal]) !== null && _ref2 !== void 0 ? _ref2 : obj[lower]) !== null && _ref !== void 0 ? _ref : obj[snake];
+    if (val !== undefined && val !== null) return val;
+  }
+  return undefined;
+};
+var asText = function asText(val) {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "string") return val;
   try {
-    return JSON.stringify(JSON.parse(str), null, 2);
-  } catch (_unused) {
-    return str;
+    return JSON.stringify(val, null, 2);
+  } catch (_unused4) {
+    return String(val);
   }
 };
+var hasContent = function hasContent(val) {
+  return asText(val).trim() !== "";
+};
+
+/* ------------------------------------------------------------------ */
+/* Reusable code block with copy button                                */
+/* ------------------------------------------------------------------ */
+var CodeBlock = function CodeBlock(_ref3) {
+  var content = _ref3.content,
+    label = _ref3.label,
+    _ref3$maxHeight = _ref3.maxHeight,
+    maxHeight = _ref3$maxHeight === void 0 ? 350 : _ref3$maxHeight;
+  var formatted = formatJson(content);
+  var isEmpty = formatted === "—";
+  var handleCopy = /*#__PURE__*/function () {
+    var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+      var _t;
+      return regenerator_default().wrap(function (_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            _context.prev = 0;
+            _context.next = 1;
+            return navigator.clipboard.writeText(formatted);
+          case 1:
+            react_toastify_dist/* toast */.oR.success("".concat(label, " copied"));
+            _context.next = 3;
+            break;
+          case 2:
+            _context.prev = 2;
+            _t = _context["catch"](0);
+            react_toastify_dist/* toast */.oR.error("Copy failed");
+          case 3:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[0, 2]]);
+    }));
+    return function handleCopy() {
+      return _ref4.apply(this, arguments);
+    };
+  }();
+  return /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      mb: 0.75
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    fontWeight: 700,
+    color: "#64748B",
+    sx: {
+      textTransform: "uppercase",
+      letterSpacing: 1
+    }
+  }, label), !isEmpty && /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
+    title: "Copy"
+  }, /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+    size: "small",
+    onClick: handleCopy
+  }, /*#__PURE__*/react.createElement(ContentCopy/* default */.A, {
+    sx: {
+      fontSize: 16
+    }
+  })))), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    component: "pre",
+    sx: {
+      bgcolor: isEmpty ? "#F8FAFC" : "#0F172A",
+      color: isEmpty ? "#94A3B8" : "#E2E8F0",
+      p: 2,
+      borderRadius: 1.5,
+      fontSize: "0.75rem",
+      fontFamily: "'Fira Code','JetBrains Mono','Consolas',monospace",
+      lineHeight: 1.6,
+      overflow: "auto",
+      maxHeight: maxHeight,
+      m: 0,
+      whiteSpace: "pre-wrap",
+      wordBreak: "break-word",
+      border: isEmpty ? "1px dashed #CBD5E1" : "none",
+      fontStyle: isEmpty ? "italic" : "normal"
+    }
+  }, formatted));
+};
+
+/* ------------------------------------------------------------------ */
+/* Main component                                                      */
+/* ------------------------------------------------------------------ */
 function WebServiceLogs() {
-  // Filters State
+  var _selectedLog$duration;
+  /* ---- Filter state ---- */
   var _useState = (0,react.useState)([]),
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
     services = _useState2[0],
@@ -64699,8 +65506,6 @@ function WebServiceLogs() {
     _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
     webServices = _useState6[0],
     setWebServices = _useState6[1];
-
-  // Dropdown selection vs Active Table selection
   var _useState7 = (0,react.useState)(""),
     _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
     selectedWebServiceId = _useState8[0],
@@ -64708,15 +65513,13 @@ function WebServiceLogs() {
   var _useState9 = (0,react.useState)(""),
     _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
     activeWebServiceId = _useState0[0],
-    setActiveWebServiceId = _useState0[1]; // Passed to table
-
-  // Table State
+    setActiveWebServiceId = _useState0[1];
   var _useState1 = (0,react.useState)(0),
     _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
     refreshTrigger = _useState10[0],
     setRefreshTrigger = _useState10[1];
 
-  // Modal State
+  /* ---- Detail modal ---- */
   var _useState11 = (0,react.useState)(false),
     _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
     openDetailModal = _useState12[0],
@@ -64730,66 +65533,55 @@ function WebServiceLogs() {
     isDetailLoading = _useState16[0],
     setIsDetailLoading = _useState16[1];
 
-  // 1. Fetch Services on Mount
+  /* ---- Bulk resend ---- */
+  var _useState17 = (0,react.useState)(false),
+    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
+    isBulkResending = _useState18[0],
+    setIsBulkResending = _useState18[1];
+  var _useState19 = (0,react.useState)(false),
+    _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
+    bulkDialogOpen = _useState20[0],
+    setBulkDialogOpen = _useState20[1];
+  var _useState21 = (0,react.useState)(100),
+    _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
+    bulkMaxCount = _useState22[0],
+    setBulkMaxCount = _useState22[1];
+  var _useState23 = (0,react.useState)(true),
+    _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
+    bulkDeduplicate = _useState24[0],
+    setBulkDeduplicate = _useState24[1];
+
+  /* ---- NEW: permission + system lock ---- */
+  // canResend         — officer has canResendWebServiceLogs for this webservice
+  // resendInProgress  — someone (this officer or another) is currently resending
+  var _useState25 = (0,react.useState)(false),
+    _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
+    canResend = _useState26[0],
+    setCanResend = _useState26[1];
+  var _useState27 = (0,react.useState)(false),
+    _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
+    resendInProgress = _useState28[0],
+    setResendInProgress = _useState28[1];
+
+  /* ================================================================ */
+  /* Data loads                                                       */
+  /* ================================================================ */
+
+  // 1. Fetch services on mount
   (0,react.useEffect)(function () {
     var fetchServices = /*#__PURE__*/function () {
-      var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
-        var response, _t;
-        return regenerator_default().wrap(function (_context) {
-          while (1) switch (_context.prev = _context.next) {
-            case 0:
-              _context.prev = 0;
-              _context.next = 1;
-              return axiosConfig.get("/Base/GetServices");
-            case 1:
-              response = _context.sent;
-              if (response.data.status && response.data.services) {
-                setServices(response.data.services);
-              }
-              _context.next = 3;
-              break;
-            case 2:
-              _context.prev = 2;
-              _t = _context["catch"](0);
-              console.error(_t);
-              react_toastify_dist/* toast */.oR.error("Error fetching services");
-            case 3:
-            case "end":
-              return _context.stop();
-          }
-        }, _callee, null, [[0, 2]]);
-      }));
-      return function fetchServices() {
-        return _ref.apply(this, arguments);
-      };
-    }();
-    fetchServices();
-  }, []);
-
-  // 2. Fetch WebServices when Service changes
-  (0,react.useEffect)(function () {
-    if (!selectedServiceId) {
-      setWebServices([]);
-      setSelectedWebServiceId("");
-      setActiveWebServiceId(""); // Clear table
-      return;
-    }
-    var fetchWebServices = /*#__PURE__*/function () {
-      var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-        var response, list, _t2;
+      var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
+        var response, _t2;
         return regenerator_default().wrap(function (_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               _context2.prev = 0;
               _context2.next = 1;
-              return axiosConfig.get("/Base/GetWebServices?serviceId=".concat(selectedServiceId));
+              return axiosConfig.get("/Base/GetServicesForWebServices");
             case 1:
               response = _context2.sent;
-              if (response.data.status) {
-                list = response.data.configs || [];
-                setWebServices(list);
-                setSelectedWebServiceId("");
-                setActiveWebServiceId(""); // Clear table when service changes
+              if (response.data.status && response.data.services) {
+                setServices(response.data.services);
               }
               _context2.next = 3;
               break;
@@ -64797,21 +65589,168 @@ function WebServiceLogs() {
               _context2.prev = 2;
               _t2 = _context2["catch"](0);
               console.error(_t2);
-              react_toastify_dist/* toast */.oR.error("Error fetching web services");
+              react_toastify_dist/* toast */.oR.error("Error fetching services");
             case 3:
             case "end":
               return _context2.stop();
           }
         }, _callee2, null, [[0, 2]]);
       }));
+      return function fetchServices() {
+        return _ref5.apply(this, arguments);
+      };
+    }();
+    fetchServices();
+  }, []);
+
+  // 2. Fetch web services when service changes
+  (0,react.useEffect)(function () {
+    if (!selectedServiceId) {
+      setWebServices([]);
+      setSelectedWebServiceId("");
+      setActiveWebServiceId("");
+      return;
+    }
+    var fetchWebServices = /*#__PURE__*/function () {
+      var _ref6 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
+        var response, list, _t3;
+        return regenerator_default().wrap(function (_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
+            case 0:
+              _context3.prev = 0;
+              _context3.next = 1;
+              return axiosConfig.get("/Base/GetWebServices?serviceId=".concat(selectedServiceId));
+            case 1:
+              response = _context3.sent;
+              if (response.data.status) {
+                list = response.data.configs || [];
+                setWebServices(list);
+                setSelectedWebServiceId("");
+                setActiveWebServiceId("");
+              }
+              _context3.next = 3;
+              break;
+            case 2:
+              _context3.prev = 2;
+              _t3 = _context3["catch"](0);
+              console.error(_t3);
+              react_toastify_dist/* toast */.oR.error("Error fetching web services");
+            case 3:
+            case "end":
+              return _context3.stop();
+          }
+        }, _callee3, null, [[0, 2]]);
+      }));
       return function fetchWebServices() {
-        return _ref2.apply(this, arguments);
+        return _ref6.apply(this, arguments);
       };
     }();
     fetchWebServices();
   }, [selectedServiceId]);
 
-  // 3. Handle "Get Logs" Button Click
+  /* ================================================================ */
+  /* Permission + lock polling                                        */
+  /* ================================================================ */
+
+  // Effect A — fetch status once per refresh / webservice change
+  (0,react.useEffect)(function () {
+    if (!activeWebServiceId) {
+      setCanResend(false);
+      setResendInProgress(false);
+      return;
+    }
+    var cancelled = false;
+    (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4() {
+      var _res$data, res, _t4;
+      return regenerator_default().wrap(function (_context4) {
+        while (1) switch (_context4.prev = _context4.next) {
+          case 0:
+            _context4.prev = 0;
+            _context4.next = 1;
+            return axiosConfig.get("/Base/GetWebServiceResendStatus", {
+              params: {
+                webserviceId: activeWebServiceId
+              }
+            });
+          case 1:
+            res = _context4.sent;
+            if (!(cancelled || !((_res$data = res.data) !== null && _res$data !== void 0 && _res$data.status))) {
+              _context4.next = 2;
+              break;
+            }
+            return _context4.abrupt("return");
+          case 2:
+            setCanResend(!!res.data.canResend);
+            setResendInProgress(!!res.data.inProgress);
+            _context4.next = 4;
+            break;
+          case 3:
+            _context4.prev = 3;
+            _t4 = _context4["catch"](0);
+            // Don't spam errors on transient failures — the periodic poll will retry
+            console.error("Failed to load resend status", _t4);
+          case 4:
+          case "end":
+            return _context4.stop();
+        }
+      }, _callee4, null, [[0, 3]]);
+    }))();
+    return function () {
+      cancelled = true;
+    };
+  }, [activeWebServiceId, refreshTrigger]);
+
+  // Effect B — poll while a resend is running; refresh the table when it clears
+  (0,react.useEffect)(function () {
+    if (!activeWebServiceId || !resendInProgress) return;
+    var interval = setInterval(/*#__PURE__*/(0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
+      var _res$data2, res, _t5;
+      return regenerator_default().wrap(function (_context5) {
+        while (1) switch (_context5.prev = _context5.next) {
+          case 0:
+            _context5.prev = 0;
+            _context5.next = 1;
+            return axiosConfig.get("/Base/GetWebServiceResendStatus", {
+              params: {
+                webserviceId: activeWebServiceId
+              }
+            });
+          case 1:
+            res = _context5.sent;
+            if ((_res$data2 = res.data) !== null && _res$data2 !== void 0 && _res$data2.status) {
+              _context5.next = 2;
+              break;
+            }
+            return _context5.abrupt("return");
+          case 2:
+            setCanResend(!!res.data.canResend);
+            setResendInProgress(!!res.data.inProgress);
+            if (!res.data.inProgress) {
+              // Lock just cleared — refresh so Resend buttons reappear
+              setRefreshTrigger(function (prev) {
+                return prev + 1;
+              });
+            }
+            _context5.next = 4;
+            break;
+          case 3:
+            _context5.prev = 3;
+            _t5 = _context5["catch"](0);
+          case 4:
+          case "end":
+            return _context5.stop();
+        }
+      }, _callee5, null, [[0, 3]]);
+    })), 3000);
+    return function () {
+      return clearInterval(interval);
+    };
+  }, [activeWebServiceId, resendInProgress]);
+
+  /* ================================================================ */
+  /* Actions                                                          */
+  /* ================================================================ */
+
   var handleGetLogsClick = function handleGetLogsClick() {
     if (!selectedWebServiceId) {
       react_toastify_dist/* toast */.oR.error("Please select a Web Service first.");
@@ -64820,102 +65759,188 @@ function WebServiceLogs() {
     setActiveWebServiceId(selectedWebServiceId);
     setRefreshTrigger(function (prev) {
       return prev + 1;
-    }); // Force table refetch
+    });
   };
-
-  // 4. Action Functions for ServerSideTable
+  var handleBulkResend = /*#__PURE__*/function () {
+    var _ref9 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6() {
+      var formData, response, _ref0, summary, message, _err$response, _err$response2, statusCode, msg, _t6;
+      return regenerator_default().wrap(function (_context6) {
+        while (1) switch (_context6.prev = _context6.next) {
+          case 0:
+            if (activeWebServiceId) {
+              _context6.next = 1;
+              break;
+            }
+            return _context6.abrupt("return");
+          case 1:
+            setIsBulkResending(true);
+            _context6.prev = 2;
+            formData = new FormData();
+            formData.append("webserviceId", String(activeWebServiceId));
+            formData.append("maxCount", String(bulkMaxCount));
+            formData.append("deduplicateByExecution", String(bulkDeduplicate));
+            _context6.next = 3;
+            return axiosConfig.post("/Base/ResendAllFailedWebServiceRequests", formData);
+          case 3:
+            response = _context6.sent;
+            _ref0 = response.data || {}, summary = _ref0.summary, message = _ref0.message;
+            if (summary) {
+              if (summary.total === 0) {
+                react_toastify_dist/* toast */.oR.info(message || "No failed requests to resend.");
+              } else {
+                react_toastify_dist/* toast */.oR.success("Resent ".concat(summary.total, ": ").concat(summary.succeeded, " succeeded, ").concat(summary.failed, " failed."));
+                if (summary.failed > 0) {
+                  react_toastify_dist/* toast */.oR.warning("".concat(summary.failed, " request(s) still failed. Check the table below."));
+                }
+              }
+              setRefreshTrigger(function (prev) {
+                return prev + 1;
+              });
+            } else {
+              react_toastify_dist/* toast */.oR.error(message || "Bulk resend failed.");
+            }
+            _context6.next = 5;
+            break;
+          case 4:
+            _context6.prev = 4;
+            _t6 = _context6["catch"](2);
+            statusCode = (_err$response = _t6.response) === null || _err$response === void 0 ? void 0 : _err$response.status;
+            msg = (_err$response2 = _t6.response) === null || _err$response2 === void 0 || (_err$response2 = _err$response2.data) === null || _err$response2 === void 0 ? void 0 : _err$response2.message;
+            if (statusCode === 409) {
+              // Someone else is already resending — reflect that in the UI
+              react_toastify_dist/* toast */.oR.warning(msg || "A resend is already in progress.");
+              setResendInProgress(true);
+            } else if (statusCode === 403) {
+              react_toastify_dist/* toast */.oR.error(msg || "You do not have permission to resend.");
+              setCanResend(false);
+            } else {
+              console.error(_t6);
+              react_toastify_dist/* toast */.oR.error(msg || "Error during bulk resend.");
+            }
+          case 5:
+            _context6.prev = 5;
+            setIsBulkResending(false);
+            setBulkDialogOpen(false);
+            return _context6.finish(5);
+          case 6:
+          case "end":
+            return _context6.stop();
+        }
+      }, _callee6, null, [[2, 4, 5, 6]]);
+    }));
+    return function handleBulkResend() {
+      return _ref9.apply(this, arguments);
+    };
+  }();
   var actionFunctions = {
     viewLogDetails: function () {
-      var _viewLogDetails = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(row) {
-        var logId, response, _t3;
-        return regenerator_default().wrap(function (_context3) {
-          while (1) switch (_context3.prev = _context3.next) {
+      var _viewLogDetails = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee7(row) {
+        var logId, response, raw, _t7;
+        return regenerator_default().wrap(function (_context7) {
+          while (1) switch (_context7.prev = _context7.next) {
             case 0:
               logId = row.original.id;
               setIsDetailLoading(true);
               setSelectedLog(null);
               setOpenDetailModal(true);
-              _context3.prev = 1;
-              _context3.next = 2;
+              _context7.prev = 1;
+              _context7.next = 2;
               return axiosConfig.get("/Base/GetWebServiceLogById", {
                 params: {
                   id: logId
                 }
               });
             case 2:
-              response = _context3.sent;
+              response = _context7.sent;
               if (response.data.status) {
-                setSelectedLog(response.data.data);
+                raw = response.data.data || {};
+                setSelectedLog({
+                  requestUrl: pick(raw, "requestUrl", "url", "endpoint"),
+                  requestMethod: pick(raw, "requestMethod", "method", "httpMethod"),
+                  requestBody: pick(raw, "requestBody", "requestPayload", "payload", "inputBody"),
+                  responseStatusCode: pick(raw, "responseStatusCode", "statusCode", "httpStatusCode"),
+                  responseBody: pick(raw, "responseBody", "responsePayload", "responseData", "outputBody"),
+                  errorMessage: pick(raw, "errorMessage", "error", "errMsg", "errmsg", "exception", "failureReason", "failureMessage"),
+                  durationMs: pick(raw, "durationMs", "duration", "elapsedMs"),
+                  isSuccess: pick(raw, "isSuccess", "success", "successful", "isSuccessful")
+                });
               } else {
                 react_toastify_dist/* toast */.oR.error("Failed to fetch log details");
                 setOpenDetailModal(false);
               }
-              _context3.next = 4;
+              _context7.next = 4;
               break;
             case 3:
-              _context3.prev = 3;
-              _t3 = _context3["catch"](1);
-              console.error(_t3);
+              _context7.prev = 3;
+              _t7 = _context7["catch"](1);
+              console.error(_t7);
               react_toastify_dist/* toast */.oR.error("Error fetching log details");
               setOpenDetailModal(false);
             case 4:
-              _context3.prev = 4;
+              _context7.prev = 4;
               setIsDetailLoading(false);
-              return _context3.finish(4);
+              return _context7.finish(4);
             case 5:
             case "end":
-              return _context3.stop();
+              return _context7.stop();
           }
-        }, _callee3, null, [[1, 3, 4, 5]]);
+        }, _callee7, null, [[1, 3, 4, 5]]);
       }));
       function viewLogDetails(_x) {
         return _viewLogDetails.apply(this, arguments);
       }
       return viewLogDetails;
     }(),
-    // ✅ NEW: Manual Resend Function
     resendRequest: function () {
-      var _resendRequest = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(row) {
-        var logId, formData, response, _t4;
-        return regenerator_default().wrap(function (_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
+      var _resendRequest = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee8(row) {
+        var logId, formData, response, _error$response, _error$response2, statusCode, msg, _t8;
+        return regenerator_default().wrap(function (_context8) {
+          while (1) switch (_context8.prev = _context8.next) {
             case 0:
               logId = row.original.id;
               if (window.confirm("Are you sure you want to manually resend this exact request payload?")) {
-                _context4.next = 1;
+                _context8.next = 1;
                 break;
               }
-              return _context4.abrupt("return");
+              return _context8.abrupt("return");
             case 1:
-              _context4.prev = 1;
+              _context8.prev = 1;
               formData = new FormData();
               formData.append("logId", logId);
-              _context4.next = 2;
+              _context8.next = 2;
               return axiosConfig.post("/Base/ResendWebServiceRequest", formData);
             case 2:
-              response = _context4.sent;
+              response = _context8.sent;
               if (response.data.status) {
                 react_toastify_dist/* toast */.oR.success(response.data.message || "Request resent successfully!");
               } else {
                 react_toastify_dist/* toast */.oR.error(response.data.message || "Request failed to send.");
               }
-
-              // Refresh the table to show the newly created log entry
               setRefreshTrigger(function (prev) {
                 return prev + 1;
               });
-              _context4.next = 4;
+              _context8.next = 4;
               break;
             case 3:
-              _context4.prev = 3;
-              _t4 = _context4["catch"](1);
-              console.error(_t4);
-              react_toastify_dist/* toast */.oR.error("Error resending request.");
+              _context8.prev = 3;
+              _t8 = _context8["catch"](1);
+              statusCode = (_error$response = _t8.response) === null || _error$response === void 0 ? void 0 : _error$response.status;
+              msg = (_error$response2 = _t8.response) === null || _error$response2 === void 0 || (_error$response2 = _error$response2.data) === null || _error$response2 === void 0 ? void 0 : _error$response2.message;
+              if (statusCode === 409) {
+                react_toastify_dist/* toast */.oR.warning(msg || "A resend is already in progress.");
+                setResendInProgress(true);
+              } else if (statusCode === 403) {
+                react_toastify_dist/* toast */.oR.error(msg || "You do not have permission to resend.");
+                setCanResend(false);
+              } else {
+                console.error(_t8);
+                react_toastify_dist/* toast */.oR.error(msg || "Error resending request.");
+              }
             case 4:
             case "end":
-              return _context4.stop();
+              return _context8.stop();
           }
-        }, _callee4, null, [[1, 3]]);
+        }, _callee8, null, [[1, 3]]);
       }));
       function resendRequest(_x2) {
         return _resendRequest.apply(this, arguments);
@@ -64923,6 +65948,1216 @@ function WebServiceLogs() {
       return resendRequest;
     }()
   };
+
+  /* ================================================================ */
+  /* Detail modal body                                                */
+  /* ================================================================ */
+
+  var renderErrorBlock = function renderErrorBlock() {
+    if (!selectedLog || !hasContent(selectedLog.errorMessage)) return null;
+    var text = asText(selectedLog.errorMessage);
+    return /*#__PURE__*/react.createElement(Alert/* default */.A, {
+      severity: "error",
+      sx: {
+        borderRadius: 2,
+        border: "1px solid #FECACA"
+      },
+      action: /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+        size: "small",
+        onClick: function onClick() {
+          navigator.clipboard.writeText(text).then(function () {
+            return react_toastify_dist/* toast */.oR.success("Error copied");
+          })["catch"](function () {
+            return react_toastify_dist/* toast */.oR.error("Copy failed");
+          });
+        }
+      }, /*#__PURE__*/react.createElement(ContentCopy/* default */.A, {
+        sx: {
+          fontSize: 16
+        }
+      }))
+    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      fontWeight: 700,
+      sx: {
+        mb: 0.5
+      }
+    }, "Exception / Error"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+      component: "pre",
+      sx: {
+        m: 0,
+        fontSize: "0.75rem",
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        fontFamily: "'Fira Code','Consolas',monospace"
+      }
+    }, text));
+  };
+  var renderResponseSection = function renderResponseSection() {
+    var hasBody = selectedLog && hasContent(selectedLog.responseBody);
+    var hasErr = selectedLog && hasContent(selectedLog.errorMessage);
+    if (hasBody) {
+      return /*#__PURE__*/react.createElement(CodeBlock, {
+        content: selectedLog.responseBody,
+        label: "Response Body"
+      });
+    }
+    if (hasErr) {
+      return /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+        variant: "caption",
+        fontWeight: 700,
+        color: "#64748B",
+        sx: {
+          textTransform: "uppercase",
+          letterSpacing: 1,
+          display: "block",
+          mb: 0.75
+        }
+      }, "Response Body"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+        component: "pre",
+        sx: {
+          bgcolor: "#FEF2F2",
+          color: "#991B1B",
+          p: 2,
+          borderRadius: 1.5,
+          fontSize: "0.75rem",
+          fontFamily: "'Fira Code','JetBrains Mono','Consolas',monospace",
+          lineHeight: 1.6,
+          overflow: "auto",
+          maxHeight: 350,
+          m: 0,
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          border: "1px solid #FECACA"
+        }
+      }, "No response was received from the target service.\n\nReason:\n", asText(selectedLog.errorMessage)));
+    }
+    return /*#__PURE__*/react.createElement(CodeBlock, {
+      content: null,
+      label: "Response Body"
+    });
+  };
+
+  /* ================================================================ */
+  /* Render                                                           */
+  /* ================================================================ */
+
+  return /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      bgcolor: "#F8FAFC",
+      minHeight: "100vh",
+      py: 4
+    }
+  }, /*#__PURE__*/react.createElement(Container/* default */.A, {
+    maxWidth: "xl"
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      mb: 4
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 2,
+      mb: 1
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      width: 56,
+      height: 56,
+      borderRadius: 2,
+      bgcolor: "#EFF6FF",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/react.createElement(Webhook/* default */.A, {
+    sx: {
+      fontSize: 32,
+      color: "#2562E9"
+    }
+  })), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      flex: 1
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "h4",
+    sx: {
+      fontWeight: 800,
+      color: "#0F172A",
+      letterSpacing: "-0.5px"
+    }
+  }, "Web Service Execution Logs"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body1",
+    sx: {
+      color: "#64748B"
+    }
+  }, "Monitor outgoing web service requests, responses, and retry attempts.")))), /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      p: 3,
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      mb: 3,
+      bgcolor: "white"
+    }
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    container: true,
+    spacing: 3,
+    alignItems: "center"
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 5
+  }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Select Service"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    value: selectedServiceId,
+    label: "Select Service",
+    onChange: function onChange(e) {
+      return setSelectedServiceId(e.target.value);
+    }
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: ""
+  }, /*#__PURE__*/react.createElement("em", null, "Select a service")), services.map(function (service) {
+    return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+      key: service.serviceId,
+      value: service.serviceId
+    }, service.serviceName);
+  })))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 5
+  }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true,
+    disabled: !selectedServiceId
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Select Web Service"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    value: selectedWebServiceId,
+    label: "Select Web Service",
+    onChange: function onChange(e) {
+      return setSelectedWebServiceId(e.target.value);
+    }
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: ""
+  }, /*#__PURE__*/react.createElement("em", null, "Select a web service")), webServices.map(function (ws) {
+    return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+      key: ws.id,
+      value: ws.id.toString()
+    }, ws.webServiceName || "Webhook ".concat(ws.id));
+  })))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 2
+  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "contained",
+    fullWidth: true,
+    onClick: handleGetLogsClick,
+    disabled: !selectedWebServiceId,
+    startIcon: /*#__PURE__*/react.createElement(Search/* default */.A, null),
+    sx: {
+      bgcolor: "#2562E9",
+      "&:hover": {
+        bgcolor: "#1D4ED8"
+      },
+      textTransform: "none",
+      fontWeight: 600,
+      py: 1.5,
+      height: "56px"
+    }
+  }, "Get Logs")))), activeWebServiceId && canResend && /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      justifyContent: "flex-end",
+      mb: 2,
+      gap: 1
+    }
+  }, /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
+    title: resendInProgress ? "A resend is currently running. Please wait for it to finish." : ""
+  }, /*#__PURE__*/react.createElement("span", null, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "outlined",
+    color: "error",
+    startIcon: isBulkResending || resendInProgress ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+      size: 16
+    }) : /*#__PURE__*/react.createElement(Replay/* default */.A, null),
+    onClick: function onClick() {
+      return setBulkDialogOpen(true);
+    },
+    disabled: isBulkResending || resendInProgress,
+    sx: {
+      textTransform: "none",
+      fontWeight: 600
+    }
+  }, isBulkResending || resendInProgress ? "Resending…" : "Resend All Failed")))), activeWebServiceId && /*#__PURE__*/react.createElement(components_ServerSideTable, {
+    url: "/Base/GetWebServiceLogs",
+    extraParams: {
+      webserviceId: activeWebServiceId
+    },
+    actionFunctions: actionFunctions,
+    refreshTrigger: refreshTrigger,
+    Title: "Execution Logs",
+    searchableFields: ["referenceNumber", "triggerName"],
+    showDownloadButtons: true
+  }), /*#__PURE__*/react.createElement(Dialog/* default */.A, {
+    open: openDetailModal,
+    onClose: function onClose() {
+      return setOpenDetailModal(false);
+    },
+    maxWidth: "md",
+    fullWidth: true,
+    PaperProps: {
+      sx: {
+        borderRadius: 3,
+        overflow: "hidden"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(DialogTitle/* default */.A, {
+    sx: {
+      bgcolor: "#F8FAFC",
+      borderBottom: "1px solid #E2E8F0",
+      py: 2
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1
+    }
+  }, /*#__PURE__*/react.createElement(Webhook/* default */.A, {
+    sx: {
+      color: "#2562E9"
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "h6",
+    fontWeight: 700,
+    color: "#0F172A"
+  }, "Execution Details"))), /*#__PURE__*/react.createElement(DialogContent/* default */.A, {
+    dividers: true,
+    sx: {
+      bgcolor: "#FFFFFF",
+      p: 0
+    }
+  }, isDetailLoading ? /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      justifyContent: "center",
+      py: 8
+    }
+  }, /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+    sx: {
+      color: "#2562E9"
+    }
+  })) : selectedLog ? /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      p: 3,
+      bgcolor: "#F8FAFC",
+      borderBottom: "1px solid #E2E8F0"
+    }
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    container: true,
+    spacing: 2,
+    alignItems: "center"
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    color: "#64748B",
+    fontWeight: 600
+  }, "Request URL"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    fontWeight: 600,
+    sx: {
+      wordBreak: "break-all",
+      color: "#0F172A"
+    }
+  }, /*#__PURE__*/react.createElement("span", {
+    style: {
+      color: "#2562E9"
+    }
+  }, selectedLog.requestMethod || "—"), " ", selectedLog.requestUrl || "—")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 6,
+    sm: 3
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    color: "#64748B",
+    fontWeight: 600
+  }, "Status"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      mt: 0.5
+    }
+  }, selectedLog.isSuccess ? /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    size: "small",
+    color: "success",
+    label: selectedLog.responseStatusCode ? "Success (".concat(selectedLog.responseStatusCode, ")") : "Success"
+  }) : /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    size: "small",
+    color: "error",
+    label: selectedLog.responseStatusCode ? "Failed (".concat(selectedLog.responseStatusCode, ")") : "Failed"
+  }))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 6,
+    sm: 3
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    color: "#64748B",
+    fontWeight: 600
+  }, "Duration"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    fontWeight: 700,
+    color: "#0F172A"
+  }, (_selectedLog$duration = selectedLog.durationMs) !== null && _selectedLog$duration !== void 0 ? _selectedLog$duration : "—", " ms")))), hasContent(selectedLog.errorMessage) && /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      px: 3,
+      pt: 3
+    }
+  }, renderErrorBlock()), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      p: 3,
+      pb: 1
+    }
+  }, /*#__PURE__*/react.createElement(CodeBlock, {
+    content: selectedLog.requestBody,
+    label: "Request Body"
+  })), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      px: 3,
+      pb: 3
+    }
+  }, renderResponseSection())) : null), /*#__PURE__*/react.createElement(DialogActions/* default */.A, {
+    sx: {
+      p: 2,
+      borderTop: "1px solid #E2E8F0",
+      bgcolor: "#F8FAFC"
+    }
+  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    onClick: function onClick() {
+      return setOpenDetailModal(false);
+    },
+    variant: "contained",
+    sx: {
+      textTransform: "none",
+      bgcolor: "#2562E9",
+      "&:hover": {
+        bgcolor: "#1D4ED8"
+      },
+      fontWeight: 600,
+      px: 3
+    }
+  }, "Close"))), /*#__PURE__*/react.createElement(Dialog/* default */.A, {
+    open: bulkDialogOpen,
+    onClose: function onClose() {
+      return !isBulkResending && !resendInProgress && setBulkDialogOpen(false);
+    },
+    maxWidth: "sm",
+    fullWidth: true,
+    PaperProps: {
+      sx: {
+        borderRadius: 3
+      }
+    }
+  }, /*#__PURE__*/react.createElement(DialogTitle/* default */.A, {
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Resend All Failed Requests"), /*#__PURE__*/react.createElement(DialogContent/* default */.A, {
+    dividers: true
+  }, /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "warning",
+    sx: {
+      mb: 3,
+      borderRadius: 2
+    }
+  }, "This will re-send failed requests for the currently selected web service. Each resend creates a ", /*#__PURE__*/react.createElement("b", null, "new log entry"), " \u2014 the original failed log is kept for audit."), resendInProgress && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "info",
+    sx: {
+      mb: 3,
+      borderRadius: 2
+    }
+  }, "A resend is currently running for this web service. Please wait for it to finish before starting another."), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    label: "Max requests to resend",
+    type: "number",
+    fullWidth: true,
+    value: bulkMaxCount,
+    onChange: function onChange(e) {
+      var n = parseInt(e.target.value, 10) || 1;
+      setBulkMaxCount(Math.min(Math.max(n, 1), 500));
+    },
+    disabled: isBulkResending || resendInProgress,
+    helperText: "Between 1 and 500. Higher counts take longer to process.",
+    inputProps: {
+      min: 1,
+      max: 500
+    },
+    sx: {
+      mb: 3
+    }
+  }), /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
+    control: /*#__PURE__*/react.createElement(Switch/* default */.A, {
+      checked: bulkDeduplicate,
+      onChange: function onChange(e) {
+        return setBulkDeduplicate(e.target.checked);
+      },
+      disabled: isBulkResending || resendInProgress
+    }),
+    label: /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2",
+      fontWeight: 600,
+      color: "#0F172A"
+    }, "Only retry the latest failed attempt per execution"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "caption",
+      color: "#64748B"
+    }, "Recommended \u2014 avoids sending the same payload multiple times when an execution has several failed attempts."))
+  })), /*#__PURE__*/react.createElement(DialogActions/* default */.A, {
+    sx: {
+      p: 2,
+      borderTop: "1px solid #E2E8F0"
+    }
+  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    onClick: function onClick() {
+      return setBulkDialogOpen(false);
+    },
+    disabled: isBulkResending || resendInProgress,
+    sx: {
+      textTransform: "none",
+      fontWeight: 600
+    }
+  }, "Cancel"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    onClick: handleBulkResend,
+    variant: "contained",
+    color: "error",
+    disabled: isBulkResending || resendInProgress,
+    startIcon: isBulkResending || resendInProgress ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+      size: 16,
+      sx: {
+        color: "white"
+      }
+    }) : /*#__PURE__*/react.createElement(Replay/* default */.A, null),
+    sx: {
+      textTransform: "none",
+      fontWeight: 600
+    }
+  }, isBulkResending || resendInProgress ? "Resending…" : "Resend Now"))), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
+    position: "top-right",
+    autoClose: 3000,
+    theme: "colored"
+  })));
+}
+;// ./src/screens/officer/WebServiceLogs.jsx
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+var WebServiceLogs_formatJson = function formatJson(data) {
+  if (data === null || data === undefined || data === "") return "—";
+  if ((0,esm_typeof/* default */.A)(data) === "object") {
+    try {
+      return JSON.stringify(data, null, 2);
+    } catch (_unused) {
+      return String(data);
+    }
+  }
+  var str = String(data).trim();
+  if (!str) return "—";
+  var looksJson = str.startsWith("{") && str.endsWith("}") || str.startsWith("[") && str.endsWith("]");
+  if (looksJson) {
+    try {
+      var parsed = JSON.parse(str);
+      if (typeof parsed === "string") {
+        var t = parsed.trim();
+        if (t.startsWith("{") && t.endsWith("}") || t.startsWith("[") && t.endsWith("]")) {
+          try {
+            parsed = JSON.parse(t);
+          } catch (_unused2) {
+            /* keep single parse */
+          }
+        }
+      }
+      return JSON.stringify(parsed, null, 2);
+    } catch (_unused3) {
+      return str;
+    }
+  }
+  return str;
+};
+var WebServiceLogs_pick = function pick(obj) {
+  if (!obj) return undefined;
+  for (var _len = arguments.length, keys = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+    keys[_key - 1] = arguments[_key];
+  }
+  for (var _i = 0, _keys = keys; _i < _keys.length; _i++) {
+    var _ref, _ref2, _obj$key;
+    var key = _keys[_i];
+    var pascal = key.charAt(0).toUpperCase() + key.slice(1);
+    var lower = key.toLowerCase();
+    var snake = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+    var val = (_ref = (_ref2 = (_obj$key = obj[key]) !== null && _obj$key !== void 0 ? _obj$key : obj[pascal]) !== null && _ref2 !== void 0 ? _ref2 : obj[lower]) !== null && _ref !== void 0 ? _ref : obj[snake];
+    if (val !== undefined && val !== null) return val;
+  }
+  return undefined;
+};
+var WebServiceLogs_asText = function asText(val) {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "string") return val;
+  try {
+    return JSON.stringify(val, null, 2);
+  } catch (_unused4) {
+    return String(val);
+  }
+};
+var WebServiceLogs_hasContent = function hasContent(val) {
+  return WebServiceLogs_asText(val).trim() !== "";
+};
+
+/* ------------------------------------------------------------------ */
+/* Reusable code block with copy button                                */
+/* ------------------------------------------------------------------ */
+var WebServiceLogs_CodeBlock = function CodeBlock(_ref3) {
+  var content = _ref3.content,
+    label = _ref3.label,
+    _ref3$maxHeight = _ref3.maxHeight,
+    maxHeight = _ref3$maxHeight === void 0 ? 350 : _ref3$maxHeight;
+  var formatted = WebServiceLogs_formatJson(content);
+  var isEmpty = formatted === "—";
+  var handleCopy = /*#__PURE__*/function () {
+    var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+      var _t;
+      return regenerator_default().wrap(function (_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            _context.prev = 0;
+            _context.next = 1;
+            return navigator.clipboard.writeText(formatted);
+          case 1:
+            react_toastify_dist/* toast */.oR.success("".concat(label, " copied"));
+            _context.next = 3;
+            break;
+          case 2:
+            _context.prev = 2;
+            _t = _context["catch"](0);
+            react_toastify_dist/* toast */.oR.error("Copy failed");
+          case 3:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[0, 2]]);
+    }));
+    return function handleCopy() {
+      return _ref4.apply(this, arguments);
+    };
+  }();
+  return /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      mb: 0.75
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    fontWeight: 700,
+    color: "#64748B",
+    sx: {
+      textTransform: "uppercase",
+      letterSpacing: 1
+    }
+  }, label), !isEmpty && /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
+    title: "Copy"
+  }, /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+    size: "small",
+    onClick: handleCopy
+  }, /*#__PURE__*/react.createElement(ContentCopy/* default */.A, {
+    sx: {
+      fontSize: 16
+    }
+  })))), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    component: "pre",
+    sx: {
+      bgcolor: isEmpty ? "#F8FAFC" : "#0F172A",
+      color: isEmpty ? "#94A3B8" : "#E2E8F0",
+      p: 2,
+      borderRadius: 1.5,
+      fontSize: "0.75rem",
+      fontFamily: "'Fira Code','JetBrains Mono','Consolas',monospace",
+      lineHeight: 1.6,
+      overflow: "auto",
+      maxHeight: maxHeight,
+      m: 0,
+      whiteSpace: "pre-wrap",
+      wordBreak: "break-word",
+      border: isEmpty ? "1px dashed #CBD5E1" : "none",
+      fontStyle: isEmpty ? "italic" : "normal"
+    }
+  }, formatted));
+};
+
+/* ------------------------------------------------------------------ */
+/* Main component                                                      */
+/* ------------------------------------------------------------------ */
+function WebServiceOfficerLogs() {
+  var _selectedLog$duration;
+  /* ---- Filter state ---- */
+  var _useState = (0,react.useState)([]),
+    _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
+    services = _useState2[0],
+    setServices = _useState2[1];
+  var _useState3 = (0,react.useState)(""),
+    _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
+    selectedServiceId = _useState4[0],
+    setSelectedServiceId = _useState4[1];
+  var _useState5 = (0,react.useState)([]),
+    _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
+    webServices = _useState6[0],
+    setWebServices = _useState6[1];
+  var _useState7 = (0,react.useState)(""),
+    _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
+    selectedWebServiceId = _useState8[0],
+    setSelectedWebServiceId = _useState8[1];
+  var _useState9 = (0,react.useState)(""),
+    _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
+    activeWebServiceId = _useState0[0],
+    setActiveWebServiceId = _useState0[1];
+  var _useState1 = (0,react.useState)(0),
+    _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
+    refreshTrigger = _useState10[0],
+    setRefreshTrigger = _useState10[1];
+
+  /* ---- Detail modal ---- */
+  var _useState11 = (0,react.useState)(false),
+    _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
+    openDetailModal = _useState12[0],
+    setOpenDetailModal = _useState12[1];
+  var _useState13 = (0,react.useState)(null),
+    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
+    selectedLog = _useState14[0],
+    setSelectedLog = _useState14[1];
+  var _useState15 = (0,react.useState)(false),
+    _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
+    isDetailLoading = _useState16[0],
+    setIsDetailLoading = _useState16[1];
+
+  /* ---- Bulk resend ---- */
+  var _useState17 = (0,react.useState)(false),
+    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
+    isBulkResending = _useState18[0],
+    setIsBulkResending = _useState18[1];
+  var _useState19 = (0,react.useState)(false),
+    _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
+    bulkDialogOpen = _useState20[0],
+    setBulkDialogOpen = _useState20[1];
+  var _useState21 = (0,react.useState)(100),
+    _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
+    bulkMaxCount = _useState22[0],
+    setBulkMaxCount = _useState22[1];
+  var _useState23 = (0,react.useState)(true),
+    _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
+    bulkDeduplicate = _useState24[0],
+    setBulkDeduplicate = _useState24[1];
+
+  /* ---- NEW: permission + system lock ---- */
+  // canResend         — officer has canResendWebServiceLogs for this webservice
+  // resendInProgress  — someone (this officer or another) is currently resending
+  var _useState25 = (0,react.useState)(false),
+    _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
+    canResend = _useState26[0],
+    setCanResend = _useState26[1];
+  var _useState27 = (0,react.useState)(false),
+    _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
+    resendInProgress = _useState28[0],
+    setResendInProgress = _useState28[1];
+
+  /* ================================================================ */
+  /* Data loads                                                       */
+  /* ================================================================ */
+
+  // 1. Fetch services on mount
+  (0,react.useEffect)(function () {
+    var fetchServices = /*#__PURE__*/function () {
+      var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
+        var response, _t2;
+        return regenerator_default().wrap(function (_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              _context2.next = 1;
+              return axiosConfig.get("/Base/GetServicesForWebServices");
+            case 1:
+              response = _context2.sent;
+              if (response.data.status && response.data.services) {
+                setServices(response.data.services);
+              }
+              _context2.next = 3;
+              break;
+            case 2:
+              _context2.prev = 2;
+              _t2 = _context2["catch"](0);
+              console.error(_t2);
+              react_toastify_dist/* toast */.oR.error("Error fetching services");
+            case 3:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[0, 2]]);
+      }));
+      return function fetchServices() {
+        return _ref5.apply(this, arguments);
+      };
+    }();
+    fetchServices();
+  }, []);
+
+  // 2. Fetch web services when service changes
+  (0,react.useEffect)(function () {
+    if (!selectedServiceId) {
+      setWebServices([]);
+      setSelectedWebServiceId("");
+      setActiveWebServiceId("");
+      return;
+    }
+    var fetchWebServices = /*#__PURE__*/function () {
+      var _ref6 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
+        var response, list, _t3;
+        return regenerator_default().wrap(function (_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
+            case 0:
+              _context3.prev = 0;
+              _context3.next = 1;
+              return axiosConfig.get("/Base/GetWebServices?serviceId=".concat(selectedServiceId));
+            case 1:
+              response = _context3.sent;
+              if (response.data.status) {
+                list = response.data.configs || [];
+                setWebServices(list);
+                setSelectedWebServiceId("");
+                setActiveWebServiceId("");
+              }
+              _context3.next = 3;
+              break;
+            case 2:
+              _context3.prev = 2;
+              _t3 = _context3["catch"](0);
+              console.error(_t3);
+              react_toastify_dist/* toast */.oR.error("Error fetching web services");
+            case 3:
+            case "end":
+              return _context3.stop();
+          }
+        }, _callee3, null, [[0, 2]]);
+      }));
+      return function fetchWebServices() {
+        return _ref6.apply(this, arguments);
+      };
+    }();
+    fetchWebServices();
+  }, [selectedServiceId]);
+
+  /* ================================================================ */
+  /* Permission + lock polling                                        */
+  /* ================================================================ */
+
+  // Effect A — fetch status once per refresh / webservice change
+  (0,react.useEffect)(function () {
+    if (!activeWebServiceId) {
+      setCanResend(false);
+      setResendInProgress(false);
+      return;
+    }
+    var cancelled = false;
+    (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4() {
+      var _res$data, res, _t4;
+      return regenerator_default().wrap(function (_context4) {
+        while (1) switch (_context4.prev = _context4.next) {
+          case 0:
+            _context4.prev = 0;
+            _context4.next = 1;
+            return axiosConfig.get("/Base/GetWebServiceResendStatus", {
+              params: {
+                webserviceId: activeWebServiceId
+              }
+            });
+          case 1:
+            res = _context4.sent;
+            if (!(cancelled || !((_res$data = res.data) !== null && _res$data !== void 0 && _res$data.status))) {
+              _context4.next = 2;
+              break;
+            }
+            return _context4.abrupt("return");
+          case 2:
+            setCanResend(!!res.data.canResend);
+            setResendInProgress(!!res.data.inProgress);
+            _context4.next = 4;
+            break;
+          case 3:
+            _context4.prev = 3;
+            _t4 = _context4["catch"](0);
+            // Don't spam errors on transient failures — the periodic poll will retry
+            console.error("Failed to load resend status", _t4);
+          case 4:
+          case "end":
+            return _context4.stop();
+        }
+      }, _callee4, null, [[0, 3]]);
+    }))();
+    return function () {
+      cancelled = true;
+    };
+  }, [activeWebServiceId, refreshTrigger]);
+
+  // Effect B — poll while a resend is running; refresh the table when it clears
+  (0,react.useEffect)(function () {
+    if (!activeWebServiceId || !resendInProgress) return;
+    var interval = setInterval(/*#__PURE__*/(0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
+      var _res$data2, res, _t5;
+      return regenerator_default().wrap(function (_context5) {
+        while (1) switch (_context5.prev = _context5.next) {
+          case 0:
+            _context5.prev = 0;
+            _context5.next = 1;
+            return axiosConfig.get("/Base/GetWebServiceResendStatus", {
+              params: {
+                webserviceId: activeWebServiceId
+              }
+            });
+          case 1:
+            res = _context5.sent;
+            if ((_res$data2 = res.data) !== null && _res$data2 !== void 0 && _res$data2.status) {
+              _context5.next = 2;
+              break;
+            }
+            return _context5.abrupt("return");
+          case 2:
+            setCanResend(!!res.data.canResend);
+            setResendInProgress(!!res.data.inProgress);
+            if (!res.data.inProgress) {
+              // Lock just cleared — refresh so Resend buttons reappear
+              setRefreshTrigger(function (prev) {
+                return prev + 1;
+              });
+            }
+            _context5.next = 4;
+            break;
+          case 3:
+            _context5.prev = 3;
+            _t5 = _context5["catch"](0);
+          case 4:
+          case "end":
+            return _context5.stop();
+        }
+      }, _callee5, null, [[0, 3]]);
+    })), 3000);
+    return function () {
+      return clearInterval(interval);
+    };
+  }, [activeWebServiceId, resendInProgress]);
+
+  /* ================================================================ */
+  /* Actions                                                          */
+  /* ================================================================ */
+
+  var handleGetLogsClick = function handleGetLogsClick() {
+    if (!selectedWebServiceId) {
+      react_toastify_dist/* toast */.oR.error("Please select a Web Service first.");
+      return;
+    }
+    setActiveWebServiceId(selectedWebServiceId);
+    setRefreshTrigger(function (prev) {
+      return prev + 1;
+    });
+  };
+  var handleBulkResend = /*#__PURE__*/function () {
+    var _ref9 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6() {
+      var formData, response, _ref0, summary, message, _err$response, _err$response2, statusCode, msg, _t6;
+      return regenerator_default().wrap(function (_context6) {
+        while (1) switch (_context6.prev = _context6.next) {
+          case 0:
+            if (activeWebServiceId) {
+              _context6.next = 1;
+              break;
+            }
+            return _context6.abrupt("return");
+          case 1:
+            setIsBulkResending(true);
+            _context6.prev = 2;
+            formData = new FormData();
+            formData.append("webserviceId", String(activeWebServiceId));
+            formData.append("maxCount", String(bulkMaxCount));
+            formData.append("deduplicateByExecution", String(bulkDeduplicate));
+            _context6.next = 3;
+            return axiosConfig.post("/Base/ResendAllFailedWebServiceRequests", formData);
+          case 3:
+            response = _context6.sent;
+            _ref0 = response.data || {}, summary = _ref0.summary, message = _ref0.message;
+            if (summary) {
+              if (summary.total === 0) {
+                react_toastify_dist/* toast */.oR.info(message || "No failed requests to resend.");
+              } else {
+                react_toastify_dist/* toast */.oR.success("Resent ".concat(summary.total, ": ").concat(summary.succeeded, " succeeded, ").concat(summary.failed, " failed."));
+                if (summary.failed > 0) {
+                  react_toastify_dist/* toast */.oR.warning("".concat(summary.failed, " request(s) still failed. Check the table below."));
+                }
+              }
+              setRefreshTrigger(function (prev) {
+                return prev + 1;
+              });
+            } else {
+              react_toastify_dist/* toast */.oR.error(message || "Bulk resend failed.");
+            }
+            _context6.next = 5;
+            break;
+          case 4:
+            _context6.prev = 4;
+            _t6 = _context6["catch"](2);
+            statusCode = (_err$response = _t6.response) === null || _err$response === void 0 ? void 0 : _err$response.status;
+            msg = (_err$response2 = _t6.response) === null || _err$response2 === void 0 || (_err$response2 = _err$response2.data) === null || _err$response2 === void 0 ? void 0 : _err$response2.message;
+            if (statusCode === 409) {
+              // Someone else is already resending — reflect that in the UI
+              react_toastify_dist/* toast */.oR.warning(msg || "A resend is already in progress.");
+              setResendInProgress(true);
+            } else if (statusCode === 403) {
+              react_toastify_dist/* toast */.oR.error(msg || "You do not have permission to resend.");
+              setCanResend(false);
+            } else {
+              console.error(_t6);
+              react_toastify_dist/* toast */.oR.error(msg || "Error during bulk resend.");
+            }
+          case 5:
+            _context6.prev = 5;
+            setIsBulkResending(false);
+            setBulkDialogOpen(false);
+            return _context6.finish(5);
+          case 6:
+          case "end":
+            return _context6.stop();
+        }
+      }, _callee6, null, [[2, 4, 5, 6]]);
+    }));
+    return function handleBulkResend() {
+      return _ref9.apply(this, arguments);
+    };
+  }();
+  var actionFunctions = {
+    viewLogDetails: function () {
+      var _viewLogDetails = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee7(row) {
+        var logId, response, raw, _t7;
+        return regenerator_default().wrap(function (_context7) {
+          while (1) switch (_context7.prev = _context7.next) {
+            case 0:
+              logId = row.original.id;
+              setIsDetailLoading(true);
+              setSelectedLog(null);
+              setOpenDetailModal(true);
+              _context7.prev = 1;
+              _context7.next = 2;
+              return axiosConfig.get("/Base/GetWebServiceLogById", {
+                params: {
+                  id: logId
+                }
+              });
+            case 2:
+              response = _context7.sent;
+              if (response.data.status) {
+                raw = response.data.data || {};
+                setSelectedLog({
+                  requestUrl: WebServiceLogs_pick(raw, "requestUrl", "url", "endpoint"),
+                  requestMethod: WebServiceLogs_pick(raw, "requestMethod", "method", "httpMethod"),
+                  requestBody: WebServiceLogs_pick(raw, "requestBody", "requestPayload", "payload", "inputBody"),
+                  responseStatusCode: WebServiceLogs_pick(raw, "responseStatusCode", "statusCode", "httpStatusCode"),
+                  responseBody: WebServiceLogs_pick(raw, "responseBody", "responsePayload", "responseData", "outputBody"),
+                  errorMessage: WebServiceLogs_pick(raw, "errorMessage", "error", "errMsg", "errmsg", "exception", "failureReason", "failureMessage"),
+                  durationMs: WebServiceLogs_pick(raw, "durationMs", "duration", "elapsedMs"),
+                  isSuccess: WebServiceLogs_pick(raw, "isSuccess", "success", "successful", "isSuccessful")
+                });
+              } else {
+                react_toastify_dist/* toast */.oR.error("Failed to fetch log details");
+                setOpenDetailModal(false);
+              }
+              _context7.next = 4;
+              break;
+            case 3:
+              _context7.prev = 3;
+              _t7 = _context7["catch"](1);
+              console.error(_t7);
+              react_toastify_dist/* toast */.oR.error("Error fetching log details");
+              setOpenDetailModal(false);
+            case 4:
+              _context7.prev = 4;
+              setIsDetailLoading(false);
+              return _context7.finish(4);
+            case 5:
+            case "end":
+              return _context7.stop();
+          }
+        }, _callee7, null, [[1, 3, 4, 5]]);
+      }));
+      function viewLogDetails(_x) {
+        return _viewLogDetails.apply(this, arguments);
+      }
+      return viewLogDetails;
+    }(),
+    resendRequest: function () {
+      var _resendRequest = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee8(row) {
+        var logId, formData, response, _error$response, _error$response2, statusCode, msg, _t8;
+        return regenerator_default().wrap(function (_context8) {
+          while (1) switch (_context8.prev = _context8.next) {
+            case 0:
+              logId = row.original.id;
+              if (window.confirm("Are you sure you want to manually resend this exact request payload?")) {
+                _context8.next = 1;
+                break;
+              }
+              return _context8.abrupt("return");
+            case 1:
+              _context8.prev = 1;
+              formData = new FormData();
+              formData.append("logId", logId);
+              _context8.next = 2;
+              return axiosConfig.post("/Base/ResendWebServiceRequest", formData);
+            case 2:
+              response = _context8.sent;
+              if (response.data.status) {
+                react_toastify_dist/* toast */.oR.success(response.data.message || "Request resent successfully!");
+              } else {
+                react_toastify_dist/* toast */.oR.error(response.data.message || "Request failed to send.");
+              }
+              setRefreshTrigger(function (prev) {
+                return prev + 1;
+              });
+              _context8.next = 4;
+              break;
+            case 3:
+              _context8.prev = 3;
+              _t8 = _context8["catch"](1);
+              statusCode = (_error$response = _t8.response) === null || _error$response === void 0 ? void 0 : _error$response.status;
+              msg = (_error$response2 = _t8.response) === null || _error$response2 === void 0 || (_error$response2 = _error$response2.data) === null || _error$response2 === void 0 ? void 0 : _error$response2.message;
+              if (statusCode === 409) {
+                react_toastify_dist/* toast */.oR.warning(msg || "A resend is already in progress.");
+                setResendInProgress(true);
+              } else if (statusCode === 403) {
+                react_toastify_dist/* toast */.oR.error(msg || "You do not have permission to resend.");
+                setCanResend(false);
+              } else {
+                console.error(_t8);
+                react_toastify_dist/* toast */.oR.error(msg || "Error resending request.");
+              }
+            case 4:
+            case "end":
+              return _context8.stop();
+          }
+        }, _callee8, null, [[1, 3]]);
+      }));
+      function resendRequest(_x2) {
+        return _resendRequest.apply(this, arguments);
+      }
+      return resendRequest;
+    }()
+  };
+
+  /* ================================================================ */
+  /* Detail modal body                                                */
+  /* ================================================================ */
+
+  var renderErrorBlock = function renderErrorBlock() {
+    if (!selectedLog || !WebServiceLogs_hasContent(selectedLog.errorMessage)) return null;
+    var text = WebServiceLogs_asText(selectedLog.errorMessage);
+    return /*#__PURE__*/react.createElement(Alert/* default */.A, {
+      severity: "error",
+      sx: {
+        borderRadius: 2,
+        border: "1px solid #FECACA"
+      },
+      action: /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+        size: "small",
+        onClick: function onClick() {
+          navigator.clipboard.writeText(text).then(function () {
+            return react_toastify_dist/* toast */.oR.success("Error copied");
+          })["catch"](function () {
+            return react_toastify_dist/* toast */.oR.error("Copy failed");
+          });
+        }
+      }, /*#__PURE__*/react.createElement(ContentCopy/* default */.A, {
+        sx: {
+          fontSize: 16
+        }
+      }))
+    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      fontWeight: 700,
+      sx: {
+        mb: 0.5
+      }
+    }, "Exception / Error"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+      component: "pre",
+      sx: {
+        m: 0,
+        fontSize: "0.75rem",
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        fontFamily: "'Fira Code','Consolas',monospace"
+      }
+    }, text));
+  };
+  var renderResponseSection = function renderResponseSection() {
+    var hasBody = selectedLog && WebServiceLogs_hasContent(selectedLog.responseBody);
+    var hasErr = selectedLog && WebServiceLogs_hasContent(selectedLog.errorMessage);
+    if (hasBody) {
+      return /*#__PURE__*/react.createElement(WebServiceLogs_CodeBlock, {
+        content: selectedLog.responseBody,
+        label: "Response Body"
+      });
+    }
+    if (hasErr) {
+      return /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+        variant: "caption",
+        fontWeight: 700,
+        color: "#64748B",
+        sx: {
+          textTransform: "uppercase",
+          letterSpacing: 1,
+          display: "block",
+          mb: 0.75
+        }
+      }, "Response Body"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+        component: "pre",
+        sx: {
+          bgcolor: "#FEF2F2",
+          color: "#991B1B",
+          p: 2,
+          borderRadius: 1.5,
+          fontSize: "0.75rem",
+          fontFamily: "'Fira Code','JetBrains Mono','Consolas',monospace",
+          lineHeight: 1.6,
+          overflow: "auto",
+          maxHeight: 350,
+          m: 0,
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          border: "1px solid #FECACA"
+        }
+      }, "No response was received from the target service.\n\nReason:\n", WebServiceLogs_asText(selectedLog.errorMessage)));
+    }
+    return /*#__PURE__*/react.createElement(WebServiceLogs_CodeBlock, {
+      content: null,
+      label: "Response Body"
+    });
+  };
+
+  /* ================================================================ */
+  /* Render                                                           */
+  /* ================================================================ */
+
   return /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       bgcolor: "#F8FAFC",
@@ -65092,7 +67327,7 @@ function WebServiceLogs() {
     dividers: true,
     sx: {
       bgcolor: "#FFFFFF",
-      p: 3
+      p: 0
     }
   }, isDetailLoading ? /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
@@ -65104,22 +67339,16 @@ function WebServiceLogs() {
     sx: {
       color: "#2562E9"
     }
-  })) : selectedLog ? /*#__PURE__*/react.createElement(Box/* default */.A, {
+  })) : selectedLog ? /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 3
-    }
-  }, /*#__PURE__*/react.createElement(Paper/* default */.A, {
-    variant: "outlined",
-    sx: {
-      p: 2,
+      p: 3,
       bgcolor: "#F8FAFC",
-      borderRadius: 2
+      borderBottom: "1px solid #E2E8F0"
     }
   }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     container: true,
-    spacing: 2
+    spacing: 2,
+    alignItems: "center"
   }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
@@ -65139,7 +67368,7 @@ function WebServiceLogs() {
     style: {
       color: "#2562E9"
     }
-  }, selectedLog.requestMethod), " ", selectedLog.requestUrl)), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  }, selectedLog.requestMethod || "—"), " ", selectedLog.requestUrl || "—")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 6,
     sm: 3
@@ -65147,11 +67376,19 @@ function WebServiceLogs() {
     variant: "caption",
     color: "#64748B",
     fontWeight: 600
-  }, "Status Code"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "body2",
-    fontWeight: 700,
-    color: selectedLog.isSuccess ? "success.main" : "error.main"
-  }, selectedLog.responseStatusCode || "N/A")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  }, "Status"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      mt: 0.5
+    }
+  }, selectedLog.isSuccess ? /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    size: "small",
+    color: "success",
+    label: selectedLog.responseStatusCode ? "Success (".concat(selectedLog.responseStatusCode, ")") : "Success"
+  }) : /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    size: "small",
+    color: "error",
+    label: selectedLog.responseStatusCode ? "Failed (".concat(selectedLog.responseStatusCode, ")") : "Failed"
+  }))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 6,
     sm: 3
@@ -65163,131 +67400,25 @@ function WebServiceLogs() {
     variant: "body2",
     fontWeight: 700,
     color: "#0F172A"
-  }, selectedLog.durationMs, " ms")))), selectedLog.errorMessage && /*#__PURE__*/react.createElement(Alert/* default */.A, {
-    severity: "error",
+  }, (_selectedLog$duration = selectedLog.durationMs) !== null && _selectedLog$duration !== void 0 ? _selectedLog$duration : "—", " ms")))), WebServiceLogs_hasContent(selectedLog.errorMessage) && /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
-      borderRadius: 2,
-      border: "1px solid #FECACA"
+      px: 3,
+      pt: 3
     }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    fontWeight: 700,
+  }, renderErrorBlock()), /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
-      mb: 0.5
+      p: 3,
+      pb: 1
     }
-  }, "Exception / Error:"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "body2",
+  }, /*#__PURE__*/react.createElement(WebServiceLogs_CodeBlock, {
+    content: selectedLog.requestBody,
+    label: "Request Body"
+  })), /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
-      whiteSpace: "pre-wrap"
+      px: 3,
+      pb: 3
     }
-  }, selectedLog.errorMessage)), /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "subtitle1",
-    fontWeight: 700,
-    sx: {
-      mb: 1,
-      color: "#0F172A"
-    }
-  }, "Request Payload"), /*#__PURE__*/react.createElement(Paper/* default */.A, {
-    variant: "outlined",
-    sx: {
-      p: 2,
-      borderRadius: 2
-    }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    fontWeight: 700,
-    color: "#64748B",
-    sx: {
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, "Headers"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    component: "pre",
-    sx: {
-      bgcolor: "#F1F5F9",
-      p: 1.5,
-      borderRadius: 1,
-      fontSize: "0.75rem",
-      overflowX: "auto",
-      mb: 2,
-      fontFamily: "monospace",
-      color: "#334155",
-      maxHeight: 150
-    }
-  }, formatJson(selectedLog.requestHeaders)), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    fontWeight: 700,
-    color: "#64748B",
-    sx: {
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, "Body"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    component: "pre",
-    sx: {
-      bgcolor: "#F1F5F9",
-      p: 1.5,
-      borderRadius: 1,
-      fontSize: "0.75rem",
-      overflowX: "auto",
-      fontFamily: "monospace",
-      color: "#334155",
-      maxHeight: 250
-    }
-  }, formatJson(selectedLog.requestBody)))), /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "subtitle1",
-    fontWeight: 700,
-    sx: {
-      mb: 1,
-      color: "#0F172A"
-    }
-  }, "Response Payload"), /*#__PURE__*/react.createElement(Paper/* default */.A, {
-    variant: "outlined",
-    sx: {
-      p: 2,
-      borderRadius: 2
-    }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    fontWeight: 700,
-    color: "#64748B",
-    sx: {
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, "Headers"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    component: "pre",
-    sx: {
-      bgcolor: "#F1F5F9",
-      p: 1.5,
-      borderRadius: 1,
-      fontSize: "0.75rem",
-      overflowX: "auto",
-      mb: 2,
-      fontFamily: "monospace",
-      color: "#334155",
-      maxHeight: 150
-    }
-  }, formatJson(selectedLog.responseHeaders)), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    fontWeight: 700,
-    color: "#64748B",
-    sx: {
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, "Body"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    component: "pre",
-    sx: {
-      bgcolor: "#F1F5F9",
-      p: 1.5,
-      borderRadius: 1,
-      fontSize: "0.75rem",
-      overflowX: "auto",
-      fontFamily: "monospace",
-      color: "#334155",
-      maxHeight: 250
-    }
-  }, formatJson(selectedLog.responseBody))))) : null), /*#__PURE__*/react.createElement(DialogActions/* default */.A, {
+  }, renderResponseSection())) : null), /*#__PURE__*/react.createElement(DialogActions/* default */.A, {
     sx: {
       p: 2,
       borderTop: "1px solid #E2E8F0",
@@ -65307,7 +67438,101 @@ function WebServiceLogs() {
       fontWeight: 600,
       px: 3
     }
-  }, "Close"))), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
+  }, "Close"))), /*#__PURE__*/react.createElement(Dialog/* default */.A, {
+    open: bulkDialogOpen,
+    onClose: function onClose() {
+      return !isBulkResending && !resendInProgress && setBulkDialogOpen(false);
+    },
+    maxWidth: "sm",
+    fullWidth: true,
+    PaperProps: {
+      sx: {
+        borderRadius: 3
+      }
+    }
+  }, /*#__PURE__*/react.createElement(DialogTitle/* default */.A, {
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Resend All Failed Requests"), /*#__PURE__*/react.createElement(DialogContent/* default */.A, {
+    dividers: true
+  }, /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "warning",
+    sx: {
+      mb: 3,
+      borderRadius: 2
+    }
+  }, "This will re-send failed requests for the currently selected web service. Each resend creates a ", /*#__PURE__*/react.createElement("b", null, "new log entry"), " \u2014 the original failed log is kept for audit."), resendInProgress && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "info",
+    sx: {
+      mb: 3,
+      borderRadius: 2
+    }
+  }, "A resend is currently running for this web service. Please wait for it to finish before starting another."), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    label: "Max requests to resend",
+    type: "number",
+    fullWidth: true,
+    value: bulkMaxCount,
+    onChange: function onChange(e) {
+      var n = parseInt(e.target.value, 10) || 1;
+      setBulkMaxCount(Math.min(Math.max(n, 1), 500));
+    },
+    disabled: isBulkResending || resendInProgress,
+    helperText: "Between 1 and 500. Higher counts take longer to process.",
+    inputProps: {
+      min: 1,
+      max: 500
+    },
+    sx: {
+      mb: 3
+    }
+  }), /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
+    control: /*#__PURE__*/react.createElement(Switch/* default */.A, {
+      checked: bulkDeduplicate,
+      onChange: function onChange(e) {
+        return setBulkDeduplicate(e.target.checked);
+      },
+      disabled: isBulkResending || resendInProgress
+    }),
+    label: /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2",
+      fontWeight: 600,
+      color: "#0F172A"
+    }, "Only retry the latest failed attempt per execution"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "caption",
+      color: "#64748B"
+    }, "Recommended \u2014 avoids sending the same payload multiple times when an execution has several failed attempts."))
+  })), /*#__PURE__*/react.createElement(DialogActions/* default */.A, {
+    sx: {
+      p: 2,
+      borderTop: "1px solid #E2E8F0"
+    }
+  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    onClick: function onClick() {
+      return setBulkDialogOpen(false);
+    },
+    disabled: isBulkResending || resendInProgress,
+    sx: {
+      textTransform: "none",
+      fontWeight: 600
+    }
+  }, "Cancel"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    onClick: handleBulkResend,
+    variant: "contained",
+    color: "error",
+    disabled: isBulkResending || resendInProgress,
+    startIcon: isBulkResending || resendInProgress ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+      size: 16,
+      sx: {
+        color: "white"
+      }
+    }) : /*#__PURE__*/react.createElement(Replay/* default */.A, null),
+    sx: {
+      textTransform: "none",
+      fontWeight: 600
+    }
+  }, isBulkResending || resendInProgress ? "Resending…" : "Resend Now"))), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
     position: "top-right",
     autoClose: 3000,
     theme: "colored"
@@ -65978,7 +68203,7 @@ function ApplicationTablePage() {
   // ── Push to pool ────────────────────────────────────────────────────
   var handlePushToPool = (0,react.useCallback)(/*#__PURE__*/function () {
     var _ref7 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee10(selectedRows) {
-      var list, _t8;
+      var svcId, _yield$withLoader, data, _err$response, _t8;
       return regenerator_default().wrap(function (_context10) {
         while (1) switch (_context10.prev = _context10.next) {
           case 0:
@@ -65991,39 +68216,69 @@ function ApplicationTablePage() {
               theme: "colored"
             }));
           case 1:
-            list = JSON.stringify(selectedRows.map(function (r) {
-              return r.original.referenceNumber;
+            // Validate the service context before calling — this is the guard
+            // that would have caught the "serviceId = ''" failure that silently
+            // wrote to service 0.
+            svcId = Number(serviceId);
+            if (!(!Number.isInteger(svcId) || svcId <= 0)) {
+              _context10.next = 2;
+              break;
+            }
+            return _context10.abrupt("return", react_toastify_dist/* toast */.oR.error("Invalid service context — please return to the dashboard and reopen this page.", {
+              position: "top-right",
+              theme: "colored"
             }));
+          case 2:
             _context10.prev = 2;
             _context10.next = 3;
             return withLoader(function () {
-              return axiosConfig.post("/Officer/UpdatePool", null, {
-                params: {
-                  Serviceid: serviceId,
-                  list: list
-                }
+              return axiosConfig.post("/Officer/UpdatePool", {
+                serviceid: svcId,
+                list: selectedRows.map(function (r) {
+                  return r.original.referenceNumber;
+                })
               });
             }, "Pushing to pool…");
           case 3:
-            react_toastify_dist/* toast */.oR.success("Pushed to pool!", {
+            _yield$withLoader = _context10.sent;
+            data = _yield$withLoader.data;
+            if (data !== null && data !== void 0 && data.status) {
+              _context10.next = 4;
+              break;
+            }
+            return _context10.abrupt("return", react_toastify_dist/* toast */.oR.error((data === null || data === void 0 ? void 0 : data.message) || "Failed to push to pool.", {
+              position: "top-right",
+              theme: "colored"
+            }));
+          case 4:
+            if (data.matched) {
+              _context10.next = 5;
+              break;
+            }
+            return _context10.abrupt("return", react_toastify_dist/* toast */.oR.error("No matching applications for this service.", {
+              position: "top-right",
+              theme: "colored"
+            }));
+          case 5:
+            react_toastify_dist/* toast */.oR.success("Pushed ".concat(data.updated, " of ").concat(data.requested, " to pool."), {
               position: "top-right",
               theme: "colored"
             });
             refreshTable();
-            _context10.next = 5;
+            _context10.next = 7;
             break;
-          case 4:
-            _context10.prev = 4;
+          case 6:
+            _context10.prev = 6;
             _t8 = _context10["catch"](2);
-            react_toastify_dist/* toast */.oR.error("Failed to push to pool.", {
+            react_toastify_dist/* toast */.oR.error(((_err$response = _t8.response) === null || _err$response === void 0 || (_err$response = _err$response.data) === null || _err$response === void 0 ? void 0 : _err$response.message) || "Failed to push to pool.", {
               position: "top-right",
               theme: "colored"
             });
-          case 5:
+          case 7:
           case "end":
             return _context10.stop();
         }
-      }, _callee10, null, [[2, 4]]);
+      }, _callee10, null, [[2, 6]]);
     }));
     return function (_x1) {
       return _ref7.apply(this, arguments);
@@ -66078,7 +68333,7 @@ function ApplicationTablePage() {
   // ── Single application processor ────────────────────────────────────
   var processSingleId = (0,react.useCallback)(/*#__PURE__*/function () {
     var _ref9 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee12(id) {
-      var formData, hasError, fd, r, _r, pdfR, fetchedBlob, _yield$withLoader, _r2, _t10;
+      var formData, hasError, fd, r, _r, pdfR, fetchedBlob, _yield$withLoader2, _r2, _t10;
       return regenerator_default().wrap(function (_context12) {
         while (1) switch (_context12.prev = _context12.next) {
           case 0:
@@ -66166,8 +68421,8 @@ function ApplicationTablePage() {
               return axiosConfig.post("/Officer/HandleAction", formData);
             }, "Processing ".concat(id, "\u2026"));
           case 11:
-            _yield$withLoader = _context12.sent;
-            _r2 = _yield$withLoader.data;
+            _yield$withLoader2 = _context12.sent;
+            _r2 = _yield$withLoader2.data;
             if (_r2.status) {
               _context12.next = 12;
               break;
@@ -66252,7 +68507,7 @@ function ApplicationTablePage() {
   // ── Sign + update flow ──────────────────────────────────────────────
   var signAndUpdatePdf = (0,react.useCallback)(/*#__PURE__*/function () {
     var _ref1 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee14(pinToUse) {
-      var _selected$serial_numb, blob, appId, formData, certDetails, certificates, selected, norm, dbSerial, tokenSerial, tokenHex, tokenInt, isMatch, dbAsInt, dbAsDecimal, decoded, i, signedBlob, updForm, updR, _yield$withLoader2, r, ids, idx, next, _t11;
+      var _selected$serial_numb, blob, appId, formData, certDetails, certificates, selected, norm, dbSerial, tokenSerial, tokenHex, tokenInt, isMatch, dbAsInt, dbAsDecimal, decoded, i, signedBlob, updForm, updR, _yield$withLoader3, r, ids, idx, next, _t11;
       return regenerator_default().wrap(function (_context14) {
         while (1) switch (_context14.prev = _context14.next) {
           case 0:
@@ -66387,8 +68642,8 @@ function ApplicationTablePage() {
               return axiosConfig.post("/Officer/HandleAction", formData);
             }, "Sanctioning ".concat(appId, "\u2026"));
           case 13:
-            _yield$withLoader2 = _context14.sent;
-            r = _yield$withLoader2.data;
+            _yield$withLoader3 = _context14.sent;
+            r = _yield$withLoader3.data;
             if (r.status) {
               _context14.next = 14;
               break;
@@ -67056,6 +69311,7 @@ function ApplicationTablePage() {
 
 
 
+
 var RoutesComponent = function RoutesComponent() {
   return /*#__PURE__*/react.createElement(react_router_dist/* Routes */.BV, null, /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "/",
@@ -67152,6 +69408,9 @@ var RoutesComponent = function RoutesComponent() {
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "withheld",
     element: /*#__PURE__*/react.createElement(Withheld, null)
+  }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
+    path: "webservicelogs",
+    element: /*#__PURE__*/react.createElement(WebServiceOfficerLogs, null)
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "/officer/applications",
     element: /*#__PURE__*/react.createElement(ApplicationTablePage, null)
@@ -68257,6 +70516,16 @@ var MyNavbar = function MyNavbar() {
           subItems: [{
             name: "Register DSC",
             path: "/officer/registerdsc"
+          }]
+        });
+      }
+      if (officerAuthorities !== null && officerAuthorities !== void 0 && officerAuthorities.canViewWebServiceLogs || officerAuthorities !== null && officerAuthorities !== void 0 && officerAuthorities.canResendWebServiceLogs) {
+        m.push({
+          name: "WebService Logs",
+          key: "view-weblog",
+          subItems: [{
+            name: "View Logs",
+            path: "/officer/webservicelogs"
           }]
         });
       }
@@ -70258,6 +72527,167 @@ root.render(/*#__PURE__*/react.createElement(src_App, null));
 
 /***/ }),
 
+/***/ 17640:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 18590:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 23237:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 30644:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31368:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31451:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23052c65%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31815:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 35372:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%23dc3545%27%3e%3ccircle cx=%276%27 cy=%276%27 r=%274.5%27/%3e%3cpath stroke-linejoin=%27round%27 d=%27M5.8 3.6h.4L6 6.5z%27/%3e%3ccircle cx=%276%27 cy=%278.2%27 r=%27.6%27 fill=%27%23dc3545%27 stroke=%27none%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 35531:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23343a40%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 35782:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%2386b7fe%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 36366:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27rgba%28255, 255, 255, 0.55%29%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 41234:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 45419:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27m6 10 3 3 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 47115:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23dee2e6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 48734:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%28255, 255, 255, 0.25%29%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 50310:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 50311:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23212529%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 54718:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%23fff%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 57154:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%280, 0, 0, 0.25%29%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 66671:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 68661:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 8%27%3e%3cpath fill=%27%23198754%27 d=%27M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1%27/%3e%3c/svg%3e";
+
+/***/ }),
+
 /***/ 80551:
 /***/ (() => {
 
@@ -70328,7 +72758,7 @@ module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%
 },
 /******/ __webpack_require__ => { // webpackRuntimeModules
 /******/ var __webpack_exec__ = (moduleId) => (__webpack_require__(__webpack_require__.s = moduleId))
-/******/ __webpack_require__.O(0, [837,120,177,96], () => (__webpack_exec__(69138)));
+/******/ __webpack_require__.O(0, [837,120,177,96], () => (__webpack_exec__(16299)));
 /******/ var __webpack_exports__ = __webpack_require__.O();
 /******/ }
 ]);

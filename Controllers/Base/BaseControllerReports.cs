@@ -557,7 +557,7 @@ namespace SahayataNidhi.Controllers
                     dynamic currentOfficer = officers!.FirstOrDefault(o => (string)o["designation"]! == officerDetails.Role)!;
                     if (currentOfficer?["canPull"] != null && (bool)currentOfficer!["canPull"]!)
                     {
-                        customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#F0C38E", actionFunction = "pullApplication" });
+                        customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullApplication" });
                     }
                 }
 
@@ -1461,14 +1461,20 @@ namespace SahayataNidhi.Controllers
             [Column("sanctioned_date")] public string? SanctionedDate { get; set; }
         }
 
+
         public class WithheldApplicationResult
         {
-            public long Sno { get; set; }
-            public string? Referencenumber { get; set; }
-            public string? ApplicantName { get; set; }
-            public string? WithheldType { get; set; }
-            public string? WithheldReason { get; set; }
-            public int? TotalRecords { get; set; }
+            [Column("totalrecords")] public long? TotalRecords { get; set; }
+            [Column("withheld_id")] public long WithheldId { get; set; }
+            [Column("sno")] public long Sno { get; set; }
+            [Column("referencenumber")] public string? Referencenumber { get; set; }
+            [Column("applicantname")] public string? ApplicantName { get; set; }
+            [Column("withheldtype")] public string? WithheldType { get; set; }
+            [Column("withheldreason")] public string? WithheldReason { get; set; }
+            [Column("iswithheld")] public bool? Iswithheld { get; set; }
+            [Column("divisionname")] public string? Divisionname { get; set; }
+            [Column("districtname")] public string? Districtname { get; set; }
+            [Column("tehsilname")] public string? Tehsilname { get; set; }
         }
 
         public class WithheldDetailedReportDto
@@ -1828,6 +1834,9 @@ namespace SahayataNidhi.Controllers
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
         }
+
+
+
         private static string NormalizeColumnKey(string key)
         {
             if (string.IsNullOrEmpty(key)) return string.Empty;
@@ -2127,15 +2136,15 @@ namespace SahayataNidhi.Controllers
 
                     var withheldParams = new[]
                     {
-                new NpgsqlParameter("@p_service_id",    NpgsqlDbType.Integer) { Value = withheldServiceId },
-                new NpgsqlParameter("@p_type",          NpgsqlDbType.Varchar) { Value = withheldType },
-                new NpgsqlParameter("@p_officer_role",  NpgsqlDbType.Varchar) { Value = (object?)officerRole ?? DBNull.Value },
-                new NpgsqlParameter("@p_page_index",    NpgsqlDbType.Integer) { Value = fetchPageIndex },
-                new NpgsqlParameter("@p_page_size",     NpgsqlDbType.Integer) { Value = fetchPageSize },
-                new NpgsqlParameter("@p_access_level",  NpgsqlDbType.Varchar) { Value = (object?)accessLevel ?? DBNull.Value },
-                new NpgsqlParameter("@p_access_code",   NpgsqlDbType.Integer) { Value = (object?)accessCode ?? DBNull.Value },
-                new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = (object?)divisionCode ?? DBNull.Value }
-            };
+                        new NpgsqlParameter("@p_service_id",    NpgsqlDbType.Integer) { Value = withheldServiceId },
+                        new NpgsqlParameter("@p_type",          NpgsqlDbType.Varchar) { Value = withheldType },
+                        new NpgsqlParameter("@p_officer_role",  NpgsqlDbType.Varchar) { Value = (object?)officerRole ?? DBNull.Value },
+                        new NpgsqlParameter("@p_page_index",    NpgsqlDbType.Integer) { Value = fetchPageIndex },
+                        new NpgsqlParameter("@p_page_size",     NpgsqlDbType.Integer) { Value = fetchPageSize },
+                        new NpgsqlParameter("@p_access_level",  NpgsqlDbType.Varchar) { Value = (object?)accessLevel ?? DBNull.Value },
+                        new NpgsqlParameter("@p_access_code",   NpgsqlDbType.Integer) { Value = (object?)accessCode  ?? DBNull.Value },
+                        new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = (object?)divisionCode ?? DBNull.Value }
+                    };
 
                     var withheldResults = await dbcontext.Database
                         .SqlQueryRaw<WithheldApplicationResult>(
@@ -2146,27 +2155,60 @@ namespace SahayataNidhi.Controllers
                             withheldParams)
                         .ToListAsync();
 
-                    var allWithheldColumns = new List<Dictionary<string, string>>
-            {
-                new() { ["accessorKey"] = "sno",             ["header"] = "S.No" },
-                new() { ["accessorKey"] = "referenceNumber", ["header"] = "Reference Number" },
-                new() { ["accessorKey"] = "applicantName",   ["header"] = "Applicant Name" },
-                new() { ["accessorKey"] = "withheldType",    ["header"] = "Withheld Type" },
-                new() { ["accessorKey"] = "withheldReason",  ["header"] = "Withheld Reason" }
-            };
+                    // ── Resolve service location fields (mirrors OfficerController) ──
+                    var withheldService = dbcontext.Services.FirstOrDefault(s => s.Serviceid == withheldServiceId);
+                    var withheldServiceLocation = ResolveServiceLocationFields(withheldService?.Formelement);
+                    bool withheldServiceHasDistrict = withheldServiceLocation.HasDistrict;
+                    bool withheldServiceHasChildLocation = withheldServiceLocation.HasChildLocation;
+                    string withheldChildHeader = withheldServiceLocation.ChildLocationHeader;
 
+                    // ── Build full column set (same shape as OfficerController) ──────
+                    var allWithheldColumns = new List<Dictionary<string, string>>
+                    {
+                        new() { ["accessorKey"] = "sno",             ["header"] = "S.No" },
+                        new() { ["accessorKey"] = "referenceNumber", ["header"] = "Reference Number" },
+                        new() { ["accessorKey"] = "applicantName",   ["header"] = "Applicant Name" },
+                        new() { ["accessorKey"] = "withheldType",    ["header"] = "Withheld Type" },
+                        new() { ["accessorKey"] = "withheldReason",  ["header"] = "Withheld Reason" }
+                    };
+
+                    if (accessLevel == "State")
+                    {
+                        allWithheldColumns.Insert(1, new() { ["accessorKey"] = "divisionName", ["header"] = "Division Name" });
+                        if (withheldServiceHasDistrict)
+                            allWithheldColumns.Insert(2, new() { ["accessorKey"] = "districtName", ["header"] = "District Name" });
+                    }
+                    else if (accessLevel == "Division")
+                    {
+                        if (withheldServiceHasDistrict)
+                            allWithheldColumns.Insert(1, new() { ["accessorKey"] = "districtName", ["header"] = "District Name" });
+                        if (withheldServiceHasChildLocation)
+                            allWithheldColumns.Insert(2, new() { ["accessorKey"] = "tehsilName", ["header"] = withheldChildHeader });
+                    }
+                    else if (accessLevel == "District")
+                    {
+                        if (withheldServiceHasChildLocation)
+                            allWithheldColumns.Insert(1, new() { ["accessorKey"] = "tehsilName", ["header"] = withheldChildHeader });
+                    }
+
+                    allWithheldColumns.Add(new() { ["accessorKey"] = "isWithheld", ["header"] = "Is Withheld" });
+
+                    // ── Apply caller-supplied column order / visibility ─────────────
                     var orderedKeys = JsonConvert.DeserializeObject<List<string>>(columnOrder ?? "[]") ?? new List<string>();
                     var visibility = JsonConvert.DeserializeObject<Dictionary<string, bool>>(columnVisibility ?? "{}")
                                       ?? new Dictionary<string, bool>();
 
-                    var keySet = allWithheldColumns.Select(c => c["accessorKey"]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var keySet = allWithheldColumns
+                        .Select(c => c["accessorKey"])
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
                     if (orderedKeys.Count > 0)
                     {
                         columnList = orderedKeys
                             .Where(k => keySet.Contains(k))
                             .Where(k => !visibility.TryGetValue(k, out var v) || v)
-                            .Select(k => allWithheldColumns.First(c => string.Equals(c["accessorKey"], k, StringComparison.OrdinalIgnoreCase)))
+                            .Select(k => allWithheldColumns.First(c =>
+                                string.Equals(c["accessorKey"], k, StringComparison.OrdinalIgnoreCase)))
                             .ToList();
                     }
                     else
@@ -2176,6 +2218,7 @@ namespace SahayataNidhi.Controllers
                             .ToList();
                     }
 
+                    // ── Project rows — include location columns + isWithheld ────────
                     dataList = withheldResults.Select(r =>
                     {
                         var dict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
@@ -2184,9 +2227,126 @@ namespace SahayataNidhi.Controllers
                             ["referenceNumber"] = r.Referencenumber ?? "",
                             ["applicantName"] = r.ApplicantName ?? "N/A",
                             ["withheldType"] = r.WithheldType ?? "",
-                            ["withheldReason"] = r.WithheldReason ?? ""
+                            ["withheldReason"] = r.WithheldReason ?? "",
+                            ["isWithheld"] = r.Iswithheld.HasValue
+                                                    ? (r.Iswithheld.Value ? "YES" : "NO")
+                                                    : "N/A"
                         };
+
+                        if (accessLevel == "State")
+                        {
+                            dict["divisionName"] = r.Divisionname ?? "N/A";
+                            if (withheldServiceHasDistrict)
+                                dict["districtName"] = r.Districtname ?? "N/A";
+                        }
+                        else if (accessLevel == "Division")
+                        {
+                            if (withheldServiceHasDistrict)
+                                dict["districtName"] = r.Districtname ?? "N/A";
+                            if (withheldServiceHasChildLocation)
+                                dict["tehsilName"] = r.Tehsilname ?? "N/A";
+                        }
+                        else if (accessLevel == "District")
+                        {
+                            if (withheldServiceHasChildLocation)
+                                dict["tehsilName"] = r.Tehsilname ?? "N/A";
+                        }
+
                         return dict;
+                    }).ToList();
+                }
+                else if (function == "GetWebServiceLogs")
+                {
+                    // ── Params sent by ServerSideTable ──────────────────────────
+                    int webserviceId = int.TryParse(form["webserviceId"], out var wid) ? wid : 0;
+                    if (webserviceId <= 0)
+                        return Json(new { status = false, error = "webserviceId is required." });
+
+                    string? searchQuery = form["searchQuery"];
+
+                    // ── Auth + permission (mirror the grid endpoint) ────────────
+                    var officer = GetOfficerDetails();
+                    if (officer == null)
+                        return Json(new { status = false, error = "Officer authentication failed." });
+
+                    if (!await OfficerHasWorkflowAuthorityAsync(webserviceId, "canViewWebServiceLogs"))
+                        return Json(new { status = false, error = "You do not have permission to view web service logs." });
+
+                    // ── Pagination: "All" → full export, otherwise current page ─
+                    int fetchPageIndex;
+                    int fetchPageSize;
+
+                    if (string.Equals(scope, "All", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fetchPageIndex = 0;
+                        fetchPageSize = 1_000_000;   // effectively "everything"
+                    }
+                    else
+                    {
+                        fetchPageIndex = pageIndex;
+                        fetchPageSize = Math.Max(pageSize, 1);
+                    }
+
+                    // ── Query the same SQL function the grid uses ───────────────
+                    var rows = await dbcontext.Database.SqlQueryRaw<WebServiceLogRow>(
+                        @"SELECT * FROM public.fn_get_webservice_logs_paged(
+                            {0}::text, {1}::integer, {2}::text, {3}::boolean,
+                            {4}::integer[], {5}::integer, {6}::integer, {7}::text)",
+                        officer.AccessLevel ?? "State",
+                        officer.AccessCode!,
+                        officer.Role!,
+                        true,                              // p_show_all_in_area
+                        new[] { webserviceId },
+                        fetchPageIndex,
+                        fetchPageSize,
+                        string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery)
+                        .ToListAsync();
+
+                    // ── Column set (NO actions column in the export) ────────────
+                    var allColumns = new List<Dictionary<string, string>>
+                    {
+                        new() { ["accessorKey"] = "sno",             ["header"] = "S.No" },
+                        new() { ["accessorKey"] = "createdAt",       ["header"] = "Timestamp" },
+                        new() { ["accessorKey"] = "triggerName",     ["header"] = "Trigger" },
+                        new() { ["accessorKey"] = "referenceNumber", ["header"] = "Reference No" },
+                        new() { ["accessorKey"] = "attemptNumber",   ["header"] = "Attempt" },
+                        new() { ["accessorKey"] = "statusDisplay",   ["header"] = "Status" },
+                        new() { ["accessorKey"] = "durationMs",      ["header"] = "Duration (ms)" }
+                    };
+
+                    var orderedKeys = JsonConvert.DeserializeObject<List<string>>(columnOrder ?? "[]") ?? new List<string>();
+                    var visibility = JsonConvert.DeserializeObject<Dictionary<string, bool>>(columnVisibility ?? "{}")
+                                      ?? new Dictionary<string, bool>();
+                    var keySet = allColumns.Select(c => c["accessorKey"]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    if (orderedKeys.Count > 0)
+                    {
+                        columnList = orderedKeys
+                            .Where(k => keySet.Contains(k))
+                            .Where(k => !visibility.TryGetValue(k, out var v) || v)
+                            .Select(k => allColumns.First(c =>
+                                string.Equals(c["accessorKey"], k, StringComparison.OrdinalIgnoreCase)))
+                            .ToList();
+                    }
+                    else
+                    {
+                        columnList = allColumns
+                            .Where(c => !visibility.TryGetValue(c["accessorKey"], out var v) || v)
+                            .ToList();
+                    }
+
+                    // ── Map rows (sno placeholder – renumbered after sorting) ───
+                    dataList = rows.Select((x, i) => new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        ["sno"] = 0,                                  // renumbered later
+                        ["createdAt"] = x.CreatedAt,
+                        ["triggerName"] = x.TriggerName ?? "",
+                        ["referenceNumber"] = x.ReferenceNumber ?? "",
+                        ["attemptNumber"] = x.AttemptNumber,
+                        ["statusDisplay"] = x.IsSuccess
+                                                ? $"Success ({x.ResponseStatusCode})"
+                                                : $"Failed ({x.ResponseStatusCode})",
+                        ["durationMs"] = x.DurationMs!
                     }).ToList();
                 }
 

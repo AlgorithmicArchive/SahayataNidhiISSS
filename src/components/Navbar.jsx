@@ -266,6 +266,16 @@ const MyNavbar = () => {
           subItems: [{ name: "Register DSC", path: "/officer/registerdsc" }],
         });
       }
+      if (
+        officerAuthorities?.canViewWebServiceLogs ||
+        officerAuthorities?.canResendWebServiceLogs
+      ) {
+        m.push({
+          name: "WebService Logs",
+          key: "view-weblog",
+          subItems: [{ name: "View Logs", path: "/officer/webservicelogs" }],
+        });
+      }
       if (officerAuthorities?.canManageBankFiles) {
         m.push({
           name: "Bank Files",

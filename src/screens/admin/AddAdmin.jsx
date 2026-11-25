@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Container,
@@ -14,24 +14,85 @@ import {
   CircularProgress,
   Paper,
   Divider,
-  Chip,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import axiosInstance from "../../axiosConfig";
 import MessageModal from "../../components/MessageModal";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import OtpModal from "../../components/OtpModal";
+// 🔽 REMOVED: OtpModal import
+// 🔽 REMOVED: CheckCircle, ToastContainer's toast (no OTP toasts needed)
 import {
   AdminPanelSettings,
   Person,
   ContactMail,
   Lock,
   LocationOn,
-  CheckCircle,
+  Visibility,
 } from "@mui/icons-material";
 
-// Admin hierarchy configuration
+// Viewer hierarchy — State Admin can also create State Viewer
+const viewerHierarchy = {
+  System: {
+    allowedToCreate: ["State", "Division", "District"],
+    roles: [
+      {
+        Role: "State Viewer",
+        RoleShort: "SV",
+        AccessLevel: "State",
+        AccessCode: 0,
+      },
+      {
+        Role: "Division Viewer",
+        RoleShort: "DV",
+        AccessLevel: "Division",
+        AccessCode: 1,
+      },
+      {
+        Role: "District Viewer",
+        RoleShort: "DIV",
+        AccessLevel: "District",
+        AccessCode: 2,
+      },
+    ],
+  },
+  State: {
+    allowedToCreate: ["State", "Division", "District"],
+    roles: [
+      {
+        Role: "State Viewer",
+        RoleShort: "SV",
+        AccessLevel: "State",
+        AccessCode: 0,
+      },
+      {
+        Role: "Division Viewer",
+        RoleShort: "DV",
+        AccessLevel: "Division",
+        AccessCode: 1,
+      },
+      {
+        Role: "District Viewer",
+        RoleShort: "DIV",
+        AccessLevel: "District",
+        AccessCode: 2,
+      },
+    ],
+  },
+  Division: {
+    allowedToCreate: ["District"],
+    roles: [
+      {
+        Role: "District Viewer",
+        RoleShort: "DIV",
+        AccessLevel: "District",
+        AccessCode: 2,
+      },
+    ],
+  },
+  District: { allowedToCreate: [], roles: [] },
+};
+
 const adminHierarchy = {
   System: {
     allowedToCreate: ["State", "Division", "District"],
@@ -84,19 +145,14 @@ const adminHierarchy = {
       },
     ],
   },
-  District: {
-    allowedToCreate: [],
-    roles: [],
-  },
+  District: { allowedToCreate: [], roles: [] },
 };
 
-// Mock divisions (replace with API data if available)
 const divisions = [
   { id: 1, name: "Jammu" },
   { id: 2, name: "Kashmir" },
 ];
 
-// Mock districts as fallback
 const mockDistricts = [
   { id: 1, name: "District 1", divisionId: 1 },
   { id: 2, name: "District 2", divisionId: 1 },
@@ -109,8 +165,6 @@ export default function AddAdmin() {
     handleSubmit,
     watch,
     setValue,
-    getValues,
-    trigger,
     formState: { errors },
   } = useForm({
     mode: "onChange",
@@ -132,25 +186,39 @@ export default function AddAdmin() {
   const [currentAdminLevel, setCurrentAdminLevel] = useState("");
   const [currentAdminRole, setCurrentAdminRole] = useState("");
   const [currentAdminDivision, setCurrentAdminDivision] = useState(null);
-  const [availableRoles, setAvailableRoles] = useState([]);
   const [allDistricts, setAllDistricts] = useState([]);
   const [filteredDistricts, setFilteredDistricts] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [showMessageModal, setShowMessageModal] = useState(false);
-  const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
-  const [otpType, setOtpType] = useState(null);
-  const [userId, setUserId] = useState(0);
-  const [isEmailOtpSent, setIsEmailOtpSent] = useState(false);
-  const [isEmailOtpVerified, setIsEmailOtpVerified] = useState(false);
-  const [isMobileOtpSent, setIsMobileOtpSent] = useState(false);
-  const [isMobileOtpVerified, setIsMobileOtpVerified] = useState(false);
+
+  // 🔽 REMOVED: isOtpModalOpen, otpType, userId,
+  //            isEmailOtpSent, isEmailOtpVerified,
+  //            isMobileOtpSent, isMobileOtpVerified
+
+  const [userType, setUserType] = useState("Admin");
 
   const selectedRole = watch("role");
   const selectedDivision = watch("division");
-  const emailValue = watch("email");
-  const mobileValue = watch("mobileNumber");
+
+  const availableRoles = useMemo(() => {
+    if (!currentAdminLevel) return [];
+    const hierarchy = userType === "Viewer" ? viewerHierarchy : adminHierarchy;
+    const roleLevel =
+      currentAdminRole === "System Admin" ? "System" : currentAdminLevel;
+    return hierarchy[roleLevel]?.roles ?? [];
+  }, [currentAdminLevel, currentAdminRole, userType]);
+
+  const selectedRoleObj = useMemo(
+    () => availableRoles.find((r) => r.Role === selectedRole),
+    [availableRoles, selectedRole],
+  );
+  const needsDivision =
+    !!selectedRoleObj &&
+    (selectedRoleObj.AccessLevel === "Division" ||
+      selectedRoleObj.AccessLevel === "District");
+  const needsDistrict = selectedRoleObj?.AccessLevel === "District";
 
   useEffect(() => {
     const fetchData = async () => {
@@ -170,17 +238,7 @@ export default function AddAdmin() {
 
         setCurrentAdminLevel(details.AccessLevel);
         setCurrentAdminRole(details.Role || "");
-        if (details.DivisionId) {
-          setCurrentAdminDivision(details.DivisionId);
-        }
-
-        const roleLevel =
-          details.Role === "System Admin" ? "System" : details.AccessLevel;
-        if (adminHierarchy[roleLevel]) {
-          setAvailableRoles(adminHierarchy[roleLevel].roles);
-        } else {
-          throw new Error(`No roles defined for AccessLevel: ${roleLevel}`);
-        }
+        if (details.DivisionId) setCurrentAdminDivision(details.DivisionId);
 
         const fetchedDistricts = adminResponse.data.districts || mockDistricts;
         setAllDistricts(fetchedDistricts);
@@ -205,143 +263,31 @@ export default function AddAdmin() {
         setIsLoading(false);
       }
     };
-
     fetchData();
   }, []);
 
   useEffect(() => {
-    if (
-      (selectedRole === "District Admin" ||
-        selectedRole === "Division Admin") &&
-      selectedDivision
-    ) {
+    if (needsDivision && selectedDivision) {
       setFilteredDistricts(
         allDistricts.filter((d) => d.divisionId === parseInt(selectedDivision)),
       );
       setValue("district", "");
     }
-  }, [selectedDivision, selectedRole, setValue, allDistricts]);
+  }, [selectedDivision, needsDivision, setValue, allDistricts]);
 
-  const handleEmailValidate = async () => {
-    const isValid = await trigger("email");
-    if (isValid && !errors.email) {
-      setIsLoading(true);
-      try {
-        const email = getValues("email");
-        const response = await axiosInstance.get("/Home/SendOtp", {
-          params: { email },
-        });
-        if (response.data.status) {
-          setIsEmailOtpSent(true);
-          setIsOtpModalOpen(true);
-          setOtpType("email");
-          setUserId(response.data.userId);
-          toast.success("OTP sent to your email!", { position: "top-center" });
-        } else {
-          toast.error("Failed to send OTP. Please try again.", {
-            position: "top-center",
-          });
-        }
-      } catch (error) {
-        toast.error("Error sending OTP to email.", { position: "top-center" });
-      } finally {
-        setIsLoading(false);
-      }
-    }
+  const handleUserTypeChange = (newType) => {
+    setUserType(newType);
+    setValue("role", "");
+    setValue("division", "");
+    setValue("district", "");
+    setErrorMessage("");
   };
 
-  const handleMobileValidate = async () => {
-    const isValid = await trigger("mobileNumber");
-    if (isValid && !errors.mobileNumber) {
-      setIsLoading(true);
-      try {
-        const mobile = getValues("mobileNumber");
-        // Fixed bug: was sending mobile to 'email' param in original code
-        const response = await axiosInstance.get("/Home/SendOtp", {
-          params: { mobile },
-        });
-        if (response.data.status) {
-          setIsMobileOtpSent(true);
-          setIsOtpModalOpen(true);
-          setOtpType("mobile");
-          setUserId(response.data.userId);
-          toast.success("OTP sent to your mobile number!", {
-            position: "top-center",
-          });
-        } else {
-          toast.error("Failed to send OTP. Please try again.", {
-            position: "top-center",
-          });
-        }
-      } catch (error) {
-        toast.error("Error sending OTP to mobile.", { position: "top-center" });
-      } finally {
-        setIsLoading(false);
-      }
-    }
-  };
-
-  const handleOtpSubmit = async (otp) => {
-    if (!otp) {
-      toast.error("Please enter an OTP.", { position: "top-center" });
-      return;
-    }
-
-    setIsLoading(true);
-    const formData = new FormData();
-    formData.append("otp", otp);
-    if (otpType === "email") {
-      formData.append("email", getValues("email"));
-    } else if (otpType === "mobile") {
-      formData.append("email", getValues("mobileNumber"));
-    }
-
-    try {
-      const response = await axiosInstance.post(
-        "/Home/OTPValidation",
-        formData,
-      );
-      if (response.data.status) {
-        if (otpType === "email") setIsEmailOtpVerified(true);
-        else if (otpType === "mobile") setIsMobileOtpVerified(true);
-
-        setIsOtpModalOpen(false);
-        setOtpType(null);
-        toast.success(
-          `${otpType === "email" ? "Email" : "Mobile"} OTP verified successfully!`,
-          { position: "top-center" },
-        );
-      } else {
-        toast.error("Invalid OTP. Please try again.", {
-          position: "top-center",
-        });
-      }
-    } catch (error) {
-      toast.error(
-        `Error validating ${otpType === "email" ? "email" : "mobile"} OTP.`,
-        { position: "top-center" },
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // 🔽 REMOVED: handleEmailValidate, handleMobileValidate, handleOtpSubmit
 
   const onSubmit = async (data) => {
-    if (!isEmailOtpVerified) {
-      toast.error("Please verify email OTP before creating admin.", {
-        position: "top-center",
-      });
-      return;
-    }
-    if (!isMobileOtpVerified) {
-      toast.error("Please verify mobile OTP before creating admin.", {
-        position: "top-center",
-      });
-      return;
-    }
-
-    const selectedRoleObj = availableRoles.find((r) => r.Role === data.role);
-    if (!selectedRoleObj) {
+    const roleObj = availableRoles.find((r) => r.Role === data.role);
+    if (!roleObj) {
       setErrorMessage("Invalid role selected");
       return;
     }
@@ -352,14 +298,15 @@ export default function AddAdmin() {
     }
 
     const additionalDetails = {
-      Role: selectedRoleObj.Role,
-      RoleShort: selectedRoleObj.RoleShort,
-      AccessLevel: selectedRoleObj.AccessLevel,
-      AccessCode: data.district || data.division || selectedRoleObj.AccessCode,
+      Role: roleObj.Role,
+      RoleShort: roleObj.RoleShort,
+      AccessLevel: roleObj.AccessLevel,
+      AccessCode: data.district || data.division || roleObj.AccessCode,
       Department: parseInt(data.department) || 0,
       Validate: true,
     };
 
+    setIsLoading(true);
     try {
       const formData = new FormData();
       formData.append("name", data.name);
@@ -368,13 +315,13 @@ export default function AddAdmin() {
       formData.append("password", data.password);
       formData.append("mobileNumber", data.mobileNumber);
       formData.append("role", data.role);
+      formData.append("userType", userType);
       formData.append("division", data.division);
       formData.append("district", data.district);
       formData.append("department", data.department);
       formData.append("AdditionalDetails", JSON.stringify(additionalDetails));
 
       const response = await axiosInstance.post("/Admin/AddAdmin", formData);
-
       if (response.data.status) {
         setShowMessageModal(true);
         setValue("name", "");
@@ -387,13 +334,14 @@ export default function AddAdmin() {
         setValue("district", "");
         setValue("department", "");
         setErrorMessage("");
-        setIsEmailOtpSent(false);
-        setIsEmailOtpVerified(false);
-        setIsMobileOtpSent(false);
-        setIsMobileOtpVerified(false);
+        // 🔽 REMOVED: OTP state resets
+      } else {
+        setErrorMessage(response.data.response || "Failed to create user");
       }
     } catch (error) {
       setErrorMessage(`Error creating admin: ${error.message}`);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -413,7 +361,9 @@ export default function AddAdmin() {
     );
   }
 
-  if (currentAdminLevel === "District") {
+  const isViewer =
+    !!currentAdminRole && currentAdminRole.toLowerCase().includes("viewer");
+  if (currentAdminLevel === "District" || isViewer) {
     return (
       <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 8 }}>
         <Container maxWidth="md">
@@ -422,7 +372,9 @@ export default function AddAdmin() {
             sx={{ borderRadius: 2, border: "1px solid #FDE68A" }}
           >
             <Typography fontWeight={600}>
-              District Admins are not authorized to create new admins.
+              {isViewer
+                ? "Viewers are not authorized to create new users."
+                : "District Admins are not authorized to create new admins."}
             </Typography>
           </Alert>
         </Container>
@@ -433,7 +385,6 @@ export default function AddAdmin() {
   return (
     <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 4 }}>
       <Container maxWidth="md">
-        {/* Header */}
         <Box sx={{ mb: 4 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
             <Box
@@ -458,11 +409,11 @@ export default function AddAdmin() {
                   letterSpacing: "-0.5px",
                 }}
               >
-                Add New Administrator
+                Add New {userType}
               </Typography>
               <Typography variant="body1" sx={{ color: "#64748B" }}>
-                Create a new admin account with specific jurisdiction and role
-                permissions
+                Create a new {userType.toLowerCase()} account with specific
+                jurisdiction and role permissions
               </Typography>
             </Box>
           </Box>
@@ -487,7 +438,6 @@ export default function AddAdmin() {
           </Alert>
         )}
 
-        {/* Main Form Card */}
         <Paper
           elevation={0}
           sx={{
@@ -498,6 +448,46 @@ export default function AddAdmin() {
           }}
         >
           <form onSubmit={handleSubmit(onSubmit)}>
+            {/* Section 0: User Type */}
+            <Box sx={{ mb: 4 }}>
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}
+              >
+                <Visibility sx={{ color: "#2562E9" }} />
+                <Typography
+                  variant="h6"
+                  sx={{ fontWeight: 700, color: "#0F172A" }}
+                >
+                  User Type
+                </Typography>
+              </Box>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth>
+                    <InputLabel>User Type</InputLabel>
+                    <Select
+                      value={userType}
+                      label="User Type"
+                      onChange={(e) => handleUserTypeChange(e.target.value)}
+                      disabled={isLoading}
+                    >
+                      <MenuItem value="Admin">Admin</MenuItem>
+                      <MenuItem value="Viewer">Viewer</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Alert severity="info" sx={{ borderRadius: 2 }}>
+                    {userType === "Admin"
+                      ? "Admins can manage officers, applications, and configurations."
+                      : "Viewers have read-only access to reports and dashboards."}
+                  </Alert>
+                </Grid>
+              </Grid>
+            </Box>
+
+            <Divider sx={{ my: 4 }} />
+
             {/* Section 1: Personal Information */}
             <Box sx={{ mb: 4 }}>
               <Box
@@ -573,7 +563,7 @@ export default function AddAdmin() {
 
             <Divider sx={{ my: 4 }} />
 
-            {/* Section 2: Contact & Verification */}
+            {/* Section 2: Contact — OTP UI removed */}
             <Box sx={{ mb: 4 }}>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}
@@ -583,7 +573,7 @@ export default function AddAdmin() {
                   variant="h6"
                   sx={{ fontWeight: 700, color: "#0F172A" }}
                 >
-                  Contact & Verification
+                  Contact Information
                 </Typography>
               </Box>
               <Grid container spacing={3}>
@@ -602,7 +592,7 @@ export default function AddAdmin() {
                         try {
                           const res = await axiosInstance.get(
                             "/Home/CheckEmail",
-                            { params: { email: value, UserType: "Admin" } },
+                            { params: { email: value, UserType: userType } },
                           );
                           return res.data?.isUnique || "Email already exists";
                         } catch {
@@ -619,39 +609,10 @@ export default function AddAdmin() {
                         type="email"
                         error={!!errors.email}
                         helperText={errors.email?.message}
-                        disabled={isLoading || isEmailOtpVerified}
-                        InputProps={{
-                          endAdornment: isEmailOtpVerified ? (
-                            <Chip
-                              label="Verified"
-                              icon={<CheckCircle sx={{ fontSize: 16 }} />}
-                              color="success"
-                              size="small"
-                              sx={{ fontWeight: 600, mr: -1 }}
-                            />
-                          ) : null,
-                        }}
+                        disabled={isLoading}
                       />
                     )}
                   />
-                  {!isEmailOtpVerified && emailValue && !errors.email && (
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      onClick={handleEmailValidate}
-                      disabled={isLoading}
-                      fullWidth
-                      sx={{
-                        mt: 1.5,
-                        textTransform: "none",
-                        borderColor: "#2562E9",
-                        color: "#2562E9",
-                        "&:hover": { bgcolor: "#EFF6FF" },
-                      }}
-                    >
-                      Send OTP to Email
-                    </Button>
-                  )}
                 </Grid>
 
                 <Grid item xs={12} sm={6}>
@@ -669,7 +630,7 @@ export default function AddAdmin() {
                         try {
                           const res = await axiosInstance.get(
                             "/Home/CheckMobileNumber",
-                            { params: { number: value, UserType: "Admin" } },
+                            { params: { number: value, UserType: userType } },
                           );
                           return (
                             res.data?.isUnique || "Mobile Number already exists"
@@ -688,42 +649,11 @@ export default function AddAdmin() {
                         type="tel"
                         error={!!errors.mobileNumber}
                         helperText={errors.mobileNumber?.message}
-                        disabled={isLoading || isMobileOtpVerified}
+                        disabled={isLoading}
                         inputProps={{ maxLength: 10 }}
-                        InputProps={{
-                          endAdornment: isMobileOtpVerified ? (
-                            <Chip
-                              label="Verified"
-                              icon={<CheckCircle sx={{ fontSize: 16 }} />}
-                              color="success"
-                              size="small"
-                              sx={{ fontWeight: 600, mr: -1 }}
-                            />
-                          ) : null,
-                        }}
                       />
                     )}
                   />
-                  {!isMobileOtpVerified &&
-                    mobileValue &&
-                    !errors.mobileNumber && (
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        onClick={handleMobileValidate}
-                        disabled={isLoading}
-                        fullWidth
-                        sx={{
-                          mt: 1.5,
-                          textTransform: "none",
-                          borderColor: "#2562E9",
-                          color: "#2562E9",
-                          "&:hover": { bgcolor: "#EFF6FF" },
-                        }}
-                      >
-                        Send OTP to Mobile
-                      </Button>
-                    )}
                 </Grid>
               </Grid>
             </Box>
@@ -868,8 +798,7 @@ export default function AddAdmin() {
                   />
                 </Grid>
 
-                {(selectedRole === "Division Admin" ||
-                  selectedRole === "District Admin") &&
+                {needsDivision &&
                   (currentAdminLevel === "System" ||
                     currentAdminLevel === "State") && (
                     <Grid item xs={12} sm={6}>
@@ -909,7 +838,7 @@ export default function AddAdmin() {
                     </Grid>
                   )}
 
-                {selectedRole === "District Admin" && (
+                {needsDistrict && (
                   <Grid item xs={12} sm={6}>
                     <Controller
                       name="district"
@@ -947,15 +876,13 @@ export default function AddAdmin() {
               </Grid>
             </Box>
 
-            {/* Submit Button */}
+            {/* Submit Button — no longer gated on OTP */}
             <Button
               type="submit"
               variant="contained"
               size="large"
               fullWidth
-              disabled={
-                isLoading || !isEmailOtpVerified || !isMobileOtpVerified
-              }
+              disabled={isLoading}
               sx={{
                 mt: 2,
                 py: 1.5,
@@ -970,7 +897,7 @@ export default function AddAdmin() {
               {isLoading ? (
                 <CircularProgress size={24} color="inherit" />
               ) : (
-                "Create Administrator"
+                `Create ${userType}`
               )}
             </Button>
           </form>
@@ -978,25 +905,14 @@ export default function AddAdmin() {
 
         <MessageModal
           title="Add Admin"
-          message="Admin Added Successfully."
+          message={`${userType} Added Successfully.`}
           type="success"
           key="addadmin"
           open={showMessageModal}
           onClose={() => setShowMessageModal(false)}
         />
 
-        {OtpModal && (
-          <OtpModal
-            open={isOtpModalOpen}
-            onClose={() => {
-              setIsOtpModalOpen(false);
-              setOtpType(null);
-            }}
-            onSubmit={handleOtpSubmit}
-            registeredAt={otpType}
-            title={`Enter ${otpType === "email" ? "Email" : "Mobile"} OTP`}
-          />
-        )}
+        {/* 🔽 REMOVED: OtpModal */}
 
         <ToastContainer position="top-right" autoClose={3000} theme="colored" />
       </Container>

@@ -54,7 +54,7 @@ const CustomTable = ({
           rowsPerPage,
           url,
           params,
-          formdata
+          formdata,
         );
         setData(result.data);
         setTotalCount(result.totalCount);
@@ -80,8 +80,8 @@ const CustomTable = ({
       const lowercasedSearchTerm = searchTerm.toLowerCase();
       updatedData = updatedData.filter((row) =>
         columns.some((col) =>
-          String(row[col.value]).toLowerCase().includes(lowercasedSearchTerm)
-        )
+          String(row[col.value]).toLowerCase().includes(lowercasedSearchTerm),
+        ),
       );
     }
 
@@ -132,7 +132,7 @@ const CustomTable = ({
     doc.autoTable({
       head: [columns.map((col) => col.label)],
       body: filteredData.map((row) =>
-        columns.map((col) => row[col.value] || "")
+        columns.map((col) => row[col.value] || ""),
       ),
     });
     doc.save(`${tableTitle}.pdf`);
@@ -142,7 +142,7 @@ const CustomTable = ({
     const csvContent = [
       columns.map((col) => col.label).join(","),
       ...filteredData.map((row) =>
-        columns.map((col) => `"${row[col.value] || ""}"`).join(",")
+        columns.map((col) => `"${row[col.value] || ""}"`).join(","),
       ),
     ].join("\n");
 
@@ -174,7 +174,7 @@ const CustomTable = ({
       const newSelectedRows = filteredData;
       setSelectedRows(newSelectedRows);
       const selectedFieldValues = newSelectedRows.map((row) =>
-        fieldToReturn ? row[fieldToReturn] : row
+        fieldToReturn ? row[fieldToReturn] : row,
       );
       onSelectionChange(selectedFieldValues);
       return;
@@ -196,13 +196,13 @@ const CustomTable = ({
     } else if (selectedIndex > 0) {
       newSelectedRows = newSelectedRows.concat(
         selectedRows.slice(0, selectedIndex),
-        selectedRows.slice(selectedIndex + 1)
+        selectedRows.slice(selectedIndex + 1),
       );
     }
 
     setSelectedRows(newSelectedRows);
     const selectedFieldValues = newSelectedRows.map((row) =>
-      fieldToReturn ? row[fieldToReturn] : row
+      fieldToReturn ? row[fieldToReturn] : row,
     );
     onSelectionChange(selectedFieldValues);
   };
@@ -256,7 +256,7 @@ const CustomTable = ({
             <TableRow
               sx={{
                 backgroundColor: "primary.main",
-                border: "2px solid #F0C38E",
+                border: "2px solid #10B981",
               }}
             >
               {showCheckbox && (
@@ -323,7 +323,7 @@ const CustomTable = ({
                 return (
                   <TableRow
                     key={rowIndex}
-                    sx={{ border: "2px solid #F0C38E" }}
+                    sx={{ border: "2px solid #10B981" }}
                     hover
                     role="checkbox"
                     aria-checked={isSelected}
@@ -361,7 +361,7 @@ const CustomTable = ({
                                 e.stopPropagation(); // Prevent row selection
                                 buttonActionHandler(
                                   row[value].function,
-                                  row[value].parameters
+                                  row[value].parameters,
                                 );
                               }}
                             >
@@ -375,7 +375,7 @@ const CustomTable = ({
                           key={columnIndex}
                           sx={{
                             color: "primary.main",
-                            borderRight: "2px solid #F0C38E",
+                            borderRight: "2px solid #10B981",
                           }}
                         >
                           {typeof row[value] === "object" && row[value] !== null

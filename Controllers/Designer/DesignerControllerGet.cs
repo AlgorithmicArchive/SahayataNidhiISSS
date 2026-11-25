@@ -63,7 +63,7 @@ namespace SahayataNidhi.Controllers
                     {
                         id = (pageIndex * pageSize) + index + 2,
                         tooltip = (bool)item.Activeforofficers! ? "Deactivate for Officers" : "Activate for Officers",
-                        color = "#A8E6CF",
+                        color = "#10B981",
                         actionFunction = "ToggleServiceActiveForOfficers"
                     }
                 };

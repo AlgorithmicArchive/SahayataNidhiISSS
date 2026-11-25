@@ -1,6 +1,7 @@
 import "@tensorflow/tfjs-backend-webgl"; // Load backend first
 import * as tf from "@tensorflow/tfjs"; // Then core TF
 import * as cocoSsd from "@tensorflow-models/coco-ssd";
+import init, { classifyPdf } from "@firecrawl/pdf-inspector-wasm";
 
 // Make tf globally available (temporarily for debugging)
 if (typeof window !== "undefined") {
@@ -10,9 +11,61 @@ if (typeof window !== "undefined") {
 // Global API base (same pattern used in all your other components)
 const API_BASE = window.__CONFIG__?.API_URL || "";
 
+let pdfInspectorReady = false;
+async function ensurePdfInspector() {
+  if (!pdfInspectorReady) {
+    await init();
+    pdfInspectorReady = true;
+  }
+}
+
 // ────────────────────────────────────────────────
 // Validation functions
 // ────────────────────────────────────────────────
+
+// ────────────────────────────────────────────────
+// PDF Inspector / Human-Readable PDF Detection
+// ────────────────────────────────────────────────
+
+export async function detectHumanReadablePdf(field, value) {
+  // 1. Basic file check
+  if (!value || !(value instanceof File)) {
+    return "No valid PDF file provided.";
+  }
+
+  // Optional: ensure the file is actually a PDF
+  if (value.type !== "application/pdf") {
+    return "The uploaded file is not a PDF.";
+  }
+
+  try {
+    // 2. Ensure the WASM module is initialized
+    await ensurePdfInspector();
+
+    // 3. Convert the File to a Uint8Array (what the WASM API expects)
+    const arrayBuffer = await value.arrayBuffer();
+    const pdfBytes = new Uint8Array(arrayBuffer);
+
+    // 4. Classify the PDF (this is the core check)
+    const result = await classifyPdf(pdfBytes);
+
+    // 5. Interpret the result.
+    //    "TextBased" or "Mixed" means there is a human-readable text layer.
+    //    "Scanned" or "ImageBased" means the PDF is just images.
+    const readableTypes = ["TextBased", "Mixed"]; // You can include "Mixed" if partial text is acceptable
+
+    if (readableTypes.includes(result.pdfType)) {
+      // Optionally, you can also check a confidence threshold:
+      // if (result.confidence > 0.5) { ... }
+      return true; // Validation passes
+    } else {
+      return "The uploaded PDF does not appear to be human-readable (it may be a scanned image). Please upload a PDF with selectable text.";
+    }
+  } catch (error) {
+    console.error("Error in detectHumanReadablePdf with pdf-inspector:", error);
+    return "PDF readability check failed due to an error. Please try again.";
+  }
+}
 
 export function notEmpty(field, value) {
   if (value === "" || value == "Please Select") {
@@ -489,6 +542,138 @@ export async function tehsilForDistrict(field, districtValue) {
   }
 }
 
+export function isAgeBetween(field, value, formData) {
+  // ── 1. Resolve bounds from any of the supported sources ─────────────
+  const { minAgeRaw, maxAgeRaw, source } = resolveAgeBounds(field);
+
+  if (minAgeRaw == null && maxAgeRaw == null) {
+    const keys = Object.keys(field).join(", ");
+    return (
+      `Age validation is misconfigured on "${field.name || field.label}": ` +
+      `set field.minAge and/or field.maxAge (present keys: ${keys}).`
+    );
+  }
+
+  let minAge = null;
+  let maxAge = null;
+
+  try {
+    if (minAgeRaw != null) {
+      const r = resolveLengthConfig(minAgeRaw, formData, "minimum age");
+      if (r.error) return r.error;
+      minAge = r.value;
+    }
+    if (maxAgeRaw != null) {
+      const r = resolveLengthConfig(maxAgeRaw, formData, "maximum age");
+      if (r.error) return r.error;
+      maxAge = r.value;
+    }
+  } catch (err) {
+    return err?.message ?? "Unable to validate age.";
+  }
+
+  console.log("[isAgeBetween] bounds resolved", {
+    name: field.name,
+    source,
+    minAge,
+    maxAge,
+  });
+
+  if (minAge != null && !Number.isFinite(minAge)) {
+    return `Invalid minimum age configuration: ${minAgeRaw}.`;
+  }
+  if (maxAge != null && !Number.isFinite(maxAge)) {
+    return `Invalid maximum age configuration: ${maxAgeRaw}.`;
+  }
+  if (minAge != null && maxAge != null && minAge > maxAge) {
+    return `Age must be bwetween (${minAge}) and (${maxAge}).`;
+  }
+
+  // ── 2. Parse the input date ──────────────────────────────────────────
+  const inputDate = parseDDMMYYYY(value);
+  if (!inputDate) {
+    return `${field.label || "Date"} must be in DD/MM/YYYY format and valid.`;
+  }
+
+  // ── 3. Compute whole-year age by components ──────────────────────────
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let age = today.getFullYear() - inputDate.getFullYear();
+  const monthDiff = today.getMonth() - inputDate.getMonth();
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < inputDate.getDate())
+  ) {
+    age--;
+  }
+
+  // ── 4. Apply bounds (INCLUSIVE) ──────────────────────────────────────
+  const hasMin = minAge != null;
+  const hasMax = maxAge != null;
+
+  if (hasMin && hasMax) {
+    if (age < minAge || age > maxAge) {
+      return `Age must be between ${minAge} and ${maxAge} years (you are ${age}).`;
+    }
+  } else if (hasMin) {
+    if (age < minAge) {
+      return `You must be at least ${minAge} years old (you are ${age}).`;
+    }
+  } else if (hasMax) {
+    if (age > maxAge) {
+      return `You must be at most ${maxAge} years old (you are ${age}).`;
+    }
+  }
+
+  return true;
+}
+
+function resolveAgeBounds(field) {
+  // 1. Explicit
+  if (field.minAge != null || field.maxAge != null) {
+    return {
+      minAgeRaw: field.minAge ?? null,
+      maxAgeRaw: field.maxAge ?? null,
+      source: "minAge/maxAge",
+    };
+  }
+
+  // 2. dateGreaterThanConfig as object
+  const cfg = field.dateGreaterThanConfig;
+  if (cfg && typeof cfg === "object") {
+    const min = cfg.minAge ?? cfg.minimumAge ?? cfg.age ?? cfg.value ?? null;
+    const max = cfg.maxAge ?? cfg.maximumAge ?? null;
+    if (min != null || max != null) {
+      return {
+        minAgeRaw: min,
+        maxAgeRaw: max,
+        source: "dateGreaterThanConfig",
+      };
+    }
+  }
+
+  // 3. dateGreaterThanConfig as scalar → minAge
+  if (cfg != null && typeof cfg !== "object") {
+    return {
+      minAgeRaw: cfg,
+      maxAgeRaw: null,
+      source: "dateGreaterThanConfig(scalar)",
+    };
+  }
+
+  // 4. Legacy maxLength / minLength
+  if (field.maxLength != null || field.minLength != null) {
+    return {
+      minAgeRaw: field.minLength ?? null,
+      maxAgeRaw: field.maxLength ?? null,
+      source: "maxLength/minLength",
+    };
+  }
+
+  return { minAgeRaw: null, maxAgeRaw: null, source: "none" };
+}
+
 // Improved error message for age validation
 export function isAgeGreaterThan(field, value, formData) {
   let maxLengthValue;
@@ -765,6 +950,7 @@ export const ValidationFunctionsList = {
   onlyAlphaNumeric,
   specificLength,
   isAgeGreaterThan,
+  isAgeBetween,
   isEmailValid,
   isDateWithinRange,
   duplicateAccountNumber,
@@ -775,6 +961,7 @@ export const ValidationFunctionsList = {
   isDateBeforeCurrentDate,
   isDateGreaterThan,
   detectHuman,
+  detectHumanReadablePdf,
 };
 
 export const TransformationFunctionsList = {
@@ -798,6 +985,7 @@ export const validationFunctionsList = [
   { id: "onlyAlphaNumeric", label: "Only AlphaNumeric" },
   { id: "specificLength", label: "Specific Length" },
   { id: "isAgeGreaterThan", label: "Age Limit" },
+  { id: "isAgeBetween", label: "Age Between" },
   { id: "isEmailValid", label: "Email Format" },
   { id: "isDateWithinRange", label: "Date Range" },
   { id: "duplicateAccountNumber", label: "Duplicate Account Number" },
@@ -808,6 +996,7 @@ export const validationFunctionsList = [
   { id: "isDateBeforeCurrentDate", label: "Before Current Date" },
   { id: "isDateGreaterThan", label: "Date > Reference Date" },
   { id: "detectHuman", label: "Detect Human" },
+  { id: "detectHumanReadablePdf", label: "Detect Human-Readable PDF" },
 ];
 
 export const transformationFunctionsList = [

@@ -18,6 +18,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@firecrawl/pdf-inspector-wasm": "^1.25.2",
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
@@ -97,6 +98,7 @@
     "html-webpack-plugin": "^5.6.2",
     "style-loader": "^4.0.0",
     "webpack": "^5.101.3",
+    "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^5.1.4"
   }
 }

@@ -133,7 +133,7 @@ namespace SahayataNidhi.Controllers.User
             {
                 List<dynamic> actions = [];
                 var formDetails = JsonConvert.DeserializeObject<dynamic>(application.Formdetails!);
-                actions.Add(new { id = (pageIndex * pageSize) + index + 1, tooltip = "Edit", color = "#F0C38E", actionFunction = "IncompleteForm" });
+                actions.Add(new { id = (pageIndex * pageSize) + index + 1, tooltip = "Edit", color = "#10B981", actionFunction = "IncompleteForm" });
                 data.Add(new
                 {
                     sno = (pageIndex * pageSize) + index + 1,
@@ -279,17 +279,17 @@ namespace SahayataNidhi.Controllers.User
 
                 if (workflowStatus != "returntoedit" && workflowStatus != "sanctioned")
                 {
-                    actions.Add(new { tooltip = "View", color = "#F0C38E", actionFunction = "CreateTimeLine" });
+                    actions.Add(new { tooltip = "View", color = "#10B981", actionFunction = "CreateTimeLine" });
                 }
                 else if (workflowStatus == "sanctioned")
                 {
-                    actions.Add(new { tooltip = "View", color = "#F0C38E", actionFunction = "CreateTimeLine" });
+                    actions.Add(new { tooltip = "View", color = "#10B981", actionFunction = "CreateTimeLine" });
 
                     var ifSanctionedLetter = dbcontext.Userdocuments
                         .FirstOrDefault(sl => sl.Filename == application.Referencenumber + "_SanctionLetter.pdf");
                     if (ifSanctionedLetter != null)
                     {
-                        actions.Add(new { tooltip = "Download SL", color = "#F0C38E", actionFunction = "DownloadSanctionLetter" });
+                        actions.Add(new { tooltip = "Download SL", color = "#10B981", actionFunction = "DownloadSanctionLetter" });
                     }
 
                     int corrigendumIndex = 1;
@@ -299,7 +299,7 @@ namespace SahayataNidhi.Controllers.User
                         {
                             tooltip = "Download CRG " + corrigendumIndex,
                             corrigendumId = id,
-                            color = "#F0C38E",
+                            color = "#10B981",
                             actionFunction = "DownloadCorrigendum"
                         });
                         corrigendumIndex++;
@@ -307,7 +307,7 @@ namespace SahayataNidhi.Controllers.User
                 }
                 else
                 {
-                    actions.Add(new { tooltip = "Edit Form", color = "#F0C38E", actionFunction = "EditForm" });
+                    actions.Add(new { tooltip = "Edit Form", color = "#10B981", actionFunction = "EditForm" });
                 }
 
                 if (application.Status == "Sanctioned")
@@ -349,7 +349,7 @@ namespace SahayataNidhi.Controllers.User
                         //     {
                         //         tooltip,
                         //         tooltipText,
-                        //         color = "#F0C38E",
+                        //         color = "#10B981",
                         //         actionFunction = "UpdateExpiringDocument",
                         //         expirationTypeId = exp.ExpirationTypeId,
                         //         expirationTypeName = expType.ExpirationName
@@ -541,7 +541,7 @@ namespace SahayataNidhi.Controllers.User
                     new
                     {
                         tooltip = "Apply",
-                        color = "#F0C38E",
+                        color = "#10B981",
                         actionFunction = "OpenForm",
                         parameters = new[] { item.Serviceid }
                     }
@@ -910,9 +910,9 @@ namespace SahayataNidhi.Controllers.User
                 if (limits == null && config.limitType != null)
                 {
                     limits = new List<dynamic>
-            {
-                new { limitType = config.limitType.ToString(), limitCount = (int)config.limitCount }
-            };
+                {
+                    new { limitType = config.limitType.ToString(), limitCount = (int)config.limitCount }
+                };
                 }
 
                 if (limits == null || !limits.Any())
@@ -994,6 +994,6 @@ namespace SahayataNidhi.Controllers.User
             {
                 return StatusCode(500, new { status = false, message = $"Error checking submission limit: {ex.Message}" });
             }
-        }
+        }   
     }
 }

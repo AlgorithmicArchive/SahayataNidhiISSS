@@ -43,13 +43,6 @@ namespace SahayataNidhi.Controllers.Officer
                 // ==========================================================
                 // READ ALL SERIAL REPRESENTATIONS SENT BY THE CLIENT
                 // ==========================================================
-                // The desktop token exposes the same certificate serial in several
-                // shapes: a raw hex string, a decimal/ASCII form, and an integer.
-                // The frontend (RegisterDSC.jsx) forwards all of them so the
-                // backend can persist the canonical byte[] from the most reliable
-                // representation. On later signing calls, UserDetails re-reads the
-                // token and tries every shape — so the value we store here must
-                // round-trip cleanly against at least one of them.
                 var serialString = form["serial_number"].ToString();
                 var serialHexString = form["serial_number_hex"].ToString();
                 var serialIntString = form["serial_number_int"].ToString();
@@ -58,9 +51,40 @@ namespace SahayataNidhi.Controllers.Officer
                 var expirationString = form["expiration_date"].ToString();
                 var certSubjectName = form["cert_subject_name"].ToString()?.Trim();
 
-                _logger.LogInformation(
-                    "DSC Register payload — serial_number='{Serial}', serial_number_hex='{SerialHex}', serial_number_int='{SerialInt}', CA='{CA}'",
-                    serialString, serialHexString, serialIntString, ca);
+                // ==========================================================
+                // EXTRACT AND VALIDATE THE GOVERNMENT ORDER DOCUMENT
+                // ==========================================================
+                var govOrderFile = form.Files.GetFile("govOrderDocument");
+                if (govOrderFile == null || govOrderFile.Length == 0)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Government Order document is required for DSC registration."
+                    });
+                }
+
+                // Validate file size (max 5MB)
+                if (govOrderFile.Length > 5 * 1024 * 1024)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "The Government Order document must be less than 5MB."
+                    });
+                }
+
+                // ✅ FIX: Validate file extension - ONLY PDF ALLOWED
+                var allowedExtensions = new[] { ".pdf" };
+                var fileExtension = Path.GetExtension(govOrderFile.FileName).ToLowerInvariant();
+                if (!allowedExtensions.Contains(fileExtension))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid file format. Only PDF files are allowed."
+                    });
+                }
 
                 if (string.IsNullOrEmpty(serialString) && string.IsNullOrEmpty(serialHexString))
                 {
@@ -81,7 +105,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================================
-                // FIX 1: VALIDATE CERTIFICATE NAME MATCHES OFFICER NAME
+                // VALIDATE CERTIFICATE NAME MATCHES OFFICER NAME
                 // ==========================================================
                 string officerName = officer.Name?.Trim() ?? "";
 
@@ -107,18 +131,8 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================================
-                // FIX 2: ROBUST SERIAL NUMBER PARSING
+                // ROBUST SERIAL NUMBER PARSING
                 // ==========================================================
-                // Priority:
-                //   1. serial_number_hex  — explicit, unambiguous (preferred)
-                //   2. serial_number      — fall back to the legacy auto-detect
-                //                           (hex vs base64), for older clients
-                //
-                // Note on the legacy path: `Uri.IsHexDigit` returns TRUE for pure
-                // digits ("12345"), so a decimal-looking string would have been
-                // silently misread as hex. We now detect that case and, if the
-                // string is all digits AND longer than 2 chars AND not flagged as
-                // hex, we treat it as a decimal integer and convert properly.
                 byte[] serialBytes;
                 try
                 {
@@ -126,7 +140,6 @@ namespace SahayataNidhi.Controllers.Officer
                         ? serialHexString
                         : serialString;
 
-                    // Strip common separators used in serial display strings.
                     string cleanSerial = (serialToParse ?? "")
                         .Replace(" ", "")
                         .Replace("-", "")
@@ -144,7 +157,6 @@ namespace SahayataNidhi.Controllers.Officer
 
                     if (isExplicitHex)
                     {
-                        // Caller told us it's hex — trust it, just pad to even length.
                         if (cleanSerial.Length % 2 != 0)
                             cleanSerial = "0" + cleanSerial;
 
@@ -152,7 +164,6 @@ namespace SahayataNidhi.Controllers.Officer
                     }
                     else if (looksLikeHex && !looksLikeDecimal)
                     {
-                        // Contains A-F → definitely hex.
                         if (cleanSerial.Length % 2 != 0)
                             cleanSerial = "0" + cleanSerial;
 
@@ -160,14 +171,10 @@ namespace SahayataNidhi.Controllers.Officer
                     }
                     else if (looksLikeDecimal && long.TryParse(cleanSerial, out var decimalSerial))
                     {
-                        // All digits — treat as decimal integer and convert to the
-                        // minimal big-endian byte array. Matches what the token
-                        // exposes as `serial_number_int` on later reads.
                         serialBytes = DecimalSerialToBytes(decimalSerial);
                     }
                     else
                     {
-                        // Fall back to base64 (legacy clients).
                         serialBytes = Convert.FromBase64String(cleanSerial);
                     }
                 }
@@ -185,7 +192,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================================
-                // FIX 3: ROBUST EXPIRATION DATE PARSING
+                // ROBUST EXPIRATION DATE PARSING
                 // ==========================================================
                 DateTime? expirationDate = null;
                 if (!string.IsNullOrWhiteSpace(expirationString))
@@ -195,8 +202,6 @@ namespace SahayataNidhi.Controllers.Officer
                     if (DateTime.TryParse(cleanDateStr, CultureInfo.InvariantCulture,
                                           DateTimeStyles.AssumeUniversal, out var parsedDate))
                     {
-                        // Npgsql: convert to UTC then drop the Kind so it saves into
-                        // a `timestamp without time zone` column without complaining.
                         expirationDate = DateTime.SpecifyKind(
                             parsedDate.ToUniversalTime(),
                             DateTimeKind.Unspecified);
@@ -208,36 +213,75 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================================
-                // SAVE TO DATABASE
+                // SAVE TO DATABASE (Using a Transaction)
                 // ==========================================================
-                var cert = new Models.Entities.Certificates
+                using var transaction = dbcontext.Database.BeginTransaction();
+
+                try
                 {
-                    Officerid = officer.UserId,
-                    Serialnumber = serialBytes,               // canonical byte[]
-                    Certifiyingauthority = ca,
-                    Expirationdate = expirationDate,
-                    Registereddate = DateTime.UtcNow.ToString("dd MMM yyyy hh:mm:ss tt"),
-                    Status = "PENDING",
-                    CertSubjectName = certSubjectName
-                };
+                    // 1. Save Certificate
+                    var cert = new Models.Entities.Certificates
+                    {
+                        Officerid = officer.UserId,
+                        Serialnumber = serialBytes,
+                        Certifiyingauthority = ca,
+                        Expirationdate = expirationDate,
+                        Registereddate = DateTime.UtcNow.ToString("dd MMM yyyy hh:mm:ss tt"),
+                        Status = "PENDING",
+                        CertSubjectName = certSubjectName
+                    };
 
-                dbcontext.Certificates.Add(cert);
-                dbcontext.SaveChanges();
+                    dbcontext.Certificates.Add(cert);
+                    dbcontext.SaveChanges(); // Save to generate the cert UUID
 
-                // Log the canonical hex so we can cross-reference it against what
-                // UserDetails will later read back from the token.
-                _logger.LogInformation(
-                    "DSC registered for UserId {UserId}. Stored serial (hex) = {Hex}",
-                    officer.UserId, Convert.ToHexString(serialBytes));
+                    // 2. Save Government Order Document
+                    using var ms = new MemoryStream();
+                    govOrderFile.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
 
-                return Json(new
+                    // Generate a unique filename to prevent collisions
+                    var uniqueFileName = $"{Guid.NewGuid()}{fileExtension}";
+
+                    // Determine the correct MIME type for the DisplayFile endpoint
+                    // Since we strictly enforce PDF, we default safely to application/pdf
+                    var mimeType = govOrderFile.ContentType;
+                    if (string.IsNullOrEmpty(mimeType) || !mimeType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase))
+                    {
+                        mimeType = "application/pdf";
+                    }
+
+                    var userDoc = new Models.Entities.Userdocuments
+                    {
+                        Filename = uniqueFileName,
+                        Filetype = mimeType,
+                        Filesize = (int)govOrderFile.Length,
+                        Filedata = fileBytes,
+                        Documenttype = $"DSC_GOV_ORDER_{cert.Uuid}",
+                        // Strip the UTC Kind so Npgsql can save it to 'timestamp without time zone'
+                        Updatedat = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified)
+                    };
+
+                    dbcontext.Userdocuments.Add(userDoc);
+                    dbcontext.SaveChanges();
+
+                    transaction.Commit();
+
+                    _logger.LogInformation(
+                        "DSC registered for UserId {UserId}. Stored serial (hex) = {Hex}",
+                        officer.UserId, Convert.ToHexString(serialBytes));
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Digital Signature Certificate registered successfully and is pending Admin approval.",
+                        serial_number_hex = Convert.ToHexString(serialBytes)
+                    });
+                }
+                catch (Exception ex)
                 {
-                    success = true,
-                    message = "Digital Signature Certificate registered successfully and is pending Admin approval.",
-                    // Echo back the canonical hex so the client can sanity-check
-                    // round-trip against the token.
-                    serial_number_hex = Convert.ToHexString(serialBytes)
-                });
+                    transaction.Rollback();
+                    throw;
+                }
             }
             catch (Exception ex)
             {
@@ -250,7 +294,7 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
-        // ==========================================================
+
         // HELPERS
         // ==========================================================
 
@@ -375,10 +419,36 @@ namespace SahayataNidhi.Controllers.Officer
                     return NotFound(new { status = false, message = "Certificate not found or does not belong to this officer." });
                 }
 
-                dbcontext.Certificates.Remove(certificate);
-                dbcontext.SaveChanges();
+                // ✅ Start a transaction to ensure both deletions happen atomically
+                using var transaction = dbcontext.Database.BeginTransaction();
 
-                return Json(new { status = true, message = "DSC unregistered successfully." });
+                try
+                {
+                    // ✅ Find the associated Government Order document using the mapping string
+                    string docTypeToFind = $"DSC_GOV_ORDER_{certificate.Uuid}";
+
+                    var associatedDocument = dbcontext.Userdocuments
+                        .FirstOrDefault(d => d.Documenttype == docTypeToFind);
+
+                    if (associatedDocument != null)
+                    {
+                        dbcontext.Userdocuments.Remove(associatedDocument);
+                        _logger.LogInformation($"Removed associated document (FileId: {associatedDocument.Fileid}) for Certificate Uuid={certificateId}");
+                    }
+
+                    // Remove the certificate
+                    dbcontext.Certificates.Remove(certificate);
+                    dbcontext.SaveChanges();
+
+                    transaction.Commit();
+
+                    return Json(new { status = true, message = "DSC unregistered successfully." });
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    throw; // Re-throw to be caught by the outer catch block
+                }
             }
             catch (Exception ex)
             {

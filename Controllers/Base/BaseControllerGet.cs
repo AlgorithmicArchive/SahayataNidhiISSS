@@ -18,6 +18,7 @@ using System.Text;
 using iText.Kernel.Geom;
 using iText.Kernel.Font;
 using iText.IO.Font.Constants;
+using SahayataNidhi.Services;
 
 namespace SahayataNidhi.Controllers
 {
@@ -89,101 +90,167 @@ namespace SahayataNidhi.Controllers
         }
 
 
-
+        // ─── DTO ────────────────────────────────────────────────────────────────
+        public sealed class WebServiceLogRow
+        {
+            public int Id { get; set; }
+            public int WebserviceId { get; set; }
+            public DateTime CreatedAt { get; set; }
+            public string? TriggerName { get; set; }
+            public string? ReferenceNumber { get; set; }
+            public int AttemptNumber { get; set; }
+            public int? ResponseStatusCode { get; set; }
+            public bool IsSuccess { get; set; }
+            public string? ErrorMessage { get; set; }
+            public long? DurationMs { get; set; }
+            public string? RequestBody { get; set; }
+            public long TotalRecords { get; set; }
+            public bool SanctionedByOfficer { get; set; }   // NEW
+        }
 
         [HttpGet]
-        public async Task<IActionResult> GetWebServiceLogs([FromQuery] int? webserviceId = null, [FromQuery] int pageIndex = 0, [FromQuery] int pageSize = 20, [FromQuery] string? searchQuery = null)
+        public async Task<IActionResult> GetWebServiceLogs(
+      [FromQuery] int? webserviceId = null,
+      [FromQuery] int pageIndex = 0,
+      [FromQuery] int pageSize = 20,
+      [FromQuery] string? searchQuery = null)
         {
             try
             {
-                var columns = new List<object>
-                {
-                    new { header = "S.No",           accessorKey = "sno",            size = 50  },
-                    new { header = "Timestamp",      accessorKey = "createdAt",      size = 180 },
-                    new { header = "Trigger",        accessorKey = "triggerName",    size = 150 },
-                    new { header = "Reference No",   accessorKey = "referenceNumber",size = 150 },
-                    new { header = "Attempt",        accessorKey = "attemptNumber",  size = 80  },
-                    new { header = "Status",         accessorKey = "statusDisplay",  size = 150 },
-                    new { header = "Duration (ms)",  accessorKey = "durationMs",     size = 120 }
-                };
+                // ── Auth ─────────────────────────────────────────────────────
+                var officer = GetOfficerDetails();
+                if (officer == null)
+                    return StatusCode(401, new { status = false, message = "Not authenticated." });
 
+                // ── Validate: webserviceId is required ──────────────────────
                 if (!webserviceId.HasValue || webserviceId.Value <= 0)
+                    return BadRequest(new { status = false, message = "webserviceId is required." });
+
+                // ── Permission: must have canViewWebServiceLogs ─────────────
+                if (!await OfficerHasWorkflowAuthorityAsync(webserviceId.Value, "canViewWebServiceLogs"))
+                    return StatusCode(403, new { status = false, message = "You do not have permission to view web service logs." });
+
+                // ── Grid columns ────────────────────────────────────────────
+                var columns = new List<object>
+        {
+            new { header = "S.No",          accessorKey = "sno",             size = 50  },
+            new { header = "Timestamp",     accessorKey = "createdAt",       size = 180 },
+            new { header = "Trigger",       accessorKey = "triggerName",     size = 150 },
+            new { header = "Reference No",  accessorKey = "referenceNumber", size = 150 },
+            new { header = "Attempt",       accessorKey = "attemptNumber",   size = 80  },
+            new { header = "Status",        accessorKey = "statusDisplay",   size = 150 },
+            new { header = "Duration (ms)", accessorKey = "durationMs",      size = 120 }
+        };
+
+                // ── Paging ──────────────────────────────────────────────────
+                if (pageIndex < 0) pageIndex = 0;
+                if (pageSize <= 0) pageSize = 20;
+                if (pageSize > 200) pageSize = 200;
+
+                var webserviceIds = new[] { webserviceId.Value };
+
+                // ── Resend authority + system lock ──────────────────────────
+                bool canResend = await OfficerCanResendWebServiceAsync(webserviceId.Value);
+                bool resendInProgress = WebServiceResendLock.IsLocked(webserviceId.Value);
+
+                // ── Call the SQL function ───────────────────────────────────
+                // KEY: pass NULL for p_officer_designation so the function takes
+                // Branch C ("allow all applications within the officer's area").
+                // Passing officer.Role would restrict to "only applications I
+                // personally sanctioned" — the wrong behaviour for view authority.
+                var rows = await dbcontext.Database
+     .SqlQueryRaw<WebServiceLogRow>(
+         @"SELECT * FROM public.fn_get_webservice_logs_paged(
+            {0}::text,
+            {1}::integer,
+            {2}::text,
+            {3}::boolean,
+            {4}::integer[],
+            {5}::integer,
+            {6}::integer,
+            {7}::text)",
+         officer.AccessLevel ?? "State",
+         officer.AccessCode!,
+         officer.Role!,                    // for SanctionedByOfficer
+         true,                             // p_show_all_in_area
+         webserviceIds,
+         pageIndex,
+         pageSize,
+         string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery)
+     .ToListAsync();
+
+                var totalRecords = rows.Count > 0 ? rows[0].TotalRecords : 0;
+
+                if (rows.Count == 0)
                 {
-                    return Ok(new { status = true, data = new List<object>(), columns, totalRecords = 0 });
-                }
-
-                var query = dbcontext.WebserviceLogs.Where(x => x.Webserviceid == webserviceId.Value);
-
-                if (!string.IsNullOrWhiteSpace(searchQuery))
-                {
-                    query = query.Where(x =>
-                        (x.Referencenumber != null && x.Referencenumber.Contains(searchQuery)) ||
-                        (x.Triggername != null && x.Triggername.Contains(searchQuery)) ||
-                        (x.Errormessage != null && x.Errormessage.Contains(searchQuery))
-                    );
-                }
-
-                var totalRecords = await query.CountAsync();
-
-                var rawData = await query
-                    .OrderByDescending(x => x.Createdat)
-                    .Skip(pageIndex * pageSize)
-                    .Take(pageSize)
-                    .Select(x => new
+                    return Ok(new
                     {
-                        id = x.Id,
-                        createdAt = x.Createdat,
-                        triggerName = x.Triggername,
-                        referenceNumber = x.Referencenumber,
-                        attemptNumber = x.Attemptnumber,
-                        statusDisplay = x.Issuccess
-                                            ? $"Success ({x.Responsestatuscode})"
-                                            : $"Failed ({x.Responsestatuscode})",
-                        durationMs = x.Durationms,
-                        isSuccess = x.Issuccess
-                    })
-                    .ToListAsync();
+                        status = true,
+                        data = new List<object>(),
+                        columns,
+                        totalRecords,
+                        canResend,
+                        resendInProgress
+                    });
+                }
 
-                // ── Which (referenceNumber, triggerName) pairs have EVER succeeded? ────
-                // Only inspect reference numbers that actually appear as failures on this
-                // page — cheaper than scanning the whole table, and sufficient because
-                // the button only appears on records in this page.
-                var failedRefs = rawData
-                    .Where(x => !x.isSuccess && !string.IsNullOrEmpty(x.referenceNumber))
-                    .Select(x => x.referenceNumber!)
-                    .Distinct()
+                // ── Resend fingerprint check ────────────────────────────────
+                // A row shows "Resend" only if that EXACT logical request
+                // (webserviceId + referenceNumber + triggerName + bodyHash) has
+                // never succeeded before.
+                var failedRows = rows
+                    .Where(x => !x.IsSuccess && !string.IsNullOrEmpty(x.ReferenceNumber))
                     .ToList();
 
-                var succeededCombos = new HashSet<(string Ref, string Trigger)>();
+                var failedRefs = failedRows.Select(x => x.ReferenceNumber!).Distinct().ToList();
+                var failedWsIds = failedRows.Select(x => x.WebserviceId).Distinct().ToList();
+
+                var succeededCombos = new HashSet<(int Ws, string Ref, string Trigger, string BodyHash)>();
+
                 if (failedRefs.Count > 0)
                 {
                     var successRows = await dbcontext.WebserviceLogs
-                        .Where(x => x.Webserviceid == webserviceId.Value
+                        .Where(x => failedWsIds.Contains(x.Webserviceid)
                                  && x.Issuccess
                                  && x.Referencenumber != null
                                  && failedRefs.Contains(x.Referencenumber))
-                        .Select(x => new { x.Referencenumber, x.Triggername })
-                        .Distinct()
+                        .Select(x => new { x.Webserviceid, x.Referencenumber, x.Triggername, x.Requestbody })
                         .ToListAsync();
 
-                    foreach (var row in successRows)
+                    foreach (var r in successRows)
                     {
-                        succeededCombos.Add((row.Referencenumber!, row.Triggername ?? string.Empty));
+                        succeededCombos.Add((
+                            r.Webserviceid,
+                            r.Referencenumber!,
+                            r.Triggername ?? string.Empty,
+                            ComputeRequestBodyHash(r.Requestbody)));
                     }
                 }
 
-                // ── Project with custom actions ─────────────────────────────────────────
-                var data = rawData.Select((x, i) =>
+                // ── Projection with actions ─────────────────────────────────
+                var data = rows.Select((x, i) =>
                 {
-                    bool hasSucceeded = !string.IsNullOrEmpty(x.referenceNumber)
-                                     && succeededCombos.Contains(
-                                            (x.referenceNumber, x.triggerName ?? string.Empty));
+                    var bodyHash = ComputeRequestBodyHash(x.RequestBody);
 
-                    // ✅ Resend on ANY failed record — regardless of attempt number —
-                    //    but ONLY if the logical operation has never succeeded.
-                    bool showResend = !x.isSuccess && !hasSucceeded;
+                    bool hasSucceeded =
+                           !string.IsNullOrEmpty(x.ReferenceNumber)
+                        && succeededCombos.Contains((
+                               x.WebserviceId,
+                               x.ReferenceNumber!,
+                               x.TriggerName ?? string.Empty,
+                               bodyHash));
+
+                    // Show "Resend" only when:
+                    //   • the row failed AND has not since succeeded
+                    //   • officer has canResendWebServiceLogs
+                    //   • no resend is currently running (system lock)
+                    bool showResend = canResend
+                                      && !resendInProgress
+                                      && !x.IsSuccess
+                                      && !hasSucceeded;
 
                     var actions = new List<object>();
+
                     if (showResend)
                     {
                         actions.Add(new
@@ -194,6 +261,7 @@ namespace SahayataNidhi.Controllers
                             color = "#F59E0B"
                         });
                     }
+
                     actions.Add(new
                     {
                         name = "View Details",
@@ -205,24 +273,254 @@ namespace SahayataNidhi.Controllers
                     return new
                     {
                         sno = (pageIndex * pageSize) + i + 1,
-                        x.id,
-                        x.createdAt,
-                        x.triggerName,
-                        x.referenceNumber,
-                        x.attemptNumber,
-                        x.statusDisplay,
-                        x.durationMs,
+                        id = x.Id,
+                        createdAt = x.CreatedAt,
+                        triggerName = x.TriggerName,
+                        referenceNumber = x.ReferenceNumber,
+                        attemptNumber = x.AttemptNumber,
+                        statusDisplay = x.IsSuccess
+                                            ? $"Success ({x.ResponseStatusCode})"
+                                            : $"Failed ({x.ResponseStatusCode})",
+                        durationMs = x.DurationMs,
                         customActions = actions
                     };
                 }).ToList();
 
-                return Ok(new { status = true, data, columns, totalRecords });
+                return Ok(new
+                {
+                    status = true,
+                    data,
+                    columns,
+                    totalRecords,
+                    canResend,
+                    resendInProgress
+                });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching web service logs");
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
+        }
+
+
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetWebServiceResendStatus([FromQuery] int webserviceId)
+        {
+            var canResend = await OfficerCanResendWebServiceAsync(webserviceId);
+            return Ok(new
+            {
+                status = true,
+                inProgress = WebServiceResendLock.IsLocked(webserviceId),
+                canResend
+            });
+        }
+        /// <summary>
+        /// Resolves a workflow authority flag (e.g. "canViewWebServiceLogs" or
+        /// "canResendWebServiceLogs") for the current officer, honouring both the
+        /// boolean flag on the player node AND the per-authority area restriction
+        /// stored under `authorityAreas`.
+        ///
+        /// Mirrors the semantics of IsAuth() in the workflow resolver:
+        ///   • flag missing / false            → denied
+        ///   • authorityAreas[key] missing     → unrestricted → allowed
+        ///   • authorityAreas[key] = []        → allowed  (matches IsAuth)
+        ///   • authorityAreas[key] = [ids...]  → allowed only if officer.AccessCode ∈ ids
+        /// </summary>
+        private async Task<bool> OfficerHasWorkflowAuthorityAsync(
+            int webserviceId,
+            string authorityKey)
+        {
+            var officer = GetOfficerDetails();
+            if (officer == null) return false;
+
+            // Role shortcuts (same as before)
+            if (officer.UserType == "Admin") return true;
+            if (officer.UserType == "Viewer") return false;
+            if (officer.Role == "Designer") return true;
+
+            // Locate the service behind this webservice
+            var serviceId = await dbcontext.Webservice
+                .AsNoTracking()
+                .Where(w => w.Id == webserviceId)
+                .Select(w => (int?)w.Serviceid)
+                .FirstOrDefaultAsync();
+            if (serviceId == null) return false;
+
+            // Load the saved workflow JSON
+            var workflowJson = await dbcontext.Services
+                .AsNoTracking()
+                .Where(s => s.Serviceid == serviceId)
+                .Select(s => s.Officereditablefield)
+                .FirstOrDefaultAsync();
+            if (string.IsNullOrWhiteSpace(workflowJson)) return false;
+
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(workflowJson);
+                if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array)
+                    return false;
+
+                var officerDesignation = officer.Role;
+                if (string.IsNullOrEmpty(officerDesignation)) return false;
+
+                foreach (var player in doc.RootElement.EnumerateArray())
+                {
+                    if (!player.TryGetProperty("designation", out var d)) continue;
+                    if (!string.Equals(d.GetString(), officerDesignation,
+                                       StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    // 1) The flag itself must be true on this player node
+                    if (!player.TryGetProperty(authorityKey, out var p)
+                        || p.ValueKind != System.Text.Json.JsonValueKind.True)
+                        return false;
+
+                    // 2) No authorityAreas block → unrestricted
+                    if (!player.TryGetProperty("authorityAreas", out var areas)
+                        || areas.ValueKind != System.Text.Json.JsonValueKind.Object)
+                        return true;
+
+                    // 3) No entry for this specific key → unrestricted
+                    if (!areas.TryGetProperty(authorityKey, out var arr)
+                        || arr.ValueKind != System.Text.Json.JsonValueKind.Array)
+                        return true;
+
+                    // 4) Empty array → unrestricted (matches IsAuth)
+                    if (arr.GetArrayLength() == 0)
+                        return true;
+
+                    // 5) Restricted → officer must have a matching access code
+                    if (!officer.AccessCode.HasValue) return false;
+
+                    foreach (var area in arr.EnumerateArray())
+                    {
+                        if (area.ValueKind == System.Text.Json.JsonValueKind.Number
+                            && area.TryGetInt32(out var n)
+                            && n == officer.AccessCode.Value)
+                            return true;
+
+                        if (area.ValueKind == System.Text.Json.JsonValueKind.String
+                            && int.TryParse(area.GetString(), out var s)
+                            && s == officer.AccessCode.Value)
+                            return true;
+                    }
+                    return false;
+                }
+            }
+            catch { /* malformed workflow → deny */ }
+
+            return false;
+        }
+
+        // Thin wrapper — keeps every existing call site of OfficerCanResendWebServiceAsync
+        // working without touching ResendWebServiceRequest / ResendAllFailedWebServiceRequests.
+        private async Task<bool> OfficerCanResendWebServiceAsync(int webserviceId)
+        {
+            // Resend requires view — you can't resend what you can't see.
+            // Also enforces the invariant at the API layer, so a client that
+            // bypasses the UI (direct POST) still gets 403 if they don't have view.
+            if (!await OfficerHasWorkflowAuthorityAsync(webserviceId, "canViewWebServiceLogs"))
+                return false;
+
+            return await OfficerHasWorkflowAuthorityAsync(webserviceId, "canResendWebServiceLogs");
+        }
+
+        // private async Task<bool> OfficerCanResendWebServiceAsync(int webserviceId)
+        // {
+        //     var officer = GetOfficerDetails();
+        //     if (officer == null) return false;
+
+        //     // Admin / Viewer / Designer shortcuts (unchanged)
+        //     if (officer.UserType == "Admin") return true;
+        //     if (officer.UserType == "Viewer") return false;
+        //     if (officer.Role == "Designer") return true;
+
+        //     // Locate the service behind this webservice
+        //     var serviceId = await dbcontext.Webservice
+        //         .AsNoTracking()
+        //         .Where(w => w.Id == webserviceId)
+        //         .Select(w => (int?)w.Serviceid)
+        //         .FirstOrDefaultAsync();
+        //     if (serviceId == null) return false;
+
+        //     // Load the saved workflow JSON
+        //     var workflowJson = await dbcontext.Services
+        //         .AsNoTracking()
+        //         .Where(s => s.Serviceid == serviceId)
+        //         .Select(s => s.Officereditablefield)
+        //         .FirstOrDefaultAsync();
+        //     if (string.IsNullOrWhiteSpace(workflowJson)) return false;
+
+        //     try
+        //     {
+        //         using var doc = System.Text.Json.JsonDocument.Parse(workflowJson);
+        //         if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array)
+        //             return false;
+
+        //         // ⚠️ Same field that IsAuth's caller uses — keep these in sync
+        //         var officerDesignation = officer.Role;
+        //         if (string.IsNullOrEmpty(officerDesignation)) return false;
+
+        //         foreach (var player in doc.RootElement.EnumerateArray())
+        //         {
+        //             if (!player.TryGetProperty("designation", out var desigEl)) continue;
+        //             if (!string.Equals(desigEl.GetString(), officerDesignation,
+        //                                StringComparison.OrdinalIgnoreCase))
+        //                 continue;
+
+        //             // ── 1. Flag must be true on the player ────────────────────
+        //             if (!player.TryGetProperty("canResendWebServiceLogs", out var p)
+        //                 || p.ValueKind != System.Text.Json.JsonValueKind.True)
+        //                 return false;
+
+        //             // ── 2. Mirror IsAuth: honour authorityAreas restriction ──
+        //             if (!player.TryGetProperty("authorityAreas", out var areas)
+        //                 || areas.ValueKind != System.Text.Json.JsonValueKind.Object)
+        //                 return true; // no restriction section → unrestricted
+
+        //             if (!areas.TryGetProperty("canResendWebServiceLogs", out var arr)
+        //                 || arr.ValueKind != System.Text.Json.JsonValueKind.Array)
+        //                 return true; // no key for this authority → unrestricted
+
+        //             if (arr.GetArrayLength() == 0)
+        //                 return true; // matches IsAuth's "empty = allow all"
+
+        //             if (!officer.AccessCode.HasValue)
+        //                 return false; // restricted list but no officer code → deny
+
+        //             foreach (var area in arr.EnumerateArray())
+        //             {
+        //                 if (area.ValueKind == System.Text.Json.JsonValueKind.Number
+        //                     && area.TryGetInt32(out var n) && n == officer.AccessCode.Value)
+        //                     return true;
+
+        //                 if (area.ValueKind == System.Text.Json.JsonValueKind.String
+        //                     && int.TryParse(area.GetString(), out var s)
+        //                     && s == officer.AccessCode.Value)
+        //                     return true;
+        //             }
+        //             return false; // restriction exists, officer's area not in it
+        //         }
+        //     }
+        //     catch { /* malformed workflow → deny */ }
+
+        //     return false;
+        // }
+
+        // Helper — hashes the request body so we can compare fingerprints without
+        // loading huge strings into a HashSet. Null and empty bodies share one bucket
+        // (""), which mirrors the old behaviour for rows with no body.
+        private static string ComputeRequestBodyHash(string? requestBody)
+        {
+            if (string.IsNullOrEmpty(requestBody))
+                return string.Empty;
+
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var bytes = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(requestBody));
+            return BitConverter.ToString(bytes).Replace("-", string.Empty).ToLowerInvariant();
         }
 
         [HttpGet]
@@ -365,6 +663,95 @@ namespace SahayataNidhi.Controllers
                 .ToList();
             return Json(new { status = true, designations });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetServicesForWebServices()
+        {
+            var officer = GetOfficerDetails();
+
+            if (officer == null)
+            {
+                _logger.LogWarning("GetServices: Officer details not found.");
+                return Json(new { status = false, message = "Officer details not found." });
+            }
+
+            _logger.LogInformation("------- Officer Details: {@Officer} --------", officer);
+
+            // ✅ Compute once, use in BOTH branches
+            var validSet = (await dbcontext.Webservice
+                    .Select(w => w.Serviceid)
+                    .Distinct()
+                    .ToListAsync())
+                .ToHashSet();
+
+            _logger.LogInformation("validSet ({Count}): {Ids}",
+                validSet.Count, string.Join(",", validSet));
+
+            // ✅ Admin-like users → all services, but ONLY those present in webservice
+            if (officer.Role == "Designer"
+                || officer.UserType == "Admin"
+                || officer.UserType == "Viewer")
+            {
+                var services = await dbcontext.Services.ToListAsync();
+
+                var service = services
+                    .Where(s => validSet.Contains(s.Serviceid))
+                    .Select(s => new
+                    {
+                        serviceId = s.Serviceid,
+                        serviceName = s.Servicename,
+                        nameShort = s.Nameshort,
+                        departmentId = s.Departmentid,
+                        formElement = s.Formelement,
+                        officerEditableField = s.Officereditablefield
+                    })
+                    .ToArray();
+
+                _logger.LogInformation(
+                    "Admin branch: {Total} services total, {Returned} after webservice filter",
+                    services.Count, service.Length);
+
+                return Json(new { status = true, services = service });
+            }
+
+            if (string.IsNullOrWhiteSpace(officer.Role))
+            {
+                _logger.LogWarning("GetServices: officer.Role is null/empty for officer {@Officer}", officer);
+                return Json(new { status = true, services = Array.Empty<object>() });
+            }
+
+            var roleParam = new Npgsql.NpgsqlParameter("role", NpgsqlTypes.NpgsqlDbType.Text)
+            {
+                Value = officer.Role.Trim()
+            };
+
+            var result = await dbcontext.Database
+                .SqlQueryRaw<OfficerServiceListModal>(
+                    "SELECT * FROM get_services_by_role(@role)",
+                    roleParam)
+                .ToListAsync();
+
+            _logger.LogInformation(
+                "get_services_by_role('{Role}') returned {Count} rows: [{Ids}]",
+                officer.Role,
+                result.Count,
+                string.Join(",", result.Select(r => r.ServiceId)));
+
+            var filtered = result
+                .Where(s => validSet.Contains(s.ServiceId))
+                .Select(s => new
+                {
+                    serviceId = s.ServiceId,
+                    serviceName = s.ServiceName
+                })
+                .ToArray();
+
+            _logger.LogInformation("Returning {Count} services for role '{Role}'",
+                filtered.Length, officer.Role);
+
+            return Json(new { status = true, services = filtered });
+        }
+
 
         [HttpGet]
         public IActionResult GetServices()

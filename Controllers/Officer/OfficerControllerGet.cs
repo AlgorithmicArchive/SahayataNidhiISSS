@@ -283,22 +283,57 @@ namespace SahayataNidhi.Controllers.Officer
                 dynamic authority = workflow.FirstOrDefault(p => p.designation == officer.Role)!;
                 if (authority == null) return Json(new { countList = new List<object>(), corrigendumList = new List<object>(), correctionList = new List<object>(), amendmentList = new List<object>(), withheldCountList = new List<object>(), citizenPendingList = new List<object>(), legacyCountList = new List<object>(), canSanction = false });
 
+                int? accessCode = officer?.AccessCode;
+
+                // Resolve one authority: 
+                // If no specific areas are chosen in `authorityAreas`, it defaults to ALL areas (true).
+                // If specific areas are chosen, the officer's accessCode must be in that list.
+                bool IsAuth(string key, bool flag)
+                {
+                    if (!flag)
+                        return false;
+
+                    var areas = authority?["authorityAreas"]?[key] as JArray;
+
+                    // No restrictions configured: allow all
+                    if (areas == null || areas.Count == 0)
+                        return true;
+
+                    // Restricted areas require a valid access code
+                    if (!accessCode.HasValue)
+                        return false;
+
+                    // Allow only if the officer's access code exists in the restricted list
+                    return areas.Any(a =>
+                        int.TryParse(a?.ToString(), out int areaCode) &&
+                        areaCode == accessCode.Value
+                    );
+                }
+
                 var officerAuthorities = new
                 {
-                    CanSanction = (bool?)authority.canSanction ?? false,
-                    CanHavePool = (bool?)authority.canHavePool ?? false,
-                    CanForwardToPlayer = (bool?)authority.canForwardToPlayer ?? false,
-                    CanReturnToPlayer = (bool?)authority.canReturnToPlayer ?? false,
-                    CanCorrigendum = (bool?)authority.canCorrigendum ?? false,
-                    CanReturnToCitizen = (bool?)authority.canReturnToCitizen ?? false,
-                    CanManageBankFiles = (bool?)authority.canManageBankFiles ?? false,
-                    CanWithhold = (bool?)authority.canWithhold ?? false,
-                    CanDirectWithheld = (bool?)authority.canDirectWithheld ?? false,
-                    CanValidateAadhaar = (bool?)authority.canValidateAadhaar ?? false
-                };
+                    AccessLevel = (string?)authority?.accessLevel,
+                    AccessCode = accessCode,
+                    Designation = (string?)authority?.designation,
 
+                    CanSanction = IsAuth("canSanction", (bool?)authority?.canSanction ?? false),
+                    CanHavePool = IsAuth("canHavePool", (bool?)authority?.canHavePool ?? false),
+                    CanForwardToPlayer = IsAuth("canForwardToPlayer", (bool?)authority?.canForwardToPlayer ?? false),
+                    CanReturnToPlayer = IsAuth("canReturnToPlayer", (bool?)authority?.canReturnToPlayer ?? false),
+                    CanCorrigendum = IsAuth("canCorrigendum", (bool?)authority?.canCorrigendum ?? false),
+                    CanReturnToCitizen = IsAuth("canReturnToCitizen", (bool?)authority?.canReturnToCitizen ?? false),
+                    CanManageBankFiles = IsAuth("canManageBankFiles", (bool?)authority?.canManageBankFiles ?? false),
+                    CanWithhold = IsAuth("canWithhold", (bool?)authority?.canWithhold ?? false),
+                    CanDirectWithheld = IsAuth("canDirectWithheld", (bool?)authority?.canDirectWithheld ?? false),
+                    CanValidateAadhaar = IsAuth("canValidateAadhaar", (bool?)authority?.canValidateAadhaar ?? false),
+                    CanViewWebServiceLogs = IsAuth("canViewWebServiceLogs", (bool?)authority?.canViewWebServiceLogs ?? false),
+
+                    // NEW — required for Resend on log rows + bulk resend
+                    CanResendWebServiceLogs = IsAuth("canResendWebServiceLogs", (bool?)authority?.canResendWebServiceLogs ?? false),
+
+                };
                 // --- Layer 1: Server-side cache (IMemoryCache) ---
-                var cacheKey = BuildDashboardCountKey(officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
+                var cacheKey = BuildDashboardCountKey(officer!.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
 
                 // Use Lazy<Task<...>> for single-flight: concurrent requests for same key
                 // await the same Task instead of spawning parallel DB calls.
@@ -332,6 +367,8 @@ namespace SahayataNidhi.Controllers.Officer
                 });
             }
         }
+
+
 
         /// <summary>
         /// Executes the DB function and builds the JSON result payload.
@@ -1030,28 +1067,28 @@ namespace SahayataNidhi.Controllers.Officer
                 string pendingButtonColor = isReturnedToMe ? "#F59E0B" : "#10B981";
 
                 if ((activeType == "forwarded" || activeType == "returned" || activeType == "returntoedit") && canPull)
-                    customActions.Add(new { type = "Pull", tooltip = "Pull Application Back", color = "#F0C38E", actionFunction = "pullApplication" });
+                    customActions.Add(new { type = "Pull", tooltip = "Pull Application Back", color = "#10B981", actionFunction = "pullApplication" });
 
                 if (activeType == "returntoedit" && !canPull)
-                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewApplication" });
+                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#10B981", actionFunction = "handleViewApplication" });
 
                 if (officerStatus != "returntoedit" && officerStatus != "sanctioned")
                 {
                     if (myWorkflowStatus == "pending")
                         customActions.Add(new { type = "View", label = pendingButtonLabel, tooltip = hasBeenViewed ? "Take Action on this application" : "View Application", color = pendingButtonColor, actionFunction = activeType == "pending" ? "handleOpenApplication" : "handleViewApplication" });
                     else
-                        customActions.Add(new { type = "View", label = "View", tooltip = "View Application Details", color = "#F0C38E", actionFunction = "handleViewApplication" });
+                        customActions.Add(new { type = "View", label = "View", tooltip = "View Application Details", color = "#10B981", actionFunction = "handleViewApplication" });
                 }
                 else if (officerStatus == "sanctioned")
                 {
-                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#F0C38E", actionFunction = "handleViewApplication" });
+                    customActions.Add(new { type = "View", label = "View", tooltip = "View", color = "#10B981", actionFunction = "handleViewApplication" });
                     if (details.DataType != "legacy")
                     {
-                        customActions.Add(new { tooltip = "Download SL", color = "#F0C38E", actionFunction = "DownloadSanctionLetter" });
+                        customActions.Add(new { tooltip = "Download SL", color = "#10B981", actionFunction = "DownloadSanctionLetter" });
                         foreach (var item in dbcontext.Corrigendum.Where(co => co.Referencenumber == details.ReferenceNumber).ToList())
                         {
                             string value = GetSanctionedCorrigendum(JsonConvert.DeserializeObject<dynamic>(item.Workflow ?? "{}"), item.Corrigendumid);
-                            if (value != null) customActions.Add(new { type = "DownloadCorrigendum", tooltip = "View CRG " + value.TrimEnd('/').Split('/').Last(), corrigendumId = value, color = "#F0C38E", actionFunction = "handleViewPdf" });
+                            if (value != null) customActions.Add(new { type = "DownloadCorrigendum", tooltip = "View CRG " + value.TrimEnd('/').Split('/').Last(), corrigendumId = value, color = "#10B981", actionFunction = "handleViewPdf" });
                         }
                     }
                 }
@@ -2717,23 +2754,23 @@ namespace SahayataNidhi.Controllers.Officer
 
         [HttpGet]
         public async Task<IActionResult> GetApplicationsForReport(
-                int accessCode,
-                int serviceId,
-                string accessLevel,
-                string? dataType = null,
-                string reportType = "TehsilWise",
-                string? statusType = null,
-                string? ageRanges = null,
-                int pageIndex = 0,
-                int pageSize = 10,
-                bool isPaginated = true,
-                DateTime? fromDate = null,
-                DateTime? toDate = null,
-                DateTime? sanctionFromDate = null,
-                DateTime? sanctionToDate = null,
-                string? gender = null,          // NEW
-                string? pensionType = null,     // NEW
-                string? category = null)        // NEW
+     int accessCode,
+     int serviceId,
+     string accessLevel,
+     string? dataType = null,
+     string reportType = "TehsilWise",
+     string? statusType = null,
+     string? ageRanges = null,
+     int pageIndex = 0,
+     int pageSize = 10,
+     bool isPaginated = true,
+     DateTime? fromDate = null,
+     DateTime? toDate = null,
+     DateTime? sanctionFromDate = null,
+     DateTime? sanctionToDate = null,
+     string? gender = null,
+     string? pensionType = null,
+     string? category = null)
         {
             try
             {
@@ -2756,43 +2793,155 @@ namespace SahayataNidhi.Controllers.Officer
                 switch (reportType)
                 {
                     case "TehsilWise":
-                        // ... unchanged from your current code ...
-                        throw new NotImplementedException("Copy your existing TehsilWise case unchanged.");
+                        var tehsilParameters = new[]
+                        {
+                    new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
+                    new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
+                    new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
+                    new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType }
+                };
+
+                        var tehsilResults = dbcontext.Database
+                            .SqlQueryRaw<SummaryReports>(
+                                "SELECT * FROM get_applications_for_report(@p_access_code, @p_service_id, @p_access_level, @p_data_type)",
+                                tehsilParameters)
+                            .ToList();
+
+                        data = tehsilResults.Cast<dynamic>().ToList();
+                        totalRecords = data.Count;
+                        columns = new List<dynamic>
+                {
+                    new { accessorKey = "tehsilname", header = "Tehsil Name" },
+                    new { accessorKey = "totalapplicationssubmitted", header = "Total Applications Submitted" },
+                    new { accessorKey = "totalapplicationspending", header = "Total Applications Pending" },
+                    new { accessorKey = "totalapplicationsreturntoedit", header = "Total Applications Return to Edit" },
+                    new { accessorKey = "totalapplicationsrejected", header = "Total Applications Rejected" },
+                    new { accessorKey = "totalapplicationssanctioned", header = "Total Applications Sanctioned" }
+                };
+                        break;
 
                     case "AgeWise":
-                        // ... unchanged from your current code ...
-                        throw new NotImplementedException("Copy your existing AgeWise case unchanged.");
+                        string ageRangesJson = ageRanges!;
+
+                        if (string.IsNullOrEmpty(ageRangesJson))
+                        {
+                            ageRangesJson = @"[
+                        {""min"": 0, ""max"": 59, ""label"": ""Below 60""},
+                        {""min"": 60, ""max"": 79, ""label"": ""60 to 79""},
+                        {""min"": 80, ""max"": 999, ""label"": ""80 and Above""}
+                    ]";
+                        }
+
+                        var ageParameters = new[]
+                        {
+                    new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
+                    new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
+                    new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
+                    new NpgsqlParameter("@p_application_status", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(statusType) ? "total" : statusType },
+                    new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                    new NpgsqlParameter("@p_age_ranges", NpgsqlDbType.Jsonb) { Value = ageRangesJson }
+                };
+
+                        var ageResults = dbcontext.Database
+                            .SqlQueryRaw<AgeWiseReportDto>(
+                                "SELECT * FROM get_age_counts_with_dynamic_ranges(@p_service_id, @p_access_level, @p_access_code, @p_application_status, @p_data_type, @p_age_ranges)",
+                                ageParameters)
+                            .ToList();
+
+                        data = ageResults.Cast<dynamic>().ToList();
+                        totalRecords = data.Count;
+                        columns = new List<dynamic>
+                {
+                    new { accessorKey = "age_range", header = "Age Range" },
+                    new { accessorKey = "countofapplicants", header = "Beneficiary Count" }
+                };
+                        break;
 
                     case "PensionTypeWise":
-                        // ... unchanged from your current code ...
-                        throw new NotImplementedException("Copy your existing PensionTypeWise case unchanged.");
+                        ageRangesJson = ageRanges!;
+
+                        if (string.IsNullOrEmpty(ageRangesJson))
+                        {
+                            ageRangesJson = @"[
+                        {""min"": 0, ""max"": 59, ""label"": ""Below 60""},
+                        {""min"": 60, ""max"": 79, ""label"": ""60 to 79""},
+                        {""min"": 80, ""max"": 999, ""label"": ""80 and Above""}
+                    ]";
+                        }
+
+                        var pensionParameters = new[]
+                        {
+                    new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
+                    new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
+                    new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
+                    new NpgsqlParameter("@p_application_status", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(statusType) ? "total" : statusType },
+                    new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                    new NpgsqlParameter("@p_age_ranges", NpgsqlDbType.Jsonb) { Value = ageRangesJson }
+                };
+
+                        var pensionResults = dbcontext.Database
+                            .SqlQueryRaw<PensionTypeWiseReportDto>(
+                                "SELECT * FROM get_age_and_pension_counts(@p_service_id, @p_access_level, @p_access_code, @p_application_status, @p_data_type, @p_age_ranges)",
+                                pensionParameters)
+                            .ToList();
+
+                        data = pensionResults.Cast<dynamic>().ToList();
+                        totalRecords = data.Count;
+                        columns = new List<dynamic>
+                {
+                    new { accessorKey = "age_range", header = "Age Range" },
+                    new { accessorKey = "pensiontype", header = "Pension Type" },
+                    new { accessorKey = "countofapplicants", header = "Beneficiary Count" }
+                };
+                        break;
 
                     case "GenderWise":
-                        // ... unchanged from your current code ...
-                        throw new NotImplementedException("Copy your existing GenderWise case unchanged.");
+                        var genderParameters = new[]
+                        {
+                    new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
+                    new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
+                    new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
+                    new NpgsqlParameter("@p_application_status", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(statusType) ? "total" : statusType },
+                    new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType }
+                };
+
+                        var genderResults = dbcontext.Database
+                            .SqlQueryRaw<GenderWiseReportDto>(
+                                "SELECT * FROM get_gender_counts(@p_service_id, @p_access_level, @p_access_code, @p_application_status, @p_data_type)",
+                                genderParameters)
+                            .ToList();
+
+                        data = genderResults.Cast<dynamic>().ToList();
+                        totalRecords = data.Count;
+                        columns = new List<dynamic>
+                {
+                    new { accessorKey = "gender", header = "Gender" },
+                    new { accessorKey = "countofapplicants", header = "Beneficiary Count" }
+                };
+                        break;
 
                     case "DetailedApplications":
                         var detailedParameters = new[]
                         {
-                            new NpgsqlParameter("@p_role", NpgsqlDbType.Varchar) { Value = officer?.Role ?? (object)DBNull.Value },
-                            new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
-                            new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
-                            new NpgsqlParameter("@p_application_status", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(statusType) ? DBNull.Value : statusType },
-                            new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
-                            new NpgsqlParameter("@p_page_index", NpgsqlDbType.Integer) { Value = pageIndex },
-                            new NpgsqlParameter("@p_page_size", NpgsqlDbType.Integer) { Value = pageSize },
-                            new NpgsqlParameter("@p_is_paginated", NpgsqlDbType.Boolean) { Value = isPaginated },
-                            new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
-                            new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = accessLevel == "Division" ? accessCode : (object)DBNull.Value },
-                            new NpgsqlParameter("@p_startdate",          NpgsqlDbType.Timestamp) { Value = fromDate.HasValue         ? (object)fromDate.Value.Date         : DBNull.Value },
-                            new NpgsqlParameter("@p_enddate",            NpgsqlDbType.Timestamp) { Value = toDate.HasValue           ? (object)toDate.Value.Date           : DBNull.Value },
-                            new NpgsqlParameter("@p_sanction_startdate", NpgsqlDbType.Timestamp) { Value = sanctionFromDate.HasValue ? (object)sanctionFromDate.Value.Date : DBNull.Value },
-                            new NpgsqlParameter("@p_sanction_enddate",   NpgsqlDbType.Timestamp) { Value = sanctionToDate.HasValue   ? (object)sanctionToDate.Value.Date   : DBNull.Value },
-                            // ── NEW filters ─────────────────────────────────────
-                            new NpgsqlParameter("@p_gender",       NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(gender)      ? DBNull.Value : (object)gender },
-                            new NpgsqlParameter("@p_pension_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(pensionType) ? DBNull.Value : (object)pensionType },
-                            new NpgsqlParameter("@p_category",     NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(category)    ? DBNull.Value : (object)category }
-                        };
+                    new NpgsqlParameter("@p_role", NpgsqlDbType.Varchar) { Value = officer?.Role ?? (object)DBNull.Value },
+                    new NpgsqlParameter("@p_access_level", NpgsqlDbType.Varchar) { Value = accessLevel },
+                    new NpgsqlParameter("@p_access_code", NpgsqlDbType.Integer) { Value = accessCode },
+                    new NpgsqlParameter("@p_application_status", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(statusType) ? DBNull.Value : statusType },
+                    new NpgsqlParameter("@p_service_id", NpgsqlDbType.Integer) { Value = serviceId },
+                    new NpgsqlParameter("@p_page_index", NpgsqlDbType.Integer) { Value = pageIndex },
+                    new NpgsqlParameter("@p_page_size", NpgsqlDbType.Integer) { Value = pageSize },
+                    new NpgsqlParameter("@p_is_paginated", NpgsqlDbType.Boolean) { Value = isPaginated },
+                    new NpgsqlParameter("@p_data_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                    new NpgsqlParameter("@p_division_code", NpgsqlDbType.Integer) { Value = accessLevel == "Division" ? accessCode : (object)DBNull.Value },
+                    new NpgsqlParameter("@p_startdate",          NpgsqlDbType.Timestamp) { Value = fromDate.HasValue         ? (object)fromDate.Value.Date         : DBNull.Value },
+                    new NpgsqlParameter("@p_enddate",            NpgsqlDbType.Timestamp) { Value = toDate.HasValue           ? (object)toDate.Value.Date           : DBNull.Value },
+                    new NpgsqlParameter("@p_sanction_startdate", NpgsqlDbType.Timestamp) { Value = sanctionFromDate.HasValue ? (object)sanctionFromDate.Value.Date : DBNull.Value },
+                    new NpgsqlParameter("@p_sanction_enddate",   NpgsqlDbType.Timestamp) { Value = sanctionToDate.HasValue   ? (object)sanctionToDate.Value.Date   : DBNull.Value },
+                    // ── NEW filters ─────────────────────────────────────
+                    new NpgsqlParameter("@p_gender",       NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(gender)      ? DBNull.Value : (object)gender },
+                    new NpgsqlParameter("@p_pension_type", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(pensionType) ? DBNull.Value : (object)pensionType },
+                    new NpgsqlParameter("@p_category",     NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(category)    ? DBNull.Value : (object)category }
+                };
 
                         var detailedResults = dbcontext.Database
                             .SqlQueryRaw<DetailedApplicationsReportDto>(
@@ -2807,48 +2956,116 @@ namespace SahayataNidhi.Controllers.Officer
 
                         totalRecords = (int)(detailedResults.FirstOrDefault()?.Totalcount ?? 0);
                         data = detailedResults.Cast<dynamic>().ToList();
+
                         columns = new List<dynamic>
-                        {
-                            new { accessorKey = "districtName",                     header = "District" },
-                            new { accessorKey = "tswofficename",                    header = "TSWO Office" },
-                            new { accessorKey = "applicationStatus",                header = "Application Status" },
-                            new { accessorKey = "applicationPendingWith",           header = "Application Pending With" },
-                            new { accessorKey = "referenceNumber",                  header = "Reference Number" },
-                            new { accessorKey = "applicantName",                    header = "Applicant Name" },
-                            new { accessorKey = "submissionDate",                   header = "Submission Date" },
-                            new { accessorKey = "parentage",                        header = "Parentage" },
-                            new { accessorKey = "dateOfBirth",                      header = "Date of Birth" },
-                            new { accessorKey = "mobileNumber",                     header = "Mobile Number" },
-                            new { accessorKey = "accountNumber",                    header = "Account Number" },
-                            new { accessorKey = "ifscCode",                         header = "IFSC Code" },
-                            new { accessorKey = "bankName",                         header = "Bank Name" },
-                            new { accessorKey = "branchName",                       header = "Branch Name" },
-                            new { accessorKey = "presentAddress",                   header = "Present Address" },
-                            new { accessorKey = "presentDistrict",                  header = "Present District" },
-                            new { accessorKey = "presentTehsil",                    header = "Present Tehsil" },
-                            new { accessorKey = "permanentAddress",                 header = "Permanent Address" },
-                            new { accessorKey = "permanentDistrict",                header = "Permanent District" },
-                            new { accessorKey = "permanentTehsil",                  header = "Permanent Tehsil" },
-                            new { accessorKey = "pensionType",                      header = "Pension Type" },
-                            new { accessorKey = "gender",                           header = "Gender" },        // NEW
-                            new { accessorKey = "category",                         header = "Category" },      // NEW
-                            new { accessorKey = "udidCardNumber",                   header = "UDID Card Number" },
-                            new { accessorKey = "typeOfDisability",                 header = "Type of Disability" },
-                            new { accessorKey = "kindOfDisability",                 header = "Kind of Disability" },
-                            new { accessorKey = "percentageOfDisability",           header = "Percentage of Disability" },
-                            new { accessorKey = "disabilityOthers",                 header = "Disability (If Others)" },
-                            new { accessorKey = "temporaryDisabilityValidUpto",     header = "Temporary Disability Valid Upto" },
-                            new { accessorKey = "civilCondition",                   header = "Civil Condition" },
-                            new { accessorKey = "lastActionTaken",                  header = "Last Action Taken" },
-                            new { accessorKey = "remarks",                          header = "Remarks" },
-                            new { accessorKey = "actionTakenOn",                    header = "Action Taken On" },
-                            new { accessorKey = "sanctionedDate",                   header = "Sanctioned Date" }
-                        };
+                {
+                    new { accessorKey = "districtName",                     header = "District" },
+                    new { accessorKey = "tswofficename",                    header = "TSWO Office" },
+                    new { accessorKey = "applicationStatus",                header = "Application Status" },
+                    new { accessorKey = "applicationPendingWith",           header = "Application Pending With" },
+                    new { accessorKey = "referenceNumber",                  header = "Reference Number" },
+                    new { accessorKey = "applicantName",                    header = "Applicant Name" },
+                    new { accessorKey = "submissionDate",                   header = "Submission Date" },
+                    new { accessorKey = "parentage",                        header = "Parentage" },
+                    new { accessorKey = "dateOfBirth",                      header = "Date of Birth" },
+                    new { accessorKey = "mobileNumber",                     header = "Mobile Number" },
+                    new { accessorKey = "accountNumber",                    header = "Account Number" },
+                    new { accessorKey = "ifscCode",                         header = "IFSC Code" },
+                    new { accessorKey = "bankName",                         header = "Bank Name" },
+                    new { accessorKey = "branchName",                       header = "Branch Name" },
+                    new { accessorKey = "presentAddress",                   header = "Present Address" },
+                    new { accessorKey = "presentDistrict",                  header = "Present District" },
+                    new { accessorKey = "presentTehsil",                    header = "Present Tehsil" },
+                    new { accessorKey = "permanentAddress",                 header = "Permanent Address" },
+                    new { accessorKey = "permanentDistrict",                header = "Permanent District" },
+                    new { accessorKey = "permanentTehsil",                  header = "Permanent Tehsil" },
+                    new { accessorKey = "pensionType",                      header = "Pension Type" },
+                    new { accessorKey = "gender",                           header = "Gender" },
+                    new { accessorKey = "category",                         header = "Category" },
+                    new { accessorKey = "udidCardNumber",                   header = "UDID Card Number" },
+                    new { accessorKey = "typeOfDisability",                 header = "Type of Disability" },
+                    new { accessorKey = "kindOfDisability",                 header = "Kind of Disability" },
+                    new { accessorKey = "percentageOfDisability",           header = "Percentage of Disability" },
+                    new { accessorKey = "disabilityOthers",                 header = "Disability (If Others)" },
+                    new { accessorKey = "temporaryDisabilityValidUpto",     header = "Temporary Disability Valid Upto" },
+                    new { accessorKey = "civilCondition",                   header = "Civil Condition" },
+                    new { accessorKey = "lastActionTaken",                  header = "Last Action Taken" },
+                    new { accessorKey = "remarks",                          header = "Remarks" },
+                    new { accessorKey = "actionTakenOn",                    header = "Action Taken On" },
+                    new { accessorKey = "sanctionedDate",                   header = "Sanctioned Date" }
+                };
                         break;
 
                     case "WithheldApplications":
-                        // ... unchanged from your current code ...
-                        throw new NotImplementedException("Copy your existing WithheldApplications case unchanged.");
+                        {
+                            int? divisionCode = null;
+                            if (string.Equals(accessLevel, "Division", StringComparison.OrdinalIgnoreCase))
+                            {
+                                divisionCode = accessCode;
+                            }
+                            else if (string.Equals(accessLevel, "District", StringComparison.OrdinalIgnoreCase))
+                            {
+                                divisionCode = dbcontext.District
+                                    .Where(d => d.Districtid == accessCode)
+                                    .Select(d => (int?)d.Division)
+                                    .FirstOrDefault();
+                            }
+                            else if (string.Equals(accessLevel, "Tehsil", StringComparison.OrdinalIgnoreCase))
+                            {
+                                divisionCode = dbcontext.Tswotehsil
+                                    .Where(t => t.Tehsilid == accessCode)
+                                    .Select(t => (int?)t.Divisioncode)
+                                    .FirstOrDefault();
+                            }
+
+                            var withheldParameters = new[]
+                            {
+                        new NpgsqlParameter("@p_role",           NpgsqlDbType.Varchar)   { Value = officer?.Role        ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@p_access_level",   NpgsqlDbType.Varchar)   { Value = accessLevel          ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@p_access_code",    NpgsqlDbType.Integer)   { Value = accessCode },
+                        new NpgsqlParameter("@p_service_id",     NpgsqlDbType.Integer)   { Value = serviceId },
+                        new NpgsqlParameter("@p_page_index",     NpgsqlDbType.Integer)   { Value = pageIndex },
+                        new NpgsqlParameter("@p_page_size",      NpgsqlDbType.Integer)   { Value = pageSize },
+                        new NpgsqlParameter("@p_is_paginated",   NpgsqlDbType.Boolean)   { Value = isPaginated },
+                        new NpgsqlParameter("@p_data_type",      NpgsqlDbType.Varchar)   { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                        new NpgsqlParameter("@p_division_code",  NpgsqlDbType.Integer)   { Value = divisionCode ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@p_startdate",      NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value.Date : DBNull.Value },
+                        new NpgsqlParameter("@p_enddate",        NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value.Date   : DBNull.Value }
+                    };
+
+                            var withheldData = dbcontext.Database
+                                .SqlQueryRaw<WithheldDetailedReportDto>(
+                                    "SELECT * FROM get_withheld_applications_report(" +
+                                    "@p_role, @p_access_level, @p_access_code, @p_service_id, " +
+                                    "@p_page_index, @p_page_size, @p_is_paginated, " +
+                                    "@p_data_type, @p_division_code, @p_startdate, @p_enddate)",
+                                    withheldParameters)
+                                .ToList();
+
+                            totalRecords = (int)(withheldData.FirstOrDefault()?.Totalcount ?? 0);
+                            data = withheldData.Cast<dynamic>().ToList();
+
+                            columns = new List<dynamic>
+                    {
+                        new { accessorKey = "districtname",             header = "District" },
+                        new { accessorKey = "tswofficename",            header = "TSWO Office" },
+                        new { accessorKey = "application_status",       header = "Application Status" },
+                        new { accessorKey = "application_pending_with", header = "Application Pending With" },
+                        new { accessorKey = "referencenumber",          header = "Reference Number" },
+                        new { accessorKey = "applicant_name",           header = "Applicant Name" },
+                        new { accessorKey = "parentage",                header = "Parentage" },
+                        new { accessorKey = "mobile_number",            header = "Mobile Number" },
+                        new { accessorKey = "account_number",           header = "Account Number" },
+                        new { accessorKey = "ifsc_code",                header = "IFSC Code" },
+                        new { accessorKey = "bank_name",                header = "Bank Name" },
+                        new { accessorKey = "branch_name",              header = "Branch Name" },
+                        new { accessorKey = "actionTakenOn",            header = "Action Taken On" },
+                        new { accessorKey = "iswithheld",               header = "Is Withheld" },
+                        new { accessorKey = "withheldtype",             header = "Withheld Type" },
+                        new { accessorKey = "withheldreason",           header = "Withheld Reason" }
+                    };
+                        }
+                        break;
 
                     default:
                         return BadRequest(new { status = false, message = "Invalid report type" });
@@ -2871,6 +3088,8 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
         }
+
+
         [HttpGet]
         public IActionResult GetReportTypes()
         {
@@ -3489,7 +3708,7 @@ namespace SahayataNidhi.Controllers.Officer
             bool isNewRecordMode = hasAnyRecord && !hasActiveRecord;
 
             var citizenApplication = dbcontext.CitizenApplications
-                .FirstOrDefault(ca => ca.Referencenumber == referenceNumber);
+                .FirstOrDefault(ca => ca.Referencenumber == referenceNumber && ca.Serviceid == parsedServiceId);
 
             var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == parsedServiceId);
             List<dynamic> workflow;
@@ -3562,11 +3781,16 @@ namespace SahayataNidhi.Controllers.Officer
             if (withheldApplication != null)
             {
                 var historyList = JsonConvert.DeserializeObject<List<dynamic>>(withheldApplication.History ?? "[]");
-                var firstWithheldEntry = historyList?.FirstOrDefault(h => h.status == "withheld");
 
-                isFirstOfficer = firstWithheldEntry != null &&
-                    firstWithheldEntry!.ContainsKey("playerId") &&
-                    (int)firstWithheldEntry!.playerId == currentPlayerId;
+                // ★ FIX: The creator is whoever authored the FIRST history entry — regardless of
+                // whether that entry is "forwarded", "withheld", "approved", or "returned".
+                // Previously this searched for the first status=="withheld" entry, which returned
+                // null for records created via "forward", making every officer (including the
+                // creator) look like a non-creator. That's why District saw the isWithheld toggle.
+                var firstHistoryEntry = historyList?.FirstOrDefault();
+                isFirstOfficer = firstHistoryEntry != null &&
+                    firstHistoryEntry!.ContainsKey("playerId") &&
+                    (int)firstHistoryEntry!.playerId == currentPlayerId;
 
                 var withheldEntry = historyList?.LastOrDefault(h => h.status == "withheld" || h.status == "approved");
                 if (withheldEntry != null && withheldEntry!.ContainsKey("playerId"))
@@ -3604,13 +3828,13 @@ namespace SahayataNidhi.Controllers.Officer
             }
 
             var columns = new List<dynamic>
-            {
-                new { header = "S.No", accessorKey = "sno" },
-                new { header = "Action Taker", accessorKey = "actionTaker" },
-                new { header = "Action Taken", accessorKey = "actionTaken" },
-                new { header = "Remarks", accessorKey = "remarks" },
-                new { header = "Action Taken On", accessorKey = "actionTakenOn" },
-            };
+    {
+        new { header = "S.No", accessorKey = "sno" },
+        new { header = "Action Taker", accessorKey = "actionTaker" },
+        new { header = "Action Taken", accessorKey = "actionTaken" },
+        new { header = "Remarks", accessorKey = "remarks" },
+        new { header = "Action Taken On", accessorKey = "actionTakenOn" },
+    };
 
             int index = 1;
             List<dynamic> data = new List<dynamic>();
@@ -3750,6 +3974,76 @@ namespace SahayataNidhi.Controllers.Officer
                 }
             }
 
+            // ────────────────────────────────────────────────────────────────────
+            // DUPLICATE-PAYMENT GUARD
+            // Only relevant when the current record is actively withheld + approved,
+            // i.e. the only legal action is to release it.
+            // ────────────────────────────────────────────────────────────────────
+            bool canRelease = true;
+            string? releaseBlockerRef = null;
+            string? releaseBlockerMessage = null;
+
+            bool isCurrentlyWithheldAndApproved =
+                displayRecord != null
+                && displayRecord.Iswithheld == true
+                && string.Equals(displayRecord.Status, "approved", StringComparison.OrdinalIgnoreCase);
+
+            if (isCurrentlyWithheldAndApproved && citizenApplication?.Formdetails != null)
+            {
+                try
+                {
+                    var formDetails = JToken.Parse(citizenApplication.Formdetails);
+                    var accountNumber = (GetFieldValue("AccountNumber", formDetails) ?? "").Trim();
+
+                    if (!string.IsNullOrWhiteSpace(accountNumber))
+                    {
+                        // Step 1 — other sanctioned applications sharing the same AccountNumber
+                        var matchingRefs = dbcontext.Database
+                            .SqlQueryRaw<string>(
+                                @"SELECT ca.referencenumber AS ""Value""
+                          FROM public.citizen_applications ca
+                          WHERE ca.referencenumber <> {0}
+                            AND ca.status = 'Sanctioned'
+                            AND ca.formdetails_flat->>'AccountNumber' = {1}",
+                                referenceNumber, accountNumber)
+                            .ToList();
+
+                        if (matchingRefs.Count > 0)
+                        {
+                            // Step 2 — which of those are ALSO withheld (active)?
+                            var activelyWithheldRefs = dbcontext.WithheldApplications
+                                .Where(wa => matchingRefs.Contains(wa.Referencenumber)
+                                          && wa.Iswithheld == true
+                                          && wa.Status != null
+                                          && wa.Status.ToLower() == "approved")
+                                .Select(wa => wa.Referencenumber)
+                                .ToList()
+                                .ToHashSet();
+
+                            // Conflict = sanctioned on the same account but NOT withheld
+                            var conflictingRefs = matchingRefs
+                                .Where(r => !activelyWithheldRefs.Contains(r))
+                                .ToList();
+
+                            if (conflictingRefs.Count > 0)
+                            {
+                                canRelease = false;
+                                releaseBlockerRef = conflictingRefs.First();
+                                releaseBlockerMessage =
+                                    $"Cannot release this application because another sanctioned application " +
+                                    $"({string.Join(", ", conflictingRefs)}) with the same bank Account Number " +
+                                    $"({accountNumber}) is currently active (not withheld). Releasing this one " +
+                                    $"would result in duplicate payment.";
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error checking payment conflict for {Ref}", referenceNumber);
+                }
+            }
+
             return Json(new
             {
                 status = true,
@@ -3774,7 +4068,10 @@ namespace SahayataNidhi.Controllers.Officer
                 hasPendingReleaseRequest,
                 pendingReleaseFromPlayer,
                 isFirstOfficer,
-                isNewRecordMode
+                isNewRecordMode,
+                canRelease,
+                releaseBlockerRef,
+                releaseBlockerMessage
             });
         }
 
@@ -5370,11 +5667,11 @@ namespace SahayataNidhi.Controllers.Officer
             List<dynamic> columns =
             [
                 new { accessorKey = "sno", header = "S.No" },
-        new { accessorKey = "referenceNumber", header = "Reference Number" },
-        new { accessorKey = "applicantName", header = "Applicant Name" },
-        new { accessorKey = "parentage", header = "Parentage" },
-        new { accessorKey = "dob", header = "Date Of Birth" },
-    ];
+                    new { accessorKey = "referenceNumber", header = "Reference Number" },
+                    new { accessorKey = "applicantName", header = "Applicant Name" },
+                    new { accessorKey = "parentage", header = "Parentage" },
+                    new { accessorKey = "dob", header = "Date Of Birth" },
+                ];
             List<dynamic> data = [];
 
             foreach (var app in response)
@@ -5789,6 +6086,8 @@ namespace SahayataNidhi.Controllers.Officer
                 applications = list
             });
         }
+
+
         //  2. Get details for a single application (invoked when the officer
         //     clicks a row in the results list).
         // ─────────────────────────────────────────────────────────────────────

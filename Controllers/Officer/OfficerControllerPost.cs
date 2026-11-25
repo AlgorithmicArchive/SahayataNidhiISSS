@@ -20,158 +20,327 @@ namespace SahayataNidhi.Controllers.Officer
 {
     public partial class OfficerController : Controller
     {
-        [HttpPost]
-        public IActionResult UpdatePool(int Serviceid, string list)
+        public class UpdatePoolRequest
         {
-
-            var officer = GetOfficerDetails();
-            if (officer == null)
-                return Json(new { status = false, message = "Officer not found." });
-
-            var PoolList = dbcontext.Pool.FirstOrDefault(p =>
-                p.Serviceid == Serviceid &&
-                p.Listtype == "Pool" &&
-                p.Accesslevel == officer.AccessLevel &&
-                p.Accesscode == officer.AccessCode);
-
-
-            // Deserialize existing pool, or start with an empty list
-            var pool = PoolList != null && !string.IsNullOrWhiteSpace(PoolList.List)
-                ? JsonConvert.DeserializeObject<List<string>>(PoolList.List) ?? new List<string>()
-                : new List<string>();
-
-            // Null-safe parse of the incoming list
-            var poolList = string.IsNullOrWhiteSpace(list)
-                ? new List<string>()
-                : JsonConvert.DeserializeObject<List<string>>(list) ?? new List<string>();
-
-
-            // Union merges the lists and removes duplicates
-            pool = [.. pool.Union(poolList)];
-
-            if (PoolList == null)
-            {
-                var newPool = new Pool
-                {
-                    Serviceid = Serviceid,
-                    Accesslevel = officer.AccessLevel!,
-                    Accesscode = (int)officer.AccessCode!,
-                    List = JsonConvert.SerializeObject(pool),
-                    Listtype = "Pool"
-                };
-                dbcontext.Pool.Add(newPool);
-            }
-            else
-            {
-                PoolList.List = JsonConvert.SerializeObject(pool);
-            }
-
-            // ✅ Log the local list — PoolList may still be null on the create path.
-
-            dbcontext.SaveChanges();
-
-            // Invalidate cached dashboard counts owned by this officer
-            InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
-
-            return Json(new { status = true, Serviceid, list });
+            public int Serviceid { get; set; }
+            public List<string> List { get; set; } = new();
         }
-
         [HttpPost]
-        public IActionResult RemoveFromPool(int Serviceid, string list)
+        public async Task<IActionResult> UpdatePool([FromBody] UpdatePoolRequest req)
         {
+            // ── Guard 1: reject bad Serviceid BEFORE touching the DB ───────────
+            if (req == null || req.Serviceid <= 0)
+            {
+                _logger.LogWarning("UpdatePool: invalid Serviceid={Svc}", req?.Serviceid);
+                return Json(new { status = false, message = "Invalid Serviceid." });
+            }
+
+            var Serviceid = req.Serviceid;
+
             var officer = GetOfficerDetails();
             if (officer == null)
             {
-                return Json(new { status = false, response = "Officer not found" });
+                _logger.LogWarning("UpdatePool: officer null (auth/session)");
+                return Json(new { status = false, message = "Officer not found." });
             }
 
-            // 1. Find the existing pool record for this officer/service
-            var PoolList = dbcontext.Pool.FirstOrDefault(p =>
-                p.Serviceid == Serviceid &&
-                p.Listtype == "Pool" &&
-                p.Accesslevel == officer.AccessLevel &&
-                p.Accesscode == officer.AccessCode
-            );
+            // ── Normalise the incoming list (trim, drop blanks, dedupe) ────────
+            var incoming = (req.List ?? new List<string>())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
-            if (PoolList == null || string.IsNullOrWhiteSpace(PoolList.List))
+            _logger.LogInformation(
+                "UpdatePool: Svc={Svc} Role={Role} Level={Level} Code={Code} Incoming={Count}",
+                Serviceid, officer.Role, officer.AccessLevel, officer.AccessCode, incoming.Count);
+
+            if (incoming.Count == 0)
+                return Json(new { status = false, message = "Empty list payload." });
+
+            await using var tx = await dbcontext.Database.BeginTransactionAsync();
+            try
             {
-                return Json(new { status = true, message = "Pool is already empty.", removed = 0 });
-            }
+                // ── 1. Match FIRST. Only refs that belong to THIS service
+                //       ever reach the pool list. ────────────────────────────
+                var apps = await dbcontext.CitizenApplications
+                    .Where(ca => incoming.Contains(ca.Referencenumber) && ca.Serviceid == Serviceid)
+                    .ToListAsync();
 
-            // 2. Deserialize existing pool and items to remove
-            var pool = JsonConvert.DeserializeObject<List<string>>(PoolList.List) ?? new List<string>();
-            var itemsToRemove = JsonConvert.DeserializeObject<List<string>>(list) ?? new List<string>();
+                if (apps.Count == 0)
+                {
+                    await tx.RollbackAsync();
+                    _logger.LogWarning(
+                        "UpdatePool: 0 apps matched. Svc={Svc} Incoming={List}",
+                        Serviceid, string.Join(",", incoming));
+                    return Json(new
+                    {
+                        status = false,
+                        message = "No matching applications for this service.",
+                    });
+                }
 
-            if (itemsToRemove.Count == 0)
-            {
-                return Json(new { status = true, message = "No items provided to remove.", removed = 0 });
-            }
+                var refsToStore = apps.Select(a => a.Referencenumber).ToList();
 
-            // 3. Items actually present in the pool (requested ∩ pool)
-            var toRemoveSet = new HashSet<string>(itemsToRemove);
-            var actuallyRemovedItems = pool.Where(item => toRemoveSet.Contains(item)).ToList();
-            int actuallyRemoved = actuallyRemovedItems.Count;
+                // ── 2. Atomic pool upsert with only the refs that actually exist ─
+                var rows = dbcontext.Database.ExecuteSqlRaw(
+                    @"INSERT INTO ""pool"" (""serviceid"", ""accesslevel"", ""accesscode"", ""listtype"", ""list"")
+              VALUES ({0}, {1}, {2}, 'Pool', {3}::jsonb)
+              ON CONFLICT (""serviceid"", ""accesslevel"", ""accesscode"", ""listtype"")
+              DO UPDATE SET ""list"" = COALESCE(
+                  (SELECT jsonb_agg(DISTINCT elem)
+                     FROM jsonb_array_elements_text(
+                           COALESCE(""pool"".""list"", '[]'::jsonb) || EXCLUDED.""list""
+                         ) AS t(elem)),
+                  '[]'::jsonb)",
+                    Serviceid,
+                    officer.AccessLevel!,
+                    officer.AccessCode ?? 0,
+                    JsonConvert.SerializeObject(refsToStore));
 
-            if (actuallyRemoved == 0)
-            {
+                _logger.LogInformation(
+                    "UpdatePool: pool upsert affected {Rows} row(s) for Svc={Svc} Level={Level} Code={Code}",
+                    rows, Serviceid, officer.AccessLevel, officer.AccessCode);
+
+                // ── 3. Mutate workflow + workflow_map + history ───────────────
+                var timestamp = DateTime.Now.ToString(
+                    "dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
+
+                int updated = 0;
+                foreach (var app in apps)
+                {
+                    int cp = app.Currentplayer ?? 0;
+                    bool touched = false;
+
+                    // 3a. workflow (array) — match by playerId, fall back to index
+                    if (!string.IsNullOrEmpty(app.Workflow))
+                    {
+                        try
+                        {
+                            var players = JArray.Parse(app.Workflow);
+
+                            JObject current = players
+                                .OfType<JObject>()
+                                .FirstOrDefault(p => p["playerId"]?.Value<int?>() == cp)!;
+
+                            if (current == null && cp >= 0 && cp < players.Count)
+                                current = players[cp] as JObject;
+
+                            if (current != null)
+                            {
+                                current["status"] = "pushedtopool";
+                                current["completedAt"] = timestamp;
+                                current["canPull"] = false;
+                                app.Workflow = players.ToString(Formatting.None);
+                                touched = true;
+                            }
+                            else
+                            {
+                                _logger.LogWarning(
+                                    "UpdatePool: {Ref} — no workflow entry for currentplayer={Cp}",
+                                    app.Referencenumber, cp);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex,
+                                "UpdatePool: bad Workflow JSON for {Ref}", app.Referencenumber);
+                        }
+                    }
+
+                    // 3b. workflow_map (object keyed by designation) — same match
+                    if (!string.IsNullOrEmpty(app.WorkflowMap))
+                    {
+                        try
+                        {
+                            var map = JObject.Parse(app.WorkflowMap);
+
+                            JObject entry = map.Properties()
+                                .Select(p => p.Value)
+                                .OfType<JObject>()
+                                .FirstOrDefault(v => v["playerId"]?.Value<int?>() == cp)!;
+
+                            if (entry == null && !string.IsNullOrEmpty(officer.Role)
+                                && map[officer.Role] is JObject byRole)
+                            {
+                                entry = byRole;
+                            }
+
+                            if (entry != null)
+                            {
+                                entry["status"] = "pushedtopool";
+                                entry["completedAt"] = timestamp;
+                                entry["canPull"] = false;
+                                app.WorkflowMap = map.ToString(Formatting.None);
+                                touched = true;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex,
+                                "UpdatePool: bad WorkflowMap JSON for {Ref}", app.Referencenumber);
+                        }
+                    }
+
+                    if (!touched)
+                    {
+                        // Pool row already wrote this ref. The app will show in the
+                        // pool view; workflowstatus column may be stale but the push
+                        // itself is not lost.
+                        _logger.LogWarning(
+                            "UpdatePool: {Ref} matched but no workflow/workflow_map was mutable",
+                            app.Referencenumber);
+                        continue;
+                    }
+
+                    app.LatestWfStatus = "pushedtopool";
+
+                    dbcontext.Actionhistory.Add(new Actionhistory
+                    {
+                        Referencenumber = app.Referencenumber,
+                        Actiontaken = "PushToPool",
+                        Actiontaker = officer.Role ?? "Unknown",
+                        Remarks = "",
+                        Locationlevel = officer.AccessLevel ?? "State",
+                        Locationvalue = officer.AccessCode ?? 0,
+                        Actiontakendate = timestamp,
+                    });
+                    updated++;
+                }
+
+                await dbcontext.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                InvalidateDashboardCounts(
+                    officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
+
                 return Json(new
                 {
                     status = true,
-                    Serviceid,
-                    removed = 0,
-                    message = "None of the provided items were present in the pool."
+                    serviceid = Serviceid,
+                    requested = incoming.Count,
+                    matched = apps.Count,
+                    updated,
                 });
             }
+            catch (Exception ex)
+            {
+                await tx.RollbackAsync();
+                _logger.LogError(ex,
+                    "UpdatePool FAILED | Svc={Svc} Role={Role}",
+                    Serviceid, officer.Role);
+                return Json(new { status = false, message = "Failed to push to pool." });
+            }
+        }
 
-            // 4. Flip latest_wf_status "pushedtopool" -> "pending".
-            //    The DB trigger will sync workflow_map from this column.
-            var appsToReset = dbcontext.CitizenApplications
-                .Where(ca => actuallyRemovedItems.Contains(ca.Referencenumber)
-                          && ca.Serviceid == Serviceid
-                          && ca.LatestWfStatus == "pushedtopool"
-                          && ca.LatestWfDesignation == officer.Role)
+        [HttpPost]
+        public async Task<IActionResult> RemoveFromPool(int Serviceid, string list)
+        {
+            var officer = GetOfficerDetails();
+            if (officer == null)
+                return Json(new { status = false, response = "Officer not found" });
+
+            // ── 1. Parse refs to remove ────────────────────────────────────────
+            List<string> itemsToRemove;
+            try
+            {
+                itemsToRemove = string.IsNullOrWhiteSpace(list)
+                    ? new List<string>()
+                    : JsonConvert.DeserializeObject<List<string>>(list) ?? new List<string>();
+            }
+            catch
+            {
+                return Json(new { status = false, response = "Invalid list payload." });
+            }
+
+            itemsToRemove = itemsToRemove
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
                 .ToList();
 
-            foreach (var app in appsToReset)
+            if (itemsToRemove.Count == 0)
+                return Json(new { status = true, removed = 0, message = "No items provided to remove." });
+
+            if (itemsToRemove.Count > 100)
+                return Json(new { status = false, response = "Too many items in one request (max 100)." });
+
+            // ── 2. Build atomic SQL: list = list - ref1 - ref2 - ... ──────────
+            //    jsonb '-' removes each matching string element. Row-locked, so a
+            //    concurrent PushToPool append on the same row cannot be lost.
+            var sb = new StringBuilder();
+            sb.Append(@"UPDATE ""pool"" SET ""list"" = COALESCE(""list"", '[]'::jsonb)");
+
+            var parameters = new object[itemsToRemove.Count + 3];
+            parameters[0] = Serviceid;
+            parameters[1] = officer.AccessLevel ?? "State";        // ← null-safe
+            parameters[2] = officer.AccessCode ?? 0;               // ← null-safe
+
+            for (int i = 0; i < itemsToRemove.Count; i++)
             {
-                app.LatestWfStatus = "pending";
+                sb.Append($" - {{{i + 3}}}::text");
+                parameters[i + 3] = itemsToRemove[i];
             }
 
-            // 5. Update or delete the pool record based on remaining count
-            pool.RemoveAll(item => toRemoveSet.Contains(item));
+            sb.Append(@" WHERE ""serviceid"" = {0}
+                   AND ""listtype""  = 'Pool'
+                   AND ""accesslevel"" = {1}
+                   AND ""accesscode""  = {2}");
 
-            if (pool.Count == 0)
+            // ── 3. Atomic commit: pool removal + workflow reset together ──────
+            await using var tx = await dbcontext.Database.BeginTransactionAsync();
+            try
             {
-                dbcontext.Pool.Remove(PoolList);
+                int removedRow = await dbcontext.Database.ExecuteSqlRawAsync(
+                    sb.ToString(), parameters);
+
+                // ── 4. Flip latest_wf_status for the apps being removed ───────
+                //    NOTE: the original had `&& ca.LatestWfDesignation == officer.Role`.
+                //    That filter is wrong for shared pools — the pool row is keyed by
+                //    (serviceid, accesslevel, accesscode), so every officer at that
+                //    level+code shares it. If DSWO pushed an app and DC later pulls it
+                //    out, the designation filter would block the status reset and
+                //    leave the app stuck as `pushedtopool` (a reverse orphan).
+                //    Dropping the filter is safe because any app in THIS pool was
+                //    legitimately pushed by an officer at this level+code.
+                var appsToReset = await dbcontext.CitizenApplications
+                    .Where(ca => itemsToRemove.Contains(ca.Referencenumber)
+                              && ca.Serviceid == Serviceid
+                              && ca.LatestWfStatus == "pushedtopool")
+                    .ToListAsync();
+
+                foreach (var app in appsToReset)
+                    app.LatestWfStatus = "pending";
+
+                await dbcontext.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                _logger.LogInformation(
+                    "RemoveFromPool | Service: {ServiceId} | Officer: {Role} ({Code}) | " +
+                    "Requested: {Requested} | RowUpdated: {RowUpdated} | ResetToPending: {Reset}",
+                    Serviceid, officer.Role, officer.AccessCode,
+                    itemsToRemove.Count, removedRow, appsToReset.Count);
             }
-            else
+            catch (Exception ex)
             {
-                PoolList.List = JsonConvert.SerializeObject(pool);
-                dbcontext.Pool.Update(PoolList);
+                await tx.RollbackAsync();
+                _logger.LogError(ex,
+                    "RemoveFromPool FAILED | Service: {ServiceId} | Officer: {Role} | Count: {Count}",
+                    Serviceid, officer.Role, itemsToRemove.Count);
+                return Json(new { status = false, response = "Failed to remove from pool." });
             }
 
-            dbcontext.SaveChanges();
-
-            _logger.LogInformation(
-                "RemoveFromPool | Service: {ServiceId} | Officer: {Role} ({Code}) | Requested: {Requested} | RemovedFromPool: {Removed} | ResetToPending: {Reset}",
-                Serviceid, officer.Role, officer.AccessCode,
-                itemsToRemove.Count, actuallyRemoved, appsToReset.Count);
-
-            // 6. Invalidate cached dashboard counts
             InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
 
             return Json(new
             {
                 status = true,
                 Serviceid,
-                removed = actuallyRemoved,
-                resetToPending = appsToReset.Count,
-                message = $"{actuallyRemoved} application(s) removed from pool and returned to inbox."
+                removed = itemsToRemove.Count,
+                message = $"{itemsToRemove.Count} application(s) removed from pool and returned to inbox."
             });
         }
-       
-       
-       
+
+
         [HttpPost]
         public async Task<IActionResult> UpdatePdf([FromForm] IFormCollection form)
         {
@@ -533,6 +702,36 @@ namespace SahayataNidhi.Controllers.Officer
                 {
                     return BadRequest($"Invalid {type.ToLower()} fields JSON format.");
                 }
+
+                // ==========================================
+                // ADD THIS BLOCK: Prevent typo years like 0963
+                // ==========================================
+                foreach (var prop in newCorrigendumFields.Properties())
+                {
+                    if (prop.Name == "Files" || prop.Name == "RemovedFields") continue;
+
+                    var fieldObj = prop.Value as JObject;
+                    if (fieldObj == null) continue;
+
+                    var newValue = fieldObj["new_value"]?.ToString();
+
+                    // If the value looks like a date (contains hyphens)
+                    if (!string.IsNullOrEmpty(newValue) && newValue.Contains("-"))
+                    {
+                        // Attempt to parse it strictly as yyyy-MM-dd
+                        if (DateTime.TryParseExact(newValue, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+                        {
+                            // Reject any year that is obviously a typo (e.g., year < 1900 or year in the future)
+                            if (parsedDate.Year < 1900 || parsedDate.Year > DateTime.Now.Year)
+                            {
+                                return BadRequest($"Invalid date '{newValue}' for field '{prop.Name}'. Please check the year.");
+                            }
+                        }
+                    }
+                }
+                // ==========================================
+                // END OF BLOCK
+                // ==========================================
 
                 var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == serviceId);
                 if (service == null)
@@ -1241,6 +1440,8 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
+
+
         private static bool ApplyCorrigendumFieldsToFormDetails(JObject formDetails, JObject corrigendumFields, string referenceNumber)
         {
             bool fieldsChanged = false;
@@ -1576,6 +1777,9 @@ namespace SahayataNidhi.Controllers.Officer
             {
                 var officer = GetOfficerDetails();
 
+                if (officer == null)
+                    return Json(new { status = false, message = "Unauthorized." });
+
                 string referenceNumber = form["Referencenumber"].ToString();
                 if (string.IsNullOrEmpty(referenceNumber))
                     return BadRequest(new { status = false, message = "Referencenumber is required." });
@@ -1593,6 +1797,21 @@ namespace SahayataNidhi.Controllers.Officer
                     var rawIsWithheld = form["IsWithheld"].ToString();
                     if (bool.TryParse(rawIsWithheld, out var parsed))
                         isWithheld = parsed;
+                }
+
+                if (isWithheld == false)
+                {
+                    var conflictRef = FindDuplicatePaymentConflict(referenceNumber);
+                    if (conflictRef != null)
+                    {
+                        return Json(new
+                        {
+                            status = false,
+                            message =
+                                $"Cannot create a released withhold record. Another sanctioned application " +
+                                $"({conflictRef}) on the same bank account is not withheld."
+                        });
+                    }
                 }
 
                 if (string.IsNullOrEmpty(withheldType) || string.IsNullOrEmpty(withheldReason) || string.IsNullOrEmpty(action))
@@ -1824,12 +2043,64 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
+        // Helper function Start
+        private string? FindDuplicatePaymentConflict(string referenceNumber)
+        {
+            var ca = dbcontext.CitizenApplications
+                .AsNoTracking()
+                .FirstOrDefault(x => x.Referencenumber == referenceNumber);
+
+            if (ca?.Formdetails == null) return null;
+
+            string accountNumber;
+            try
+            {
+                var fd = JToken.Parse(ca.Formdetails);
+                accountNumber = (GetFieldValue("AccountNumber", fd) ?? "").Trim();
+            }
+            catch { return null; }
+
+            if (string.IsNullOrWhiteSpace(accountNumber)) return null;
+
+            var matchingRefs = dbcontext.Database
+                .SqlQueryRaw<string>(
+                    @"SELECT ca.referencenumber AS ""Value""
+              FROM public.citizen_applications ca
+              WHERE ca.referencenumber <> {0}
+                AND ca.status = 'Sanctioned'
+                AND ca.formdetails_flat->>'AccountNumber' = {1}",
+                    referenceNumber, accountNumber)
+                .ToList();
+
+            if (matchingRefs.Count == 0) return null;
+
+            var activelyWithheldRefs = dbcontext.WithheldApplications
+                .AsNoTracking()
+                .Where(wa => matchingRefs.Contains(wa.Referencenumber)
+                          && wa.Iswithheld == true
+                          && wa.Status != null
+                          && wa.Status.ToLower() == "approved")
+                .Select(wa => wa.Referencenumber)
+                .ToList()
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return matchingRefs
+                .Where(r => !activelyWithheldRefs.Contains(r))
+                .FirstOrDefault();
+        }
+        // Helper Function End
+
         [HttpPost]
         public async Task<IActionResult> UpdateWithheldApplication([FromForm] IFormCollection form)
         {
             try
             {
                 var officer = GetOfficerDetails();
+
+                if (officer == null)
+                    return Json(new { status = false, message = "Unauthorized." });
+
+
 
                 string referenceNumber = form["Referencenumber"].ToString();
                 if (string.IsNullOrEmpty(referenceNumber))
@@ -1840,6 +2111,23 @@ namespace SahayataNidhi.Controllers.Officer
 
                 if (!bool.TryParse(form["IsWithheld"], out bool isWithheld))
                     return BadRequest(new { status = false, message = "Invalid IsWithheld value." });
+
+                if (isWithheld == false)
+                {
+                    var conflictRef = FindDuplicatePaymentConflict(referenceNumber);
+                    if (conflictRef != null)
+                    {
+                        return Json(new
+                        {
+                            status = false,
+                            message =
+                                $"Cannot release this application. Another sanctioned application " +
+                                $"({conflictRef}) on the same bank account is not withheld. " +
+                                $"Releasing this one would cause a duplicate payment."
+                        });
+                    }
+                }
+
 
                 string withheldType = form["WithheldType"].ToString();
                 string withheldReason = form["WithheldReason"].ToString();
@@ -1897,6 +2185,25 @@ namespace SahayataNidhi.Controllers.Officer
 
                 if (application.Currentplayer != currentPlayerId)
                     return BadRequest(new { status = false, message = "You are not the current player for this application." });
+
+                // ★ FIX: Lock "false → true" to the creating officer only. Once a cycle has been
+                // submitted as "not withheld" (isWithheld = false), downstream officers cannot
+                // re-enable the withhold. They can Approve (keeping it false) or Return it.
+                // The reverse (true → false = Release) remains unrestricted — any eligible officer
+                // with appropriate authority can still release.
+                var firstHistoryEntry = historyList?.FirstOrDefault();
+                bool isCreator = firstHistoryEntry != null &&
+                    firstHistoryEntry!.ContainsKey("playerId") &&
+                    (int)firstHistoryEntry!.playerId == currentPlayerId;
+
+                if (!application.Iswithheld && isWithheld && !isCreator)
+                {
+                    return BadRequest(new
+                    {
+                        status = false,
+                        message = "This application was submitted as 'not withheld'. Only the initiating officer can change that decision."
+                    });
+                }
 
                 if (action == "approve")
                 {
@@ -2143,6 +2450,7 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = "Failed to update application: " + ex.Message });
             }
         }
+
 
         [HttpPost]
         public async Task<IActionResult> UpdateAadhaarToken([FromForm] IFormCollection form)

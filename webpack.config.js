@@ -7,9 +7,12 @@ module.exports = {
     path: path.resolve(__dirname, "wwwroot/js"),
     filename: "[name].js",
     chunkFilename: "[name].chunk.js",
-    publicPath: "/js",
+    publicPath: "/js/",
     clean: true,
     sourceMapFilename: "[file].map",
+  },
+  experiments: {
+    asyncWebAssembly: true,
   },
   module: {
     rules: [
@@ -27,6 +30,10 @@ module.exports = {
       {
         test: /\.css$/,
         use: ["style-loader", "css-loader"],
+      },
+      {
+        test: /\.wasm$/,
+        type: "asset/resource",
       },
     ],
   },
