@@ -39,11 +39,17 @@ public partial class SwdjkContext : DbContext
 
     public virtual DbSet<Corrigendum> Corrigendum { get; set; }
 
+    public virtual DbSet<CscPaymentRequest> CscPaymentRequest { get; set; }
+
+    public virtual DbSet<CscPaymentResponse> CscPaymentResponse { get; set; }
+
     public virtual DbSet<DashboardStatistics> DashboardStatistics { get; set; }
 
     public virtual DbSet<Departments> Departments { get; set; }
 
     public virtual DbSet<District> District { get; set; }
+
+    public virtual DbSet<DistrictTehsilMismatches> DistrictTehsilMismatches { get; set; }
 
     public virtual DbSet<Emailsettings> Emailsettings { get; set; }
 
@@ -92,6 +98,8 @@ public partial class SwdjkContext : DbContext
     public virtual DbSet<Usersessions> Usersessions { get; set; }
 
     public virtual DbSet<Villages> Villages { get; set; }
+
+    public virtual DbSet<VwCitizenApplicationsExport> VwCitizenApplicationsExport { get; set; }
 
     public virtual DbSet<Wards> Wards { get; set; }
 
@@ -566,7 +574,7 @@ public partial class SwdjkContext : DbContext
                 .HasColumnType("jsonb")
                 .HasColumnName("history");
             entity.Property(e => e.LatestWfCompletedAt)
-                .HasMaxLength(20)
+                .HasMaxLength(50)
                 .HasColumnName("latest_wf_completed_at");
             entity.Property(e => e.LatestWfDesignation)
                 .HasMaxLength(100)
@@ -598,6 +606,199 @@ public partial class SwdjkContext : DbContext
                 .HasForeignKey(d => d.Referencenumber)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_corrigendum_citizen_applications");
+        });
+
+        modelBuilder.Entity<CscPaymentRequest>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("csc_payment_request_pkey");
+
+            entity.ToTable("csc_payment_request");
+
+            entity.HasIndex(e => e.MerchantTxn, "uq_csc_payment_request_merchant_txn").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AccountNo)
+                .HasMaxLength(60)
+                .HasColumnName("account_no");
+            entity.Property(e => e.Accounttype)
+                .HasMaxLength(50)
+                .HasColumnName("accounttype");
+            entity.Property(e => e.AmountParameter)
+                .HasMaxLength(2)
+                .HasColumnName("amount_parameter");
+            entity.Property(e => e.Applicationno)
+                .HasMaxLength(25)
+                .HasColumnName("applicationno");
+            entity.Property(e => e.ConsumerCode)
+                .HasMaxLength(50)
+                .HasColumnName("consumer_code");
+            entity.Property(e => e.CrBy)
+                .HasMaxLength(45)
+                .HasColumnName("cr_by");
+            entity.Property(e => e.CrDate)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("cr_date");
+            entity.Property(e => e.CscId)
+                .HasMaxLength(12)
+                .HasColumnName("csc_id");
+            entity.Property(e => e.CscShareAmount)
+                .HasPrecision(12, 2)
+                .HasColumnName("csc_share_amount");
+            entity.Property(e => e.CscTxn)
+                .HasMaxLength(50)
+                .HasColumnName("csc_txn");
+            entity.Property(e => e.Cscservicecharges)
+                .HasPrecision(12, 2)
+                .HasColumnName("cscservicecharges");
+            entity.Property(e => e.Currency)
+                .HasMaxLength(3)
+                .HasColumnName("currency");
+            entity.Property(e => e.District)
+                .HasMaxLength(15)
+                .HasColumnName("district");
+            entity.Property(e => e.ErrorCode)
+                .HasMaxLength(50)
+                .HasColumnName("error_code");
+            entity.Property(e => e.ErrorMessage)
+                .HasMaxLength(500)
+                .HasColumnName("error_message");
+            entity.Property(e => e.MerchantId)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_id");
+            entity.Property(e => e.MerchantReceiptNo)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_receipt_no");
+            entity.Property(e => e.MerchantTxn)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_txn");
+            entity.Property(e => e.MerchantTxnDateTime)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("merchant_txn_date_time");
+            entity.Property(e => e.Name)
+                .HasMaxLength(100)
+                .HasColumnName("name");
+            entity.Property(e => e.ProductId)
+                .HasMaxLength(45)
+                .HasColumnName("product_id");
+            entity.Property(e => e.RefNo)
+                .HasMaxLength(25)
+                .HasColumnName("ref_no");
+            entity.Property(e => e.RegType)
+                .HasMaxLength(50)
+                .HasColumnName("reg_type");
+            entity.Property(e => e.ServiceType)
+                .HasMaxLength(500)
+                .HasColumnName("service_type");
+            entity.Property(e => e.StateCode)
+                .HasMaxLength(3)
+                .HasColumnName("state_code");
+            entity.Property(e => e.TxnAmount)
+                .HasPrecision(12, 2)
+                .HasColumnName("txn_amount");
+            entity.Property(e => e.TxnMode)
+                .HasMaxLength(1)
+                .HasColumnName("txn_mode");
+            entity.Property(e => e.TxnStatus)
+                .HasMaxLength(45)
+                .HasColumnName("txn_status");
+            entity.Property(e => e.TxnStatusMessage)
+                .HasMaxLength(100)
+                .HasColumnName("txn_status_message");
+            entity.Property(e => e.TxnType)
+                .HasMaxLength(1)
+                .HasColumnName("txn_type");
+            entity.Property(e => e.UpdatedAt)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("updated_at");
+        });
+
+        modelBuilder.Entity<CscPaymentResponse>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("csc_payment_response_pkey");
+
+            entity.ToTable("csc_payment_response");
+
+            entity.HasIndex(e => e.CscTxn, "uq_csc_payment_response_csc_txn").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Applicationno)
+                .HasMaxLength(50)
+                .HasColumnName("applicationno");
+            entity.Property(e => e.CrBy)
+                .HasMaxLength(45)
+                .HasColumnName("cr_by");
+            entity.Property(e => e.CrDate)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("cr_date");
+            entity.Property(e => e.CscId)
+                .HasMaxLength(45)
+                .HasColumnName("csc_id");
+            entity.Property(e => e.CscTxn)
+                .HasMaxLength(45)
+                .HasColumnName("csc_txn");
+            entity.Property(e => e.Flag)
+                .HasDefaultValue(false)
+                .HasColumnName("flag");
+            entity.Property(e => e.MerchantId)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_id");
+            entity.Property(e => e.MerchantTxn)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_txn");
+            entity.Property(e => e.MerchantTxnDateTime)
+                .HasMaxLength(45)
+                .HasColumnName("merchant_txn_date_time");
+            entity.Property(e => e.Param1)
+                .HasMaxLength(45)
+                .HasColumnName("param_1");
+            entity.Property(e => e.Payid)
+                .HasMaxLength(60)
+                .HasColumnName("payid");
+            entity.Property(e => e.ProductId)
+                .HasMaxLength(45)
+                .HasColumnName("product_id");
+            entity.Property(e => e.ProductName)
+                .HasMaxLength(45)
+                .HasColumnName("product_name");
+            entity.Property(e => e.RefNo)
+                .HasMaxLength(45)
+                .HasColumnName("ref_no");
+            entity.Property(e => e.RefundRefId)
+                .HasMaxLength(45)
+                .HasColumnName("refund_ref_id");
+            entity.Property(e => e.RefundReference)
+                .HasMaxLength(45)
+                .HasColumnName("refund_reference");
+            entity.Property(e => e.RefundStatus)
+                .HasMaxLength(45)
+                .HasColumnName("refund_status");
+            entity.Property(e => e.RegType)
+                .HasMaxLength(200)
+                .HasColumnName("reg_type");
+            entity.Property(e => e.ReversalReference)
+                .HasMaxLength(45)
+                .HasColumnName("reversal_reference");
+            entity.Property(e => e.ReversalResponse)
+                .HasMaxLength(45)
+                .HasColumnName("reversal_response");
+            entity.Property(e => e.ServiceType)
+                .HasMaxLength(50)
+                .HasColumnName("service_type");
+            entity.Property(e => e.StatusMessage)
+                .HasMaxLength(45)
+                .HasColumnName("status_message");
+            entity.Property(e => e.TxnAmount)
+                .HasMaxLength(45)
+                .HasColumnName("txn_amount");
+            entity.Property(e => e.TxnStatus)
+                .HasMaxLength(45)
+                .HasColumnName("txn_status");
+            entity.Property(e => e.TxnStatusMessage)
+                .HasMaxLength(45)
+                .HasColumnName("txn_status_message");
+            entity.Property(e => e.Userid)
+                .HasMaxLength(50)
+                .HasColumnName("userid");
         });
 
         modelBuilder.Entity<DashboardStatistics>(entity =>
@@ -640,7 +841,7 @@ public partial class SwdjkContext : DbContext
                 .HasDefaultValue(0L)
                 .HasColumnName("shifted_counts");
             entity.Property(e => e.WithheldCounts)
-                .HasDefaultValueSql("'{\"total\": 0, \"pending\": 0, \"approved\": 0, \"rejected\": 0, \"returned\": 0, \"forwarded\": 0, \"forwardedapproved\": 0}'::jsonb")
+                .HasDefaultValueSql("'{\"total\": 0, \"pending\": 0, \"approved\": 0, \"rejected\": 0, \"returned\": 0, \"forwarded\": 0, \"permanentcount\": 0, \"temporarycount\": 0, \"forwardedapproved\": 0}'::jsonb")
                 .HasColumnType("jsonb")
                 .HasColumnName("withheld_counts");
 
@@ -677,6 +878,26 @@ public partial class SwdjkContext : DbContext
                 .HasColumnName("districtshort");
             entity.Property(e => e.Division).HasColumnName("division");
             entity.Property(e => e.Uuid).HasColumnName("uuid");
+        });
+
+        modelBuilder.Entity<DistrictTehsilMismatches>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToTable("district_tehsil_mismatches");
+
+            entity.Property(e => e.CorrectDistrict)
+                .HasMaxLength(255)
+                .HasColumnName("correct_district");
+            entity.Property(e => e.CorrectTehsil)
+                .HasMaxLength(50)
+                .HasColumnName("correct_tehsil");
+            entity.Property(e => e.Referencenumber)
+                .HasMaxLength(50)
+                .HasColumnName("referencenumber");
+            entity.Property(e => e.WrongDistrict)
+                .HasMaxLength(255)
+                .HasColumnName("wrong_district");
         });
 
         modelBuilder.Entity<Emailsettings>(entity =>
@@ -1031,6 +1252,8 @@ public partial class SwdjkContext : DbContext
             entity.ToTable("pool");
 
             entity.HasIndex(e => e.Serviceid, "ix_pool_serviceid");
+
+            entity.HasIndex(e => new { e.Serviceid, e.Accesslevel, e.Accesscode, e.Listtype }, "pool_service_level_code_type_uniq").IsUnique();
 
             entity.Property(e => e.Poolid).HasColumnName("poolid");
             entity.Property(e => e.Accesscode).HasColumnName("accesscode");
@@ -1459,6 +1682,18 @@ public partial class SwdjkContext : DbContext
             entity.Property(e => e.Villagename)
                 .HasMaxLength(255)
                 .HasColumnName("villagename");
+        });
+
+        modelBuilder.Entity<VwCitizenApplicationsExport>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("vw_citizen_applications_export");
+
+            entity.Property(e => e.District).HasColumnType("character varying");
+            entity.Property(e => e.ReferenceNumber).HasMaxLength(50);
+            entity.Property(e => e.SubmissionDate).HasMaxLength(50);
+            entity.Property(e => e.Tehsil).HasColumnType("character varying");
         });
 
         modelBuilder.Entity<Wards>(entity =>

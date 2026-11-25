@@ -150,12 +150,21 @@ namespace SahayataNidhi.Controllers.User
         {
             int userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             int serviceId = Convert.ToInt32(form["serviceId"].ToString());
-            string formDetailsJson = form["formDetails"].ToString();
             string status = form["status"].ToString();
             string ReferenceNumber = form["referenceNumber"].ToString();
 
-            var formDetailsObj = JObject.Parse(formDetailsJson);
-            var formdetailsToken = JToken.Parse(formDetailsJson);
+            // 🌟 NEW: Determine DB status based on user role
+            string dbStatus = status;
+            bool isKioskOperator = User.IsInRole("Kios Operator"); // Ensure this matches your JWT role claim exactly
+
+            if (isKioskOperator && status == "Initiated")
+            {
+                // Save as Incomplete (Draft) while payment is being processed
+                dbStatus = "Incomplete";
+            }
+
+            var formDetailsObj = JObject.Parse(form["formDetails"].ToString());
+            var formdetailsToken = JToken.Parse(form["formDetails"].ToString());
 
             var allFields = formDetailsObj.Properties()
                 .Where(prop => prop.Value is JArray)
@@ -182,7 +191,6 @@ namespace SahayataNidhi.Controllers.User
             }
 
             int districtId = Convert.ToInt32(FormJsonHelper.FindFieldRecursively(formdetailsToken, "District")!["value"]);
-
             var districtDetails = await dbcontext.District.AsNoTracking().FirstOrDefaultAsync(s => s.Districtid == districtId);
             var service = await dbcontext.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Serviceid == serviceId);
 
@@ -193,9 +201,7 @@ namespace SahayataNidhi.Controllers.User
             int locationValue;
             string locationLevel;
 
-
             var validationError = await ValidateSubmission(dbcontext, formdetailsToken, serviceId, userId, HttpContext, excludeReferenceNumber: string.IsNullOrEmpty(ReferenceNumber) ? null : ReferenceNumber);
-
             if (validationError != null)
                 return Json(new { status = false, message = validationError });
 
@@ -213,19 +219,13 @@ namespace SahayataNidhi.Controllers.User
 
             if (locationLevel == "Tehsil")
             {
-                // OPTIMIZATION: re-use the already-fetched district row instead of a second query;
-                // fall back to a lookup only if the tehsil's parent differs from the form's district.
                 var tehsil = await dbcontext.Tswotehsil.AsNoTracking().FirstOrDefaultAsync(t => t.Tehsilid == locationValue);
                 if (tehsil != null)
                 {
-                    if (tehsil.Districtid == districtId)
-                    {
-                        divisionCode = districtDetails.Division;
-                    }
+                    if (tehsil.Districtid == districtId) divisionCode = districtDetails.Division;
                     else
                     {
-                        var district = await dbcontext.District.AsNoTracking()
-                            .FirstOrDefaultAsync(d => d.Districtid == tehsil.Districtid);
+                        var district = await dbcontext.District.AsNoTracking().FirstOrDefaultAsync(d => d.Districtid == tehsil.Districtid);
                         divisionCode = district?.Division ?? 0;
                     }
                 }
@@ -247,8 +247,7 @@ namespace SahayataNidhi.Controllers.User
                     return Json(new { status = false });
 
                 var players = JArray.Parse(service.Officereditablefield);
-                if (players.Count == 0)
-                    return Json(new { status = false });
+                if (players.Count == 0) return Json(new { status = false });
 
                 var filteredWorkflow = new JArray(
                     players.Select(p => new JObject
@@ -286,7 +285,7 @@ namespace SahayataNidhi.Controllers.User
                     Formdetails = formDetailsObj.ToString(),
                     Currentplayer = 0,
                     Workflow = workFlow,
-                    Status = status,
+                    Status = dbStatus, // 🌟 USE dbStatus HERE
                     Datatype = "new",
                     Division = divisionCode,
                     CreatedAt = createdAt
@@ -295,13 +294,14 @@ namespace SahayataNidhi.Controllers.User
             }
             else
             {
-                var application = await dbcontext.CitizenApplications
-                    .FirstOrDefaultAsync(a => a.Referencenumber == ReferenceNumber);
+                var application = await dbcontext.CitizenApplications.FirstOrDefaultAsync(a => a.Referencenumber == ReferenceNumber);
                 if (application == null)
                     return Json(new { status = false, message = "Application not found." });
+
                 application.Formdetails = formDetailsObj.ToString();
-                if (application.Status != status)
-                    application.Status = status;
+                if (application.Status != dbStatus)
+                    application.Status = dbStatus; // 🌟 USE dbStatus HERE
+
                 application.CreatedAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
             }
 
@@ -314,13 +314,11 @@ namespace SahayataNidhi.Controllers.User
                 try
                 {
                     var workflowArray = JArray.Parse(workFlow);
-                    if (workflowArray.Count > 0)
-                        takenBy = workflowArray[0]["designation"]?.ToString() ?? "";
+                    if (workflowArray.Count > 0) takenBy = workflowArray[0]["designation"]?.ToString() ?? "";
                 }
                 catch { }
 
-                using var transaction = await dbcontext.Database
-                    .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                using var transaction = await dbcontext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                 try
                 {
                     var snapshotKey = new
@@ -333,14 +331,13 @@ namespace SahayataNidhi.Controllers.User
                         p_data_type = "new"
                     };
 
-                    var existing = await dbcontext.StatusCountsSnapshot
-                        .FirstOrDefaultAsync(s =>
-                            s.PServiceId == snapshotKey.p_service_id &&
-                            s.PAccessLevel == snapshotKey.p_access_level &&
-                            s.PAccessCode == snapshotKey.p_access_code &&
-                            s.PDivisionCode == snapshotKey.p_division_code &&
-                            s.PTakenBy == snapshotKey.p_taken_by &&
-                            s.PDataType == snapshotKey.p_data_type);
+                    var existing = await dbcontext.StatusCountsSnapshot.FirstOrDefaultAsync(s =>
+                        s.PServiceId == snapshotKey.p_service_id &&
+                        s.PAccessLevel == snapshotKey.p_access_level &&
+                        s.PAccessCode == snapshotKey.p_access_code &&
+                        s.PDivisionCode == snapshotKey.p_division_code &&
+                        s.PTakenBy == snapshotKey.p_taken_by &&
+                        s.PDataType == snapshotKey.p_data_type);
 
                     if (existing != null)
                     {
@@ -374,16 +371,15 @@ namespace SahayataNidhi.Controllers.User
                     throw;
                 }
             }
-
             // ========== End of snapshot upsert ==========
 
-            if (status == "Initiated")
+            // 🌟 CONDITIONAL ACKNOWLEDGEMENT GENERATION
+            if (dbStatus == "Initiated")
             {
-                // Background API call (same as before)
+                // Normal citizen flow: Generate acknowledgement immediately
                 try
                 {
-                    var webService = await dbcontext.Webservice
-                        .FirstOrDefaultAsync(ws => ws.Serviceid == serviceId && ws.Isactive);
+                    var webService = await dbcontext.Webservice.FirstOrDefaultAsync(ws => ws.Serviceid == serviceId && ws.Isactive);
                     if (webService != null)
                     {
                         var onAction = JsonConvert.DeserializeObject<List<string>>(webService.Onaction);
@@ -399,22 +395,14 @@ namespace SahayataNidhi.Controllers.User
                                     var fieldMap = MapServiceFieldsFromForm(formDetailsObj, fieldMapObj);
                                     await SendApiRequestAsync(webService.Apiendpoint, fieldMap);
                                 }
-                                catch (Exception ex)
-                                {
-                                    _logger.LogError(ex, $"Background API failed for {ReferenceNumber}");
-                                }
+                                catch (Exception ex) { _logger.LogError(ex, $"Background API failed for {ReferenceNumber}"); }
                             });
                         }
                     }
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, $"Failed scheduling API for {ReferenceNumber}");
-                }
+                catch (Exception ex) { _logger.LogError(ex, $"Failed scheduling API for {ReferenceNumber}"); }
 
                 string fullPath = await FetchAcknowledgementDetails(ReferenceNumber);
-
-                // Attachment is the acknowledgement PDF generated above.
                 byte[]? ackData = null;
                 string? ackName = null;
                 var ackResult = await DisplayFile(fullPath.Split('=')[1]);
@@ -424,8 +412,6 @@ namespace SahayataNidhi.Controllers.User
                     ackName = ReferenceNumber.Replace("/", "_") + "_Acknowledgement.pdf";
                 }
 
-                // Dynamic notification: channel, recipients and templates come from
-                // Designer (services.notificationconfig["Submission"]).
                 JArray? appWorkflow = null;
                 try { appWorkflow = string.IsNullOrEmpty(workFlow) ? null : JArray.Parse(workFlow); } catch { }
 
@@ -443,8 +429,13 @@ namespace SahayataNidhi.Controllers.User
                     AttachmentName = ackName
                 });
 
-                helper.InsertHistory(ReferenceNumber, "Application Submission", "Citizen", "Submitted",
-                                     locationLevel, locationValue);
+                helper.InsertHistory(ReferenceNumber, "Application Submission", "Citizen", "Submitted", locationLevel, locationValue);
+                return Json(new { status = true, ReferenceNumber, type = "Submit" });
+            }
+            else if (dbStatus == "Incomplete" && isKioskOperator)
+            {
+                // 🌟 Kiosk Operator flow: Do NOT generate acknowledgement yet.
+                // Return type="Submit" so the React frontend shows the payment modal.
                 return Json(new { status = true, ReferenceNumber, type = "Submit" });
             }
             else
@@ -452,6 +443,7 @@ namespace SahayataNidhi.Controllers.User
                 return Json(new { status = true, ReferenceNumber, type = "Save" });
             }
         }
+
 
         [HttpPost]
         public async Task<IActionResult> UpdateApplicationDetails([FromForm] IFormCollection form)

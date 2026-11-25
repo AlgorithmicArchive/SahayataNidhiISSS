@@ -4,6 +4,7 @@ import React, {
   useRef,
   useCallback,
   useMemo,
+  useContext,
 } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import {
@@ -53,6 +54,8 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format, parse } from "date-fns";
 import { se } from "date-fns/locale";
 
+import { UserContext } from "../../UserContext";
+
 const sectionIconMap = {
   Location: <LocationOnIcon sx={{ fontSize: 36, color: "#0B5FA5" }} />,
   "Applicant Details": <PersonIcon sx={{ fontSize: 36, color: "#C75B00" }} />,
@@ -68,8 +71,6 @@ const sectionIconMap = {
   Documents: <InsertDriveFileIcon sx={{ fontSize: 36, color: "#138808" }} />,
 };
 
-// ── Normalise whatever `runValidations` returns into either `true`
-// or a string error message that React Hook Form understands.
 const normalizeValidationResult = (result) => {
   if (result === undefined || result === true) return true;
   if (typeof result === "string") return result;
@@ -78,9 +79,8 @@ const normalizeValidationResult = (result) => {
       result.status === true ||
       result.valid === true ||
       result.isValid === true
-    ) {
+    )
       return true;
-    }
     return (
       result.message ||
       result.error ||
@@ -90,10 +90,8 @@ const normalizeValidationResult = (result) => {
   return true;
 };
 
-// Helper function to collect currently rendered fields
 const collectRenderedFields = (formSections, formData) => {
   const renderedFields = new Set();
-
   formSections.forEach((section) => {
     section.fields.forEach((field) => {
       if (field.type === "enclosure") {
@@ -108,7 +106,6 @@ const collectRenderedFields = (formSections, formData) => {
       } else {
         renderedFields.add(field.name);
       }
-
       if (field.additionalFields) {
         const selectedValue = formData[field.name] || "";
         const additionalFields = field.additionalFields[selectedValue] || [];
@@ -137,11 +134,9 @@ const collectRenderedFields = (formSections, formData) => {
       }
     });
   });
-
   return Array.from(renderedFields);
 };
 
-// Helper function to flatten the nested formDetails structure
 const flattenFormDetails = (nestedDetails) => {
   const flat = {};
   function recurse(fields) {
@@ -155,12 +150,10 @@ const flattenFormDetails = (nestedDetails) => {
         if ("value" in field) flat[field.name] = field.value;
         if ("File" in field && field.File) flat[field.name] = field.File;
       }
-
       if (field.additionalFields) {
         const branches = Array.isArray(field.additionalFields)
           ? field.additionalFields
           : Object.values(field.additionalFields).flat();
-
         recurse(
           branches.map((af) => ({
             ...af,
@@ -170,12 +163,10 @@ const flattenFormDetails = (nestedDetails) => {
       }
     });
   }
-
   Object.values(nestedDetails).forEach((fields) => recurse(fields));
   return flat;
 };
 
-// Helper function to sanitize form sections
 const sanitizeFormSections = (sections) => {
   return sections.map((section) => ({
     ...section,
@@ -229,7 +220,6 @@ const isEmptyBranchValue = (v) =>
   v === "Please Select" ||
   v === "placeholder";
 
-// ── Normalise `additionalDetails.returnFields` ────────────────────────────
 const normalizeReturnFields = (value) => {
   if (Array.isArray(value)) return value;
   if (typeof value === "string" && value.trim() !== "") {
@@ -244,6 +234,9 @@ const normalizeReturnFields = (value) => {
   return [];
 };
 
+// ========================================================================
+// UPDATED: Added `userType` to props to conditionally trigger payment
+// ========================================================================
 const DynamicScrollableForm = ({ mode = "new", data }) => {
   const {
     control,
@@ -255,7 +248,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     reset,
     unregister,
     clearErrors,
-    formState: { errors, dirtyFields },
+    formState: { errors, dirtyFields, isSubmitting: isFormSubmitting }, // 🌟 ADD THIS
   } = useForm({
     mode: "onBlur",
     reValidateMode: "onBlur",
@@ -281,36 +274,27 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   const [ifscPrefix, setIfscPrefix] = useState("");
   const [isBranchNameReadonly, setIsBranchNameReadonly] = useState(true);
   const [imageValidation, setImageValidation] = useState(false);
-
   const [DependableFields, setDependableFields] = useState([]);
+
+  // NEW: State for Payment Step
+  const [showPaymentStep, setShowPaymentStep] = useState(false);
+  const [savedReferenceNumber, setSavedReferenceNumber] = useState("");
+
   const navigate = useNavigate();
   const location = useLocation();
-
   const hasRunRef = useRef(false);
   const watchedDependableValues = useWatch({ control, name: DependableFields });
   const isBackspacePressed = useRef(false);
   const formRef = useRef(null);
   const formSectionsRef = useRef(formSections);
-
   const branchManuallyEnteredRef = useRef(false);
 
-  // ── Guarded setValue ──────────────────────────────────────────────────
-  // Refuses to blank out `BranchName` in three cases:
-  //   1. The user typed it manually (all modes).
-  //   2. ★ EDIT MODE ONLY: BranchName is a non-returnable field
-  //      (`isFieldDisabled("BranchName")` is true) — the citizen's
-  //      original value must survive an IFSC / BankName change on
-  //      this page because the officer isn't allowed to edit it.
-  //
-  // Any other write goes straight through. New / incomplete modes
-  // are unaffected by guard #2.
+  const { userType } = useContext(UserContext);
+
   const guardedSetValue = useCallback(
     (name, value, options) => {
       if (name === "BranchName" && isEmptyBranchValue(value)) {
-        // Guard #1 — user-typed value (all modes)
         if (branchManuallyEnteredRef.current) return;
-
-        // Guard #2 — EDIT MODE ONLY: BranchName is disabled
         if (mode === "edit") {
           const isBranchReadonly =
             additionalDetails &&
@@ -330,10 +314,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   useEffect(() => {
     formSectionsRef.current = formSections;
   }, [formSections]);
-
   const applicantImageFile = watch("ApplicantImage");
 
-  // ========== SAME AS PRESENT SYNC LOGIC ==========
   const sameAsPresentChecked = useWatch({ control, name: "SameAsPresent" });
   const [presentFieldNames, setPresentFieldNames] = useState([]);
   const [permanentFieldMap, setPermanentFieldMap] = useState({});
@@ -342,7 +324,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   const findFieldInSection = (section, fieldName) => {
     let found = section.fields.find((f) => f.name === fieldName);
     if (found) return found;
-
     const searchAdditional = (fieldsArray) => {
       if (!fieldsArray) return null;
       for (let f of fieldsArray) {
@@ -356,7 +337,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       }
       return null;
     };
-
     for (let key in section.fields) {
       const field = section.fields[key];
       if (field.additionalFields) {
@@ -376,9 +356,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     const permanentSection = formSections.find(
       (s) => s.section === "Permanent Address Details",
     );
-
     if (!presentSection || !permanentSection) return;
-
     const collectFieldNames = (fields, prefix = "") => {
       let names = [];
       fields.forEach((field) => {
@@ -386,29 +364,24 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         if (field.additionalFields) {
           const additionalFieldArrays = Object.values(field.additionalFields);
           additionalFieldArrays.forEach((arr) => {
-            if (Array.isArray(arr)) {
+            if (Array.isArray(arr))
               names = names.concat(collectFieldNames(arr, prefix));
-            }
           });
         }
       });
       return names;
     };
-
     const presentNames = collectFieldNames(presentSection.fields);
     const permanentNames = collectFieldNames(permanentSection.fields);
-
     const mapping = {};
     presentNames.forEach((pName) => {
       const permName = pName.replace(/^Present/, "Permanent");
-      if (permanentNames.includes(permName)) {
-        mapping[pName] = permName;
-      } else {
+      if (permanentNames.includes(permName)) mapping[pName] = permName;
+      else {
         const possibleMatch = permanentNames.find((p) => p === permName);
         if (possibleMatch) mapping[pName] = possibleMatch;
       }
     });
-
     setPresentFieldNames(presentNames);
     setPermanentFieldMap(mapping);
   }, [formSections]);
@@ -425,16 +398,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
   useEffect(() => {
     if (!sameAsPresentChecked || isSyncingRef.current) return;
-
     isSyncingRef.current = true;
     try {
       presentFieldNames.forEach((presentName) => {
         const permName = permanentFieldMap[presentName];
         if (!permName) return;
-
         const presentValue = watchedPresentValues[presentName];
         const currentPermValue = getValues(permName);
-
         if (presentValue !== currentPermValue) {
           setValue(permName, presentValue, {
             shouldDirty: true,
@@ -453,12 +423,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     getValues,
     setValue,
   ]);
-  // ========== END SYNC LOGIC ==========
 
-  // Effect to manage non-rendered fields
   useEffect(() => {
     if (!formSections.length) return;
-
     formSections.forEach((section) => {
       section.fields.forEach((field) => {
         if (
@@ -467,15 +434,12 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           field.dependentOptions &&
           Object.keys(field.dependentOptions).length > 0
         ) {
-          if (field.name === "BranchName" && branchManuallyEnteredRef.current) {
+          if (field.name === "BranchName" && branchManuallyEnteredRef.current)
             return;
-          }
-
           const parentValue = watch(field.dependentOn);
           const options =
             field.dependentOptions[parentValue] || field.options || [];
           const currentValue = getValues(field.name);
-
           if (
             options.length > 0 &&
             currentValue &&
@@ -484,9 +448,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             const isValueValid = options.some(
               (opt) => opt.value.toString() === currentValue.toString(),
             );
-            if (!isValueValid) {
+            if (!isValueValid)
               setValue(field.name, "Please Select", { shouldValidate: true });
-            }
           } else if (
             options.length === 0 &&
             currentValue &&
@@ -495,7 +458,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             setValue(field.name, "Please Select", { shouldValidate: true });
           }
         }
-
         if (field.additionalFields) {
           const selectedValue = watch(field.name);
           const additionalFields = field.additionalFields[selectedValue] || [];
@@ -518,9 +480,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 const isValueValid = options.some(
                   (opt) => opt.value.toString() === currentValue.toString(),
                 );
-                if (!isValueValid) {
+                if (!isValueValid)
                   setValue(af.name, "Please Select", { shouldValidate: true });
-                }
               } else if (
                 options.length === 0 &&
                 currentValue &&
@@ -531,7 +492,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             }
           });
         }
-
         if (
           field.type === "enclosure" &&
           field.isDependentEnclosure &&
@@ -542,7 +502,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           const shouldShow = field.dependentValues.includes(watchedValue);
           const selectFieldName = `${field.name}_select`;
           const fileFieldName = `${field.name}_file`;
-
           if (!shouldShow) {
             setValue(selectFieldName, "", { shouldValidate: false });
             setValue(fileFieldName, null, { shouldValidate: false });
@@ -556,17 +515,16 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             setValue(selectFieldName, initialData[field.name].selected || "", {
               shouldValidate: !isFieldDisabled(field.name),
             });
-            if (initialData[field.name].file) {
+            if (initialData[field.name].file)
               setDefaultFile(
                 fileFieldName,
                 initialData[field.name].file,
                 false,
               );
-            } else {
+            else
               setValue(fileFieldName, null, {
                 shouldValidate: !isFieldDisabled(field.name),
               });
-            }
             clearErrors([selectFieldName, fileFieldName]);
           }
         }
@@ -583,23 +541,15 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   ]);
 
   const districtOptionsLoaded = useRef(new Set());
-
   function isDocumentInData(fieldName, flatDetails) {
     return Object.keys(flatDetails).includes(fieldName);
   }
 
   const getDependableFields = (formSections, returnFields, flatDetails) => {
     const dependencies = new Set();
-
-    // Recurse through a field and every nested additionalField,
-    // regardless of whether the parent matched returnFields.
     const collectFromField = (field, effectiveName) => {
       const name = effectiveName || field.name;
       if (!name) return;
-
-      // A field is dependable if its own name is in returnFields,
-      // or one of its dependent parents is (so the toggle / chain
-      // that reveals it stays available).
       if (
         returnFields.includes(name) ||
         (field.dependentOn && returnFields.includes(field.dependentOn)) ||
@@ -608,13 +558,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       ) {
         dependencies.add(name);
       }
-
-      // Walk additionalFields branches (both array and object shapes).
       if (field.additionalFields) {
         const branches = Array.isArray(field.additionalFields)
           ? field.additionalFields
           : Object.values(field.additionalFields).flat();
-
         branches.forEach((af) => {
           if (!af) return;
           const afName = af.name || `${name}_${af.id}`;
@@ -622,33 +569,23 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         });
       }
     };
-
     formSections.forEach((section) => {
       section.fields.forEach((field) => {
-        // Enclosure logic — unchanged
         if (
           field.type === "enclosure" &&
           field.isDependentEnclosure &&
           !isDocumentInData(field.name, flatDetails)
-        ) {
+        )
           dependencies.add(field.name);
-        }
-
         collectFromField(field, field.name);
       });
     });
-
     return Array.from(dependencies);
   };
 
   const isFieldDisabled = (fieldName, fieldType = null) => {
-    if (
-      mode === "edit" &&
-      additionalDetails &&
-      additionalDetails.returnFields
-    ) {
+    if (mode === "edit" && additionalDetails && additionalDetails.returnFields)
       return !DependableFields.includes(fieldName);
-    }
     return false;
   };
 
@@ -666,9 +603,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       const fileName = path.split("/").pop() || `${fieldName}_file`;
       const file = new File([blob], fileName, { type: blob.type });
       setValue(fieldName, file, { shouldValidate: true });
-      if (setPreview) {
+      if (setPreview)
         setApplicantImagePreview(`/Base/DisplayFile?fileName=${path}`);
-      }
     } catch (error) {
       console.error(`Error setting default file for ${fieldName}:`, error);
       if (setPreview) setApplicantImagePreview("/assets/images/profile.jpg");
@@ -716,9 +652,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     };
   }, []);
 
-  // ==========================================
-  // 🌟 NEW HELPER FUNCTIONS FOR AREA LOADING
-  // ==========================================
   const isEmptyVal = (v) =>
     v === undefined ||
     v === null ||
@@ -728,28 +661,21 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
   const collectAreaFieldsToLoad = (sections, flat) => {
     const result = [];
-
     const walk = (fields, sectionIdx, parentName) => {
       fields.forEach((f) => {
         const name = f.name || `${parentName}_${f.id}`;
         const savedVal = flat[name];
-
         if (!isEmptyVal(savedVal)) {
           let parentKey = null;
-          if (
-            f.enableValueDependency &&
-            f.valueDependentOn &&
-            f.dependentTable
-          ) {
+          if (f.enableValueDependency && f.valueDependentOn && f.dependentTable)
             parentKey = f.valueDependentOn;
-          } else if (
+          else if (
             f.dependentOn &&
             f.dependentTable &&
             (!f.dependentOptions ||
               Object.keys(f.dependentOptions).length === 0)
-          ) {
+          )
             parentKey = f.dependentOn;
-          }
           if (parentKey) {
             result.push({
               sectionIdx,
@@ -759,7 +685,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             });
           }
         }
-
         if (f.additionalFields) {
           const nested = Array.isArray(f.additionalFields)
             ? f.additionalFields
@@ -768,7 +693,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         }
       });
     };
-
     sections.forEach((s, i) => walk(s.fields, i, ""));
     return result;
   };
@@ -777,17 +701,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     const items = collectAreaFieldsToLoad(sections, flat).filter(
       (i) => !isEmptyVal(i.parentValue),
     );
-
     if (!items.length) {
       console.log("ℹ️ No area fields to load options for");
       return;
     }
-
     console.log(
       "🚀 Loading options for fields:",
       items.map((i) => i.field.name),
     );
-
     const loaded = await Promise.all(
       items.map(async (item) => {
         let table = item.field.dependentTable;
@@ -817,15 +738,11 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         }
       }),
     );
-
     if (!isActive()) return;
-
     const optionsByName = Object.fromEntries(
       loaded.filter(Boolean).map((l) => [l.name, l.options]),
     );
-
     console.log("✅ Loaded options for:", Object.keys(optionsByName));
-
     const applyOptions = (fields, parentName = "") =>
       fields.map((f) => {
         const name = f.name || `${parentName}_${f.id}`;
@@ -841,77 +758,60 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         }
         return next;
       });
-
     setFormSections((prev) =>
       prev.map((s) => ({ ...s, fields: applyOptions(s.fields) })),
     );
-
     items.forEach((i) => {
-      if (optionsByName[i.field.name]) {
+      if (optionsByName[i.field.name])
         setValue(i.field.name, flat[i.field.name], { shouldValidate: false });
-      }
     });
-
     console.log("✅ Area options population complete!");
   };
-  // ==========================================
 
   useEffect(() => {
     let isMounted = true;
-
     async function loadForm() {
       try {
         const { ServiceId, referenceNumber } = location.state || {};
         let config = [];
         let updatedConfig = [];
-
         setSelectedServiceId(ServiceId);
-        if (referenceNumber) {
-          setReferenceNumber(referenceNumber);
-        }
-
+        if (referenceNumber) setReferenceNumber(referenceNumber);
         const result = await GetServiceContent(ServiceId);
         if (result && result.status && isMounted) {
           try {
-            console.log("Raw formElement from API:", result.formelement);
             config = JSON.parse(result.formelement);
             updatedConfig = sanitizeFormSections(config);
-
             const bankOptions = await fetchBanks();
             updatedConfig = updatedConfig.map((section) => {
               if (section.section === "Bank Details") {
                 return {
                   ...section,
                   fields: section.fields.map((field) => {
-                    if (field.name === "BankName") {
+                    if (field.name === "BankName")
                       return { ...field, options: bankOptions };
-                    }
                     if (
                       field.name === "BranchName" ||
                       field.name === "IfscCode"
-                    ) {
+                    )
                       return {
                         ...field,
                         options: [
                           { label: "Please Select", value: "Please Select" },
                         ],
                       };
-                    }
                     return field;
                   }),
                 };
               }
               return section;
             });
-
             setFormSections(updatedConfig);
-
             if (mode === "edit" || mode === "incomplete") {
               const documentsSection = updatedConfig.find(
                 (section) => section.section === "Documents",
               );
               let otherDocuments = [];
-
               if (mode === "edit" && referenceNumber) {
                 const { formDetails } = await fetchFormDetails(referenceNumber);
                 otherDocuments =
@@ -923,7 +823,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   (doc) => doc.label === "Other Document",
                 );
               }
-
               if (documentsSection && otherDocuments.length > 0) {
                 const newFields = otherDocuments.map((doc, idx) => {
                   const newId = doc.name || `field-${Date.now()}-${idx}`;
@@ -967,10 +866,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             if (isMounted) setFormSections([]);
           }
         }
-
-        // ==========================================
-        // HANDLE INCOMPLETE / EDIT MODE WITH REF NUMBER
-        // ==========================================
         if (
           (mode === "incomplete" || mode === "edit") &&
           referenceNumber &&
@@ -978,12 +873,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         ) {
           const { formDetails, additionalDetails } =
             await fetchFormDetails(referenceNumber);
-
           setAdditionalDetails(additionalDetails);
-
           const flatDetails = flattenFormDetails(formDetails);
           setInitialData(flatDetails);
-
           const resetData = {
             ...flatDetails,
             ...Object.keys(flatDetails).reduce((acc, key) => {
@@ -999,7 +891,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               return acc;
             }, {}),
           };
-
           const returnFields = normalizeReturnFields(
             additionalDetails?.returnFields,
           );
@@ -1009,16 +900,11 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             flatDetails,
           );
           setDependableFields(dependableFields);
-
           reset(resetData);
-
           if (mode === "edit" || mode === "incomplete") {
             const value = getValues("AadharNumber");
-            if (value && value.length > 0) {
-              setAadhaarValid(true);
-            }
+            if (value && value.length > 0) setAadhaarValid(true);
           }
-
           await loadAreaOptionsForSavedData(
             updatedConfig,
             flatDetails,
@@ -1031,7 +917,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           isMounted
         ) {
           const flatDetails = flattenFormDetails(data);
-
           const resetData = {
             ...flatDetails,
             ...Object.keys(flatDetails).reduce((acc, key) => {
@@ -1047,10 +932,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               return acc;
             }, {}),
           };
-
           setInitialData(flatDetails);
           reset(resetData);
-
           updatedConfig.forEach((section) => {
             section.fields.forEach((field) => {
               if (field.type === "enclosure") {
@@ -1065,21 +948,17 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     field.dependentValues?.length > 0
                   ) {
                     const parentValue = flatDetails[field.dependentField];
-                    if (!field.dependentValues.includes(parentValue)) {
-                      return;
-                    }
+                    if (!field.dependentValues.includes(parentValue)) return;
                   }
                   setDefaultFile(fileFieldName, fileUrl);
                 }
-                if (selectedValue) {
+                if (selectedValue)
                   setValue(selectFieldName, selectedValue, {
                     shouldValidate: true,
                   });
-                }
               }
             });
           });
-
           await loadAreaOptionsForSavedData(
             updatedConfig,
             flatDetails,
@@ -1089,14 +968,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       } catch (error) {
         console.error("Error fetching service content:", error);
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     }
-
     loadForm();
-
     return () => {
       isMounted = false;
     };
@@ -1112,7 +987,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
   useEffect(() => {
     if (!formSections.length) return;
-
     formSections.forEach((section) => {
       section.fields.forEach((field) => {
         if (
@@ -1121,36 +995,29 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           field.dependentOptions &&
           Object.keys(field.dependentOptions).length > 0
         ) {
-          if (field.name === "BranchName" && branchManuallyEnteredRef.current) {
+          if (field.name === "BranchName" && branchManuallyEnteredRef.current)
             return;
-          }
-
           const parentValue = watch(field.dependentOn);
           const options = field.dependentOptions[parentValue] || [];
           const currentValue = getValues(field.name);
-
           const hasRealValue =
             currentValue &&
             currentValue !== "Please Select" &&
             currentValue !== "";
-
           if (!hasRealValue) {
-          } else if (options.length === 0) {
+          } else if (options.length === 0)
             setValue(field.name, "Please Select", { shouldValidate: true });
-          } else {
+          else {
             const isValid = options.some(
               (opt) => String(opt.value) === String(currentValue),
             );
-            if (!isValid) {
+            if (!isValid)
               setValue(field.name, "Please Select", { shouldValidate: true });
-            }
           }
         }
-
         if (field.additionalFields) {
           const selectedValue = watch(field.name);
           const additionalFields = field.additionalFields[selectedValue] || [];
-
           additionalFields.forEach((af) => {
             if (
               af.type === "select" &&
@@ -1161,29 +1028,23 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               const parentValue = watch(af.dependentOn);
               const options = af.dependentOptions[parentValue] || [];
               const currentValue = getValues(af.name);
-
               const hasRealValue =
                 currentValue &&
                 currentValue !== "Please Select" &&
                 currentValue !== "";
-
               if (!hasRealValue) {
-              } else if (options.length === 0) {
+              } else if (options.length === 0)
                 setValue(af.name, "Please Select", { shouldValidate: true });
-              } else {
+              else {
                 const isValid = options.some(
                   (opt) => String(opt.value) === String(currentValue),
                 );
-                if (!isValid) {
-                  setValue(af.name, "Please Select", {
-                    shouldValidate: true,
-                  });
-                }
+                if (!isValid)
+                  setValue(af.name, "Please Select", { shouldValidate: true });
               }
             }
           });
         }
-
         if (
           field.type === "enclosure" &&
           field.isDependentEnclosure &&
@@ -1194,7 +1055,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           const shouldShow = field.dependentValues.includes(watchedValue);
           const selectFieldName = `${field.name}_select`;
           const fileFieldName = `${field.name}_file`;
-
           if (!shouldShow) {
             setValue(selectFieldName, "", { shouldValidate: true });
             setValue(fileFieldName, null, { shouldValidate: true });
@@ -1225,38 +1085,31 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       });
       return;
     }
-
     const presentSection = formSections.find(
       (sec) => sec.section === "Present Address Details",
     );
     const permanentSection = formSections.find(
       (sec) => sec.section === "Permanent Address Details",
     );
-
     if (!presentSection || !permanentSection) {
       console.warn("Present or Permanent Address section not found");
       return;
     }
-
     const permanentSectionIndex = formSections.findIndex(
       (sec) => sec.section === "Permanent Address Details",
     );
-
     const presentTypeField = presentSection.fields.find((field) =>
       field.name.toLowerCase().includes("addresstype"),
     );
     const permanentTypeField = permanentSection.fields.find((field) =>
       field.name.toLowerCase().includes("addresstype"),
     );
-
     if (!presentTypeField || !permanentTypeField) {
       console.warn("Address type fields not found in sections");
       return;
     }
-
     const presentAddressType = getValues(presentTypeField.name);
     let permanentAddressType = getValues(permanentTypeField.name);
-
     if (
       permanentAddressType === "Please Select" ||
       !presentTypeField.options.some(
@@ -1268,16 +1121,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         shouldValidate: true,
       });
     }
-
     const presentAdditionalFields =
       presentTypeField.additionalFields?.[presentAddressType] || [];
     const permanentAdditionalFields =
       permanentTypeField.additionalFields?.[permanentAddressType] || [];
-
     permanentAdditionalFields.forEach((field) => {
       setValue(field.name, "", { shouldValidate: false });
     });
-
     for (const presentField of [
       ...presentSection.fields.filter((f) => f.name !== presentTypeField.name),
       ...presentAdditionalFields,
@@ -1291,16 +1141,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         ...permanentSection.fields,
         ...permanentAdditionalFields,
       ].find((f) => f.name.toLowerCase() === permanentFieldName.toLowerCase());
-
       if (!permanentField) {
         console.warn(
           `Permanent field not found for ${presentField.name}. Expected: ${permanentFieldName}`,
         );
         continue;
       }
-
       setValue(permanentField.name, fieldValue, { shouldValidate: true });
-
       if (
         /district|tehsil|muncipality|ward|block|halqapanchayat|village/i.test(
           presentField.name,
@@ -1313,7 +1160,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         );
       }
     }
-
     const validateFields = async () => {
       await trigger(permanentTypeField.name);
       for (const field of [
@@ -1327,7 +1173,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         }
       }
     };
-
     await validateFields();
   };
 
@@ -1336,9 +1181,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       "/Home/SendAadhaarOTP?aadhaarNumber=" + aadhaarNumber,
     );
     const result = await sendOTP.json();
-    if (result.status) {
-      setOtpModal(true);
-    }
+    if (result.status) setOtpModal(true);
   };
 
   const handleOtpSubmit = async (otp) => {
@@ -1349,17 +1192,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       method: "POST",
       body: formdata,
     });
-
     const result = await response.json();
-
     if (result.status) {
       setOtpModal(false);
       setAadhaarValid(true);
-
       const maskedAadhaar = aadhaarNumber.replace(/\d/g, (digit, index) => {
         return index < 8 ? "X" : digit;
       });
-
       setValue("AadharNumber", maskedAadhaar);
       setAadhaarNumber(result.aadhaarToken);
       toast.success("Aadhaar Number Validated.");
@@ -1368,24 +1207,19 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
   const handleAreaChange = useCallback(
     async (sectionIndex, field, value) => {
-      if (!value || value === "Please Select" || value === "placeholder") {
+      if (!value || value === "Please Select" || value === "placeholder")
         return;
-      }
-
       const currentFormSections = formSectionsRef.current;
       if (!currentFormSections || !currentFormSections.length) {
         console.warn("formSections not ready for handleAreaChange");
         return;
       }
-
       try {
         const dependents = [];
-
         const collectDependents = (fields, currentSectionIdx) => {
           fields.forEach((f) => {
-            if (f.enableValueDependency && f.valueDependentOn === field.name) {
+            if (f.enableValueDependency && f.valueDependentOn === field.name)
               dependents.push({ field: f, sectionIndex: currentSectionIdx });
-            }
             if (f.additionalFields) {
               Object.values(f.additionalFields).forEach((arr) => {
                 collectDependents(arr, currentSectionIdx);
@@ -1393,40 +1227,32 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             }
           });
         };
-
         currentFormSections.forEach((section, idx) => {
           collectDependents(section.fields, idx);
         });
-
         console.log(
           `📍 Processing ${field.name} = ${value}, found ${dependents.length} dependents`,
         );
-
         for (const dep of dependents) {
           const childField = dep.field;
           const childSectionIdx = dep.sectionIndex;
-
           let tableName = childField.dependentTable;
           if (!tableName) {
             console.warn(`No dependentTable for ${childField.name}`);
             continue;
           }
-
           let officeTypeIdParam = "";
           if (childField.isOfficeField && childField.officeTypeId) {
             tableName = "OfficeDetails";
             officeTypeIdParam = `&officeTypeId=${childField.officeTypeId}&isOfficeField=true`;
           }
-
           console.log(
             ` Fetching options for ${childField.name} from ${tableName} with parentId=${value}`,
           );
-
           const response = await axiosInstance.get(
             `/Base/GetAreaList?table=${tableName}&parentId=${value}${officeTypeIdParam}`,
           );
           const areaList = response.data?.data || [];
-
           const uniqueOptions = [
             { label: "Please Select", value: "Please Select" },
             ...areaList.map((item) => ({
@@ -1434,22 +1260,17 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               label: item.name ?? item.label,
             })),
           ];
-
           console.log(
             `✅ Loaded ${uniqueOptions.length} options for ${childField.name}`,
           );
-
           setFormSections((prevSections) => {
             const newSections = [...prevSections];
             if (!newSections[childSectionIdx]) return prevSections;
-
             const section = { ...newSections[childSectionIdx] };
-
             const updateFieldOptions = (fields) => {
               return fields.map((f) => {
-                if (f.name === childField.name) {
+                if (f.name === childField.name)
                   return { ...f, options: uniqueOptions };
-                }
                 if (f.additionalFields) {
                   const updatedAdditional = {};
                   Object.keys(f.additionalFields).forEach((key) => {
@@ -1462,14 +1283,11 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 return f;
               });
             };
-
             section.fields = updateFieldOptions([...section.fields]);
             newSections[childSectionIdx] = section;
             return newSections;
           });
-
           await new Promise((resolve) => setTimeout(resolve, 50));
-
           const currentVal = getValues(childField.name);
           if (
             currentVal &&
@@ -1520,10 +1338,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       const bankCode = response.data?.bankCode || "";
       setIfscPrefix(bankCode);
       setValue("IfscCode", bankCode, { shouldValidate: true });
-
       branchManuallyEnteredRef.current = false;
-      // ★ Use guardedSetValue so an edit-mode-disabled BranchName is not
-      //   wiped when the officer switches banks on the same page.
       guardedSetValue("BranchName", "", { shouldValidate: false });
       setIsBranchNameReadonly(true);
     } catch (error) {}
@@ -1533,9 +1348,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     if (field.type === "enclosure" && field.isDependentEnclosure) {
       const parentValue =
         formData[field.dependentField] || initialData[field.dependentField];
-      if (!parentValue || !field.dependentValues.includes(parentValue)) {
+      if (!parentValue || !field.dependentValues.includes(parentValue))
         return null;
-      }
     }
     const sectionFormData = { label: field.label, name: field.name };
     if (field.type === "enclosure") {
@@ -1597,14 +1411,24 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     const data = getValues();
     onSubmit(data, "submit");
   };
-
   const handleEmailAlertCancel = () => {
     setEmailAlertModalOpen(false);
   };
   const aadhaarExists = watch("AadharNumber") !== undefined;
 
+  // ========================================================================
+  // UPDATED: onSubmit with robust double-submit prevention
+  // ========================================================================
   const onSubmit = async (data, operationType) => {
-    if (isSubmittingRef.current) return;
+    // 🛡️ LAYER 1: Synchronous Ref Check (Blocks rapid double-clicks instantly)
+    if (isSubmittingRef.current) {
+      console.warn(
+        "Submission already in progress. Ignoring duplicate request.",
+      );
+      return;
+    }
+
+    // 🛡️ LAYER 2: Lock state immediately
     isSubmittingRef.current = true;
     setIsSubmitting(true);
 
@@ -1613,7 +1437,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
     try {
       data = getValues();
-
       if (aadhaarExists && !aadhaarValid && operationType !== "save") {
         alert("Aadhaar Number is not validated.");
         return;
@@ -1640,6 +1463,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       setLoading(true);
       const groupedFormData = {};
       let returnFieldsArray = [];
+
       if (additionalDetails != null && additionalDetails !== "") {
         returnFieldsArray = normalizeReturnFields(
           additionalDetails.returnFields,
@@ -1673,9 +1497,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             Array.isArray(field.Documents)
           ) {
             field.Documents.forEach((doc, index) => {
-              if (doc.file instanceof File) {
+              if (doc.file instanceof File)
                 formdata.append(`${field.name}_${index}`, doc.file);
-              }
             });
           }
           if (field.additionalFields) {
@@ -1708,9 +1531,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
       if (result.status) {
         if (result.type === "Submit") {
-          navigate("/user/acknowledge", {
-            state: { applicationId: result.referenceNumber },
-          });
+          if (userType === "Kios Operator") {
+            setSavedReferenceNumber(result.referenceNumber);
+            setShowPaymentStep(true);
+          } else {
+            navigate("/user/acknowledge", {
+              state: { applicationId: result.referenceNumber },
+            });
+          }
           return;
         } else if (result.type === "Edit") {
           setReferenceNumber(result.referenceNumber);
@@ -1719,10 +1547,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         } else {
           setReferenceNumber(result.referenceNumber);
           toast.success(
-            `Form details have been saved as a draft. ${
-              aadhaarExists &&
-              "If you don't submit the form, you will need to re-verify your Aadhaar number when you edit it later"
-            }.`,
+            `Form details have been saved as a draft. ${aadhaarExists && "If you don't submit the form, you will need to re-verify your Aadhaar number when you edit it later"}.`,
           );
           if (formRef.current) {
             formRef.current.scrollIntoView({
@@ -1739,10 +1564,79 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       console.error("Error submitting form:", error);
       toast.error("An error occurred while saving the form.");
     } finally {
+      // 🛡️ LAYER 3: Always release the lock, even if an error occurs
       setLoading(false);
       isSubmittingRef.current = false;
       setIsSubmitting(false);
       window.scrollTo(scrollX, scrollY);
+    }
+  };
+
+  const handlePayNow = async () => {
+    setButtonLoading(true);
+    try {
+      const formData = getValues();
+
+      const name = formData.Name || formData.ApplicantName || "NA";
+      const parentage =
+        formData.Parentage ||
+        formData.FatherName ||
+        formData.GuardianName ||
+        "NA";
+      const mobile =
+        formData.Mobile || formData.MobileNumber || formData.Phone || "NA";
+      const emailId = formData.EmailId || formData.Email || "NA";
+
+      const address = formData.Address || formData.PresentAddress || "NA";
+      const tehsil = formData.Tehsil || "NA";
+      const village = formData.Village || "NA";
+
+      const serviceType =
+        formData.ServiceType ||
+        formData.ServiceName ||
+        "Social Welfare Service";
+      const amount = formData.ServiceAmount || formData.TotalAmount || "0";
+
+      const param2 = `${name}!${parentage}!${mobile}!${serviceType}`;
+      const param4 = `${address}!${tehsil}!${village}`;
+
+      const payload = {
+        referenceNumber: savedReferenceNumber,
+        amount: amount,
+        cscId: sessionStorage.getItem("cscId") || "500100100014",
+        serviceType: serviceType,
+        param2: param2,
+        param4: param4,
+        emailId: emailId,
+      };
+
+      // 🌟 ADD THIS LINE: Save payload for retry
+      sessionStorage.setItem("csc_payment_payload", JSON.stringify(payload));
+
+      const res = await axiosInstance.post("/api/payment/initiate", payload);
+
+      if (res.data.status) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = res.data.url;
+        form.style.display = "none";
+
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "message";
+        input.value = res.data.message;
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+      } else {
+        toast.error(res.data.message || "Failed to initiate payment.");
+      }
+    } catch (error) {
+      console.error("Payment initiation error:", error);
+      toast.error("An error occurred while initiating payment.");
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -1769,7 +1663,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       checkboxLayout: "vertical",
       declaration: "",
     };
-
     setFormSections((prevSections) =>
       prevSections.map((section) =>
         section.id === sectionId
@@ -1799,55 +1692,37 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         !field.conditionalValues ||
         field.conditionalValues.length === 0 ||
         field.conditionalValues.includes(dependentValue);
-      if (!shouldShow) {
-        return null;
-      }
+      if (!shouldShow) return null;
     }
     const commonStyles = {
       "& .MuiOutlinedInput-root": {
         backgroundColor: "#FFFFFF",
         borderRadius: "12px",
         transition: "all 0.3s ease",
-        "& fieldset": {
-          borderColor: "#D9E2EC",
-        },
-        "&:hover fieldset": {
-          borderColor: "#3D63B0",
-        },
+        "& fieldset": { borderColor: "#D9E2EC" },
+        "&:hover fieldset": { borderColor: "#3D63B0" },
         "&.Mui-focused fieldset": {
           borderColor: "#17418F",
           boxShadow: "0 0 0 3px rgba(23, 65, 143, 0.18)",
         },
-        "&.Mui-error fieldset": {
-          borderColor: "#B3261E",
-        },
-        "&.Mui-disabled": {
-          backgroundColor: "#F0F3F8",
-        },
+        "&.Mui-error fieldset": { borderColor: "#B3261E" },
+        "&.Mui-disabled": { backgroundColor: "#F0F3F8" },
       },
       "& .MuiInputLabel-root": {
         color: "#4A5568",
         fontWeight: "500",
         fontSize: "0.9rem",
-        "&.Mui-focused": {
-          color: "#17418F",
-        },
-        "&.Mui-error": {
-          color: "#B3261E",
-        },
+        "&.Mui-focused": { color: "#17418F" },
+        "&.Mui-error": { color: "#B3261E" },
       },
       "& .MuiInputBase-input": {
         fontSize: "1rem",
         color: "#1A202C",
         padding: "14px 16px",
       },
-      "& .MuiFormHelperText-root": {
-        color: "#B3261E",
-        fontSize: "0.85rem",
-      },
+      "& .MuiFormHelperText-root": { color: "#B3261E", fontSize: "0.85rem" },
       marginBottom: "1.5rem",
     };
-
     const buttonStyles = {
       background: "linear-gradient(135deg, #17418F 0%, #3D63B0 100%)",
       color: "#FFFFFF",
@@ -1858,28 +1733,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       "&:hover": {
         background: "linear-gradient(135deg, #0E2A5C 0%, #17418F 100%)",
       },
-      "&.Mui-disabled": {
-        background: "#E2E8F0",
-        color: "#94A3B8",
-      },
+      "&.Mui-disabled": { background: "#E2E8F0", color: "#94A3B8" },
       marginBottom: "0.5rem",
     };
-
-    const formatDisplayDate = (dateValue) => {
-      if (!dateValue) return "";
-      try {
-        const date = new Date(dateValue);
-        if (isNaN(date.getTime())) return "";
-        return date.toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-      } catch {
-        return "";
-      }
-    };
-
     const getLabelWithAsteriskJSX = (field) => {
       const isRequired = field.validationFunctions?.includes("notEmpty");
       return (
@@ -1891,7 +1747,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         </>
       );
     };
-
     switch (field.type) {
       case "text":
       case "email":
@@ -1906,27 +1761,21 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 if (
                   field.name === "AadharNumber" &&
                   (mode === "edit" || mode === "incomplete" || aadhaarValid)
-                ) {
+                )
                   return true;
-                }
-
                 const ifscRegex = /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/;
                 if (
                   field.name === "IfscCode" &&
                   value &&
                   !ifscRegex.test(value)
-                ) {
+                )
                   return "IFSC code must be 11 characters (e.g., ABCD0123456)";
-                }
-
-                // ── Capture BranchName state BEFORE runValidations executes.
                 const branchBefore =
                   field.name === "IfscCode" ? getValues("BranchName") : null;
                 const wasManual =
                   field.name === "IfscCode"
                     ? branchManuallyEnteredRef.current
                     : false;
-
                 const validationResult = await runValidations(
                   field,
                   value,
@@ -1935,28 +1784,11 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   guardedSetValue,
                   selectedServiceId,
                 );
-
-                // Debug log — remove once you've verified every field
-                // returns the shape you expect.
-                console.log(
-                  "[runValidations]",
-                  field.type,
-                  field.name,
-                  "→",
-                  validationResult,
-                );
-
                 if (field.name === "IfscCode") {
-                  if (wasManual && branchBefore && !getValues("BranchName")) {
+                  if (wasManual && branchBefore && !getValues("BranchName"))
                     setValue("BranchName", branchBefore, {
                       shouldValidate: false,
                     });
-                  }
-
-                  // ── CASE A: IFSC not found in the DB. Soft failure:
-                  //   unlock BranchName for manual entry and return `true`
-                  //   so RHF treats the field as valid and does NOT block
-                  //   submit.
                   if (
                     validationResult &&
                     typeof validationResult === "object" &&
@@ -1965,50 +1797,30 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     setIsBranchNameReadonly(false);
                     return true;
                   }
-
-                  // ── CASE B: Any other error from runValidations (empty
-                  //   when required, bad format, "select a bank first",
-                  //   fetch failure, …) is a hard failure and must
-                  //   surface to the user.
                   if (typeof validationResult === "string") {
                     setIsBranchNameReadonly(false);
                     return validationResult;
                   }
-
-                  // ── CASE C: IFSC is valid and the backend returned
-                  //   branch details.
                   setIsBranchNameReadonly(true);
-
                   const branchFromDb =
                     validationResult && typeof validationResult === "object"
                       ? validationResult.bankDetails?.branch
                       : null;
-
                   const hasRealBranch =
                     typeof branchFromDb === "string" &&
                     branchFromDb.trim() !== "" &&
                     branchFromDb !== "Please Select";
-
-                  if (!branchManuallyEnteredRef.current && hasRealBranch) {
+                  if (!branchManuallyEnteredRef.current && hasRealBranch)
                     setValue("BranchName", branchFromDb, {
                       shouldValidate: true,
                     });
-                  }
-
                   return true;
                 }
-
                 return normalizeValidationResult(validationResult);
               },
             }}
             render={({ field: { onChange, value, ref } }) => (
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
+              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 {field.type === "date" ? (
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
@@ -2061,56 +1873,42 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                         let val = e.target.value;
                         const fieldName = field.name;
                         let transformedVal = val;
-
-                        if (fieldName === "BranchName") {
+                        if (fieldName === "BranchName")
                           branchManuallyEnteredRef.current = true;
-                        }
-
                         if (fieldName === "IfscCode" && ifscPrefix) {
-                          if (!val.startsWith(ifscPrefix)) {
+                          if (!val.startsWith(ifscPrefix))
                             val = ifscPrefix + val.slice(ifscPrefix.length);
-                          }
-                          if (val.length > 11) {
-                            val = val.slice(0, 11);
-                          }
+                          if (val.length > 11) val = val.slice(0, 11);
                           transformedVal = val;
                         }
-
-                        if (fieldName === "IfscCode") {
+                        if (fieldName === "IfscCode")
                           branchManuallyEnteredRef.current = false;
-                        }
-
                         if (fieldName === "AadharNumber") {
                           setAadhaarValid(false);
                           const lastChar = val
                             .toString()
                             .charAt(val.length - 1);
                           let updatedAadhaar;
-                          if (isBackspacePressed.current) {
+                          if (isBackspacePressed.current)
                             updatedAadhaar = aadhaarNumber.slice(0, -1);
-                          } else {
-                            updatedAadhaar = aadhaarNumber + lastChar;
-                          }
+                          else updatedAadhaar = aadhaarNumber + lastChar;
                           setAadhaarNumber(updatedAadhaar);
                           transformedVal = updatedAadhaar;
                           val = updatedAadhaar;
                         }
-
                         if (field.transformationFunctions?.length > 0) {
                           field.transformationFunctions.forEach((fnName) => {
                             const transformFn =
                               TransformationFunctionsList[fnName];
-                            if (transformFn) {
+                            if (transformFn)
                               transformedVal = transformFn(
                                 transformedVal,
                                 val,
                                 getValues(),
                                 setValue,
                               );
-                            }
                           });
                         }
-
                         onChange(transformedVal);
                       }}
                       onBlur={() => trigger(field.name)}
@@ -2156,7 +1954,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     )}
                   </Box>
                 )}
-
                 {field.name === "AadharNumber" && aadhaarValid ? (
                   <Typography
                     variant="subtitle2"
@@ -2192,7 +1989,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             )}
           />
         );
-
       case "checkbox":
         return (
           <Controller
@@ -2208,15 +2004,11 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             rules={{
               validate: async (value) => {
                 if (field.required) {
-                  if (field.isConsentCheckbox) {
-                    return true;
-                  } else if (Array.isArray(value)) {
-                    if (!value || value.length === 0) {
+                  if (field.isConsentCheckbox) return true;
+                  else if (Array.isArray(value)) {
+                    if (!value || value.length === 0)
                       return "At least one option must be selected";
-                    }
-                  } else if (!value) {
-                    return "This field is required";
-                  }
+                  } else if (!value) return "This field is required";
                 }
                 const result = await runValidations(
                   field,
@@ -2248,9 +2040,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           field.transformationFunctions?.includes(
                             "handleCopyAddress",
                           )
-                        ) {
+                        )
                           handleCopyAddress(checked, sectionIndex);
-                        }
                       }}
                       onBlur={() => trigger(field.name)}
                       inputRef={ref}
@@ -2260,10 +2051,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     {field.declaration && (
                       <Typography
                         variant="body2"
-                        sx={{
-                          marginLeft: "0.5rem",
-                          color: "#4A5568",
-                        }}
+                        sx={{ marginLeft: "0.5rem", color: "#4A5568" }}
                       >
                         {field.declaration}
                         {field.required && (
@@ -2323,7 +2111,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             )}
           />
         );
-
       case "file":
         return (
           <Controller
@@ -2332,10 +2119,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue={null}
             rules={{
               validate: async (value) => {
-                if (field.name === "ApplicantImage") {
-                  setImageValidation(true);
-                }
-
+                if (field.name === "ApplicantImage") setImageValidation(true);
                 try {
                   const result = await runValidations(
                     field,
@@ -2350,9 +2134,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   console.error("File validation error:", error);
                   return "File validation failed";
                 } finally {
-                  if (field.name === "ApplicantImage") {
+                  if (field.name === "ApplicantImage")
                     setImageValidation(false);
-                  }
                 }
               },
             }}
@@ -2367,21 +2150,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   variant="contained"
                   component="label"
                   disabled={isFieldDisabled(field.name) || imageValidation}
-                  sx={{
-                    ...buttonStyles,
-                    position: "relative",
-                    minWidth: 200,
-                  }}
+                  sx={{ ...buttonStyles, position: "relative", minWidth: 200 }}
                   onBlur={() => trigger(field.name)}
                 >
                   {imageValidation ? (
                     <>
                       <CircularProgress
                         size={22}
-                        sx={{
-                          color: "white",
-                          position: "absolute",
-                        }}
+                        sx={{ color: "white", position: "absolute" }}
                       />
                       <span style={{ opacity: 0 }}>
                         {getLabelWithAsteriskJSX(field)}
@@ -2390,7 +2166,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   ) : (
                     getLabelWithAsteriskJSX(field)
                   )}
-
                   <input
                     type="file"
                     hidden
@@ -2414,7 +2189,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             )}
           />
         );
-
       case "select":
         return (
           <Controller
@@ -2445,24 +2219,19 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               } else {
                 options = field.options || [];
               }
-
               const pleaseSelect = {
                 value: "Please Select",
                 label: "Please Select",
               };
-              if (!options.some((opt) => opt.value === pleaseSelect.value)) {
+              if (!options.some((opt) => opt.value === pleaseSelect.value))
                 options = [pleaseSelect, ...options];
-              }
-
               if (
                 value &&
                 !options.some(
                   (opt) => opt.value.toString() === value.toString(),
                 )
-              ) {
+              )
                 options = [...options, { value, label: value.toString() }];
-              }
-
               return (
                 <>
                   <FormControl fullWidth>
@@ -2482,24 +2251,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                         const newValue = newOption?.value || "";
                         onChange({ target: { value: newValue } });
                         trigger(field.name);
-                        console.log(
-                          "Selected value:",
-                          newValue,
-                          "for field:",
-                          field.name,
-                        );
-
                         if (
                           /district|muncipality|block|halqapanchayat/i.test(
                             field.name,
                           )
-                        ) {
+                        )
                           handleAreaChange(sectionIndex, field, newValue);
-                        }
-                        if (field.name === "BankName") {
+                        if (field.name === "BankName")
                           handleBankChange(newValue);
-                        }
-
                         if (field.additionalFields) {
                           Object.entries(field.additionalFields).forEach(
                             ([key, additionalFields]) => {
@@ -2537,7 +2296,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                       disableClearable
                     />
                   </FormControl>
-
                   {field.additionalFields &&
                     field.additionalFields[value] &&
                     field.additionalFields[value].map((additionalField) => {
@@ -2551,10 +2309,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           key={additionalField.id}
                         >
                           {renderField(
-                            {
-                              ...additionalField,
-                              name: nestedFieldName,
-                            },
+                            { ...additionalField, name: nestedFieldName },
                             sectionIndex,
                           )}
                         </Col>
@@ -2565,22 +2320,18 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             }}
           />
         );
-
       case "enclosure":
         const isDependent = field.isDependentEnclosure;
         const parentValue = isDependent ? watch(field.dependentField) : null;
         if (
           isDependent &&
           (!parentValue || !field.dependentValues.includes(parentValue))
-        ) {
+        )
           return null;
-        }
-
         const selectFieldName = `${field.name}_select`;
         const fileFieldName = `${field.name}_file`;
         const isDynamic = !field.options || field.options.length === 0;
         const isDisabled = isFieldDisabled(field.name);
-
         return (
           <Box sx={{ width: "100%", mb: 2, position: "relative" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
@@ -2605,7 +2356,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 </IconButton>
               )}
             </Box>
-
             {isDynamic ? (
               <Controller
                 name={selectFieldName}
@@ -2633,18 +2383,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   value: "placeholder",
                   label: "Please Select",
                 };
-
                 const hasPlaceholder = options.some(
                   (opt) =>
                     opt.label === "Please Select" ||
                     opt.value === "placeholder" ||
                     opt.value === "",
                 );
-
-                if (!hasPlaceholder) {
-                  options = [placeholderOption, ...options];
-                }
-
+                if (!hasPlaceholder) options = [placeholderOption, ...options];
                 return (
                   <Controller
                     name={selectFieldName}
@@ -2657,9 +2402,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                         if (
                           field.required &&
                           (!value || value === "placeholder")
-                        ) {
+                        )
                           return "Please select an option";
-                        }
                         return true;
                       },
                     }}
@@ -2710,7 +2454,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 );
               })()
             )}
-
             <Controller
               name={fileFieldName}
               control={control}
@@ -2723,9 +2466,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     !value &&
                     selectValue &&
                     selectValue !== "placeholder"
-                  ) {
+                  )
                     return "Please upload a file";
-                  }
                   const result = await runValidations(
                     field,
                     value,
@@ -2888,7 +2630,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           </Typography>
         </Box>
       </Backdrop>
-
       <Grid container spacing={3} alignItems="stretch">
         <Grid size={{ xs: 12 }}>
           <form
@@ -2898,7 +2639,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             <Grid container spacing={3} alignItems="stretch">
               {formSections.map((section, index) => {
                 const isFullRow = section.fullRow === true;
-
                 return (
                   <Grid
                     size={{ xs: 12, md: isFullRow ? 12 : 6 }}
@@ -2945,9 +2685,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           {section.section}
                         </Typography>
                       </Box>
-
                       <Divider sx={{ mb: "1.5rem", borderColor: "#D9E2EC" }} />
-
                       {section.section === "Applicant Details" && (
                         <Box
                           sx={{
@@ -2971,7 +2709,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           />
                         </Box>
                       )}
-
                       {section.section === "Documents" && (
                         <Typography
                           sx={{
@@ -2984,11 +2721,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           Accepted File Type: .pdf, Size: 100Kb-200Kb
                         </Typography>
                       )}
-
                       <Grid container spacing={2}>
                         {section.fields.map((field) => {
                           const element = renderField(field, index);
-                          if (element != null) {
+                          if (element != null)
                             return (
                               <Grid
                                 size={{ xs: 12, lg: field.span }}
@@ -2997,11 +2733,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                                 {element}
                               </Grid>
                             );
-                          }
                           return null;
                         })}
                       </Grid>
-
                       {section.section === "Documents" && (
                         <Box
                           sx={{
@@ -3032,7 +2766,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                   </Grid>
                 );
               })}
-
               <Grid size={{ xs: 12, lg: 12 }}>
                 <Box
                   sx={{
@@ -3068,12 +2801,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           color: "#94A3B8",
                         },
                       }}
-                      disabled={buttonLoading || loading || isSubmitting}
+                      // 🌟 USE isFormSubmitting HERE
+                      disabled={buttonLoading || loading || isFormSubmitting}
                       onClick={() => onSubmit(null, "save")}
                     >
-                      Save as Draft{buttonLoading || isSubmitting ? "…" : ""}
+                      {isFormSubmitting ? "Processing…" : "Save as Draft"}
                     </Button>
                   )}
+
                   <Button
                     type="submit"
                     sx={{
@@ -3094,14 +2829,16 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                         color: "#94A3B8",
                       },
                     }}
-                    disabled={buttonLoading || loading || isSubmitting}
+                    // 🌟 USE isFormSubmitting HERE
+                    disabled={buttonLoading || loading || isFormSubmitting}
                     startIcon={
-                      isSubmitting ? (
+                      isFormSubmitting ? (
                         <CircularProgress size={18} color="inherit" />
                       ) : null
                     }
                   >
-                    {isSubmitting ? "Submitting…" : "Submit"}
+                    {/* 🌟 CHANGE TEXT HERE */}
+                    {isFormSubmitting ? "Validating & Submitting…" : "Submit"}
                   </Button>
                 </Box>
               </Grid>
@@ -3109,7 +2846,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           </form>
         </Grid>
       </Grid>
-
       <MessageModal
         open={messageModalOpen}
         onClose={() => setMessageModalOpen(false)}
@@ -3117,7 +2853,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         message="Some fields are not filled or are incorrectly filed. Please correctly fill all fields."
         type="error"
       />
-
       <MessageModal
         open={emailAlertModalOpen}
         title="Email Required"
@@ -3126,13 +2861,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           text: "Submit Without Email",
           action: handleEmailAlertSubmit,
         }}
-        secondaryButton={{
-          text: "Cancel",
-          action: handleEmailAlertCancel,
-        }}
+        secondaryButton={{ text: "Cancel", action: handleEmailAlertCancel }}
         onClose={handleEmailAlertCancel}
       />
-
       {otpModal && (
         <OtpModal
           open={otpModal}
@@ -3142,6 +2873,61 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           onSubmit={handleOtpSubmit}
           registeredAt="Mobile Number."
         />
+      )}
+
+      {/* ======================================================================== */}
+      {/* NEW: Payment Step Overlay for Kios Operators                            */}
+      {/* ======================================================================== */}
+      {showPaymentStep && (
+        <Box
+          sx={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            bgcolor: "rgba(0,0,0,0.85)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            color: "white",
+            p: 4,
+            borderRadius: 2,
+          }}
+        >
+          <CheckCircle sx={{ fontSize: 64, color: "#4CAF50", mb: 2 }} />
+          <Typography variant="h5" fontWeight="bold" gutterBottom>
+            Application Submitted Successfully!
+          </Typography>
+          <Typography
+            variant="body1"
+            sx={{ mb: 4, textAlign: "center", maxWidth: 500 }}
+          >
+            Reference Number: <strong>{savedReferenceNumber}</strong>
+            <br />
+            As a Kios Operator, please proceed to collect the payment now.
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            onClick={handlePayNow}
+            disabled={buttonLoading}
+            sx={{
+              background: "linear-gradient(135deg, #17418F 0%, #2561E8 100%)",
+              px: 4,
+              py: 1.5,
+              fontSize: "1.1rem",
+            }}
+          >
+            {buttonLoading ? (
+              <CircularProgress size={24} color="inherit" />
+            ) : (
+              "Proceed to Payment"
+            )}
+          </Button>
+        </Box>
       )}
 
       <ToastContainer />

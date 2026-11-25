@@ -56,7 +56,7 @@ public class SecurityMiddleware(RequestDelegate next, IConfiguration config)
             connectSrc +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +
-            "form-action 'self';";
+            "form-action 'self' https://payuat.csccloud.in https://pay.csccloud.in;"; // <-- ALLOWED EXTERNAL FORM SUBMISSIONS
 
         // 4. Block standalone OPTIONS
         if (context.Request.Method == "OPTIONS" && !context.Request.Headers.ContainsKey("Origin"))

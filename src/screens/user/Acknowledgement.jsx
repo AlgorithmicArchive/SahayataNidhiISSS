@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from "react";
 import GovPageHeader from "../../components/gov/GovPageHeader";
-import axios from "axios";
-import { fetchAcknowledgement } from "../../assets/fetch";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import PdfViewer from "../../components/PdfViewer";
-import { useLocation } from "react-router-dom";
-import LoadingSpinner from "../../components/LoadingSpinner";
+import { useLocation, useSearchParams } from "react-router-dom"; // 🌟 ADDED useSearchParams
 
 export default function Acknowledgement() {
   const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
@@ -13,19 +10,23 @@ export default function Acknowledgement() {
   const [loading, setLoading] = useState(true);
 
   const { state } = useLocation();
-  const applicationId = state?.applicationId;
+  const [searchParams] = useSearchParams(); // 🌟 ADDED
+
+  // 🌟 Support BOTH state (Citizen flow) and query param (Kiosk Payment Success flow)
+  const applicationId = state?.applicationId || searchParams.get("ref");
 
   useEffect(() => {
-    console.log("Acknowledgement component mounted", applicationId);
-    if (!applicationId) return;
-    console.log("Fetching PDF for applicationId:", applicationId);
+    if (!applicationId) {
+      setLoading(false);
+      return;
+    }
+
     const getPdfBlob = async () => {
       try {
         const fileName =
           applicationId.replace(/\//g, "_") + "Acknowledgement.pdf";
-        console.log("Generated fileName:", fileName);
         setPath(fileName);
-        setPdfBlobUrl(fileName); // or use URL.createObjectURL if needed
+        setPdfBlobUrl(fileName);
       } catch (error) {
         console.error("Error loading PDF:", error);
       } finally {
@@ -35,6 +36,14 @@ export default function Acknowledgement() {
 
     getPdfBlob();
   }, [applicationId]);
+
+  if (!applicationId) {
+    return (
+      <Box sx={{ p: 5, textAlign: "center" }}>
+        <Typography variant="h6">No application reference found.</Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box
@@ -74,11 +83,13 @@ export default function Acknowledgement() {
                 pdfUrl={pdfBlobUrl}
                 path={path}
                 exportButton={true}
-                width={"80%"}
+                width={"100%"}
               />
             </Box>
           ) : (
-            <Typography variant="body1">Unable to load PDF.</Typography>
+            <Typography variant="body1" color="error">
+              Unable to load PDF.
+            </Typography>
           )}
         </>
       )}

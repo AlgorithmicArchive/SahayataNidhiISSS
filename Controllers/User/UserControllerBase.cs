@@ -12,7 +12,7 @@ using SahayataNidhi.Services;
 
 namespace SahayataNidhi.Controllers.User
 {
-    [Authorize(Roles = "Citizen")]
+    [Authorize(Roles = "Citizen,Kios Operator")]
     public partial class UserController(
     SwdjkContext dbcontext,
     IAuditLogService auditService,

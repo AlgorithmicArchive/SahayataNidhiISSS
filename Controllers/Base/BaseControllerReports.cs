@@ -2349,7 +2349,80 @@ namespace SahayataNidhi.Controllers
                         ["durationMs"] = x.DurationMs!
                     }).ToList();
                 }
+                // Inside BaseController.cs -> ExportData method, add this before the final "if (dataList == null || !dataList.Any())" check:
 
+                else if (function == "GetCscDashboard")
+                {
+                    int? serviceId = int.TryParse(form["serviceId"], out var sid) ? sid : (int?)null;
+                    int? districtId = int.TryParse(form["districtId"], out var did) ? did : (int?)null;
+                    string? cscId = form["cscId"];
+                    DateTime? fromDate = null;
+                    DateTime? toDate = null;
+
+                    if (DateTime.TryParse(form["fromDate"], out var fd)) fromDate = fd;
+                    if (DateTime.TryParse(form["toDate"], out var td)) toDate = td;
+
+                    var parameters = new[]
+                    {
+                        new NpgsqlParameter("p_service_id", NpgsqlDbType.Integer) { Value = serviceId.HasValue ? serviceId.Value : DBNull.Value },
+                        new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer) { Value = districtId.HasValue ? districtId.Value : DBNull.Value },
+                        new NpgsqlParameter("p_csc_id", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
+                        new NpgsqlParameter("p_from_date", NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? fromDate.Value : DBNull.Value },
+                        new NpgsqlParameter("p_to_date", NpgsqlDbType.Timestamp) { Value = toDate.HasValue ? toDate.Value : DBNull.Value }
+                    };
+
+                    var result = await dbcontext.Database
+                        .SqlQueryRaw<SahayataNidhi.Models.CscDashboardDto>(
+                            "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date)",
+                            parameters)
+                        .ToListAsync();
+
+                    dataList = result.Select(r => new Dictionary<string, object>
+                    {
+                        ["District"] = r.District ?? "N/A",
+                        ["Reference ID"] = r.ReferenceId ?? "N/A",
+                        ["Service Name"] = r.ServiceName ?? "N/A",
+                        ["Date"] = r.TxnDate?.ToString("dd/MM/yyyy") ?? "N/A",
+                        ["CSC ID"] = r.CscId ?? "N/A",
+                        ["Product ID"] = r.ProductId ?? "N/A",
+                        ["Merchant Txn"] = r.MerchantTxn ?? "N/A",
+                        ["Merchant Txn Date"] = r.MerchantTxnDateTime?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A",
+                        ["CSC Txn"] = r.CscTxn ?? "N/A",
+                        ["CSC Txn Date"] = r.CscTxnDateTime?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A",
+                        ["Status"] = r.Status ?? "PENDING",
+                        ["Total Amount (₹)"] = r.Amount ?? 0,
+                        ["App Fee (₹)"] = r.ApplicationFee ?? 0,
+                        ["CSC Charges (₹)"] = r.CscCharges ?? 0,
+                        ["Remarks"] = r.Remarks ?? "N/A"
+                    }).ToList();
+
+                    columnList = new List<Dictionary<string, string>>
+                    {
+                        new() { ["accessorKey"] = "District", ["header"] = "District" },
+                        new() { ["accessorKey"] = "Reference ID", ["header"] = "Reference ID" },
+                        new() { ["accessorKey"] = "Service Name", ["header"] = "Service Name" },
+                        new() { ["accessorKey"] = "Date", ["header"] = "Date" },
+                        new() { ["accessorKey"] = "CSC ID", ["header"] = "CSC ID" },
+                        new() { ["accessorKey"] = "Product ID", ["header"] = "Product ID" },
+                        new() { ["accessorKey"] = "Merchant Txn", ["header"] = "Merchant Txn" },
+                        new() { ["accessorKey"] = "Merchant Txn Date", ["header"] = "Merchant Txn Date" },
+                        new() { ["accessorKey"] = "CSC Txn", ["header"] = "CSC Txn" },
+                        new() { ["accessorKey"] = "CSC Txn Date", ["header"] = "CSC Txn Date" },
+                        new() { ["accessorKey"] = "Status", ["header"] = "Status" },
+                        new() { ["accessorKey"] = "Total Amount (₹)", ["header"] = "Total Amount (₹)" },
+                        new() { ["accessorKey"] = "App Fee (₹)", ["header"] = "App Fee (₹)" },
+                        new() { ["accessorKey"] = "CSC Charges (₹)", ["header"] = "CSC Charges (₹)" },
+                        new() { ["accessorKey"] = "Remarks", ["header"] = "Remarks" }
+                    };
+
+                    // If "InView", slice the data to match the current page (default 15 rows)
+                    if (scope == "InView")
+                    {
+                        pageIndex = int.TryParse(form["pageIndex"], out var pi) ? pi : 0;
+                        pageSize = int.TryParse(form["pageSize"], out var ps) ? ps : 15;
+                        dataList = dataList.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+                    }
+                }
                 if (dataList == null || !dataList.Any())
                 {
                     return Json(new { status = false, error = "No data to export." });

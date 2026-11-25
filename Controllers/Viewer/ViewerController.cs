@@ -9,10 +9,11 @@ using Newtonsoft.Json.Linq;
 using SahayataNidhi.Models.Entities;
 using Npgsql;
 using NpgsqlTypes;
+using SahayataNidhi.Models;
 
 namespace SahayataNidhi.Controllers.Officer
 {
-    [Authorize(Roles = "Viewer")]
+    [Authorize(Roles = "Viewer, CSC Viewer")]
     public partial class ViewerController(SwdjkContext dbcontext, ILogger<ViewerController> logger,
         UserHelperFunctions helper, IReferenceDataService referenceData) : Controller
     {
@@ -47,6 +48,7 @@ namespace SahayataNidhi.Controllers.Officer
             public int Count { get; set; }
         }
 
+        [Authorize(Roles = "Viewer")]
         public IActionResult GetApplicationStatus(string serviceId, string? division = null, string? district = null, string? tehsil = null)
         {
             string accessLevel;
@@ -250,6 +252,7 @@ namespace SahayataNidhi.Controllers.Officer
             public int AadhaarNotValidated { get; set; }
         }
 
+        [Authorize(Roles = "Viewer")]
         public IActionResult GetAadhaarValidationCount(string serviceId, string? division = null, string? district = null, string? tehsil = null)
         {
             string accessLevel;
@@ -330,6 +333,7 @@ namespace SahayataNidhi.Controllers.Officer
 
             return Json(new { dataList });
         }
+
         public IActionResult GetAadhaarValidationData(string serviceId, string type, int pageIndex = 0, int pageSize = 10, string state = "0", string? division = null, string? district = null, string? tehsil = null)
         {
             string accessLevel;
@@ -442,21 +446,13 @@ namespace SahayataNidhi.Controllers.Officer
             });
         }
 
-
         public string GetFieldValue(string fieldName, dynamic data) => _referenceData.GetFieldValue(fieldName, data);
 
         public string GetOfficerArea(string accessLevel, dynamic formDetails) => _referenceData.GetOfficerArea(accessLevel, formDetails);
 
+        [Authorize(Roles = "Viewer")]
         [HttpGet]
-        public IActionResult GetMainApplicationStatusData(
-     string serviceId,
-     string type,
-     int pageIndex = 0,
-     int pageSize = 10,
-     string state = "0",
-     string? division = null,
-     string? district = null,
-     string? tehsil = null)
+        public IActionResult GetMainApplicationStatusData(string serviceId, string type, int pageIndex = 0, int pageSize = 10, string state = "0", string? division = null, string? district = null, string? tehsil = null)
         {
             try
             {
@@ -794,6 +790,9 @@ namespace SahayataNidhi.Controllers.Officer
                 });
             }
         }
+
+
+        [Authorize(Roles = "Viewer")]
         [HttpGet]
         public async Task<IActionResult> GetApplicationHistory(string ApplicationId, int page = 0, int size = 10)
         {
@@ -881,5 +880,44 @@ namespace SahayataNidhi.Controllers.Officer
                 _ => ""
             };
         }
+
+        public IActionResult GetServices()
+        {
+            var services = dbcontext.Services.Where(s => s.Active == true && s.Activeforofficers == true);
+            return Json(new { status = true, services });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetCscDashboard([FromQuery] int? serviceId = null, [FromQuery] int? districtId = null, [FromQuery] string? cscId = null, [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
+        {
+            try
+            {
+                // Convert C# nulls to DBNull for PostgreSQL function parameters
+                var parameters = new[]
+                {
+                    new NpgsqlParameter("p_service_id", serviceId.HasValue ? serviceId.Value : DBNull.Value),
+                    new NpgsqlParameter("p_district_id", districtId.HasValue ? districtId.Value : DBNull.Value),
+                    new NpgsqlParameter("p_csc_id", string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId),
+                    new NpgsqlParameter("p_from_date", fromDate.HasValue ? fromDate.Value : DBNull.Value),
+                    new NpgsqlParameter("p_to_date", toDate.HasValue ? toDate.Value : DBNull.Value)
+                };
+
+                // Call the PostgreSQL function directly
+                var result = await dbcontext.Database
+                .SqlQueryRaw<CscDashboardDto>(
+                    "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date)",
+                    parameters)
+                .ToListAsync();
+
+                return Ok(new { status = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to fetch CSC Dashboard data");
+                return StatusCode(500, new { status = false, message = "An error occurred while fetching dashboard data." });
+            }
+        }
+   
+   
     }
 }

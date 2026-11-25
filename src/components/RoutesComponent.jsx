@@ -66,6 +66,9 @@ import CreateExpirations from "../screens/designer/CreateExpirations";
 import WebServiceLogs from "../screens/admin/WebServiceLogs";
 import WebServiceOfficerLogs from "../screens/officer/WebServiceLogs";
 import ApplicationTablePage from "../screens/officer/ApplicationTablePage";
+import PaymentFailed from "../screens/user/PaymentFailed";
+import PaymentApplications from "../screens/user/PaymentApplications";
+import CscDashboard from "../screens/viewer/CSCDashboard";
 
 const RoutesComponent = () => {
   return (
@@ -84,14 +87,23 @@ const RoutesComponent = () => {
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       {/* Protected Routes */}
-      <Route element={<ProtectedRoute requiredRoles={["Citizen"]} />}>
+      <Route
+        element={
+          <ProtectedRoute requiredRoles={["Citizen", "Kios Operator"]} />
+        }
+      >
         <Route path="/user" element={<UserLayout />}>
           <Route path="home" element={<UserHome />} />
           <Route path="services" element={<Services />} />
           <Route path="form" element={<Form />} />
           <Route path="acknowledge" element={<Acknowledgement />} />
+          <Route path="payment-failed" element={<PaymentFailed />} />{" "}
           <Route path="initiated" element={<Initiated />} />
           <Route path="incomplete" element={<Incomplete />} />
+          <Route
+            path="payment-applications"
+            element={<PaymentApplications />}
+          />
           <Route path="incompleteform" element={<IncompleteForm />} />
           <Route path="editform" element={<EditForm />} />
           <Route
@@ -128,10 +140,15 @@ const RoutesComponent = () => {
           <Route path="searchapplication" element={<SearchApplication />} />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute requiredRoles={["Viewer"]} />}>
+      <Route
+        element={<ProtectedRoute requiredRoles={["Viewer", "CSC Viewer"]} />}
+      >
         <Route path="/viewer" element={<ViewerLayout />}>
           <Route path="home" element={<ViewerHome />} />
           <Route path="aadhaarvalidations" element={<AadhaarValidations />} />
+
+          {/* 🌟 NEW: Route specifically for the CSC Viewer Dashboard */}
+          <Route path="csc-dashboard" element={<CscDashboard />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute requiredRoles={["Admin"]} />}>

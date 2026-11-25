@@ -236,7 +236,7 @@ const MyNavbar = () => {
         },
       );
     }
-    if (userType === "Citizen" && verified) {
+    if (userType === "Citizen" || (userType == "Kios Operator" && verified)) {
       m.push(
         { name: "Home", path: "/user/home", key: "citizen-home" },
         {
@@ -250,6 +250,16 @@ const MyNavbar = () => {
           subItems: [
             { name: "Initiated Applications", path: "/user/initiated" },
             { name: "Incomplete Applications", path: "/user/incomplete" },
+
+            // 🌟 Conditionally add Payment Applications ONLY for Kios Operators
+            ...(userType === "Kios Operator"
+              ? [
+                  {
+                    name: "Payment Applications",
+                    path: "/user/payment-applications",
+                  },
+                ]
+              : []),
           ],
         },
       );
@@ -314,6 +324,15 @@ const MyNavbar = () => {
     if (userType === "Viewer" && verified) {
       m.push({ name: "Dashboard", path: "/viewer/home", key: "viewer-home" });
     }
+
+    if (userType === "CSC Viewer" && verified) {
+      m.push({
+        name: "CSC Dashboard",
+        path: "/viewer/csc-dashboard",
+        key: "csc-viewer-dashboard",
+      });
+    }
+
     if (userType === "Admin" && verified) {
       m.push(
         { name: "Dashboard", path: "/admin/home", key: "admin-home" },

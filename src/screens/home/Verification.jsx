@@ -92,12 +92,17 @@ export default function Verification() {
         case "viewer":
           redirectPath = "/viewer/home";
           break;
+        case "csc viewer":
+          redirectPath = "/viewer/csc-dashboard";
+          break;
         case "citizen":
+        case "kios operator":
           redirectPath = "/user/home";
           break;
         default:
           redirectPath = "/";
       }
+      console.log(redirectPath);
       setRedirecting(true);
       navigate(redirectPath, { replace: true });
     },

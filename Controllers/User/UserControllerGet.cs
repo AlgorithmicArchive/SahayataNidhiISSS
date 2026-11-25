@@ -101,23 +101,20 @@ namespace SahayataNidhi.Controllers.User
             return Json(new { formDetails, Additionaldetails = "" });
         }
 
+
         public IActionResult IncompleteApplications(int pageIndex = 0, int pageSize = 10)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            // Ensure that you filter by the correct "Initiated" status
             var applications = dbcontext.CitizenApplications
-                                        .Where(u => u.CitizenId.ToString() == userIdClaim && u.Status == "Incomplete")
-                                        .ToList();
-
-            var totalRecords = applications.Count;
-
-            var pagedApplications = applications
-                .Skip(pageIndex * pageSize)
-                .Take(pageSize)
+                .Where(u => u.CitizenId.ToString() == userIdClaim && u.Status == "Incomplete")
+                // 🌟 NEW: Exclude applications that have any payment request entry
+                .Where(u => !dbcontext.CscPaymentRequest.Any(p => p.Applicationno == u.Referencenumber))
                 .ToList();
 
-            // Initialize columns
+            var totalRecords = applications.Count;
+            var pagedApplications = applications.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+
             var columns = new List<dynamic>
             {
                 new { header = "S.No", accessorKey = "sno" },
@@ -125,15 +122,14 @@ namespace SahayataNidhi.Controllers.User
                 new { header = "Save Date", accessorKey = "saveDate" },
             };
 
-            // Correctly initialize data list
-            List<dynamic> data = [];
+            List<dynamic> data = new List<dynamic>();
             int index = 0;
 
             foreach (var application in pagedApplications)
             {
-                List<dynamic> actions = [];
-                var formDetails = JsonConvert.DeserializeObject<dynamic>(application.Formdetails!);
+                List<dynamic> actions = new List<dynamic>();
                 actions.Add(new { id = (pageIndex * pageSize) + index + 1, tooltip = "Edit", color = "#10B981", actionFunction = "IncompleteForm" });
+
                 data.Add(new
                 {
                     sno = (pageIndex * pageSize) + index + 1,
@@ -145,9 +141,131 @@ namespace SahayataNidhi.Controllers.User
                 index++;
             }
 
-            // Ensure size is positive for pagination
             return Json(new { data, columns, totalRecords });
         }
+
+        public IActionResult PaymentApplications(int pageIndex = 0, int pageSize = 10)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            // 1. Get all applications that have at least one payment request
+            var query = from app in dbcontext.CitizenApplications
+                        join pay in dbcontext.CscPaymentRequest on app.Referencenumber equals pay.Applicationno
+                        where app.CitizenId.ToString() == userIdClaim
+                        select new { app, pay };
+
+            // 2. Group by Application to get the LATEST payment request per application
+            var groupedQuery = query
+                .GroupBy(x => x.app.Referencenumber)
+                .Select(g => new
+                {
+                    Application = g.First().app,
+                    LatestPayment = g.OrderByDescending(x => x.pay.CrDate).First().pay
+                });
+
+            var totalRecords = groupedQuery.Count();
+
+            // 3. Paginate
+            var pagedGrouped = groupedQuery
+                .Skip(pageIndex * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            // 4. Fetch latest CSC Responses for the "authstatus" check (Legacy Reconcile logic)
+            // 🌟 FIX: Ensure null safety for MerchantTxn to satisfy compiler constraints
+            var merchantTxns = pagedGrouped
+                .Select(x => x.LatestPayment.MerchantTxn)
+                .Where(m => m != null)
+                .Cast<string>()
+                .ToList();
+
+            var responses = dbcontext.CscPaymentResponse
+                .Where(r => r.MerchantTxn != null && merchantTxns.Contains(r.MerchantTxn))
+                .GroupBy(r => r.MerchantTxn!) // Force non-null for grouping
+                .Select(g => g.OrderByDescending(x => x.CrDate).First())
+                .ToDictionary(r => r.MerchantTxn!, r => r); // Force non-null for dictionary key
+
+            var columns = new List<dynamic>
+    {
+        new { header = "S.No", accessorKey = "sno" },
+        new { header = "Reference Number", accessorKey = "referenceNumber" },
+        new { header = "Save Date", accessorKey = "saveDate" },
+        new { header = "Payment Status", accessorKey = "paymentStatus" },
+        new { header = "CSC Status Code", accessorKey = "cscStatus" }
+    };
+
+            List<dynamic> data = new List<dynamic>();
+            int index = 0;
+
+            // Legacy final states that hide the Reconcile button
+            var finalAuthStates = new HashSet<string> { "100", "101", "102", "103", "106", "000", "905" };
+
+            foreach (var item in pagedGrouped)
+            {
+                List<dynamic> actions = new List<dynamic>();
+                var app = item.Application;
+                var pay = item.LatestPayment;
+
+                // 🌟 FIX: Use null-coalescing to ensure we pass a non-null string to TryGetValue
+                responses.TryGetValue(pay.MerchantTxn ?? "", out var response);
+                string authStatus = response?.TxnStatus ?? "NA"; // This is the legacy 'authstatus'
+                string displayPaymentStatus = pay.TxnStatus ?? "PENDING";
+
+                // 🌟 LEGACY RECONCILE LOGIC:
+                // Show if: Payment Not Success AND Service != 25 AND AuthStatus not in final states
+                if (pay.TxnStatus != "SUCCESS" && app.Serviceid != 25 && !finalAuthStates.Contains(authStatus))
+                {
+                    actions.Add(new
+                    {
+                        id = (pageIndex * pageSize) + index + 1,
+                        tooltip = "Reconcile",
+                        color = "#F59E0B", // Amber
+                        actionFunction = "ReconcilePayment"
+                    });
+                }
+
+                // Allow Retry if not successful
+                if (pay.TxnStatus != "SUCCESS")
+                {
+                    actions.Add(new
+                    {
+                        id = (pageIndex * pageSize) + index + 2,
+                        tooltip = "Retry Payment",
+                        color = "#3B82F6", // Blue
+                        actionFunction = "RetryPayment"
+                    });
+                }
+
+                // Allow viewing Acknowledgement if successful
+                if (pay.TxnStatus == "SUCCESS")
+                {
+                    actions.Add(new
+                    {
+                        id = (pageIndex * pageSize) + index + 3,
+                        tooltip = "View Acknowledgement",
+                        color = "#10B981", // Green
+                        actionFunction = "ViewAcknowledgement"
+                    });
+                }
+
+                data.Add(new
+                {
+                    sno = (pageIndex * pageSize) + index + 1,
+                    referenceNumber = app.Referencenumber,
+                    serviceId = app.Serviceid,
+                    saveDate = app.CreatedAt,
+                    paymentStatus = displayPaymentStatus,
+                    cscStatus = authStatus,
+                    merchantTxn = pay.MerchantTxn,
+                    customActions = actions
+                });
+                index++;
+            }
+
+            return Json(new { data, columns, totalRecords });
+        }
+
+
 
         public async Task<IActionResult> GetInitiatedApplications(int pageIndex = 0, int pageSize = 10)
         {
@@ -844,6 +962,12 @@ namespace SahayataNidhi.Controllers.User
                     return BadRequest(new { status = false, message = "Invalid user ID." });
                 }
 
+                var user = dbcontext.Users.FirstOrDefault(u => u.Userid.ToString() == userId);
+                if (user!.Usertype == "Kios Operator")
+                {
+                    return Ok(new { status = true, canSubmit = true });
+                }
+
                 if (serviceId <= 0)
                 {
                     return BadRequest(new { status = false, message = "Invalid service ID." });
@@ -994,6 +1118,7 @@ namespace SahayataNidhi.Controllers.User
             {
                 return StatusCode(500, new { status = false, message = $"Error checking submission limit: {ex.Message}" });
             }
-        }   
+        }
+
     }
 }

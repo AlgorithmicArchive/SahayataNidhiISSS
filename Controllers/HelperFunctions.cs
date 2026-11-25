@@ -377,53 +377,62 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         if (userSignature == null)
             throw new ArgumentException("Invalid JanParichay user data");
 
-        // ──────────────────────────────────────────────────────────────────
-        // UserId is the canonical identifier from JanParichay. It may itself
-        // be an email, a mobile number, or an opaque token depending on how
-        // the user logged in. We store it as Username (the stable login key)
-        // and populate Email / Mobilenumber by TYPE, never by name.
-        // ──────────────────────────────────────────────────────────────────
-        var csc_id = userSignature.CscId;
+        // ── Each identity field from its own, explicit source ────────────────
+        var jpUserId = userSignature.UserId?.Trim();    // "myzamir2020@janparichay.gov.in"
+        var jpUserName = userSignature.UserName?.Trim();  // "MYZAMIR2020"
+        var jpLoginId = userSignature.LoginId?.Trim();   // "myzamir2020"
+        var jpEmail = userSignature.Email?.Trim();     // "aadilbashir2009@gmail.com"
+        var jpMobile = userSignature.MobileNo?.Trim();  // "7006976551"
+        var cscId = userSignature.CscId?.Trim();
         var issuer = userSignature.Issuer;
 
-        var canonicalId = userSignature.UserId?.Trim();
-        if (string.IsNullOrEmpty(canonicalId))
+        if (string.IsNullOrEmpty(jpUserId))
             throw new ArgumentException("Invalid JanParichay user data: Missing UserId");
 
-        // Explicit Email / MobileNo from the payload take priority over the
-        // classification of UserId. When the payload omits them, we infer
-        // from the shape of UserId itself.
+        // ── Email: only when it's actually an email. No userId fallback ──────
         string? actualEmail =
-            !string.IsNullOrWhiteSpace(userSignature.Email) && userSignature.Email.Contains('@')
-                ? userSignature.Email.Trim()
-                : LooksLikeEmail(canonicalId) ? canonicalId : null;
+            !string.IsNullOrWhiteSpace(jpEmail) && jpEmail.Contains('@') ? jpEmail : null;
 
+        // ── Mobile: only from the mobile field. No userId fallback ───────────
         string? actualMobile =
-            !string.IsNullOrWhiteSpace(userSignature.MobileNo)
-                ? userSignature.MobileNo.Trim()
-                : LooksLikeMobile(canonicalId) ? canonicalId : null;
+            !string.IsNullOrWhiteSpace(jpMobile) ? jpMobile : null;
 
-        // ──────────────────────────────────────────────────────────────────
-        // Lookup — try every identifier so returning users are found even if
-        // their row was created under the old logic (Username = Email) or
-        // under the new logic (Username = UserId).
-        // ──────────────────────────────────────────────────────────────────
-        var lookupKeys = new List<string>();
+        // ── Username: human-facing login only. NEVER the email-shaped userId ─
+        string? preferredUsername =
+            !string.IsNullOrWhiteSpace(jpUserName) ? jpUserName
+          : !string.IsNullOrWhiteSpace(jpLoginId) ? jpLoginId
+          : !string.IsNullOrWhiteSpace(cscId) ? cscId
+          : null;
+
+        if (string.IsNullOrEmpty(preferredUsername))
+            throw new ArgumentException(
+                "Invalid JanParichay user data: Missing UserName/LoginId/CscId");
+
+        bool isCscKiosOperator =
+            !string.IsNullOrWhiteSpace(cscId)
+            && long.TryParse(cscId, out _)
+            && !string.IsNullOrWhiteSpace(issuer)
+            && issuer.Equals("CSC", StringComparison.OrdinalIgnoreCase);
+
+        // ── Lookup ───────────────────────────────────────────────────────────
+        var lookupKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         void AddKey(string? v)
         {
-            if (string.IsNullOrWhiteSpace(v)) return;
-            var t = v!.Trim();
-            if (!lookupKeys.Contains(t)) lookupKeys.Add(t);
+            if (!string.IsNullOrWhiteSpace(v)) lookupKeys.Add(v!.Trim());
         }
-        AddKey(canonicalId);
-        AddKey(userSignature.Email);
-        AddKey(userSignature.UserName);
-        AddKey(userSignature.MobileNo);
+        AddKey(jpUserId);
+        AddKey(jpUserName);
+        AddKey(jpLoginId);
+        AddKey(jpEmail);
+        AddKey(jpMobile);
+
+        // Case-insensitive SQL IN(): LOWER(column) IN ('k1','k2',...)
+        var lookupKeysLower = lookupKeys.Select(k => k.ToLowerInvariant()).ToList();
 
         var existingUser = await dbcontext.Users
             .FirstOrDefaultAsync(u =>
-                lookupKeys.Contains(u.Username!) ||
-                lookupKeys.Contains(u.Email!) ||
+                (u.Username != null && lookupKeysLower.Contains(u.Username.ToLower())) ||
+                (u.Email != null && lookupKeysLower.Contains(u.Email.ToLower())) ||
                 (actualMobile != null && u.Mobilenumber == actualMobile)
             );
 
@@ -432,51 +441,135 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             JsonConvert.SerializeObject(existingUser),
             JsonConvert.SerializeObject(userSignature));
 
-        // ──────────────────────────────────────────────────────────────────
-        // UPDATE existing user
-        // ──────────────────────────────────────────────────────────────────
+        // ════════════════════════════════════════════════════════════════════
+        // UPDATE
+        // ════════════════════════════════════════════════════════════════════
         if (existingUser != null)
         {
             bool updated = false;
 
-            // Name
-            if (existingUser.Name == null || existingUser.Name != userSignature.FullName)
+            // Capture original type BEFORE any Kios upgrade — the officer-
+            // protection check must use the pre-update value.
+            var originalUsertype = existingUser.Usertype;
+
+            // 1. Kios Operator upgrade
+            if (isCscKiosOperator &&
+                !string.Equals(existingUser.Usertype, "Kios Operator", StringComparison.OrdinalIgnoreCase))
+            {
+                existingUser.Usertype = "Kios Operator";
+                updated = true;
+                _logger.LogInformation(
+                    "User {Username} upgraded to Kios Operator based on CSC ID.",
+                    existingUser.Username);
+            }
+
+            // 2. csc_id in Additionaldetails
+            if (isCscKiosOperator && !string.IsNullOrWhiteSpace(cscId))
+            {
+                try
+                {
+                    var dict = string.IsNullOrWhiteSpace(existingUser.Additionaldetails)
+                        ? new Dictionary<string, object>()
+                        : JsonConvert.DeserializeObject<Dictionary<string, object>>(existingUser.Additionaldetails)
+                          ?? new Dictionary<string, object>();
+
+                    if (!dict.TryGetValue("csc_id", out var prev) || prev?.ToString() != cscId)
+                    {
+                        dict["csc_id"] = cscId;
+                        existingUser.Additionaldetails = JsonConvert.SerializeObject(dict);
+                        updated = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex,
+                        "Failed to parse Additionaldetails for user {Username}, overwriting with new CSC ID",
+                        existingUser.Username);
+                    existingUser.Additionaldetails = JsonConvert.SerializeObject(new { csc_id = cscId });
+                    updated = true;
+                }
+            }
+
+            // 3. Name
+            if (!string.IsNullOrWhiteSpace(userSignature.FullName) &&
+                existingUser.Name != userSignature.FullName)
             {
                 existingUser.Name = userSignature.FullName;
                 updated = true;
             }
 
-            // Username — protected for JK-prefixed officers. For everyone else,
-            // only fill Username if it's currently empty. We never overwrite an
-            // existing Username, because legacy rows have Username = Email and
-            // we don't want to silently flip them to UserId on next login.
-            var isProtectedOfficerUsername =
-                string.Equals(existingUser.Usertype, "Officer", StringComparison.OrdinalIgnoreCase)
+            // ──── 4. Username sync (skipped for protected JK officers) ──────
+            //
+            //  - "Protected officer" = Usertype == Officer (BEFORE Kios upgrade)
+            //    AND Username starts with "JK". These are admin-assigned and must
+            //    never be overwritten by SSO.
+            //  - Otherwise: if JP provides a username and the DB value differs,
+            //    update it (uniqueness enforced case-insensitively).
+            //  - Self-heal rows where old code wrote userId (email-shaped) here.
+            bool isProtectedOfficerUsername =
+                string.Equals(originalUsertype, "Officer", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(existingUser.Username)
                 && existingUser.Username.StartsWith("JK", StringComparison.OrdinalIgnoreCase);
 
-            if (!isProtectedOfficerUsername && string.IsNullOrEmpty(existingUser.Username))
+            if (!isProtectedOfficerUsername)
             {
-                var usernameExists = await dbcontext.Users.AnyAsync(
-                    u => u.Username == canonicalId);
+                bool usernameIsBadJpUserId =
+                    !string.IsNullOrEmpty(existingUser.Username)
+                    && existingUser.Username.Contains('@')
+                    && existingUser.Username.Equals(jpUserId, StringComparison.OrdinalIgnoreCase);
 
-                if (!usernameExists)
+                // "Same" = exact string match. If DB has "myzamir2020" and JP
+                // sends "MYZAMIR2020", we treat them as different and sync.
+                bool needsUsernameUpdate =
+                    string.IsNullOrEmpty(existingUser.Username)
+                    || usernameIsBadJpUserId
+                    || existingUser.Username != preferredUsername;
+
+                if (needsUsernameUpdate)
                 {
-                    existingUser.Username = canonicalId;
-                    updated = true;
+                    var desiredLower = preferredUsername!.ToLowerInvariant();
+
+                    // Case-insensitive uniqueness check, excluding this row.
+                    // ⚠ Adjust `u.Id` to your actual PK property if different.
+                    var usernameTaken = await dbcontext.Users.AnyAsync(u =>
+                        u.Userid != existingUser.Userid &&
+                        u.Username != null &&
+                        u.Username.Equals(desiredLower, StringComparison.CurrentCultureIgnoreCase));
+
+                    if (!usernameTaken)
+                    {
+                        _logger.LogInformation(
+                            usernameIsBadJpUserId
+                                ? "Self-healing username {Old} -> {New} for user {Id}"
+                                : "Syncing username {Old} -> {New} for user {Id}",
+                            existingUser.Username, preferredUsername, existingUser.Userid);
+
+                        existingUser.Username = preferredUsername;
+                        updated = true;
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "Cannot sync username to {Desired} for user {Id}: already taken by another user",
+                            preferredUsername, existingUser.Userid);
+                    }
                 }
             }
+            else
+            {
+                _logger.LogInformation(
+                    "Username sync skipped: protected officer {Username}",
+                    existingUser.Username);
+            }
 
-            // Email — only write a real email. A mobile/UUID never enters this
-            // column. Isemailvalid is deliberately left untouched so existing
-            // authenticated sessions keep working.
+            // 5. Email — only overwrite when we actually have one
             if (actualEmail != null && existingUser.Email != actualEmail)
             {
                 existingUser.Email = actualEmail;
                 updated = true;
             }
 
-            // Mobile — only update when a real mobile was supplied/inferred.
+            // 6. Mobile
             if (actualMobile != null && existingUser.Mobilenumber != actualMobile)
             {
                 existingUser.Mobilenumber = actualMobile;
@@ -486,30 +579,30 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             if (updated)
                 await dbcontext.SaveChangesAsync();
 
-            // (See note below about this early-return for mobile-only users.)
-            if (existingUser.Isemailvalid == true)
-                return existingUser;
-            else
-                return null!;
+            return existingUser.Isemailvalid == true ? existingUser : null!;
         }
 
-        // ──────────────────────────────────────────────────────────────────
-        // CREATE new user
-        // ──────────────────────────────────────────────────────────────────
-        var additionalDetails = new { DateOfBirth = userSignature.Dob };
-        var additionalJson = JsonSerializer.Serialize(additionalDetails);
+        // ════════════════════════════════════════════════════════════════════
+        // CREATE
+        // ════════════════════════════════════════════════════════════════════
+        var additionalDetailsDict = new Dictionary<string, object?>
+    {
+        { "DateOfBirth", userSignature.Dob }
+    };
+        if (isCscKiosOperator && !string.IsNullOrWhiteSpace(cscId))
+            additionalDetailsDict["csc_id"] = cscId;
 
         var newUser = new Users
         {
             Name = $"{userSignature.FirstName?.ToUpper()} {userSignature.LastName?.ToUpper()}".Trim(),
-            Username = canonicalId,      // ← UserId is the canonical identifier
-            Email = actualEmail,       // ← null if JanParichay only sent a mobile/UUID
-            Mobilenumber = actualMobile,      // ← extracted from UserId if that's what it was
-            Usertype = userSignature.UserType ?? "Citizen",
+            Username = preferredUsername,   // "MYZAMIR2020"
+            Email = actualEmail,         // "aadilbashir2009@gmail.com"
+            Mobilenumber = actualMobile,        // "7006976551"
+            Usertype = isCscKiosOperator ? "Kios Operator" : (userSignature.UserType ?? "Citizen"),
             Profile = userSignature.ProfilePic ?? "/assets/images/profile.jpg",
             Backupcodes = null,
-            Additionaldetails = additionalJson,
-            Isemailvalid = actualEmail != null,   // ← honest: true only when a real email exists
+            Additionaldetails = JsonConvert.SerializeObject(additionalDetailsDict),
+            Isemailvalid = actualEmail != null,
             Registereddate = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
         };
 
@@ -517,7 +610,8 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         await dbcontext.SaveChangesAsync();
         return newUser;
     }
-
+   
+   
     private static bool LooksLikeEmail(string? value) =>
         !string.IsNullOrWhiteSpace(value)
         && value.Contains('@')

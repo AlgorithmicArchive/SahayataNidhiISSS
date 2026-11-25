@@ -152,6 +152,8 @@ public class PdfService(IWebHostEnvironment webHostEnvironment, SwdjkContext dbc
         // Call GetFilePath to store in database
         await helper.GetFilePath(null, memoryStream.ToArray(), applicationId.Replace("/", "_") + "Acknowledgement.pdf", "document");
     }
+   
+   
     public async Task CreateSanctionPdf(Dictionary<string, string> details, string sanctionLetterFor, string information, OfficerDetailsModal Officer, string ApplicationId)
     {
         using var memoryStream = new MemoryStream();

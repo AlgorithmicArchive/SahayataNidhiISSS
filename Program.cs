@@ -14,6 +14,7 @@ using System.Security.Claims;
 using EncryptionHelper;
 using Newtonsoft.Json.Serialization;
 using Newtonsoft.Json;
+using SahayataNidhi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -131,10 +132,13 @@ builder.Services.AddAuthentication(options =>
 // BUG FIX: Removed accidental trailing spaces in Policy and Role names!
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("CitizenPolicy", policy => policy.RequireRole("Citizen"))
+    .AddPolicy("CSCPolicy", policy => policy.RequireRole("Kios Operator"))
+    .AddPolicy("CSCViewerPolicy", policy => policy.RequireRole("CSC Viewer"))
     .AddPolicy("OfficerPolicy", policy => policy.RequireRole("Officer"))
     .AddPolicy("AdminPolicy", policy => policy.RequireRole("Admin"))
     .AddPolicy("DesignerPolicy", policy => policy.RequireRole("Designer"))
     .AddPolicy("ViewerPolicy", policy => policy.RequireRole("Viewer"));
+
 
 
 builder.Services.AddHttpClient("WebService", client =>
@@ -143,7 +147,9 @@ builder.Services.AddHttpClient("WebService", client =>
 });
 
 builder.Services.AddScoped<IWebServiceExecutionService, WebServiceExecutionService>();
+builder.Services.Configure<CscPaymentOptions>(builder.Configuration.GetSection("CscPayment"));
 
+builder.Services.AddScoped<BridgePgService>();
 // ============================================================
 // 5b. Rate Limiting (brute-force & abuse protection)
 // ============================================================
