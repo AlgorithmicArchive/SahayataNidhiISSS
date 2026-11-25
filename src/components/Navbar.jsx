@@ -692,7 +692,9 @@ const MyNavbar = () => {
                       display: { xs: "none", lg: "block" },
                     }}
                   >
-                    {username}
+                    {userType === "Kios Operator"
+                      ? `${userType} (${username})`
+                      : username}
                   </Typography>
                   <Box
                     onMouseEnter={(e) =>
