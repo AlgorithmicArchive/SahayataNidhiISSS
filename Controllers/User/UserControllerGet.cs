@@ -143,7 +143,7 @@ namespace SahayataNidhi.Controllers.User
 
             return Json(new { data, columns, totalRecords });
         }
-
+       
         public IActionResult PaymentApplications(int pageIndex = 0, int pageSize = 10)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -171,34 +171,16 @@ namespace SahayataNidhi.Controllers.User
                 .Take(pageSize)
                 .ToList();
 
-            // 4. Fetch latest CSC Responses for the "authstatus" check (Legacy Reconcile logic)
-            // 🌟 FIX: Ensure null safety for MerchantTxn to satisfy compiler constraints
-            var merchantTxns = pagedGrouped
-                .Select(x => x.LatestPayment.MerchantTxn)
-                .Where(m => m != null)
-                .Cast<string>()
-                .ToList();
-
-            var responses = dbcontext.CscPaymentResponse
-                .Where(r => r.MerchantTxn != null && merchantTxns.Contains(r.MerchantTxn))
-                .GroupBy(r => r.MerchantTxn!) // Force non-null for grouping
-                .Select(g => g.OrderByDescending(x => x.CrDate).First())
-                .ToDictionary(r => r.MerchantTxn!, r => r); // Force non-null for dictionary key
-
             var columns = new List<dynamic>
-    {
-        new { header = "S.No", accessorKey = "sno" },
-        new { header = "Reference Number", accessorKey = "referenceNumber" },
-        new { header = "Save Date", accessorKey = "saveDate" },
-        new { header = "Payment Status", accessorKey = "paymentStatus" },
-        new { header = "CSC Status Code", accessorKey = "cscStatus" }
-    };
+            {
+                new { header = "S.No", accessorKey = "sno" },
+                new { header = "Reference Number", accessorKey = "referenceNumber" },
+                new { header = "Save Date", accessorKey = "saveDate" },
+                new { header = "Payment Status", accessorKey = "paymentStatus" }
+            };
 
             List<dynamic> data = new List<dynamic>();
             int index = 0;
-
-            // Legacy final states that hide the Reconcile button
-            var finalAuthStates = new HashSet<string> { "100", "101", "102", "103", "106", "000", "905" };
 
             foreach (var item in pagedGrouped)
             {
@@ -206,14 +188,13 @@ namespace SahayataNidhi.Controllers.User
                 var app = item.Application;
                 var pay = item.LatestPayment;
 
-                // 🌟 FIX: Use null-coalescing to ensure we pass a non-null string to TryGetValue
-                responses.TryGetValue(pay.MerchantTxn ?? "", out var response);
-                string authStatus = response?.TxnStatus ?? "NA"; // This is the legacy 'authstatus'
+                // Default to PENDING if null
                 string displayPaymentStatus = pay.TxnStatus ?? "PENDING";
 
-                // 🌟 LEGACY RECONCILE LOGIC:
-                // Show if: Payment Not Success AND Service != 25 AND AuthStatus not in final states
-                if (pay.TxnStatus != "SUCCESS" && app.Serviceid != 25 && !finalAuthStates.Contains(authStatus))
+                // 🌟 STRICT SEPARATION LOGIC
+
+                // 1. PENDING -> Only Reconcile
+                if (displayPaymentStatus == "PENDING")
                 {
                     actions.Add(new
                     {
@@ -223,9 +204,8 @@ namespace SahayataNidhi.Controllers.User
                         actionFunction = "ReconcilePayment"
                     });
                 }
-
-                // Allow Retry if not successful
-                if (pay.TxnStatus != "SUCCESS")
+                // 2. FAILED (includes 905 errors) -> Only Retry Payment
+                else if (displayPaymentStatus == "FAILED")
                 {
                     actions.Add(new
                     {
@@ -235,9 +215,8 @@ namespace SahayataNidhi.Controllers.User
                         actionFunction = "RetryPayment"
                     });
                 }
-
-                // Allow viewing Acknowledgement if successful
-                if (pay.TxnStatus == "SUCCESS")
+                // 3. SUCCESS -> Only View Acknowledgement
+                else if (displayPaymentStatus == "SUCCESS")
                 {
                     actions.Add(new
                     {
@@ -255,7 +234,6 @@ namespace SahayataNidhi.Controllers.User
                     serviceId = app.Serviceid,
                     saveDate = app.CreatedAt,
                     paymentStatus = displayPaymentStatus,
-                    cscStatus = authStatus,
                     merchantTxn = pay.MerchantTxn,
                     customActions = actions
                 });
@@ -264,8 +242,6 @@ namespace SahayataNidhi.Controllers.User
 
             return Json(new { data, columns, totalRecords });
         }
-
-
 
         public async Task<IActionResult> GetInitiatedApplications(int pageIndex = 0, int pageSize = 10)
         {

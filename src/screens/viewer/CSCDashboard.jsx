@@ -10,30 +10,174 @@ import {
   CircularProgress,
   Tooltip,
   IconButton,
-  Menu, // 🌟 ADDED
+  Menu,
+  Card,
 } from "@mui/material";
 import { MaterialReactTable } from "material-react-table";
 import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import TableChartIcon from "@mui/icons-material/TableChart"; // 🌟 ADDED
-import DescriptionIcon from "@mui/icons-material/Description"; // 🌟 ADDED
+import TableChartIcon from "@mui/icons-material/TableChart";
+import DescriptionIcon from "@mui/icons-material/Description";
+import SyncIcon from "@mui/icons-material/Sync";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import PendingIcon from "@mui/icons-material/Pending";
+import ErrorIcon from "@mui/icons-material/Error";
 import axiosInstance from "../../axiosConfig";
 import { toast } from "react-toastify";
+import { format } from "date-fns";
+
+// 🌟 MODERN COLORFUL STAT CARD COMPONENT
+const StatCard = ({ title, value, icon: Icon, colorTheme, loading }) => {
+  // Vibrant gradients with perfect white text contrast
+  const themes = {
+    blue: {
+      bg: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)",
+    },
+    green: {
+      bg: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)",
+    },
+    amber: {
+      bg: "linear-gradient(135deg, #f59e0b 0%, #b45309 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)",
+    },
+    red: {
+      bg: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)",
+    },
+  };
+
+  const theme = themes[colorTheme] || themes.blue;
+
+  return (
+    <Card
+      sx={{
+        borderRadius: 4,
+        background: theme.bg,
+        color: theme.text,
+        p: 3,
+        height: "100%",
+        boxShadow:
+          "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        position: "relative",
+        overflow: "hidden",
+        "&:hover": {
+          transform: "translateY(-6px)",
+          boxShadow:
+            "0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1)",
+        },
+        // Subtle decorative circle in background
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          top: "-20%",
+          right: "-10%",
+          width: "150px",
+          height: "150px",
+          borderRadius: "50%",
+          background: "rgba(255,255,255,0.05)",
+          pointerEvents: "none",
+        },
+      }}
+    >
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="flex-start"
+        sx={{ position: "relative", zIndex: 1 }}
+      >
+        <Box>
+          <Typography
+            variant="subtitle2"
+            sx={{
+              color: "rgba(255,255,255,0.9)",
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: 1.2,
+              fontSize: "0.75rem",
+              mb: 1,
+            }}
+          >
+            {title}
+          </Typography>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 800,
+              color: theme.text,
+              lineHeight: 1.1,
+              letterSpacing: "-0.02em",
+              textShadow: "0 2px 4px rgba(0,0,0,0.1)",
+            }}
+          >
+            {loading ? (
+              <CircularProgress
+                size={32}
+                thickness={5}
+                sx={{ color: theme.text }}
+              />
+            ) : (
+              value
+            )}
+          </Typography>
+        </Box>
+
+        {/* Glassmorphic Icon Container */}
+        <Box
+          sx={{
+            p: 1.5,
+            borderRadius: 3,
+            bgcolor: theme.iconBg,
+            color: theme.text,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backdropFilter: "blur(4px)",
+            border: "1px solid rgba(255,255,255,0.1)",
+            transition: "transform 0.3s ease",
+            "&:hover": { transform: "scale(1.1) rotate(5deg)" },
+          }}
+        >
+          <Icon sx={{ fontSize: 28 }} />
+        </Box>
+      </Box>
+    </Card>
+  );
+};
 
 export default function CscDashboard() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [reconcilingId, setReconcilingId] = useState(null);
 
-  // 🌟 ADDED: Download menu state
   const [anchorEl, setAnchorEl] = useState(null);
   const [downloadType, setDownloadType] = useState(null);
 
-  const [filters, setFilters] = useState({
-    serviceId: "",
-    districtId: "",
-    cscId: "",
-    fromDate: null,
-    toDate: null,
+  const [stats, setStats] = useState({
+    total: 0,
+    success: 0,
+    pending: 0,
+    failed: 0,
+  });
+  const [statsLoading, setStatsLoading] = useState(false);
+
+  const [filters, setFilters] = useState(() => {
+    const today = new Date();
+    return {
+      serviceId: "",
+      districtId: "",
+      cscId: "",
+      status: "",
+      fromDate: today,
+      toDate: today,
+    };
   });
 
   const [services, setServices] = useState([]);
@@ -52,12 +196,11 @@ export default function CscDashboard() {
           setDistricts(resDistricts.data.districts || []);
       } catch (error) {
         console.error("Failed to load dropdowns", error);
-        setServices([{ serviceid: 1, servicename: "Revenue Plus Fard" }]);
-        setDistricts([{ districtid: 5, districtname: "Srinagar" }]);
       }
     };
     fetchDropdowns();
     fetchData();
+    fetchStats();
   }, []);
 
   const fetchData = async () => {
@@ -67,19 +210,17 @@ export default function CscDashboard() {
       if (filters.serviceId) params.append("serviceId", filters.serviceId);
       if (filters.districtId) params.append("districtId", filters.districtId);
       if (filters.cscId) params.append("cscId", filters.cscId);
+      if (filters.status) params.append("status", filters.status);
       if (filters.fromDate)
-        params.append("fromDate", filters.fromDate.toISOString().split("T")[0]);
+        params.append("fromDate", format(filters.fromDate, "yyyy-MM-dd"));
       if (filters.toDate)
-        params.append("toDate", filters.toDate.toISOString().split("T")[0]);
+        params.append("toDate", format(filters.toDate, "yyyy-MM-dd"));
 
       const res = await axiosInstance.get(
         `/Viewer/GetCscDashboard?${params.toString()}`,
       );
-      if (res.data.status) {
-        setData(res.data.data);
-      } else {
-        toast.error(res.data.message || "Failed to fetch data");
-      }
+      if (res.data.status) setData(res.data.data);
+      else toast.error(res.data.message || "Failed to fetch data");
     } catch (error) {
       console.error("Dashboard fetch error:", error);
       toast.error("An error occurred while fetching dashboard data.");
@@ -88,69 +229,124 @@ export default function CscDashboard() {
     }
   };
 
-  const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+  const fetchStats = async () => {
+    setStatsLoading(true);
+    try {
+      const res = await axiosInstance.get(`/Viewer/GetCscDashboardCounts`);
+      if (res.data.status) setStats(res.data.data);
+    } catch (error) {
+      console.error("Failed to fetch stats", error);
+    } finally {
+      setStatsLoading(false);
+    }
   };
 
+  const handleFilterChange = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+    setTimeout(() => fetchData(), 100);
+  };
   const handleDateChange = (name, date) => {
     setFilters({ ...filters, [name]: date });
+    setTimeout(() => fetchData(), 100);
   };
 
   const handleReset = () => {
+    const today = new Date();
     setFilters({
       serviceId: "",
       districtId: "",
       cscId: "",
-      fromDate: null,
-      toDate: null,
+      status: "",
+      fromDate: today,
+      toDate: today,
     });
-    setTimeout(fetchData, 100);
+    setTimeout(() => {
+      fetchData();
+    }, 100);
   };
 
-  // 🌟 ADDED: Download handlers
-  const handleMenuOpen = (event, format) => {
+  const handleReconcile = async (referenceNumber) => {
+    setReconcilingId(referenceNumber);
+    try {
+      const res = await axiosInstance.post("/api/payment/reconcile", {
+        referenceNumber,
+      });
+      if (res.data.status) {
+        if (res.data.reconciled && res.data.paymentStatus === "SUCCESS")
+          toast.success("Payment confirmed successful!");
+        else if (res.data.reconciled && res.data.paymentStatus === "FAILED")
+          toast.error(
+            "Payment confirmed failed. Kiosk Operator can now retry.",
+          );
+        else if (res.data.alreadyFinal)
+          toast.info(`Transaction is already ${res.data.txnStatus}.`);
+        else
+          toast.warning(
+            res.data.message || "Payment status is still pending with CSC.",
+            { autoClose: 6000 },
+          );
+        fetchData();
+        fetchStats();
+      } else {
+        toast.error(res.data.message || "Reconciliation failed.");
+      }
+    } catch (error) {
+      console.error("Reconciliation error:", error);
+      const msg =
+        error?.response?.status === 503
+          ? "CSC is currently not responding."
+          : error?.response?.data?.message || "An error occurred.";
+      toast.error(msg);
+    } finally {
+      setReconcilingId(null);
+    }
+  };
+
+  const handleMenuOpen = (event, formatType) => {
     setAnchorEl(event.currentTarget);
-    setDownloadType(format);
+    setDownloadType(formatType);
   };
-
   const handleMenuClose = () => {
     setAnchorEl(null);
     setDownloadType(null);
   };
 
-  const handleDownload = async (format, scope) => {
+  const handleDownload = async (formatType, scope) => {
     setAnchorEl(null);
     setDownloadType(null);
     setLoading(true);
     try {
       const formData = new FormData();
       formData.append("function", "GetCscDashboard");
-      formData.append("format", format);
+      formData.append("format", formatType);
       formData.append("scope", scope);
-
       if (scope === "InView") {
-        formData.append("pageIndex", "0"); // MaterialReactTable default page
-        formData.append("pageSize", "15"); // MaterialReactTable default size
+        formData.append("pageIndex", "0");
+        formData.append("pageSize", "15");
       }
 
       if (filters.serviceId) formData.append("serviceId", filters.serviceId);
       if (filters.districtId) formData.append("districtId", filters.districtId);
       if (filters.cscId) formData.append("cscId", filters.cscId);
+      if (filters.status) formData.append("status", filters.status);
       if (filters.fromDate)
-        formData.append(
-          "fromDate",
-          filters.fromDate.toISOString().split("T")[0],
-        );
+        formData.append("fromDate", format(filters.fromDate, "yyyy-MM-dd"));
       if (filters.toDate)
-        formData.append("toDate", filters.toDate.toISOString().split("T")[0]);
+        formData.append("toDate", format(filters.toDate, "yyyy-MM-dd"));
 
       const response = await axiosInstance.post("/Base/ExportData", formData, {
         responseType: "blob",
       });
 
-      const extension = format === "Excel" ? "xlsx" : "csv";
-      const fileName = `CSC_Dashboard_${scope}_${new Date().toISOString().split("T")[0]}.${extension}`;
+      if (response.headers["content-type"]?.includes("application/json")) {
+        const text = await response.data.text();
+        const err = JSON.parse(text);
+        toast.error(err.error || "Export failed.");
+        return;
+      }
 
+      const extension = formatType === "Excel" ? "xlsx" : "csv";
+      const fileName = `CSC_Dashboard_${scope}_${format(new Date(), "yyyy-MM-dd")}.${extension}`;
       const blobUrl = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = blobUrl;
@@ -159,11 +355,10 @@ export default function CscDashboard() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(blobUrl);
-
-      toast.success(`${format} file downloaded successfully!`);
+      toast.success(`${formatType} file downloaded successfully!`);
     } catch (error) {
       console.error("Download error:", error);
-      toast.error(`Failed to download ${format} file.`);
+      toast.error(`Failed to download ${formatType} file.`);
     } finally {
       setLoading(false);
     }
@@ -171,6 +366,16 @@ export default function CscDashboard() {
 
   const columns = useMemo(
     () => [
+      {
+        header: "S.No",
+        accessorKey: "sno",
+        enableSorting: false,
+        Cell: ({ row, table }) => {
+          const pageIndex = table.getState().pagination.pageIndex;
+          const pageSize = table.getState().pagination.pageSize;
+          return pageIndex * pageSize + row.index + 1;
+        },
+      },
       { accessorKey: "district", header: "District" },
       { accessorKey: "referenceId", header: "Reference ID" },
       { accessorKey: "serviceName", header: "Service Name" },
@@ -179,25 +384,11 @@ export default function CscDashboard() {
         header: "Date",
         Cell: ({ cell }) =>
           cell.getValue()
-            ? new Date(cell.getValue()).toLocaleDateString()
+            ? format(new Date(cell.getValue()), "dd/MM/yyyy")
             : "N/A",
       },
       { accessorKey: "cscId", header: "CSC ID" },
-      { accessorKey: "productId", header: "Product ID" },
-      { accessorKey: "merchantTxn", header: "Merchant Txn" },
-      {
-        accessorKey: "merchantTxnDateTime",
-        header: "Merchant Txn Date",
-        Cell: ({ cell }) =>
-          cell.getValue() ? new Date(cell.getValue()).toLocaleString() : "N/A",
-      },
       { accessorKey: "cscTxn", header: "CSC Txn" },
-      {
-        accessorKey: "cscTxnDateTime",
-        header: "CSC Txn Date",
-        Cell: ({ cell }) =>
-          cell.getValue() ? new Date(cell.getValue()).toLocaleString() : "N/A",
-      },
       {
         accessorKey: "status",
         header: "Status",
@@ -222,8 +413,6 @@ export default function CscDashboard() {
                 borderRadius: "9999px",
                 fontSize: "0.75rem",
                 textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                display: "inline-block",
               }}
             >
               {status}
@@ -231,35 +420,75 @@ export default function CscDashboard() {
           );
         },
       },
-      { accessorKey: "amount", header: "Total Amount (₹)" },
-      { accessorKey: "applicationFee", header: "App Fee (₹)" },
-      { accessorKey: "cscCharges", header: "CSC Charges (₹)" },
+      {
+        id: "actions",
+        header: "Actions",
+        enableSorting: false,
+        Cell: ({ row }) => {
+          const status = row.original.status;
+          const refId = row.original.referenceId;
+          if (status === "PENDING") {
+            return (
+              <Button
+                variant="outlined"
+                size="small"
+                color="warning"
+                startIcon={
+                  reconcilingId === refId ? (
+                    <CircularProgress size={16} />
+                  ) : (
+                    <SyncIcon />
+                  )
+                }
+                disabled={reconcilingId === refId}
+                onClick={() => handleReconcile(refId)}
+                sx={{ textTransform: "none", borderRadius: 2 }}
+              >
+                Reconcile
+              </Button>
+            );
+          }
+          return null;
+        },
+      },
+      { accessorKey: "amount", header: "Amount (₹)" },
       { accessorKey: "remarks", header: "Remarks" },
+      { accessorKey: "merchantTxn", header: "Merchant Txn" },
     ],
-    [],
+    [reconcilingId],
   );
+
+  const iconBtnSx = {
+    border: "1px solid #e2e8f0",
+    bgcolor: "#fff",
+    color: "#64748b",
+    "&:hover": { bgcolor: "#f8fafc", color: "#2563eb", borderColor: "#2563eb" },
+  };
 
   return (
     <Box sx={{ p: 3, bgcolor: "#f8fafc", minHeight: "100vh" }}>
       <Typography
         variant="h5"
-        fontWeight="bold"
+        fontWeight={700}
         gutterBottom
-        sx={{ mb: 3, color: "#0f172a" }}
+        sx={{ mb: 3, color: "#0f172a", letterSpacing: "-0.02em" }}
       >
         CSC Payment Dashboard
       </Typography>
 
+      {/* Filters */}
       <Paper
         sx={{
           p: 3,
           mb: 3,
           borderRadius: 3,
-          boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
+          border: "1px solid",
+          borderColor: "grey.100",
         }}
       >
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={6} md={2.4}>
+          <Grid item xs={12} sm={6} md={2}>
             <TextField
               select
               fullWidth
@@ -277,8 +506,7 @@ export default function CscDashboard() {
               ))}
             </TextField>
           </Grid>
-
-          <Grid item xs={12} sm={6} md={2.4}>
+          <Grid item xs={12} sm={6} md={2}>
             <TextField
               select
               fullWidth
@@ -296,8 +524,7 @@ export default function CscDashboard() {
               ))}
             </TextField>
           </Grid>
-
-          <Grid item xs={12} sm={6} md={2.4}>
+          <Grid item xs={12} sm={6} md={2}>
             <TextField
               fullWidth
               size="small"
@@ -305,88 +532,92 @@ export default function CscDashboard() {
               name="cscId"
               value={filters.cscId}
               onChange={handleFilterChange}
-              placeholder="e.g., 500100100014"
             />
           </Grid>
-
-          <Grid item xs={12} sm={6} md={2.4}>
+          <Grid item xs={12} sm={6} md={2}>
+            <TextField
+              select
+              fullWidth
+              size="small"
+              label="Status"
+              name="status"
+              value={filters.status}
+              onChange={handleFilterChange}
+            >
+              <MenuItem value="">All Statuses</MenuItem>
+              <MenuItem value="PENDING">PENDING</MenuItem>
+              <MenuItem value="SUCCESS">SUCCESS</MenuItem>
+              <MenuItem value="FAILED">FAILED</MenuItem>
+            </TextField>
+          </Grid>
+          <Grid item xs={12} sm={6} md={2}>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
               <DatePicker
                 label="From Date"
                 value={filters.fromDate}
-                onChange={(date) => handleDateChange("fromDate", date)}
+                format="dd/MM/yyyy"
+                onChange={(d) => handleDateChange("fromDate", d)}
                 slotProps={{ textField: { size: "small", fullWidth: true } }}
               />
             </LocalizationProvider>
           </Grid>
-
-          <Grid item xs={12} sm={6} md={2.4}>
+          <Grid item xs={12} sm={6} md={2}>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
               <DatePicker
                 label="To Date"
                 value={filters.toDate}
-                onChange={(date) => handleDateChange("toDate", date)}
+                format="dd/MM/yyyy"
+                onChange={(d) => handleDateChange("toDate", d)}
                 slotProps={{ textField: { size: "small", fullWidth: true } }}
               />
             </LocalizationProvider>
           </Grid>
-
           <Grid
             item
             xs={12}
-            sm={12}
-            md={12}
-            sx={{ display: "flex", gap: 2, justifyContent: "flex-end", mt: 1 }}
+            sx={{
+              display: "flex",
+              gap: 2,
+              justifyContent: "flex-end",
+              mt: 1,
+              alignItems: "center",
+            }}
           >
-            <Button
-              variant="outlined"
-              onClick={handleReset}
-              sx={{ borderRadius: 2 }}
-            >
-              Reset Filters
-            </Button>
-
-            {/* 🌟 ADDED: Download Buttons */}
             <Tooltip title="Download Excel" arrow>
               <IconButton
-                onClick={(e) => handleMenuOpen(e, "Excel")}
                 size="small"
-                sx={{
-                  border: "1px solid #cbd5e1",
-                  bgcolor: "#fff",
-                  "&:hover": {
-                    bgcolor: "#f1f5f9",
-                    borderColor: "#2562e9",
-                    color: "#2562e9",
-                  },
-                }}
+                sx={iconBtnSx}
+                onClick={(e) => handleMenuOpen(e, "Excel")}
               >
                 <TableChartIcon fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Download CSV" arrow>
               <IconButton
-                onClick={(e) => handleMenuOpen(e, "Csv")}
                 size="small"
-                sx={{
-                  border: "1px solid #cbd5e1",
-                  bgcolor: "#fff",
-                  "&:hover": {
-                    bgcolor: "#f1f5f9",
-                    borderColor: "#2562e9",
-                    color: "#2562e9",
-                  },
-                }}
+                sx={iconBtnSx}
+                onClick={(e) => handleMenuOpen(e, "Csv")}
               >
                 <DescriptionIcon fontSize="small" />
               </IconButton>
             </Tooltip>
-
+            <Button
+              variant="outlined"
+              onClick={handleReset}
+              sx={{ borderRadius: 2, textTransform: "none" }}
+            >
+              Reset Filters
+            </Button>
             <Button
               variant="contained"
               onClick={fetchData}
               disabled={loading}
-              sx={{ borderRadius: 2, px: 3 }}
+              sx={{
+                borderRadius: 2,
+                px: 3,
+                textTransform: "none",
+                boxShadow: "none",
+              }}
             >
               {loading ? (
                 <CircularProgress size={24} color="inherit" />
@@ -398,7 +629,46 @@ export default function CscDashboard() {
         </Grid>
       </Paper>
 
-      {/* 🌟 ADDED: Download Menu */}
+      {/* 🌟 MODERN COLORFUL STATS CARDS */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Total Transactions"
+            value={stats.total}
+            icon={AccountBalanceWalletIcon}
+            colorTheme="blue"
+            loading={statsLoading}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Successful"
+            value={stats.success}
+            icon={CheckCircleIcon}
+            colorTheme="green"
+            loading={statsLoading}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Pending"
+            value={stats.pending}
+            icon={PendingIcon}
+            colorTheme="amber"
+            loading={statsLoading}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Failed"
+            value={stats.failed}
+            icon={ErrorIcon}
+            colorTheme="red"
+            loading={statsLoading}
+          />
+        </Grid>
+      </Grid>
+
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
@@ -407,7 +677,7 @@ export default function CscDashboard() {
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         PaperProps={{
           sx: {
-            borderRadius: "8px",
+            borderRadius: 2,
             boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
             mt: 1,
           },
@@ -426,7 +696,8 @@ export default function CscDashboard() {
           width: "100%",
           borderRadius: 3,
           overflow: "hidden",
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+          border: "1px solid",
+          borderColor: "grey.100",
         }}
       >
         <MaterialReactTable
@@ -435,38 +706,25 @@ export default function CscDashboard() {
           state={{ isLoading: loading }}
           enablePagination
           initialState={{ pagination: { pageIndex: 0, pageSize: 15 } }}
-          enableColumnFilters={false}
-          enableSorting
+          muiTableHeadRowProps={{ sx: { backgroundColor: "#f8fafc" } }}
           muiTableHeadCellProps={{
             sx: {
-              backgroundColor: "#f1f5f9",
-              color: "#0f172a",
-              fontWeight: 700,
-              fontSize: "0.8rem",
+              backgroundColor: "#f8fafc !important",
+              color: "#64748b !important",
+              fontWeight: 600,
+              fontSize: "0.75rem",
               textTransform: "uppercase",
               letterSpacing: "0.05em",
-              borderBottom: "2px solid #cbd5e1",
+              borderBottom: "1px solid #e2e8f0",
             },
           }}
           muiTableBodyCellProps={{
             sx: {
               borderBottom: "1px solid #f1f5f9",
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               color: "#334155",
               py: 1.5,
             },
-          }}
-          muiTableBodyRowProps={{
-            sx: {
-              "&:hover": {
-                backgroundColor: "#f8fafc",
-                transition: "background-color 0.2s ease",
-              },
-            },
-          }}
-          muiTablePaperProps={{ sx: { borderRadius: 3, boxShadow: "none" } }}
-          muiTableContainerProps={{
-            sx: { maxHeight: "600px", borderRadius: 3 },
           }}
         />
       </Paper>

@@ -653,6 +653,10 @@ namespace SahayataNidhi.Controllers
         // Dynamic notifications: SMS provider settings, per-service notification
         // rules, and the workflow steps used to build recipient options.
         // =====================================================================
+        // =====================================================================
+        // Dynamic notifications: SMS provider settings, per-service notification
+        // rules, and the workflow steps used to build recipient options.
+        // =====================================================================
         [HttpGet]
         public async Task<IActionResult> GetSmsSettings()
         {
@@ -667,14 +671,17 @@ namespace SahayataNidhi.Controllers
                 {
                     sms.Id,
                     sms.Providername,
+                    sms.Providertype,
                     sms.Apiurl,
                     sms.Httpmethod,
+                    sms.Username,
                     sms.Keylocation,
                     sms.Keyname,
                     sms.Senderid,
-                    sms.Bodytemplate,
                     sms.Successindicator,
                     sms.Enabled,
+                    sms.Templates, // Returns the JSON array string directly
+                    HasPassword = !string.IsNullOrEmpty(sms.Password),
                     HasApiKey = !string.IsNullOrEmpty(sms.Apikey)
                 }
             });

@@ -1,7 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
-using EncryptionHelper;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 using Npgsql;
 using SahayataNidhi.Models.Entities;
@@ -9,31 +12,21 @@ using SendEmails;
 
 namespace SahayataNidhi.Services;
 
-/// <summary>Everything the dispatcher needs to notify on a single action.</summary>
 public class NotificationRequest
 {
     public int ServiceId { get; set; }
-    /// <summary>Action key, e.g. "Submission", "Sanction", "Reject", "Forward", "ReturnToCitizen".</summary>
     public string Action { get; set; } = "";
-    /// <summary>The application's form details (JSON object) — source of citizen email/mobile and location.</summary>
     public JObject FormDetails { get; set; } = new JObject();
-    /// <summary>The application's workflow chain (array of designation steps), if available.</summary>
     public JArray? ApplicationWorkflow { get; set; }
     public string ReferenceNumber { get; set; } = "";
-    /// <summary>Human label for the action, e.g. "Sanctioned" (falls back to Action).</summary>
     public string ActionTaken { get; set; } = "";
-    /// <summary>Display string of the acting officer's role.</summary>
     public string OfficerRole { get; set; } = "";
-    /// <summary>Display string of the acting officer's area / jurisdiction.</summary>
     public string OfficerArea { get; set; } = "";
-    /// <summary>User id of the officer performing the action (for ActingOfficer recipient).</summary>
     public int? ActingOfficerUserId { get; set; }
-    /// <summary>Optional attachment sent with the email (e.g. acknowledgement / sanction letter).</summary>
     public byte[]? AttachmentData { get; set; }
     public string? AttachmentName { get; set; }
 }
 
-/// <summary>A resolved send target holding whatever contact info is available.</summary>
 internal class NotificationTarget
 {
     public string Name { get; set; } = "";
@@ -41,13 +34,6 @@ internal class NotificationTarget
     public string Mobile { get; set; } = "";
 }
 
-/// <summary>
-/// Reads the per-service notification rules (services.notificationconfig) and, for a given
-/// action, resolves the configured recipients and dispatches email and/or SMS through the
-/// background queue. Replaces the previously hardcoded email dispatch in the user-submission
-/// and officer-action flows so the Designer can drive channel, recipients and templates
-/// entirely from configuration.
-/// </summary>
 public class NotificationDispatcher(
     SwdjkContext dbcontext,
     ILogger<NotificationDispatcher> logger,
@@ -56,15 +42,13 @@ public class NotificationDispatcher(
     IReferenceDataService referenceData,
     IBackgroundTaskQueue taskQueue) : INotificationDispatcher
 {
-    private static readonly string[] BuiltinTokens =
-        { "ApplicantName", "ServiceName", "ReferenceNumber", "OfficerRole", "OfficerArea", "ActionTaken", "Date" };
-
     public async Task DispatchAsync(NotificationRequest request)
     {
         try
         {
             var service = await dbcontext.Services.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Serviceid == request.ServiceId);
+
             if (service == null || string.IsNullOrWhiteSpace(service.Notificationconfig))
             {
                 Log($"No notification rule for service {request.ServiceId}/{request.Action}; skipping.", request);
@@ -84,8 +68,7 @@ public class NotificationDispatcher(
 
             var rule = (JObject)rawRule;
             string channel = rule["channel"]?.ToString() ?? "Both";
-            if (string.Equals(channel, "None", StringComparison.OrdinalIgnoreCase))
-                return;
+            if (string.Equals(channel, "None", StringComparison.OrdinalIgnoreCase)) return;
 
             string serviceName = service.Servicename ?? "";
             var targets = await ResolveRecipientsAsync(request, rule, serviceName);
@@ -93,9 +76,19 @@ public class NotificationDispatcher(
             bool sendEmail = channel.Contains("mail", StringComparison.OrdinalIgnoreCase);
             bool sendSms = channel.Contains("sms", StringComparison.OrdinalIgnoreCase);
 
+            // --- EMAIL TEMPLATE RESOLUTION ---
             string emailSubject = Render(rule["emailSubject"]?.ToString() ?? $"{serviceName} - {request.ReferenceNumber}", request, serviceName, null);
             string emailHtml = Render(rule["emailTemplate"]?.ToString() ?? "", request, serviceName, null);
-            string smsText = Render(rule["smsTemplate"]?.ToString() ?? "", request, serviceName, null);
+
+            // --- SMS TEMPLATE RESOLUTION (Reads directly from rule, just like email) ---
+            string smsText = "";
+            string? smsTemplateId = null;
+
+            if (sendSms)
+            {
+                smsText = Render(rule["smsTemplate"]?.ToString() ?? "", request, serviceName, null);
+                smsTemplateId = rule["smsTemplateId"]?.ToString();
+            }
 
             foreach (var target in targets)
             {
@@ -103,6 +96,7 @@ public class NotificationDispatcher(
                 {
                     string to = target.Email, subject = emailSubject, html = emailHtml, name = target.Name;
                     byte[]? attach = request.AttachmentData; string? attachName = request.AttachmentName;
+
                     taskQueue.QueueBackgroundWorkItem(async _ =>
                     {
                         try
@@ -117,15 +111,17 @@ public class NotificationDispatcher(
                     Log($"Queued email for {request.Action} -> {name} <{to}>", request);
                 }
 
-                if (sendSms && !string.IsNullOrWhiteSpace(target.Mobile))
+                if (sendSms && !string.IsNullOrWhiteSpace(target.Mobile) && !string.IsNullOrWhiteSpace(smsText))
                 {
                     string to = target.Mobile, text = StripHtml(smsText), name = target.Name;
+                    string? capturedTemplateId = smsTemplateId;
+
                     taskQueue.QueueBackgroundWorkItem(async _ =>
                     {
-                        try { await smsSender.SendSmsAsync(to, text); }
+                        try { await smsSender.SendSmsAsync(to, text, capturedTemplateId); }
                         catch (Exception ex) { logger.LogError(ex, "SMS dispatch failed for {Ref} -> {To}", request.ReferenceNumber, to); }
                     });
-                    Log($"Queued SMS for {request.Action} -> {name} <{to}>", request);
+                    Log($"Queued SMS for {request.Action} -> {name} <{to}> (Template: {smsTemplateId})", request);
                 }
             }
         }
@@ -185,28 +181,21 @@ public class NotificationDispatcher(
                     break;
             }
         }
-
         return targets;
     }
 
-    /// <summary>Derives the required officer access code for a location-bound workflow step.</summary>
     private int? ResolveAccessCode(string accessLevel, JObject formDetails)
     {
         switch (accessLevel)
         {
-            case "Tehsil":
-                return ParseInt(referenceData.GetFieldValue("Tehsil", formDetails));
-            case "District":
-                return ParseInt(referenceData.GetFieldValue("District", formDetails));
+            case "Tehsil": return ParseInt(referenceData.GetFieldValue("Tehsil", formDetails));
+            case "District": return ParseInt(referenceData.GetFieldValue("District", formDetails));
             case "Division":
-            {
                 int districtId = ParseInt(referenceData.GetFieldValue("District", formDetails)) ?? -1;
                 var district = districtId > 0 ? dbcontext.District.AsNoTracking().FirstOrDefault(d => d.Districtid == districtId) : null;
                 return district?.Division;
-            }
             case "State":
-            default:
-                return null; // any officer of that role/access level
+            default: return null;
         }
     }
 
@@ -228,8 +217,7 @@ public class NotificationDispatcher(
             .ToListAsync();
     }
 
-    private static int? ParseInt(string value) =>
-        int.TryParse(value, out int n) ? n : (int?)null;
+    private static int? ParseInt(string value) => int.TryParse(value, out int n) ? n : (int?)null;
 
     private string Render(string template, NotificationRequest request, string serviceName, Dictionary<string, string>? extra)
     {
@@ -245,17 +233,12 @@ public class NotificationDispatcher(
             ["ActionTaken"] = string.IsNullOrEmpty(request.ActionTaken) ? request.Action : request.ActionTaken,
         };
 
-        foreach (var field in EnumerateFormFields(request.FormDetails))
-        {
-            values.TryAdd(field.Key, field.Value);
-        }
-        if (extra != null)
-            foreach (var kv in extra) values.TryAdd(kv.Key, kv.Value);
+        foreach (var field in EnumerateFormFields(request.FormDetails)) values.TryAdd(field.Key, field.Value);
+        if (extra != null) foreach (var kv in extra) values.TryAdd(kv.Key, kv.Value);
 
         string date = DateTime.Now.ToString("dd MMM yyyy, hh:mm tt");
         string result = template;
-        foreach (var kv in values)
-            result = result.Replace($"{{{kv.Key}}}", kv.Value, StringComparison.OrdinalIgnoreCase);
+        foreach (var kv in values) result = result.Replace($"{{{kv.Key}}}", kv.Value, StringComparison.OrdinalIgnoreCase);
         result = result.Replace("{Date}", date);
         return result;
     }
@@ -269,17 +252,14 @@ public class NotificationDispatcher(
                 foreach (var field in fields)
                 {
                     string? name = field["name"]?.ToString();
-                    if (!string.IsNullOrEmpty(name))
-                        yield return new KeyValuePair<string, string>(name, field["value"]?.ToString() ?? "");
+                    if (!string.IsNullOrEmpty(name)) yield return new KeyValuePair<string, string>(name, field["value"]?.ToString() ?? "");
                 }
             }
         }
     }
 
-    private static string StripHtml(string input) =>
-        Regex.Replace(input, "<[^>]*>", " ").Replace("&nbsp;", " ");
+    private static string StripHtml(string input) => Regex.Replace(input, "<[^>]*>", " ").Replace("&nbsp;", " ");
 
     private void Log(string message, NotificationRequest request) =>
-        logger.LogInformation("NOTIFY: {Message} [svc={Svc}, action={Action}, ref={Ref}]",
-            message, request.ServiceId, request.Action, request.ReferenceNumber);
+        logger.LogInformation("NOTIFY: {Message} [svc={Svc}, action={Action}, ref={Ref}]", message, request.ServiceId, request.Action, request.ReferenceNumber);
 }

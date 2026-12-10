@@ -3,6 +3,8 @@ using System.Text;
 using EncryptionHelper;
 using Microsoft.EntityFrameworkCore;
 using SahayataNidhi.Models.Entities;
+using SahayataNidhi.Services;
+using SahayataNidhi.Helpers; // 🌟 NEW
 
 public class SmsSender(
     ILogger<SmsSender> logger,
@@ -62,10 +64,13 @@ public class SmsSender(
             string? contentType = null;
             string? body = null;
 
-            if (!string.IsNullOrWhiteSpace(sms.Bodytemplate))
+            // 🌟 FIX: Use GetTemplateBody() extension method instead of Bodytemplate
+            string bodyTemplate = sms.GetTemplateBody();
+
+            if (!string.IsNullOrWhiteSpace(bodyTemplate))
             {
-                body = Replace(sms.Bodytemplate, to, message, senderId, apikey, templateId, variables);
-                contentType = InferContentType(sms.Bodytemplate);
+                body = Replace(bodyTemplate, to, message, senderId, apikey, templateId, variables);
+                contentType = InferContentType(bodyTemplate);
             }
             else if (method != "GET")
             {
@@ -79,7 +84,6 @@ public class SmsSender(
             {
                 if (contentType == "application/x-www-form-urlencoded")
                 {
-                    // Avoid double-encoding: send the raw bytes with the form header.
                     request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
                     request.Content.Headers.TryAddWithoutValidation("Content-Type", "application/x-www-form-urlencoded");
                 }
@@ -119,7 +123,7 @@ public class SmsSender(
         }
     }
 
-    /// <summary>Fallback DLT-style form body when the provider has no Bodytemplate configured.</summary>
+    /// <summary>Fallback DLT-style form body when the provider has no template configured.</summary>
     private static string BuildDefaultTemplateBody(string to, string senderId, string apikey, string templateId, string[] variables)
     {
         var sb = new StringBuilder();
@@ -177,4 +181,9 @@ public class SmsSender(
         key.Contains("pass", StringComparison.OrdinalIgnoreCase);
 
     private static string Truncate(string value, int max) => value.Length <= max ? value : value[..max] + "…";
+
+    public Task SendSmsAsync(string mobileNumber, string message, string? templateId = null)
+    {
+        throw new NotImplementedException();
+    }
 }

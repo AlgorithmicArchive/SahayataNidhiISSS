@@ -34,8 +34,6 @@ import {
   Person,
 } from "@mui/icons-material";
 
-// Case-insensitive lookup for the filterFields response. The backend may
-// return `gender` / `Gender` / `GENDER` — we accept all.
 const pickField = (obj, name) => {
   if (!obj || typeof obj !== "object") return null;
   const key = Object.keys(obj).find(
@@ -44,8 +42,6 @@ const pickField = (obj, name) => {
   return key ? obj[key] : null;
 };
 
-// Normalises whatever the backend sent into the canonical shape used
-// throughout the component (available: boolean, label, options[]).
 const normaliseField = (raw, fallbackLabel) => {
   if (!raw) {
     return { available: false, label: fallbackLabel, options: [] };
@@ -80,10 +76,8 @@ export default function Reports() {
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-
   const [sanctionFromDate, setSanctionFromDate] = useState("");
   const [sanctionToDate, setSanctionToDate] = useState("");
-
   const [dateFilterType, setDateFilterType] = useState("submission");
 
   const [statusTypes] = useState([
@@ -94,7 +88,6 @@ export default function Reports() {
   ]);
   const [selectedStatus, setSelectedStatus] = useState("total");
 
-  // Dynamic per-service field filters (Gender / PensionType / Category)
   const [availableFilterFields, setAvailableFilterFields] = useState({
     Gender: { available: false, label: "Gender", options: [] },
     PensionType: { available: false, label: "Pension Type", options: [] },
@@ -195,7 +188,6 @@ export default function Reports() {
     }
   }, [officerAccessLevel, officerAccessCode]);
 
-  // Fetch field filter metadata whenever the service changes
   useEffect(() => {
     if (!selectedService) {
       setAvailableFilterFields({
@@ -210,7 +202,6 @@ export default function Reports() {
     }
 
     let cancelled = false;
-
     const fetchFilterFields = async () => {
       setLoadingFilterFields(true);
       setFilterFetchFailed(false);
@@ -221,17 +212,13 @@ export default function Reports() {
       try {
         const response = await axiosInstance.get(
           "/Officer/GetServiceFilterFields",
-          { params: { serviceId: selectedService } },
+          {
+            params: { serviceId: selectedService },
+          },
         );
         if (cancelled) return;
 
-        console.log("🔎 filterFields response:", response.data);
-
         const fields = response.data?.filterFields || {};
-
-        // Normalise to canonical keys. Backend returns `gender`,
-        // `pensionType`, `category` today, but this also tolerates
-        // `Gender` / `PensionType` / `Category` if that ever changes.
         setAvailableFilterFields({
           Gender: normaliseField(pickField(fields, "Gender"), "Gender"),
           PensionType: normaliseField(
@@ -255,7 +242,6 @@ export default function Reports() {
     };
 
     fetchFilterFields();
-
     return () => {
       cancelled = true;
     };
@@ -263,7 +249,6 @@ export default function Reports() {
 
   const fetchTehsils = async (districtId) => {
     if (!districtId) return;
-
     setLoadingTehsils(true);
     try {
       const response = await axiosInstance.get("/Base/GetTeshilForDistrict", {
@@ -291,7 +276,10 @@ export default function Reports() {
     setSelectedReportType(newReportType);
     setShowReport(false);
 
-    if (newReportType !== "DetailedApplications") {
+    if (
+      newReportType !== "DetailedApplications" &&
+      newReportType !== "WithheldApplications"
+    ) {
       setSanctionFromDate("");
       setSanctionToDate("");
       setDateFilterType("submission");
@@ -323,8 +311,12 @@ export default function Reports() {
         sanctionToDate &&
         sanctionFromDate > sanctionToDate
       ) {
+        const label =
+          selectedReportType === "WithheldApplications"
+            ? "Approved"
+            : "Sanction";
         toast.error(
-          "'Sanction From Date' cannot be later than 'Sanction To Date'.",
+          `'${label} From Date' cannot be later than '${label} To Date'.`,
         );
         return false;
       }
@@ -332,11 +324,9 @@ export default function Reports() {
     return true;
   };
 
-  // True when the officer has chosen Sanction Date for a Detailed
-  // Applications report — in that case status is implicitly "Sanctioned"
-  // and the Status dropdown is hidden.
   const sanctionDateFilterActive =
-    selectedReportType === "DetailedApplications" &&
+    (selectedReportType === "DetailedApplications" ||
+      selectedReportType === "WithheldApplications") &&
     dateFilterType === "sanction";
 
   const handleGenerateReport = () => {
@@ -390,16 +380,12 @@ export default function Reports() {
       "GenderWise",
       "DetailedApplications",
     ].includes(selectedReportType);
-
-    // Skip status when sanction date filter is active — only sanctioned
-    // applications can come back from that filter.
     if (needsStatusFilter && !sanctionDateFilterActive) {
       params.statusType = selectedStatus;
     }
 
     if (selectedReportType === "DetailedApplications") {
       params.role = officerRole;
-
       if (availableFilterFields.Gender?.available && selectedGender)
         params.gender = selectedGender;
       if (availableFilterFields.PensionType?.available && selectedPensionType)
@@ -413,13 +399,12 @@ export default function Reports() {
       if (toDate) params.toDate = toDate;
     } else if (
       dateFilterType === "sanction" &&
-      selectedReportType === "DetailedApplications"
+      (selectedReportType === "DetailedApplications" ||
+        selectedReportType === "WithheldApplications")
     ) {
       if (sanctionFromDate) params.sanctionFromDate = sanctionFromDate;
       if (sanctionToDate) params.sanctionToDate = sanctionToDate;
     }
-
-    console.log("🚀 Report Params being sent to API:", params);
 
     setReportParams(params);
     setShowReport(true);
@@ -443,7 +428,6 @@ export default function Reports() {
 
   const renderLocationFilters = () => {
     if (!officerAccessLevel) return null;
-
     switch (officerAccessLevel) {
       case "Division":
         return (
@@ -475,7 +459,6 @@ export default function Reports() {
                 )}
               </FormControl>
             </Grid>
-
             {selectedDistrict && (
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth>
@@ -504,7 +487,6 @@ export default function Reports() {
             )}
           </Grid>
         );
-
       case "District":
         return (
           <Grid container spacing={3}>
@@ -534,7 +516,6 @@ export default function Reports() {
             </Grid>
           </Grid>
         );
-
       case "Tehsil":
         return (
           <Alert
@@ -545,14 +526,16 @@ export default function Reports() {
             Reports will be generated for your assigned Tehsil area only.
           </Alert>
         );
-
       default:
         return null;
     }
   };
 
   const renderDateFilters = () => {
-    const showDateFilterToggle = selectedReportType === "DetailedApplications";
+    const showDateFilterToggle =
+      selectedReportType === "DetailedApplications" ||
+      selectedReportType === "WithheldApplications";
+    const isWithheld = selectedReportType === "WithheldApplications";
 
     const dateInputSx = {
       "& .MuiOutlinedInput-root": {
@@ -596,8 +579,12 @@ export default function Reports() {
                 },
               }}
             >
-              <ToggleButton value="submission">Submission Date</ToggleButton>
-              <ToggleButton value="sanction">Sanction Date</ToggleButton>
+              <ToggleButton value="submission">
+                {isWithheld ? "Creation Date" : "Submission Date"}
+              </ToggleButton>
+              <ToggleButton value="sanction">
+                {isWithheld ? "Approved Date" : "Sanction Date"}
+              </ToggleButton>
             </ToggleButtonGroup>
           </Box>
         )}
@@ -610,7 +597,7 @@ export default function Reports() {
                 variant="subtitle2"
                 sx={{ fontWeight: 600, color: "#475569" }}
               >
-                Submission Date
+                {isWithheld ? "Creation Date" : "Submission Date"}
               </Typography>
               <Typography variant="caption" sx={{ color: "#94A3B8", ml: 0.5 }}>
                 (Optional)
@@ -621,7 +608,7 @@ export default function Reports() {
                 <TextField
                   fullWidth
                   type="date"
-                  label="From Date"
+                  label={`From ${isWithheld ? "Creation" : "Submission"} Date`}
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
                   InputLabelProps={{ shrink: true }}
@@ -632,7 +619,7 @@ export default function Reports() {
                 <TextField
                   fullWidth
                   type="date"
-                  label="To Date"
+                  label={`To ${isWithheld ? "Creation" : "Submission"} Date`}
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
                   InputLabelProps={{ shrink: true }}
@@ -640,7 +627,7 @@ export default function Reports() {
                   error={Boolean(fromDate && toDate && fromDate > toDate)}
                   helperText={
                     fromDate && toDate && fromDate > toDate
-                      ? "'To Date' must be on or after 'From Date'"
+                      ? `'To Date' must be on or after 'From Date'`
                       : ""
                   }
                   sx={dateInputSx}
@@ -670,7 +657,8 @@ export default function Reports() {
         )}
 
         {dateFilterType === "sanction" &&
-          selectedReportType === "DetailedApplications" && (
+          (selectedReportType === "DetailedApplications" ||
+            selectedReportType === "WithheldApplications") && (
             <>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
@@ -680,13 +668,15 @@ export default function Reports() {
                   variant="subtitle2"
                   sx={{ fontWeight: 600, color: "#475569" }}
                 >
-                  Sanction Date
+                  {isWithheld ? "Approved Date" : "Sanction Date"}
                 </Typography>
                 <Typography
                   variant="caption"
                   sx={{ color: "#94A3B8", ml: 0.5 }}
                 >
-                  (Optional — applies to Sanctioned applications only)
+                  {isWithheld
+                    ? "(Optional — applies to Approved withheld applications only)"
+                    : "(Optional — applies to Sanctioned applications only)"}
                 </Typography>
               </Box>
               <Grid container spacing={3}>
@@ -694,7 +684,7 @@ export default function Reports() {
                   <TextField
                     fullWidth
                     type="date"
-                    label="Sanction From"
+                    label={isWithheld ? "Approved From" : "Sanction From"}
                     value={sanctionFromDate}
                     onChange={(e) => setSanctionFromDate(e.target.value)}
                     InputLabelProps={{ shrink: true }}
@@ -705,7 +695,7 @@ export default function Reports() {
                   <TextField
                     fullWidth
                     type="date"
-                    label="Sanction To"
+                    label={isWithheld ? "Approved To" : "Sanction To"}
                     value={sanctionToDate}
                     onChange={(e) => setSanctionToDate(e.target.value)}
                     InputLabelProps={{ shrink: true }}
@@ -719,7 +709,7 @@ export default function Reports() {
                       sanctionFromDate &&
                       sanctionToDate &&
                       sanctionFromDate > sanctionToDate
-                        ? "'Sanction To' must be on or after 'Sanction From'"
+                        ? `'${isWithheld ? "Approved To" : "Sanction To"}' must be on or after '${isWithheld ? "Approved From" : "Sanction From"}'`
                         : ""
                     }
                     sx={dateInputSx}
@@ -740,7 +730,7 @@ export default function Reports() {
                         alignSelf: "center",
                       }}
                     >
-                      Clear Sanction Dates
+                      Clear Dates
                     </Button>
                   </Grid>
                 )}
@@ -751,22 +741,15 @@ export default function Reports() {
     );
   };
 
-  // Field-level filters (Gender / PensionType / Category).
-  // Always renders for DetailedApplications when at least one field is
-  // available OR still loading. Individual dropdowns hide only when the
-  // backend explicitly reported available === false.
   const renderFieldFilters = () => {
     if (selectedReportType !== "DetailedApplications") return null;
-
     const hasGender = availableFilterFields.Gender?.available !== false;
     const hasPension = availableFilterFields.PensionType?.available !== false;
     const hasCategory = availableFilterFields.Category?.available !== false;
-
     if (!hasGender && !hasPension && !hasCategory) return null;
 
     const anySelected =
       selectedGender || selectedPensionType || selectedCategory;
-
     const clearAll = () => {
       setSelectedGender("");
       setSelectedPensionType("");
@@ -847,13 +830,11 @@ export default function Reports() {
             </Button>
           )}
         </Box>
-
         {filterFetchFailed && (
           <Alert severity="warning" sx={{ mb: 2, fontSize: 12 }}>
             Couldn't load filter options from the server.
           </Alert>
         )}
-
         <Grid container spacing={3}>
           {hasGender &&
             renderSelect("Gender", selectedGender, setSelectedGender, "Gender")}
@@ -876,20 +857,15 @@ export default function Reports() {
     );
   };
 
-  // Application Status filter — hidden when Sanction Date is active for
-  // Detailed Applications (that combination is inherently "sanctioned only").
   const renderAdditionalFilters = () => {
     if (!selectedReportType) return null;
-
     if (sanctionDateFilterActive) return null;
-
     const needsStatusFilter = [
       "AgeWise",
       "PensionTypeWise",
       "GenderWise",
       "DetailedApplications",
     ].includes(selectedReportType);
-
     if (!needsStatusFilter) return null;
 
     return (
@@ -945,12 +921,26 @@ export default function Reports() {
           "referencenumber",
           "applicant_name",
           "mobile_number",
-          "gender", // NEW
-          "category", // NEW
+          "gender",
+          "category",
           "districtname",
           "tswofficename",
           "submission_date",
           "sanctioned_date",
+        ];
+      case "WithheldApplications":
+        return [
+          "referencenumber",
+          "applicant_name",
+          "mobile_number",
+          "date_of_birth",
+          "districtname",
+          "tswofficename",
+          "submission_date",
+          "approved_date",
+          "application_status",
+          "application_pending_with",
+          "withheldtype",
         ];
       default:
         return ["tehsilname"];

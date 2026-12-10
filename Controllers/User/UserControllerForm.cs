@@ -14,27 +14,6 @@ namespace SahayataNidhi.Controllers.User
 {
     public partial class UserController
     {
-        // public void ServiceSpecific(int Serviceid, JToken formDetails, string ReferenceNumber)
-        // {
-        //     _logger.LogInformation($"--------- SERVICE ID: {Serviceid} ------------------------------");
-        //     if (Serviceid == 1)
-        //     {
-        //         var KindOfDisability = FormJsonHelper.FindFieldRecursively(formDetails, "KindOfDisability");
-        //         if (KindOfDisability != null && (string)KindOfDisability!["value"]! == "TEMPORARY")
-        //         {
-        //             string ExpirationDate = (string)FormJsonHelper.FindFieldRecursively(formDetails, "IfTemporaryDisabilityUdidCardValidUpto")!["value"]!;
-        //             var expiringEligibility = new Applicationswithexpiringeligibility
-        //             {
-        //                 Serviceid = Serviceid,
-        //                 ExpirationDate = ExpirationDate,
-        //                 Referencenumber = ReferenceNumber,
-        //             };
-        //             dbcontext.Applicationswithexpiringeligibility.Add(expiringEligibility);
-        //             dbcontext.SaveChanges();
-        //         }
-        //     }
-        // }
-
         // Helper method to validate email format
         private static bool IsValidEmail(string email)
         {
@@ -89,61 +68,92 @@ namespace SahayataNidhi.Controllers.User
             }
         }
 
-        public static async Task<string?> ValidateSubmission(
-        SwdjkContext dbcontext,
-        JToken formDetails,
-        int serviceId,
-        int userId,
-        HttpContext httpContext,
-        string? excludeReferenceNumber = null)
+        private static async Task<bool> IsDuplicateAccountNumber(SwdjkContext dbcontext, int serviceId, string accountNumber, string ifscCode, string bankName, string? excludeReferenceNumber)
         {
+            var applications = await dbcontext.CitizenApplications
+                .FromSqlInterpolated($@"
+            SELECT * FROM get_duplicate_acc_no(
+                {serviceId},
+                {accountNumber},
+                {ifscCode},
+                {bankName}
+            )")
+                .ToListAsync();
+
+            var otherApplications = applications
+                .Where(app =>
+                    string.IsNullOrWhiteSpace(excludeReferenceNumber) ||
+                    !string.Equals(
+                        app.Referencenumber?.Trim(),
+                        excludeReferenceNumber.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            return otherApplications.Any(app =>
+                !string.Equals(
+                    app.Status?.Trim(),
+                    "Rejected",
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static async Task<string?> ValidateSubmission(SwdjkContext dbcontext, JToken formDetails, int serviceId, int userId, HttpContext httpContext, string? excludeReferenceNumber = null, List<string>? fieldsToValidate = null)
+        {
+            if (fieldsToValidate is { Count: 0 })
+                throw new ArgumentException("fieldsToValidate must be null or non-empty.",
+                                            nameof(fieldsToValidate));
+
+            bool ShouldValidate(string field) =>
+                fieldsToValidate == null ||
+                fieldsToValidate.Contains(field, StringComparer.OrdinalIgnoreCase);
+
             // ── 1. Duplicate Account Number ─────────────────────────────
-            var accountNumber = FormJsonHelper
-                .FindFieldRecursively(formDetails, "AccountNumber")?["value"]?.ToString();
-
-            if (!string.IsNullOrWhiteSpace(accountNumber))
+            if (ShouldValidate("AccountNumber"))
             {
-                var duplicate = await dbcontext.Database
-                    .SqlQueryRaw<string>(
-                        @"SELECT ca.referencenumber AS ""Value""
-                          FROM public.citizen_applications ca
-                          WHERE ca.serviceid = {0}
-                            AND ca.status <> 'Rejected'
-                            AND ca.formdetails_flat->>'AccountNumber' = {1}
-                            AND ({2}::text IS NULL OR ca.referencenumber <> {2})
-                          LIMIT 1",
-                        serviceId, accountNumber, (object?)excludeReferenceNumber ?? DBNull.Value)
-                    .FirstOrDefaultAsync();
+                var accountNumber = FormJsonHelper.FindFieldRecursively(formDetails, "AccountNumber")?["value"]?.ToString();
+                var ifscCode = FormJsonHelper.FindFieldRecursively(formDetails, "IfscCode")?["value"]?.ToString();
+                var bankName = FormJsonHelper.FindFieldRecursively(formDetails, "BankName")?["value"]?.ToString();
 
-                if (duplicate != null)
-                    return "This Account Number is already registered for this service.";
+                if (!string.IsNullOrWhiteSpace(accountNumber))
+                {
+                    if (string.IsNullOrWhiteSpace(ifscCode) || string.IsNullOrWhiteSpace(bankName))
+                        return "IFSC and Bank Name are required to validate Account Number.";
+
+                    bool duplicate = await IsDuplicateAccountNumber(
+                        dbcontext, serviceId, accountNumber, ifscCode, bankName,
+                        excludeReferenceNumber);
+
+                    if (duplicate)
+                        return "This Account Number is already registered for this service.";
+                }
             }
 
             // ── 2. IFSC Code Format ─────────────────────────────────────
-            var ifsc = FormJsonHelper
-                .FindFieldRecursively(formDetails, "IfscCode")?["value"]?.ToString();
-
-            if (!string.IsNullOrWhiteSpace(ifsc) &&
-                !Regex.IsMatch(ifsc, @"^[A-Za-z]{4}0[A-Za-z0-9]{6}$"))
+            if (ShouldValidate("IfscCode"))
             {
-                return "Invalid IFSC code. Must be 11 characters (e.g. ABCD0123456).";
+                var ifsc = FormJsonHelper.FindFieldRecursively(formDetails, "IfscCode")?["value"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(ifsc) &&
+                    !Regex.IsMatch(ifsc, @"^[A-Z]{4}0[A-Z0-9]{6}$"))
+                {
+                    return "Invalid IFSC code. Must be 11 characters (e.g. ABCD0123456).";
+                }
             }
 
-            // ── 3. Aadhaar Verification (Session-based, no table) ───────
-            var aadhaar = FormJsonHelper
-                .FindFieldRecursively(formDetails, "AadharNumber")?["value"]?.ToString();
-
-            if (!string.IsNullOrWhiteSpace(aadhaar))
+            // ── 3. Aadhaar Verification ─────────────────────────────────
+            if (ShouldValidate("AadharNumber"))
             {
-                var verified = httpContext.Session.GetString($"AadhaarVerified_{userId}");
-                if (string.IsNullOrEmpty(verified))
-                    return "Aadhaar verification is required before submitting the application.";
+                var aadhaar = FormJsonHelper.FindFieldRecursively(formDetails, "AadharNumber")?["value"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(aadhaar))
+                {
+                    var verified = httpContext.Session.GetString($"AadhaarVerified_{userId}");
+                    if (string.IsNullOrEmpty(verified))
+                        return "Aadhaar verification is required before submitting the application.";
+                    if (!string.Equals(verified, aadhaar, StringComparison.Ordinal))
+                        return "Aadhaar number does not match the verified Aadhaar.";
+                }
             }
 
             return null;
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> InsertFormDetails([FromForm] IFormCollection form)
@@ -470,11 +480,16 @@ namespace SahayataNidhi.Controllers.User
             if (submittedLocation != null && submittedLocation.HasValues)
                 shiftedTo = GetShiftedFromTo(submittedLocation.ToString());
 
+            // 🌟 UPDATE THIS CALL TO PASS updatedFieldNames
             var validationError = await ValidateSubmission(
-                dbcontext, submittedFormDetails, application.Serviceid,
+                dbcontext,
+                submittedFormDetails,
+                application.Serviceid,
                 Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value),
                 HttpContext,
-                excludeReferenceNumber: referenceNumber);
+                excludeReferenceNumber: referenceNumber,
+                fieldsToValidate: updatedFieldNames // 🌟 PASS THE RETURN FIELDS HERE
+            );
 
             if (validationError != null)
                 return Json(new { status = false, message = validationError });
@@ -906,53 +921,5 @@ namespace SahayataNidhi.Controllers.User
                 return StatusCode(500, new { status = false, message = $"An error occurred: {ex.Message}" });
             }
         }
-
-        // Helper method to get count for corrigendum (PostgreSQL version)
-        // private int GetCountPerDistrictForCorrigendum(int districtId, int serviceId, string type)
-        // {
-        //     try
-        //     {
-        //         // For PostgreSQL, we can use a direct query
-        //         var count = dbcontext.Corrigendums
-        //             .Where(c => c.Location!.Contains($"\"District\":\"{districtId}\"") ||
-        //                        c.Location.Contains($"\"District\":{districtId}"))
-        //             .Where(c => c.Type == type)
-        //             .Count();
-
-        //         return count;
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _logger.LogError($"Error getting corrigendum count: {ex.Message}");
-        //         return 0;
-        //     }
-        // }
-
-        // You'll also need to update the GetCountPerDistrict method for PostgreSQL
-        // private int GetCountPerDistrict(int districtId, int serviceId)
-        // {
-        //     try
-        //     {
-        //         var finYear = helper.GetCurrentFinancialYear();
-
-        //         // For PostgreSQL, use direct Entity Framework query
-        //         var count = dbcontext.CitizenApplications
-        //             .Where(a => a.Serviceid == serviceId)
-        //             .Where(a => a.Formdetails != null &&
-        //                        (a.Formdetails.Contains($"\"District\":\"{districtId}\"") ||
-        //                         a.Formdetails.Contains($"\"District\":{districtId}")))
-        //             .Where(a => a.CreatedAt != null && a.CreatedAt.Contains(finYear))
-        //             .Count();
-
-        //         return count + 1; // +1 for the new application
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _logger.LogError($"Error getting application count: {ex.Message}");
-        //         return 1;
-        //     }
-        // }
-
-
     }
 }

@@ -573,7 +573,7 @@ namespace SahayataNidhi.Controllers
                     ["timeline"] = timeline,
                     ["timelineStatus"] = timelineStatus,
                     ["deadlineDate"] = deadlineDate,
-                    ["daysRemaining"] = daysRemaining,
+                    ["daysRemaining"] = daysRemaining!,
                     ["recommendation"] = recommendation,
                     ["officerRemarks"] = latestHistory?.Remarks ?? string.Empty,
                     ["submissionDate"] = details.Created_at ?? "N/A",
@@ -1486,11 +1486,14 @@ namespace SahayataNidhi.Controllers
             public string? Referencenumber { get; set; }
             public string? Applicant_name { get; set; }
             public string? Parentage { get; set; }
+            public string? Date_of_birth { get; set; }       // ← ADD THIS
             public string? Mobile_number { get; set; }
             public string? Account_number { get; set; }
             public string? Ifsc_code { get; set; }
             public string? Bank_name { get; set; }
             public string? Branch_name { get; set; }
+            public string? Submission_date { get; set; }     // ← ADD THIS (Creation Date)
+            public string? Approved_date { get; set; }       // ← ADD THIS (Approved Date)
             public string? ActionTakenOn { get; set; }
             public string? Iswithheld { get; set; }
             public string? Withheldtype { get; set; }
@@ -1766,53 +1769,61 @@ namespace SahayataNidhi.Controllers
 
                             var withheldParameters = new[]
                             {
-                        new NpgsqlParameter("@p_role",           NpgsqlDbType.Varchar)   { Value = officer?.Role        ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_access_level",   NpgsqlDbType.Varchar)   { Value = accessLevel          ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_access_code",    NpgsqlDbType.Integer)   { Value = accessCode },
-                        new NpgsqlParameter("@p_service_id",     NpgsqlDbType.Integer)   { Value = serviceId },
-                        new NpgsqlParameter("@p_page_index",     NpgsqlDbType.Integer)   { Value = pageIndex },
-                        new NpgsqlParameter("@p_page_size",      NpgsqlDbType.Integer)   { Value = pageSize },
-                        new NpgsqlParameter("@p_is_paginated",   NpgsqlDbType.Boolean)   { Value = isPaginated },
-                        new NpgsqlParameter("@p_data_type",      NpgsqlDbType.Varchar)   { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
-                        new NpgsqlParameter("@p_division_code",  NpgsqlDbType.Integer)   { Value = divisionCode ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_startdate",      NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value.Date : DBNull.Value },
-                        new NpgsqlParameter("@p_enddate",        NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value.Date   : DBNull.Value }
-                    };
+                                new NpgsqlParameter("@p_role",           NpgsqlDbType.Varchar)   { Value = officer?.Role        ?? (object)DBNull.Value },
+                                new NpgsqlParameter("@p_access_level",   NpgsqlDbType.Varchar)   { Value = accessLevel          ?? (object)DBNull.Value },
+                                new NpgsqlParameter("@p_access_code",    NpgsqlDbType.Integer)   { Value = accessCode },
+                                new NpgsqlParameter("@p_service_id",     NpgsqlDbType.Integer)   { Value = serviceId },
+                                new NpgsqlParameter("@p_page_index",     NpgsqlDbType.Integer)   { Value = pageIndex },
+                                new NpgsqlParameter("@p_page_size",      NpgsqlDbType.Integer)   { Value = pageSize },
+                                new NpgsqlParameter("@p_is_paginated",   NpgsqlDbType.Boolean)   { Value = isPaginated },
+                                new NpgsqlParameter("@p_data_type",      NpgsqlDbType.Varchar)   { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                                new NpgsqlParameter("@p_division_code",  NpgsqlDbType.Integer)   { Value = divisionCode ?? (object)DBNull.Value },
+                                // Creation Date filter (fromDate/toDate)
+                                new NpgsqlParameter("@p_startdate",      NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value.Date : DBNull.Value },
+                                new NpgsqlParameter("@p_enddate",        NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value.Date   : DBNull.Value },
+                                // Approved Date filter (sanctionFromDate/sanctionToDate)
+                                new NpgsqlParameter("@p_approved_startdate", NpgsqlDbType.Timestamp) { Value = sanctionFromDate.HasValue ? (object)sanctionFromDate.Value.Date : DBNull.Value },
+                                new NpgsqlParameter("@p_approved_enddate",   NpgsqlDbType.Timestamp) { Value = sanctionToDate.HasValue   ? (object)sanctionToDate.Value.Date   : DBNull.Value }
+                            };
 
                             var withheldData = dbcontext.Database
                                 .SqlQueryRaw<WithheldDetailedReportDto>(
                                     "SELECT * FROM get_withheld_applications_report(" +
                                     "@p_role, @p_access_level, @p_access_code, @p_service_id, " +
                                     "@p_page_index, @p_page_size, @p_is_paginated, " +
-                                    "@p_data_type, @p_division_code, @p_startdate, @p_enddate)",
+                                    "@p_data_type, @p_division_code, @p_startdate, @p_enddate, " +
+                                    "@p_approved_startdate, @p_approved_enddate)",
                                     withheldParameters)
                                 .ToList();
 
                             totalRecords = (int)(withheldData.FirstOrDefault()?.Totalcount ?? 0);
                             data = withheldData.Cast<dynamic>().ToList();
 
+                            // ★ UPDATED COLUMNS TO MATCH NEW SQL OUTPUT
                             columns = new List<dynamic>
-                    {
-                        new { accessorKey = "districtname",             header = "District" },
-                        new { accessorKey = "tswofficename",            header = "TSWO Office" },
-                        new { accessorKey = "application_status",       header = "Application Status" },
-                        new { accessorKey = "application_pending_with", header = "Application Pending With" },
-                        new { accessorKey = "referencenumber",          header = "Reference Number" },
-                        new { accessorKey = "applicant_name",           header = "Applicant Name" },
-                        new { accessorKey = "parentage",                header = "Parentage" },
-                        new { accessorKey = "mobile_number",            header = "Mobile Number" },
-                        new { accessorKey = "account_number",           header = "Account Number" },
-                        new { accessorKey = "ifsc_code",                header = "IFSC Code" },
-                        new { accessorKey = "bank_name",                header = "Bank Name" },
-                        new { accessorKey = "branch_name",              header = "Branch Name" },
-                        new { accessorKey = "actionTakenOn",            header = "Action Taken On" },
-                        new { accessorKey = "iswithheld",               header = "Is Withheld" },
-                        new { accessorKey = "withheldtype",             header = "Withheld Type" },
-                        new { accessorKey = "withheldreason",           header = "Withheld Reason" }
-                    };
+    {
+        new { accessorKey = "districtname",             header = "District" },
+        new { accessorKey = "tswofficename",            header = "TSWO Office" },
+        new { accessorKey = "application_status",       header = "Application Status" },
+        new { accessorKey = "application_pending_with", header = "Application Pending With" },
+        new { accessorKey = "referencenumber",          header = "Reference Number" },
+        new { accessorKey = "applicant_name",           header = "Applicant Name" },
+        new { accessorKey = "date_of_birth",            header = "Date of Birth" },       // ← NEW
+        new { accessorKey = "parentage",                header = "Parentage" },
+        new { accessorKey = "mobile_number",            header = "Mobile Number" },
+        new { accessorKey = "account_number",           header = "Account Number" },
+        new { accessorKey = "ifsc_code",                header = "IFSC Code" },
+        new { accessorKey = "bank_name",                header = "Bank Name" },
+        new { accessorKey = "branch_name",              header = "Branch Name" },
+        new { accessorKey = "submission_date",          header = "Creation Date" },       // ← NEW
+        new { accessorKey = "approved_date",            header = "Approved Date" },       // ← NEW
+        new { accessorKey = "actionTakenOn",            header = "Action Taken On" },
+        new { accessorKey = "iswithheld",               header = "Is Withheld" },
+        new { accessorKey = "withheldtype",             header = "Withheld Type" },
+        new { accessorKey = "withheldreason",           header = "Withheld Reason" }
+    };
                         }
                         break;
-
                     default:
                         return BadRequest(new { status = false, message = "Invalid report type" });
                 }
@@ -2356,66 +2367,56 @@ namespace SahayataNidhi.Controllers
                     int? serviceId = int.TryParse(form["serviceId"], out var sid) ? sid : (int?)null;
                     int? districtId = int.TryParse(form["districtId"], out var did) ? did : (int?)null;
                     string? cscId = form["cscId"];
-                    DateTime? fromDate = null;
-                    DateTime? toDate = null;
-
-                    if (DateTime.TryParse(form["fromDate"], out var fd)) fromDate = fd;
-                    if (DateTime.TryParse(form["toDate"], out var td)) toDate = td;
+                    string? status = form["status"];
+                    DateTime? fromDate = DateTime.TryParse(form["fromDate"], out var fd) ? fd : (DateTime?)null;
+                    DateTime? toDate = DateTime.TryParse(form["toDate"], out var td) ? td : (DateTime?)null;
 
                     var parameters = new[]
                     {
-                        new NpgsqlParameter("p_service_id", NpgsqlDbType.Integer) { Value = serviceId.HasValue ? serviceId.Value : DBNull.Value },
-                        new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer) { Value = districtId.HasValue ? districtId.Value : DBNull.Value },
-                        new NpgsqlParameter("p_csc_id", NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
-                        new NpgsqlParameter("p_from_date", NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? fromDate.Value : DBNull.Value },
-                        new NpgsqlParameter("p_to_date", NpgsqlDbType.Timestamp) { Value = toDate.HasValue ? toDate.Value : DBNull.Value }
+                        new NpgsqlParameter("p_service_id",  NpgsqlDbType.Integer)  { Value = serviceId.HasValue  ? (object)serviceId.Value  : DBNull.Value },
+                        new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer)  { Value = districtId.HasValue ? (object)districtId.Value : DBNull.Value },
+                        new NpgsqlParameter("p_csc_id",      NpgsqlDbType.Varchar)  { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
+                        new NpgsqlParameter("p_from_date",   NpgsqlDbType.Timestamp){ Value = fromDate.HasValue ? (object)fromDate.Value : DBNull.Value },
+                        new NpgsqlParameter("p_to_date",     NpgsqlDbType.Timestamp){ Value = toDate.HasValue   ? (object)toDate.Value   : DBNull.Value },
+                        new NpgsqlParameter("p_status",      NpgsqlDbType.Varchar)  { Value = string.IsNullOrEmpty(status) ? DBNull.Value : status },
                     };
 
                     var result = await dbcontext.Database
                         .SqlQueryRaw<SahayataNidhi.Models.CscDashboardDto>(
-                            "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date)",
+                            // 🌟 FIX: order must match the function signature:
+                            //     p_service_id, p_district_id, p_csc_id, p_from_date, p_to_date, p_status
+                            "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date, @p_status)",
                             parameters)
                         .ToListAsync();
 
-                    dataList = result.Select(r => new Dictionary<string, object>
+                    dataList = result.Select(r => new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
                     {
-                        ["District"] = r.District ?? "N/A",
-                        ["Reference ID"] = r.ReferenceId ?? "N/A",
-                        ["Service Name"] = r.ServiceName ?? "N/A",
-                        ["Date"] = r.TxnDate?.ToString("dd/MM/yyyy") ?? "N/A",
-                        ["CSC ID"] = r.CscId ?? "N/A",
-                        ["Product ID"] = r.ProductId ?? "N/A",
-                        ["Merchant Txn"] = r.MerchantTxn ?? "N/A",
-                        ["Merchant Txn Date"] = r.MerchantTxnDateTime?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A",
-                        ["CSC Txn"] = r.CscTxn ?? "N/A",
-                        ["CSC Txn Date"] = r.CscTxnDateTime?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A",
-                        ["Status"] = r.Status ?? "PENDING",
-                        ["Total Amount (₹)"] = r.Amount ?? 0,
-                        ["App Fee (₹)"] = r.ApplicationFee ?? 0,
-                        ["CSC Charges (₹)"] = r.CscCharges ?? 0,
-                        ["Remarks"] = r.Remarks ?? "N/A"
+                        ["district"] = r.District ?? "N/A",
+                        ["referenceId"] = r.ReferenceId ?? "N/A",
+                        ["serviceName"] = r.ServiceName ?? "N/A",
+                        ["txnDate"] = r.TxnDate?.ToString("dd/MM/yyyy") ?? "N/A",
+                        ["cscId"] = r.CscId ?? "N/A",
+                        ["cscTxn"] = r.CscTxn ?? "N/A",
+                        ["status"] = r.Status ?? "PENDING",
+                        ["merchantTxn"] = r.MerchantTxn ?? "N/A",
+                        ["amount"] = r.Amount ?? 0,
+                        ["remarks"] = r.Remarks ?? "N/A",
                     }).ToList();
 
                     columnList = new List<Dictionary<string, string>>
                     {
-                        new() { ["accessorKey"] = "District", ["header"] = "District" },
-                        new() { ["accessorKey"] = "Reference ID", ["header"] = "Reference ID" },
-                        new() { ["accessorKey"] = "Service Name", ["header"] = "Service Name" },
-                        new() { ["accessorKey"] = "Date", ["header"] = "Date" },
-                        new() { ["accessorKey"] = "CSC ID", ["header"] = "CSC ID" },
-                        new() { ["accessorKey"] = "Product ID", ["header"] = "Product ID" },
-                        new() { ["accessorKey"] = "Merchant Txn", ["header"] = "Merchant Txn" },
-                        new() { ["accessorKey"] = "Merchant Txn Date", ["header"] = "Merchant Txn Date" },
-                        new() { ["accessorKey"] = "CSC Txn", ["header"] = "CSC Txn" },
-                        new() { ["accessorKey"] = "CSC Txn Date", ["header"] = "CSC Txn Date" },
-                        new() { ["accessorKey"] = "Status", ["header"] = "Status" },
-                        new() { ["accessorKey"] = "Total Amount (₹)", ["header"] = "Total Amount (₹)" },
-                        new() { ["accessorKey"] = "App Fee (₹)", ["header"] = "App Fee (₹)" },
-                        new() { ["accessorKey"] = "CSC Charges (₹)", ["header"] = "CSC Charges (₹)" },
-                        new() { ["accessorKey"] = "Remarks", ["header"] = "Remarks" }
+                        new() { ["accessorKey"] = "district",    ["header"] = "District" },
+                        new() { ["accessorKey"] = "referenceId", ["header"] = "Reference ID" },
+                        new() { ["accessorKey"] = "serviceName", ["header"] = "Service Name" },
+                        new() { ["accessorKey"] = "txnDate",     ["header"] = "Date" },
+                        new() { ["accessorKey"] = "cscId",       ["header"] = "CSC ID" },
+                        new() { ["accessorKey"] = "cscTxn",      ["header"] = "CSC Txn" },
+                        new() { ["accessorKey"] = "status",      ["header"] = "Status" },
+                        new() { ["accessorKey"] = "merchantTxn", ["header"] = "Merchant Txn" },
+                        new() { ["accessorKey"] = "amount",      ["header"] = "Amount (₹)" },
+                        new() { ["accessorKey"] = "remarks",     ["header"] = "Remarks" },
                     };
 
-                    // If "InView", slice the data to match the current page (default 15 rows)
                     if (scope == "InView")
                     {
                         pageIndex = int.TryParse(form["pageIndex"], out var pi) ? pi : 0;

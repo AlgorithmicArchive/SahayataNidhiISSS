@@ -323,6 +323,13 @@ const MyNavbar = () => {
     }
     if (userType === "Viewer" && verified) {
       m.push({ name: "Dashboard", path: "/viewer/home", key: "viewer-home" });
+      m.push({
+        name: "View Applications",
+        key: "view-apps",
+        subItems: [
+          { name: "Search Application", path: "/viewer/searchapplication" },
+        ],
+      });
     }
 
     if (userType === "CSC Viewer" && verified) {

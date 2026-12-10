@@ -33,6 +33,7 @@ export default function PaymentApplications() {
   };
 
   const actionFunctions = {
+    // 🌟 RECONCILE: Only called for PENDING rows
     ReconcilePayment: async (row) => {
       const userdata = row.original;
       try {
@@ -41,7 +42,13 @@ export default function PaymentApplications() {
         });
 
         if (res.data.status) {
-          if (res.data.reconciled && res.data.txnStatus === "100") {
+          // If backend marked it as FAILED (e.g., due to 905), refresh to show Retry button
+          if (res.data.paymentStatus === "FAILED") {
+            toast.error("Payment confirmed failed. You can now retry.");
+            setRefreshKey((k) => k + 1);
+          }
+          // If backend marked it as SUCCESS
+          else if (res.data.paymentStatus === "SUCCESS") {
             toast.success("Payment confirmed successful!");
             setTimeout(
               () =>
@@ -50,9 +57,11 @@ export default function PaymentApplications() {
                 }),
               1500,
             );
-          } else {
+          }
+          // Still PENDING
+          else {
             toast.warning(
-              res.data.message || "Reconciliation complete. Status updated.",
+              res.data.message || "Payment status is still pending.",
             );
             setRefreshKey((k) => k + 1);
           }
@@ -60,26 +69,35 @@ export default function PaymentApplications() {
           toast.error(res.data.message || "Reconciliation failed.");
         }
       } catch (error) {
-        toast.error("An error occurred during reconciliation.");
+        console.error("Reconciliation error:", error);
+        const message =
+          error?.response?.data?.message ||
+          error?.message ||
+          "An error occurred during reconciliation.";
+        toast.error(message);
       }
     },
 
+    // 🌟 RETRY: Only called for FAILED rows
     RetryPayment: async (row) => {
       const userdata = row.original;
       try {
-        const payload = {
+        const res = await axiosInstance.post("/api/payment/initiate-from-ref", {
           referenceNumber: userdata.referenceNumber,
-          amount: "0",
-          cscId: sessionStorage.getItem("cscId") || "500100100014",
-        };
-        const res = await axiosInstance.post("/api/payment/initiate", payload);
+        });
+
         if (res.data.status) {
           submitCscForm(res.data.url, res.data.message);
         } else {
           toast.error(res.data.message || "Failed to initiate payment.");
         }
       } catch (error) {
-        toast.error("An error occurred while initiating payment.");
+        console.error("Payment initiation error:", error);
+        const message =
+          error?.response?.data?.message ||
+          error?.message ||
+          "An error occurred while initiating payment.";
+        toast.error(message);
       }
     },
 

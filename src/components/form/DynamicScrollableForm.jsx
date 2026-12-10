@@ -234,9 +234,6 @@ const normalizeReturnFields = (value) => {
   return [];
 };
 
-// ========================================================================
-// UPDATED: Added `userType` to props to conditionally trigger payment
-// ========================================================================
 const DynamicScrollableForm = ({ mode = "new", data }) => {
   const {
     control,
@@ -248,7 +245,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     reset,
     unregister,
     clearErrors,
-    formState: { errors, dirtyFields, isSubmitting: isFormSubmitting }, // 🌟 ADD THIS
+    formState: { errors, dirtyFields, isSubmitting: isFormSubmitting },
   } = useForm({
     mode: "onBlur",
     reValidateMode: "onBlur",
@@ -276,7 +273,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   const [imageValidation, setImageValidation] = useState(false);
   const [DependableFields, setDependableFields] = useState([]);
 
-  // NEW: State for Payment Step
   const [showPaymentStep, setShowPaymentStep] = useState(false);
   const [savedReferenceNumber, setSavedReferenceNumber] = useState("");
 
@@ -1416,11 +1412,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   };
   const aadhaarExists = watch("AadharNumber") !== undefined;
 
-  // ========================================================================
-  // UPDATED: onSubmit with robust double-submit prevention
-  // ========================================================================
   const onSubmit = async (data, operationType) => {
-    // 🛡️ LAYER 1: Synchronous Ref Check (Blocks rapid double-clicks instantly)
     if (isSubmittingRef.current) {
       console.warn(
         "Submission already in progress. Ignoring duplicate request.",
@@ -1428,7 +1420,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       return;
     }
 
-    // 🛡️ LAYER 2: Lock state immediately
     isSubmittingRef.current = true;
     setIsSubmitting(true);
 
@@ -1476,8 +1467,13 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           const sectionData = processField(field, data, initialData || {});
           if (sectionData !== null) {
             if (field.name === "AadharNumber") {
-              sectionData.value =
-                operationType === "submit" ? aadhaarNumber : "";
+              if (operationType === "submit" && aadhaarNumber !== "") {
+                sectionData.value = aadhaarNumber;
+              } else if (initialData && initialData["AadharNumber"]) {
+                sectionData.value = initialData["AadharNumber"];
+              } else {
+                sectionData.value = "";
+              }
             }
             groupedFormData[section.section].push(sectionData);
           }
@@ -1558,13 +1554,12 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         }
       } else {
         console.error("Submission failed:", result);
-        toast.error("Failed to save form details.");
+        toast.error(result.message || "Failed to save form details.");
       }
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error("An error occurred while saving the form.");
     } finally {
-      // 🛡️ LAYER 3: Always release the lock, even if an error occurs
       setLoading(false);
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -1573,73 +1568,59 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   };
 
   const handlePayNow = async () => {
+    if (buttonLoading) return;
+
+    if (!savedReferenceNumber) {
+      toast.error("Reference number missing. Please submit the form again.");
+      return;
+    }
+
     setButtonLoading(true);
     try {
-      const formData = getValues();
-
-      const name = formData.Name || formData.ApplicantName || "NA";
-      const parentage =
-        formData.Parentage ||
-        formData.FatherName ||
-        formData.GuardianName ||
-        "NA";
-      const mobile =
-        formData.Mobile || formData.MobileNumber || formData.Phone || "NA";
-      const emailId = formData.EmailId || formData.Email || "NA";
-
-      const address = formData.Address || formData.PresentAddress || "NA";
-      const tehsil = formData.Tehsil || "NA";
-      const village = formData.Village || "NA";
-
-      const serviceType =
-        formData.ServiceType ||
-        formData.ServiceName ||
-        "Social Welfare Service";
-      const amount = formData.ServiceAmount || formData.TotalAmount || "0";
-
-      const param2 = `${name}!${parentage}!${mobile}!${serviceType}`;
-      const param4 = `${address}!${tehsil}!${village}`;
-
-      const payload = {
+      // V3 backend ignores all client-supplied payment data and re-derives
+      // everything from the DB (amount, service, email, csc_id).
+      // The reference number is the only thing it needs.
+      const res = await axiosInstance.post("/api/payment/initiate-from-ref", {
         referenceNumber: savedReferenceNumber,
-        amount: amount,
-        cscId: sessionStorage.getItem("cscId") || "500100100014",
-        serviceType: serviceType,
-        param2: param2,
-        param4: param4,
-        emailId: emailId,
-      };
+      });
 
-      // 🌟 ADD THIS LINE: Save payload for retry
-      sessionStorage.setItem("csc_payment_payload", JSON.stringify(payload));
-
-      const res = await axiosInstance.post("/api/payment/initiate", payload);
-
-      if (res.data.status) {
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = res.data.url;
-        form.style.display = "none";
-
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "message";
-        input.value = res.data.message;
-
-        form.appendChild(input);
-        document.body.appendChild(form);
-        form.submit();
-      } else {
-        toast.error(res.data.message || "Failed to initiate payment.");
+      if (!res.data?.status) {
+        toast.error(res.data?.message || "Failed to initiate payment.");
+        return;
       }
+
+      if (!res.data.url || !res.data.message) {
+        toast.error(
+          "Payment gateway response is incomplete. Please contact support.",
+        );
+        return;
+      }
+
+      // Submit the encrypted message to the CSC gateway via hidden form.
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = res.data.url;
+      form.style.display = "none";
+
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "message";
+      input.value = res.data.message;
+
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
     } catch (error) {
       console.error("Payment initiation error:", error);
-      toast.error("An error occurred while initiating payment.");
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "An error occurred while initiating payment.";
+      toast.error(message);
     } finally {
       setButtonLoading(false);
     }
   };
-
   const addDynamicEnclosure = (sectionId) => {
     const newId = `field-${Date.now()}`;
     const newField = {
@@ -1758,6 +1739,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue=""
             rules={{
               validate: async (value) => {
+                if (isFieldDisabled(field.name)) return true;
+
                 if (
                   field.name === "AadharNumber" &&
                   (mode === "edit" || mode === "incomplete" || aadhaarValid)
@@ -2003,6 +1986,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             }
             rules={{
               validate: async (value) => {
+                if (isFieldDisabled(field.name)) return true;
+
                 if (field.required) {
                   if (field.isConsentCheckbox) return true;
                   else if (Array.isArray(value)) {
@@ -2119,6 +2104,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue={null}
             rules={{
               validate: async (value) => {
+                if (isFieldDisabled(field.name)) return true;
+                if (typeof value === "string" && value.trim() !== "")
+                  return true;
+
                 if (field.name === "ApplicantImage") setImageValidation(true);
                 try {
                   const result = await runValidations(
@@ -2197,6 +2186,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue="Please Select"
             rules={{
               validate: async (value) => {
+                if (isFieldDisabled(field.name)) return true;
+
                 const result = await runValidations(
                   field,
                   value,
@@ -2399,6 +2390,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     }
                     rules={{
                       validate: async (value) => {
+                        if (isFieldDisabled(field.name)) return true;
+
                         if (
                           field.required &&
                           (!value || value === "placeholder")
@@ -2460,6 +2453,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               defaultValue={initialData?.[field.name]?.file || null}
               rules={{
                 validate: async (value) => {
+                  if (isFieldDisabled(field.name)) return true;
+
                   const selectValue = getValues(selectFieldName);
                   if (
                     field.required &&
@@ -2468,6 +2463,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     selectValue !== "placeholder"
                   )
                     return "Please upload a file";
+
+                  if (typeof value === "string" && value.trim() !== "")
+                    return true;
+
                   const result = await runValidations(
                     field,
                     value,
@@ -2801,7 +2800,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           color: "#94A3B8",
                         },
                       }}
-                      // 🌟 USE isFormSubmitting HERE
                       disabled={buttonLoading || loading || isFormSubmitting}
                       onClick={() => onSubmit(null, "save")}
                     >
@@ -2829,7 +2827,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                         color: "#94A3B8",
                       },
                     }}
-                    // 🌟 USE isFormSubmitting HERE
                     disabled={buttonLoading || loading || isFormSubmitting}
                     startIcon={
                       isFormSubmitting ? (
@@ -2837,7 +2834,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                       ) : null
                     }
                   >
-                    {/* 🌟 CHANGE TEXT HERE */}
                     {isFormSubmitting ? "Validating & Submitting…" : "Submit"}
                   </Button>
                 </Box>
@@ -2875,9 +2871,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         />
       )}
 
-      {/* ======================================================================== */}
-      {/* NEW: Payment Step Overlay for Kios Operators                            */}
-      {/* ======================================================================== */}
       {showPaymentStep && (
         <Box
           sx={{

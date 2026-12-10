@@ -670,9 +670,9 @@ export default function CreateService() {
               </Typography>
             </Box>
             <Typography variant="body1" sx={{ opacity: 0.9, maxWidth: 700 }}>
-              Design the fields citizens see when they apply for a service.
-              Add sections, arrange fields, and set rules — changes are
-              auto-saved to this device.
+              Design the fields citizens see when they apply for a service. Add
+              sections, arrange fields, and set rules — changes are auto-saved
+              to this device.
             </Typography>
           </Box>
         </Box>
@@ -750,7 +750,7 @@ export default function CreateService() {
                     value={serviceName}
                     onChange={(e) => setServiceName(e.target.value)}
                     variant="outlined"
-                    helperText="e.g., Application for JK-ISSS Pension"
+                    helperText="e.g., Application for JK-Citizen eServices"
                     FormHelperTextProps={{
                       sx: { fontSize: "0.75rem", color: "#64748B" },
                     }}

@@ -112,7 +112,7 @@ export default function Footer() {
                   variant="h5"
                   sx={{ fontWeight: 800, color: "white", lineHeight: 1.2 }}
                 >
-                  ISSS Pension
+                  Citizen eServices
                 </Typography>
                 <Typography
                   variant="body2"

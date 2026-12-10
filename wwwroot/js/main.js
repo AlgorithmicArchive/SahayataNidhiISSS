@@ -96,7 +96,168 @@ a:not(.MuiButton-root) {
 
 /***/ }),
 
-/***/ 7478:
+/***/ 8108:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 14274:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27M6 10h8%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 17640:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 18590:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 23237:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 30644:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31368:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31451:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23052c65%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 31815:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 35372:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%23dc3545%27%3e%3ccircle cx=%276%27 cy=%276%27 r=%274.5%27/%3e%3cpath stroke-linejoin=%27round%27 d=%27M5.8 3.6h.4L6 6.5z%27/%3e%3ccircle cx=%276%27 cy=%278.2%27 r=%27.6%27 fill=%27%23dc3545%27 stroke=%27none%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 35531:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23343a40%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 35782:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%2386b7fe%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 36366:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27rgba%28255, 255, 255, 0.55%29%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 41234:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 45419:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27m6 10 3 3 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 47115:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23dee2e6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 48734:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%28255, 255, 255, 0.25%29%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 50310:
+/***/ (() => {
+
+/* (ignored) */
+
+/***/ }),
+
+/***/ 50311:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23212529%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 54718:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%23fff%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 57154:
+/***/ ((module) => {
+
+"use strict";
+module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%280, 0, 0, 0.25%29%27/%3e%3c/svg%3e";
+
+/***/ }),
+
+/***/ 57292:
 /***/ ((__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -1290,7 +1451,7 @@ function HomeScreen() {
       height: "100%"
     }
   }, /*#__PURE__*/react.createElement(components_CustomCard, {
-    heading: "JK-ISSS Pension",
+    heading: "JK-Citizen eServices",
     description: "Comprehensive pension program offering financial security to senior citizens, persons with disabilities, women in distress, and transgender individuals.",
     gradient: "linear-gradient(135deg, #2561E8 0%, #1F43B4 100%)",
     icon: /*#__PURE__*/react.createElement(AccountBalanceSharp/* default */.A, {
@@ -9782,10 +9943,6 @@ var normalizeReturnFields = function normalizeReturnFields(value) {
   }
   return [];
 };
-
-// ========================================================================
-// UPDATED: Added `userType` to props to conditionally trigger payment
-// ========================================================================
 var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
   var _ref3$mode = _ref3.mode,
     mode = _ref3$mode === void 0 ? "new" : _ref3$mode,
@@ -9877,8 +10034,6 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
     _useState32 = (0,slicedToArray/* default */.A)(_useState31, 2),
     DependableFields = _useState32[0],
     setDependableFields = _useState32[1];
-
-  // NEW: State for Payment Step
   var _useState33 = (0,react.useState)(false),
     _useState34 = (0,slicedToArray/* default */.A)(_useState33, 2),
     showPaymentStep = _useState34[0],
@@ -11237,10 +11392,6 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
     setEmailAlertModalOpen(false);
   };
   var aadhaarExists = watch("AadharNumber") !== undefined;
-
-  // ========================================================================
-  // UPDATED: onSubmit with robust double-submit prevention
-  // ========================================================================
   var onSubmit = /*#__PURE__*/function () {
     var _ref14 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee10(data, operationType) {
       var scrollX, scrollY, emailFieldValue, groupedFormData, returnFieldsArray, formdata, section, url, response, result, _t9;
@@ -11254,7 +11405,6 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
             console.warn("Submission already in progress. Ignoring duplicate request.");
             return _context12.abrupt("return");
           case 1:
-            // 🛡️ LAYER 2: Lock state immediately
             isSubmittingRef.current = true;
             setIsSubmitting(true);
             scrollX = window.scrollX;
@@ -11295,7 +11445,13 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 var sectionData = _processField(field, data, initialData || {});
                 if (sectionData !== null) {
                   if (field.name === "AadharNumber") {
-                    sectionData.value = operationType === "submit" ? aadhaarNumber : "";
+                    if (operationType === "submit" && aadhaarNumber !== "") {
+                      sectionData.value = aadhaarNumber;
+                    } else if (initialData && initialData["AadharNumber"]) {
+                      sectionData.value = initialData["AadharNumber"];
+                    } else {
+                      sectionData.value = "";
+                    }
                   }
                   groupedFormData[section.section].push(sectionData);
                 }
@@ -11375,7 +11531,7 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
             break;
           case 9:
             console.error("Submission failed:", result);
-            react_toastify_dist/* toast */.oR.error("Failed to save form details.");
+            react_toastify_dist/* toast */.oR.error(result.message || "Failed to save form details.");
           case 10:
             _context12.next = 12;
             break;
@@ -11386,7 +11542,6 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
             react_toastify_dist/* toast */.oR.error("An error occurred while saving the form.");
           case 12:
             _context12.prev = 12;
-            // 🛡️ LAYER 3: Always release the lock, even if an error occurs
             setLoading(false);
             isSubmittingRef.current = false;
             setIsSubmitting(false);
@@ -11404,69 +11559,74 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
   }();
   var handlePayNow = /*#__PURE__*/function () {
     var _ref15 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee11() {
-      var formData, name, parentage, mobile, emailId, address, tehsil, village, serviceType, amount, param2, param4, payload, res, form, input, _t0;
+      var _res$data2, res, _res$data3, form, input, _error$response, message, _t0;
       return regenerator_default().wrap(function (_context13) {
         while (1) switch (_context13.prev = _context13.next) {
           case 0:
-            setButtonLoading(true);
-            _context13.prev = 1;
-            formData = getValues();
-            name = formData.Name || formData.ApplicantName || "NA";
-            parentage = formData.Parentage || formData.FatherName || formData.GuardianName || "NA";
-            mobile = formData.Mobile || formData.MobileNumber || formData.Phone || "NA";
-            emailId = formData.EmailId || formData.Email || "NA";
-            address = formData.Address || formData.PresentAddress || "NA";
-            tehsil = formData.Tehsil || "NA";
-            village = formData.Village || "NA";
-            serviceType = formData.ServiceType || formData.ServiceName || "Social Welfare Service";
-            amount = formData.ServiceAmount || formData.TotalAmount || "0";
-            param2 = "".concat(name, "!").concat(parentage, "!").concat(mobile, "!").concat(serviceType);
-            param4 = "".concat(address, "!").concat(tehsil, "!").concat(village);
-            payload = {
-              referenceNumber: savedReferenceNumber,
-              amount: amount,
-              cscId: sessionStorage.getItem("cscId") || "500100100014",
-              serviceType: serviceType,
-              param2: param2,
-              param4: param4,
-              emailId: emailId
-            }; // 🌟 ADD THIS LINE: Save payload for retry
-            sessionStorage.setItem("csc_payment_payload", JSON.stringify(payload));
-            _context13.next = 2;
-            return axiosConfig.post("/api/payment/initiate", payload);
-          case 2:
-            res = _context13.sent;
-            if (res.data.status) {
-              form = document.createElement("form");
-              form.method = "POST";
-              form.action = res.data.url;
-              form.style.display = "none";
-              input = document.createElement("input");
-              input.type = "hidden";
-              input.name = "message";
-              input.value = res.data.message;
-              form.appendChild(input);
-              document.body.appendChild(form);
-              form.submit();
-            } else {
-              react_toastify_dist/* toast */.oR.error(res.data.message || "Failed to initiate payment.");
+            if (!buttonLoading) {
+              _context13.next = 1;
+              break;
             }
-            _context13.next = 4;
-            break;
-          case 3:
+            return _context13.abrupt("return");
+          case 1:
+            if (savedReferenceNumber) {
+              _context13.next = 2;
+              break;
+            }
+            react_toastify_dist/* toast */.oR.error("Reference number missing. Please submit the form again.");
+            return _context13.abrupt("return");
+          case 2:
+            setButtonLoading(true);
             _context13.prev = 3;
-            _t0 = _context13["catch"](1);
-            console.error("Payment initiation error:", _t0);
-            react_toastify_dist/* toast */.oR.error("An error occurred while initiating payment.");
+            _context13.next = 4;
+            return axiosConfig.post("/api/payment/initiate-from-ref", {
+              referenceNumber: savedReferenceNumber
+            });
           case 4:
-            _context13.prev = 4;
-            setButtonLoading(false);
-            return _context13.finish(4);
+            res = _context13.sent;
+            if ((_res$data2 = res.data) !== null && _res$data2 !== void 0 && _res$data2.status) {
+              _context13.next = 5;
+              break;
+            }
+            react_toastify_dist/* toast */.oR.error(((_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.message) || "Failed to initiate payment.");
+            return _context13.abrupt("return");
           case 5:
+            if (!(!res.data.url || !res.data.message)) {
+              _context13.next = 6;
+              break;
+            }
+            react_toastify_dist/* toast */.oR.error("Payment gateway response is incomplete. Please contact support.");
+            return _context13.abrupt("return");
+          case 6:
+            // Submit the encrypted message to the CSC gateway via hidden form.
+            form = document.createElement("form");
+            form.method = "POST";
+            form.action = res.data.url;
+            form.style.display = "none";
+            input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "message";
+            input.value = res.data.message;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+            _context13.next = 8;
+            break;
+          case 7:
+            _context13.prev = 7;
+            _t0 = _context13["catch"](3);
+            console.error("Payment initiation error:", _t0);
+            message = (_t0 === null || _t0 === void 0 || (_error$response = _t0.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || (_t0 === null || _t0 === void 0 ? void 0 : _t0.message) || "An error occurred while initiating payment.";
+            react_toastify_dist/* toast */.oR.error(message);
+          case 8:
+            _context13.prev = 8;
+            setButtonLoading(false);
+            return _context13.finish(8);
+          case 9:
           case "end":
             return _context13.stop();
         }
-      }, _callee11, null, [[1, 3, 4, 5]]);
+      }, _callee11, null, [[3, 7, 8, 9]]);
     }));
     return function handlePayNow() {
       return _ref15.apply(this, arguments);
@@ -11606,46 +11766,52 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 return regenerator_default().wrap(function (_context14) {
                   while (1) switch (_context14.prev = _context14.next) {
                     case 0:
-                      if (!(field.name === "AadharNumber" && (mode === "edit" || mode === "incomplete" || aadhaarValid))) {
+                      if (!isFieldDisabled(field.name)) {
                         _context14.next = 1;
                         break;
                       }
                       return _context14.abrupt("return", true);
                     case 1:
-                      ifscRegex = /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/;
-                      if (!(field.name === "IfscCode" && value && !ifscRegex.test(value))) {
+                      if (!(field.name === "AadharNumber" && (mode === "edit" || mode === "incomplete" || aadhaarValid))) {
                         _context14.next = 2;
                         break;
                       }
-                      return _context14.abrupt("return", "IFSC code must be 11 characters (e.g., ABCD0123456)");
+                      return _context14.abrupt("return", true);
                     case 2:
+                      ifscRegex = /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/;
+                      if (!(field.name === "IfscCode" && value && !ifscRegex.test(value))) {
+                        _context14.next = 3;
+                        break;
+                      }
+                      return _context14.abrupt("return", "IFSC code must be 11 characters (e.g., ABCD0123456)");
+                    case 3:
                       branchBefore = field.name === "IfscCode" ? getValues("BranchName") : null;
                       wasManual = field.name === "IfscCode" ? branchManuallyEnteredRef.current : false;
-                      _context14.next = 3;
+                      _context14.next = 4;
                       return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
-                    case 3:
+                    case 4:
                       validationResult = _context14.sent;
                       if (!(field.name === "IfscCode")) {
-                        _context14.next = 6;
+                        _context14.next = 7;
                         break;
                       }
                       if (wasManual && branchBefore && !getValues("BranchName")) setValue("BranchName", branchBefore, {
                         shouldValidate: false
                       });
                       if (!(validationResult && (0,esm_typeof/* default */.A)(validationResult) === "object" && validationResult.code === "IFSC_NOT_IN_DB")) {
-                        _context14.next = 4;
-                        break;
-                      }
-                      setIsBranchNameReadonly(false);
-                      return _context14.abrupt("return", true);
-                    case 4:
-                      if (!(typeof validationResult === "string")) {
                         _context14.next = 5;
                         break;
                       }
                       setIsBranchNameReadonly(false);
-                      return _context14.abrupt("return", validationResult);
+                      return _context14.abrupt("return", true);
                     case 5:
+                      if (!(typeof validationResult === "string")) {
+                        _context14.next = 6;
+                        break;
+                      }
+                      setIsBranchNameReadonly(false);
+                      return _context14.abrupt("return", validationResult);
+                    case 6:
                       setIsBranchNameReadonly(true);
                       branchFromDb = validationResult && (0,esm_typeof/* default */.A)(validationResult) === "object" ? (_validationResult$ban = validationResult.bankDetails) === null || _validationResult$ban === void 0 ? void 0 : _validationResult$ban.branch : null;
                       hasRealBranch = typeof branchFromDb === "string" && branchFromDb.trim() !== "" && branchFromDb !== "Please Select";
@@ -11653,9 +11819,9 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                         shouldValidate: true
                       });
                       return _context14.abrupt("return", true);
-                    case 6:
-                      return _context14.abrupt("return", normalizeValidationResult(validationResult));
                     case 7:
+                      return _context14.abrupt("return", normalizeValidationResult(validationResult));
+                    case 8:
                     case "end":
                       return _context14.stop();
                   }
@@ -11821,41 +11987,47 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 return regenerator_default().wrap(function (_context15) {
                   while (1) switch (_context15.prev = _context15.next) {
                     case 0:
-                      if (!field.required) {
-                        _context15.next = 4;
-                        break;
-                      }
-                      if (!field.isConsentCheckbox) {
+                      if (!isFieldDisabled(field.name)) {
                         _context15.next = 1;
                         break;
                       }
                       return _context15.abrupt("return", true);
                     case 1:
-                      if (!Array.isArray(value)) {
-                        _context15.next = 3;
+                      if (!field.required) {
+                        _context15.next = 5;
                         break;
                       }
-                      if (!(!value || value.length === 0)) {
+                      if (!field.isConsentCheckbox) {
                         _context15.next = 2;
                         break;
                       }
-                      return _context15.abrupt("return", "At least one option must be selected");
+                      return _context15.abrupt("return", true);
                     case 2:
-                      _context15.next = 4;
-                      break;
-                    case 3:
-                      if (value) {
+                      if (!Array.isArray(value)) {
                         _context15.next = 4;
                         break;
                       }
-                      return _context15.abrupt("return", "This field is required");
-                    case 4:
+                      if (!(!value || value.length === 0)) {
+                        _context15.next = 3;
+                        break;
+                      }
+                      return _context15.abrupt("return", "At least one option must be selected");
+                    case 3:
                       _context15.next = 5;
-                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                      break;
+                    case 4:
+                      if (value) {
+                        _context15.next = 5;
+                        break;
+                      }
+                      return _context15.abrupt("return", "This field is required");
                     case 5:
+                      _context15.next = 6;
+                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                    case 6:
                       result = _context15.sent;
                       return _context15.abrupt("return", normalizeValidationResult(result));
-                    case 6:
+                    case 7:
                     case "end":
                       return _context15.stop();
                   }
@@ -11956,27 +12128,39 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 return regenerator_default().wrap(function (_context16) {
                   while (1) switch (_context16.prev = _context16.next) {
                     case 0:
-                      if (field.name === "ApplicantImage") setImageValidation(true);
-                      _context16.prev = 1;
-                      _context16.next = 2;
-                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                      if (!isFieldDisabled(field.name)) {
+                        _context16.next = 1;
+                        break;
+                      }
+                      return _context16.abrupt("return", true);
+                    case 1:
+                      if (!(typeof value === "string" && value.trim() !== "")) {
+                        _context16.next = 2;
+                        break;
+                      }
+                      return _context16.abrupt("return", true);
                     case 2:
+                      if (field.name === "ApplicantImage") setImageValidation(true);
+                      _context16.prev = 3;
+                      _context16.next = 4;
+                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                    case 4:
                       result = _context16.sent;
                       return _context16.abrupt("return", normalizeValidationResult(result));
-                    case 3:
-                      _context16.prev = 3;
-                      _t1 = _context16["catch"](1);
+                    case 5:
+                      _context16.prev = 5;
+                      _t1 = _context16["catch"](3);
                       console.error("File validation error:", _t1);
                       return _context16.abrupt("return", "File validation failed");
-                    case 4:
-                      _context16.prev = 4;
+                    case 6:
+                      _context16.prev = 6;
                       if (field.name === "ApplicantImage") setImageValidation(false);
-                      return _context16.finish(4);
-                    case 5:
+                      return _context16.finish(6);
+                    case 7:
                     case "end":
                       return _context16.stop();
                   }
-                }, _callee14, null, [[1, 3, 4, 5]]);
+                }, _callee14, null, [[3, 5, 6, 7]]);
               }));
               function validate(_x15) {
                 return _validate3.apply(this, arguments);
@@ -12051,12 +12235,18 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 return regenerator_default().wrap(function (_context17) {
                   while (1) switch (_context17.prev = _context17.next) {
                     case 0:
-                      _context17.next = 1;
-                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                      if (!isFieldDisabled(field.name)) {
+                        _context17.next = 1;
+                        break;
+                      }
+                      return _context17.abrupt("return", true);
                     case 1:
+                      _context17.next = 2;
+                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                    case 2:
                       result = _context17.sent;
                       return _context17.abrupt("return", normalizeValidationResult(result));
-                    case 2:
+                    case 3:
                     case "end":
                       return _context17.stop();
                   }
@@ -12252,14 +12442,20 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                   return regenerator_default().wrap(function (_context18) {
                     while (1) switch (_context18.prev = _context18.next) {
                       case 0:
-                        if (!(field.required && (!value || value === "placeholder"))) {
+                        if (!isFieldDisabled(field.name)) {
                           _context18.next = 1;
                           break;
                         }
-                        return _context18.abrupt("return", "Please select an option");
-                      case 1:
                         return _context18.abrupt("return", true);
+                      case 1:
+                        if (!(field.required && (!value || value === "placeholder"))) {
+                          _context18.next = 2;
+                          break;
+                        }
+                        return _context18.abrupt("return", "Please select an option");
                       case 2:
+                        return _context18.abrupt("return", true);
+                      case 3:
                       case "end":
                         return _context18.stop();
                     }
@@ -12328,19 +12524,31 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 return regenerator_default().wrap(function (_context19) {
                   while (1) switch (_context19.prev = _context19.next) {
                     case 0:
-                      selectValue = getValues(selectFieldName);
-                      if (!(field.required && !value && selectValue && selectValue !== "placeholder")) {
+                      if (!isFieldDisabled(field.name)) {
                         _context19.next = 1;
                         break;
                       }
-                      return _context19.abrupt("return", "Please upload a file");
+                      return _context19.abrupt("return", true);
                     case 1:
-                      _context19.next = 2;
-                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                      selectValue = getValues(selectFieldName);
+                      if (!(field.required && !value && selectValue && selectValue !== "placeholder")) {
+                        _context19.next = 2;
+                        break;
+                      }
+                      return _context19.abrupt("return", "Please upload a file");
                     case 2:
+                      if (!(typeof value === "string" && value.trim() !== "")) {
+                        _context19.next = 3;
+                        break;
+                      }
+                      return _context19.abrupt("return", true);
+                    case 3:
+                      _context19.next = 4;
+                      return runValidations(field, value, getValues(), referenceNumber, guardedSetValue, selectedServiceId);
+                    case 4:
                       result = _context19.sent;
                       return _context19.abrupt("return", normalizeValidationResult(result));
-                    case 3:
+                    case 5:
                     case "end":
                       return _context19.stop();
                   }
@@ -12661,9 +12869,7 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
         background: "#E2E8F0",
         color: "#94A3B8"
       }
-    }
-    // 🌟 USE isFormSubmitting HERE
-    ,
+    },
     disabled: buttonLoading || loading || isFormSubmitting,
     onClick: function onClick() {
       return onSubmit(null, "save");
@@ -12688,9 +12894,7 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
         background: "#E2E8F0",
         color: "#94A3B8"
       }
-    }
-    // 🌟 USE isFormSubmitting HERE
-    ,
+    },
     disabled: buttonLoading || loading || isFormSubmitting,
     startIcon: isFormSubmitting ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
       size: 18,
@@ -15548,16 +15752,6 @@ function ServiceSelectionForm_objectSpread(e) { for (var r = 1; r < arguments.le
 
 
 
-
-/**
- * ServiceSelectionForm - GIGW-themed service selector used across officer screens.
- *
- * Props:
- *  - services: array of { label, value }
- *  - errors: react-hook-form style errors object (errors.Service)
- *  - onServiceSelect: (serviceId) => void
- *  - value: optional preselected serviceId
- */
 var ServiceSelectionForm = function ServiceSelectionForm(_ref) {
   var _errors$Service2;
   var services = _ref.services,
@@ -15572,26 +15766,42 @@ var ServiceSelectionForm = function ServiceSelectionForm(_ref) {
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
     selectedValue = _useState2[0],
     setSelectedValue = _useState2[1];
+
+  // Prevents firing onServiceSelect twice for the same service
+  // (e.g. selecting the already-selected item, or single-service auto-select
+  // firing on every re-render).
+  var lastTriggeredRef = (0,react.useRef)(null);
+  var triggerSelect = function triggerSelect(serviceObj) {
+    if (!serviceObj) return;
+    var v = serviceObj.value;
+    if (lastTriggeredRef.current === v) return;
+    lastTriggeredRef.current = v;
+    onServiceSelect(v);
+  };
+
+  // Kept only for keyboard users who land on the (now-optional) button
+  // and press Enter. Selection itself triggers the action.
   var onSubmit = function onSubmit(data) {
     if (data.Service) {
-      onServiceSelect(data.Service.value);
+      triggerSelect(data.Service);
     }
   };
   (0,react.useEffect)(function () {
     if (services.length === 1) {
-      // Only one service: select automatically
       var defaultService = services[0];
       setSelectedValue(defaultService);
       setValue("Service", defaultService);
-      handleSubmit(onSubmit)();
+      triggerSelect(defaultService); // <- auto-fire, no button needed
     } else if (selectedValue === null) {
-      // Try to preselect the value passed by the parent (e.g. an active service)
       var match = value != null ? services.find(function (s) {
         return String(s.value) === String(value);
       }) : undefined;
       if (match) {
         setSelectedValue(match);
         setValue("Service", match);
+        // NOTE: intentionally do NOT call triggerSelect here — this is a
+        // parent-driven preselection, not a user action. Auto-firing here
+        // would create a feedback loop with the parent's `value` prop.
       } else {
         setSelectedValue(null);
         setValue("Service", null);
@@ -15668,6 +15878,7 @@ var ServiceSelectionForm = function ServiceSelectionForm(_ref) {
         onChange: function onChange(event, newValue) {
           setSelectedValue(newValue);
           _onChange(newValue);
+          triggerSelect(newValue); // <- auto-fire on dropdown pick
         },
         options: services,
         getOptionLabel: function getOptionLabel(option) {
@@ -15740,31 +15951,7 @@ var ServiceSelectionForm = function ServiceSelectionForm(_ref) {
     sx: {
       ml: 1.75
     }
-  }, "This field is required")), services.length > 1 && /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-    type: "submit",
-    variant: "contained",
-    disabled: !selectedValue,
-    endIcon: /*#__PURE__*/react.createElement(ArrowForward/* default */.A, null),
-    sx: {
-      mt: 3,
-      minWidth: 220,
-      background: "linear-gradient(135deg, #17418F 0%, #2561E8 100%)",
-      color: "#FFFFFF",
-      fontWeight: 600,
-      fontSize: "1rem",
-      borderRadius: "10px",
-      py: 1.2,
-      margin: "0 auto",
-      textTransform: "none",
-      "&:hover": {
-        background: "linear-gradient(135deg, #0E2A5C 0%, #17418F 100%)"
-      },
-      "&.Mui-disabled": {
-        background: "#E2E8F0",
-        color: "#94A3B8"
-      }
-    }
-  }, "Get Details"));
+  }, "This field is required")));
 };
 /* harmony default export */ const components_ServiceSelectionForm = (ServiceSelectionForm);
 // EXTERNAL MODULE: ./node_modules/@mui/material/Collapse/Collapse.js + 1 modules
@@ -16864,9 +17051,6 @@ var LocationCity = __webpack_require__(24377);
 
 
 
-
-// Case-insensitive lookup for the filterFields response. The backend may
-// return `gender` / `Gender` / `GENDER` — we accept all.
 var pickField = function pickField(obj, name) {
   if (!obj || (0,esm_typeof/* default */.A)(obj) !== "object") return null;
   var key = Object.keys(obj).find(function (k) {
@@ -16874,9 +17058,6 @@ var pickField = function pickField(obj, name) {
   });
   return key ? obj[key] : null;
 };
-
-// Normalises whatever the backend sent into the canonical shape used
-// throughout the component (available: boolean, label, options[]).
 var normaliseField = function normaliseField(raw, fallbackLabel) {
   if (!raw) {
     return {
@@ -16992,8 +17173,6 @@ function Reports() {
     _useState42 = (0,slicedToArray/* default */.A)(_useState41, 2),
     selectedStatus = _useState42[0],
     setSelectedStatus = _useState42[1];
-
-  // Dynamic per-service field filters (Gender / PensionType / Category)
   var _useState43 = (0,react.useState)({
       Gender: {
         available: false,
@@ -17220,8 +17399,6 @@ function Reports() {
       fetchDistricts();
     }
   }, [officerAccessLevel, officerAccessCode]);
-
-  // Fetch field filter metadata whenever the service changes
   (0,react.useEffect)(function () {
     if (!selectedService) {
       setAvailableFilterFields({
@@ -17273,10 +17450,7 @@ function Reports() {
               }
               return _context5.abrupt("return");
             case 3:
-              console.log("🔎 filterFields response:", response.data);
-              fields = ((_response$data = response.data) === null || _response$data === void 0 ? void 0 : _response$data.filterFields) || {}; // Normalise to canonical keys. Backend returns `gender`,
-              // `pensionType`, `category` today, but this also tolerates
-              // `Gender` / `PensionType` / `Category` if that ever changes.
+              fields = ((_response$data = response.data) === null || _response$data === void 0 ? void 0 : _response$data.filterFields) || {};
               setAvailableFilterFields({
                 Gender: normaliseField(pickField(fields, "Gender"), "Gender"),
                 PensionType: normaliseField(pickField(fields, "PensionType"), "Pension Type"),
@@ -17386,7 +17560,7 @@ function Reports() {
     var newReportType = event.target.value;
     setSelectedReportType(newReportType);
     setShowReport(false);
-    if (newReportType !== "DetailedApplications") {
+    if (newReportType !== "DetailedApplications" && newReportType !== "WithheldApplications") {
       setSanctionFromDate("");
       setSanctionToDate("");
       setDateFilterType("submission");
@@ -17411,17 +17585,14 @@ function Reports() {
       }
     } else if (dateFilterType === "sanction") {
       if (sanctionFromDate && sanctionToDate && sanctionFromDate > sanctionToDate) {
-        react_toastify_dist/* toast */.oR.error("'Sanction From Date' cannot be later than 'Sanction To Date'.");
+        var label = selectedReportType === "WithheldApplications" ? "Approved" : "Sanction";
+        react_toastify_dist/* toast */.oR.error("'".concat(label, " From Date' cannot be later than '").concat(label, " To Date'."));
         return false;
       }
     }
     return true;
   };
-
-  // True when the officer has chosen Sanction Date for a Detailed
-  // Applications report — in that case status is implicitly "Sanctioned"
-  // and the Status dropdown is hidden.
-  var sanctionDateFilterActive = selectedReportType === "DetailedApplications" && dateFilterType === "sanction";
+  var sanctionDateFilterActive = (selectedReportType === "DetailedApplications" || selectedReportType === "WithheldApplications") && dateFilterType === "sanction";
   var handleGenerateReport = function handleGenerateReport() {
     if (!selectedReportType) {
       react_toastify_dist/* toast */.oR.error("Please select a report type");
@@ -17464,9 +17635,6 @@ function Reports() {
       reportType: selectedReportType
     };
     var needsStatusFilter = ["AgeWise", "PensionTypeWise", "GenderWise", "DetailedApplications"].includes(selectedReportType);
-
-    // Skip status when sanction date filter is active — only sanctioned
-    // applications can come back from that filter.
     if (needsStatusFilter && !sanctionDateFilterActive) {
       params.statusType = selectedStatus;
     }
@@ -17480,11 +17648,10 @@ function Reports() {
     if (dateFilterType === "submission") {
       if (fromDate) params.fromDate = fromDate;
       if (toDate) params.toDate = toDate;
-    } else if (dateFilterType === "sanction" && selectedReportType === "DetailedApplications") {
+    } else if (dateFilterType === "sanction" && (selectedReportType === "DetailedApplications" || selectedReportType === "WithheldApplications")) {
       if (sanctionFromDate) params.sanctionFromDate = sanctionFromDate;
       if (sanctionToDate) params.sanctionToDate = sanctionToDate;
     }
-    console.log("🚀 Report Params being sent to API:", params);
     setReportParams(params);
     setShowReport(true);
     setRefreshTrigger(function (prev) {
@@ -17599,7 +17766,8 @@ function Reports() {
     }
   };
   var renderDateFilters = function renderDateFilters() {
-    var showDateFilterToggle = selectedReportType === "DetailedApplications";
+    var showDateFilterToggle = selectedReportType === "DetailedApplications" || selectedReportType === "WithheldApplications";
+    var isWithheld = selectedReportType === "WithheldApplications";
     var dateInputSx = {
       "& .MuiOutlinedInput-root": {
         bgcolor: "white",
@@ -17655,9 +17823,9 @@ function Reports() {
       }
     }, /*#__PURE__*/react.createElement(ToggleButton/* default */.A, {
       value: "submission"
-    }, "Submission Date"), /*#__PURE__*/react.createElement(ToggleButton/* default */.A, {
+    }, isWithheld ? "Creation Date" : "Submission Date"), /*#__PURE__*/react.createElement(ToggleButton/* default */.A, {
       value: "sanction"
-    }, "Sanction Date"))), dateFilterType === "submission" && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    }, isWithheld ? "Approved Date" : "Sanction Date"))), dateFilterType === "submission" && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         display: "flex",
         alignItems: "center",
@@ -17675,7 +17843,7 @@ function Reports() {
         fontWeight: 600,
         color: "#475569"
       }
-    }, "Submission Date"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    }, isWithheld ? "Creation Date" : "Submission Date"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
       variant: "caption",
       sx: {
         color: "#94A3B8",
@@ -17691,7 +17859,7 @@ function Reports() {
     }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
       fullWidth: true,
       type: "date",
-      label: "From Date",
+      label: "From ".concat(isWithheld ? "Creation" : "Submission", " Date"),
       value: fromDate,
       onChange: function onChange(e) {
         return setFromDate(e.target.value);
@@ -17707,7 +17875,7 @@ function Reports() {
     }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
       fullWidth: true,
       type: "date",
-      label: "To Date",
+      label: "To ".concat(isWithheld ? "Creation" : "Submission", " Date"),
       value: toDate,
       onChange: function onChange(e) {
         return setToDate(e.target.value);
@@ -17743,7 +17911,7 @@ function Reports() {
         },
         alignSelf: "center"
       }
-    }, "Clear Dates")))), dateFilterType === "sanction" && selectedReportType === "DetailedApplications" && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    }, "Clear Dates")))), dateFilterType === "sanction" && (selectedReportType === "DetailedApplications" || selectedReportType === "WithheldApplications") && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         display: "flex",
         alignItems: "center",
@@ -17761,13 +17929,13 @@ function Reports() {
         fontWeight: 600,
         color: "#475569"
       }
-    }, "Sanction Date"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    }, isWithheld ? "Approved Date" : "Sanction Date"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
       variant: "caption",
       sx: {
         color: "#94A3B8",
         ml: 0.5
       }
-    }, "(Optional \u2014 applies to Sanctioned applications only)")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    }, isWithheld ? "(Optional — applies to Approved withheld applications only)" : "(Optional — applies to Sanctioned applications only)")), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
       container: true,
       spacing: 3
     }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
@@ -17777,7 +17945,7 @@ function Reports() {
     }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
       fullWidth: true,
       type: "date",
-      label: "Sanction From",
+      label: isWithheld ? "Approved From" : "Sanction From",
       value: sanctionFromDate,
       onChange: function onChange(e) {
         return setSanctionFromDate(e.target.value);
@@ -17793,7 +17961,7 @@ function Reports() {
     }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
       fullWidth: true,
       type: "date",
-      label: "Sanction To",
+      label: isWithheld ? "Approved To" : "Sanction To",
       value: sanctionToDate,
       onChange: function onChange(e) {
         return setSanctionToDate(e.target.value);
@@ -17805,7 +17973,7 @@ function Reports() {
         min: sanctionFromDate || undefined
       },
       error: Boolean(sanctionFromDate && sanctionToDate && sanctionFromDate > sanctionToDate),
-      helperText: sanctionFromDate && sanctionToDate && sanctionFromDate > sanctionToDate ? "'Sanction To' must be on or after 'Sanction From'" : "",
+      helperText: sanctionFromDate && sanctionToDate && sanctionFromDate > sanctionToDate ? "'".concat(isWithheld ? "Approved To" : "Sanction To", "' must be on or after '").concat(isWithheld ? "Approved From" : "Sanction From", "'") : "",
       sx: dateInputSx
     })), (sanctionFromDate || sanctionToDate) && /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
       item: true,
@@ -17829,13 +17997,8 @@ function Reports() {
         },
         alignSelf: "center"
       }
-    }, "Clear Sanction Dates")))));
+    }, "Clear Dates")))));
   };
-
-  // Field-level filters (Gender / PensionType / Category).
-  // Always renders for DetailedApplications when at least one field is
-  // available OR still loading. Individual dropdowns hide only when the
-  // backend explicitly reported available === false.
   var renderFieldFilters = function renderFieldFilters() {
     var _availableFilterField4, _availableFilterField5, _availableFilterField6;
     if (selectedReportType !== "DetailedApplications") return null;
@@ -17930,9 +18093,6 @@ function Reports() {
       spacing: 3
     }, hasGender && renderSelect("Gender", selectedGender, setSelectedGender, "Gender"), hasPension && renderSelect("PensionType", selectedPensionType, setSelectedPensionType, "Pension Type"), hasCategory && renderSelect("Category", selectedCategory, setSelectedCategory, "Category")));
   };
-
-  // Application Status filter — hidden when Sanction Date is active for
-  // Detailed Applications (that combination is inherently "sanctioned only").
   var renderAdditionalFilters = function renderAdditionalFilters() {
     if (!selectedReportType) return null;
     if (sanctionDateFilterActive) return null;
@@ -17991,11 +18151,9 @@ function Reports() {
       case "GenderWise":
         return ["gender"];
       case "DetailedApplications":
-        return ["referencenumber", "applicant_name", "mobile_number", "gender",
-        // NEW
-        "category",
-        // NEW
-        "districtname", "tswofficename", "submission_date", "sanctioned_date"];
+        return ["referencenumber", "applicant_name", "mobile_number", "gender", "category", "districtname", "tswofficename", "submission_date", "sanctioned_date"];
+      case "WithheldApplications":
+        return ["referencenumber", "applicant_name", "mobile_number", "date_of_birth", "districtname", "tswofficename", "submission_date", "approved_date", "application_status", "application_pending_with", "withheldtype"];
       default:
         return ["tehsilname"];
     }
@@ -25489,6 +25647,8 @@ function FieldEditModal_objectSpread(e) { for (var r = 1; r < arguments.length; 
 
 
 
+
+
 // ---------- Helper: friendly section heading with help popper ----------
 var SectionTitle = function SectionTitle(_ref) {
   var children = _ref.children,
@@ -25779,8 +25939,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
         var updatedFields = [].concat((0,toConsumableArray/* default */.A)(declarationFields), [newField]);
         setDeclarationFields(updatedFields);
         if (declarationOption === "custom") {
-          var newText = declarationText + (declarationText.endsWith(" ") ? "" : " ") + "{".concat(fieldData.name, "}");
-          setDeclarationText(newText);
+          setDeclarationText(declarationText + (declarationText.endsWith(" ") ? "" : " ") + "{".concat(fieldData.name, "}"));
         }
       }
     }
@@ -25792,13 +25951,11 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     setDeclarationFields(updatedFields);
     if (declarationOption === "custom") {
       var regex = new RegExp("\\{".concat(fieldId, "\\}"), "g");
-      var newText = declarationText.replace(regex, "").replace(/\s+/g, " ").trim();
-      setDeclarationText(newText);
+      setDeclarationText(declarationText.replace(regex, "").replace(/\s+/g, " ").trim());
     }
   };
   var handleAddPlaceholder = function handleAddPlaceholder(fieldName) {
-    var newText = declarationText + (declarationText.endsWith(" ") ? "" : " ") + "{".concat(fieldName, "}");
-    setDeclarationText(newText);
+    setDeclarationText(declarationText + (declarationText.endsWith(" ") ? "" : " ") + "{".concat(fieldName, "}"));
     setDeclarationOption("custom");
   };
   var filteredFields = availableFields.filter(function (field) {
@@ -25830,14 +25987,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     title: "Consent text",
     text: "The statement the citizen must tick to agree to before submitting. You can insert the citizen's own answers into the text using placeholders.",
     example: "I declare that {Name}, {DOB} are correct."
-  })), serviceId && /*#__PURE__*/react.createElement(Alert/* default */.A, {
-    severity: "info",
-    sx: {
-      mb: 3
-    }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "body2"
-  }, "Select fields from the service form to include in the declaration. Fields will appear as ", "{fieldName}", " placeholders.")), /*#__PURE__*/react.createElement(Box/* default */.A, {
+  })), /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       mb: 3
     }
@@ -25865,13 +26015,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     sx: {
       mb: 3
     }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "subtitle2",
-    sx: {
-      mb: 2,
-      fontWeight: 600
-    }
-  }, "Select a Template"), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     container: true,
     spacing: 2
   }, DECLARATION_TEMPLATES.map(function (template) {
@@ -25924,12 +26068,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
       alignItems: "center",
       mb: 2
     }
-  }, /*#__PURE__*/react.createElement(Search/* default */.A, {
-    sx: {
-      mr: 1,
-      color: "action.active"
-    }
-  }), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+  }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
     fullWidth: true,
     size: "small",
     placeholder: "Search form fields...",
@@ -25937,8 +26076,11 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     onChange: function onChange(e) {
       return setSearchQuery(e.target.value);
     },
-    variant: "outlined"
-  })), allAvailableFields.length > 0 ? /*#__PURE__*/react.createElement(react.Fragment, null, filteredFields.length > 0 ? /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    variant: "outlined",
+    sx: {
+      mr: 1
+    }
+  })), filteredFields.length > 0 ? /*#__PURE__*/react.createElement(Paper/* default */.A, {
     sx: {
       maxHeight: 200,
       overflow: "auto",
@@ -25983,49 +26125,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     }
   }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2"
-  }, "No matching fields found. Try a different search term.")), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    sx: {
-      mb: 2
-    }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    sx: {
-      display: "block",
-      mb: 1,
-      fontWeight: 600
-    }
-  }, "Quick Add Common Fields:"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-    sx: {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 1
-    }
-  }, availableFields.filter(function (f) {
-    return ["name", "address", "email", "phone", "dob"].some(function (term) {
-      return f.name.toLowerCase().includes(term) || f.label.toLowerCase().includes(term);
-    });
-  }).slice(0, 8).map(function (field) {
-    return /*#__PURE__*/react.createElement(Chip/* default */.A, {
-      key: field.id,
-      label: field.label,
-      size: "small",
-      variant: "outlined",
-      onClick: function onClick() {
-        return handleAddField(field);
-      },
-      sx: {
-        cursor: "pointer"
-      }
-    });
-  })))) : /*#__PURE__*/react.createElement(Paper/* default */.A, {
-    sx: {
-      p: 2,
-      bgcolor: "warning.light",
-      mb: 2
-    }
-  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "body2"
-  }, serviceId ? "No form fields available. The service might not have any form fields configured." : "Please select a service first to load form fields."))), declarationFields.length > 0 && /*#__PURE__*/react.createElement(Box/* default */.A, {
+  }, "No matching fields found."))), declarationFields.length > 0 && /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       mb: 3
     }
@@ -26078,10 +26178,7 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     sx: {
       mb: 1
     }
-  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    color: "text.secondary"
-  }, "Tip: Use ", "{fieldName}", " placeholders for selected fields. Click on field chips above to insert.")), declarationFields.length > 0 && /*#__PURE__*/react.createElement(Box/* default */.A, {
+  })), declarationFields.length > 0 && /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       mb: 3
     }
@@ -26135,34 +26232,190 @@ var DeclarationConfiguration = function DeclarationConfiguration(_ref4) {
     }
   }, declarationFields.reduce(function (text, field) {
     return text.replace(new RegExp("\\{".concat(field.name, "\\}"), "g"), "[".concat(field.label, "]"));
-  }, declarationText))), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    color: "text.secondary",
+  }, declarationText)))));
+};
+
+// ========== Follow-up Fields Manager Component ==========
+var FollowUpFieldsManager = function FollowUpFieldsManager(_ref5) {
+  var _fieldData$options, _fieldData$additional, _fieldData$options2, _fieldData$options3;
+  var fieldData = _ref5.fieldData,
+    setFieldData = _ref5.setFieldData,
+    sections = _ref5.sections,
+    serviceId = _ref5.serviceId,
+    availableFormFields = _ref5.availableFormFields;
+  var _useState11 = (0,react.useState)(((_fieldData$options = fieldData.options) === null || _fieldData$options === void 0 ? void 0 : _fieldData$options.length) > 0 ? fieldData.options[0].value : ""),
+    _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
+    selectedOption = _useState12[0],
+    setSelectedOption = _useState12[1];
+  var _useState13 = (0,react.useState)(null),
+    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
+    nestedEditingField = _useState14[0],
+    setNestedEditingField = _useState14[1];
+  var currentFields = ((_fieldData$additional = fieldData.additionalFields) === null || _fieldData$additional === void 0 ? void 0 : _fieldData$additional[selectedOption]) || [];
+  var addNestedField = function addNestedField() {
+    var newField = {
+      id: "field-".concat(Date.now(), "-").concat(Math.random().toString(36).substr(2, 9)),
+      type: "text",
+      label: "New follow-up field",
+      name: "NewField_".concat(Date.now()),
+      span: 12,
+      options: [],
+      validationFunctions: [],
+      transformationFunctions: [],
+      additionalFields: {},
+      required: false
+    };
+    setFieldData(function (prev) {
+      var _prev$additionalField;
+      return FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev), {}, {
+        additionalFields: FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev.additionalFields), {}, (0,defineProperty/* default */.A)({}, selectedOption, [].concat((0,toConsumableArray/* default */.A)(((_prev$additionalField = prev.additionalFields) === null || _prev$additionalField === void 0 ? void 0 : _prev$additionalField[selectedOption]) || []), [newField])))
+      });
+    });
+  };
+  var updateNestedField = function updateNestedField(updatedField) {
+    setFieldData(function (prev) {
+      var _prev$additionalField2;
+      return FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev), {}, {
+        additionalFields: FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev.additionalFields), {}, (0,defineProperty/* default */.A)({}, selectedOption, ((_prev$additionalField2 = prev.additionalFields) === null || _prev$additionalField2 === void 0 || (_prev$additionalField2 = _prev$additionalField2[selectedOption]) === null || _prev$additionalField2 === void 0 ? void 0 : _prev$additionalField2.map(function (f) {
+          return f.id === updatedField.id ? updatedField : f;
+        })) || []))
+      });
+    });
+    setNestedEditingField(null);
+  };
+  var removeNestedField = function removeNestedField(fieldId) {
+    setFieldData(function (prev) {
+      var _prev$additionalField3;
+      return FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev), {}, {
+        additionalFields: FieldEditModal_objectSpread(FieldEditModal_objectSpread({}, prev.additionalFields), {}, (0,defineProperty/* default */.A)({}, selectedOption, ((_prev$additionalField3 = prev.additionalFields) === null || _prev$additionalField3 === void 0 || (_prev$additionalField3 = _prev$additionalField3[selectedOption]) === null || _prev$additionalField3 === void 0 ? void 0 : _prev$additionalField3.filter(function (f) {
+          return f.id !== fieldId;
+        })) || []))
+      });
+    });
+  };
+  var handleOptionChange = function handleOptionChange(e) {
+    setSelectedOption(e.target.value);
+    setNestedEditingField(null);
+  };
+  var selectedOptionLabel = ((_fieldData$options2 = fieldData.options) === null || _fieldData$options2 === void 0 || (_fieldData$options2 = _fieldData$options2.find(function (o) {
+    return o.value === selectedOption;
+  })) === null || _fieldData$options2 === void 0 ? void 0 : _fieldData$options2.label) || selectedOption;
+  return /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    fullWidth: true,
+    size: "small",
+    sx: {
+      mb: 2
+    }
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "When the citizen chooses..."), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    value: selectedOption,
+    label: "When the citizen chooses...",
+    onChange: handleOptionChange
+  }, (_fieldData$options3 = fieldData.options) === null || _fieldData$options3 === void 0 ? void 0 : _fieldData$options3.map(function (opt) {
+    return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+      key: opt.value,
+      value: opt.value
+    }, opt.label);
+  }))), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      bgcolor: "#F8FAFC",
+      p: 2,
+      borderRadius: 2,
+      border: "1px dashed #CBD5E1"
+    }
+  }, currentFields.length === 0 ? /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      color: "#64748B",
+      textAlign: "center",
+      py: 2
+    }
+  }, "No follow-up fields for \"", selectedOptionLabel, "\" yet.") : currentFields.map(function (field) {
+    return /*#__PURE__*/react.createElement(Paper/* default */.A, {
+      key: field.id,
+      elevation: 0,
+      sx: {
+        p: 1.5,
+        mb: 1,
+        border: "1px solid #E2E8F0",
+        borderRadius: 1,
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        bgcolor: "white"
+      }
+    }, /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2",
+      sx: {
+        fontWeight: 600
+      }
+    }, field.label), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "caption",
+      color: "text.secondary"
+    }, field.type)), /*#__PURE__*/react.createElement(Box/* default */.A, {
+      sx: {
+        display: "flex",
+        gap: 1
+      }
+    }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+      size: "small",
+      variant: "outlined",
+      onClick: function onClick() {
+        return setNestedEditingField(field);
+      }
+    }, "Edit"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+      size: "small",
+      variant: "outlined",
+      color: "error",
+      onClick: function onClick() {
+        return removeNestedField(field.id);
+      }
+    }, "Remove")));
+  }), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    fullWidth: true,
+    variant: "outlined",
+    startIcon: /*#__PURE__*/react.createElement(Add/* default */.A, null),
+    onClick: addNestedField,
     sx: {
       mt: 1,
-      display: "block"
+      textTransform: "none",
+      borderColor: "#CBD5E1",
+      color: "#475569",
+      "&:hover": {
+        borderColor: "#2562E9",
+        color: "#2562E9",
+        bgcolor: "#EFF6FF"
+      }
     }
-  }, "{fieldName}", " placeholders will be replaced with actual input fields at runtime")));
+  }, "Add follow-up field")), nestedEditingField && /*#__PURE__*/react.createElement(FieldEditModal, {
+    selectedField: nestedEditingField,
+    sections: sections,
+    onClose: function onClose() {
+      return setNestedEditingField(null);
+    },
+    updateField: updateNestedField,
+    serviceId: serviceId,
+    availableFormFields: availableFormFields
+  }));
 };
 
 // ========== MAIN COMPONENT ==========
-var FieldEditModal = function FieldEditModal(_ref5) {
-  var _selectedField$minLen, _selectedField$maxLen, _selectedField$span, _selectedField$editab, _selectedField$value, _selectedField$isCons, _selectedField$requir, _selectedField$isChec, _selectedField$minLen2, _selectedField$maxLen2, _formData$dateGreater, _formData$dateGreater2, _formData$dateGreater3, _formData$dateGreater4, _formData$dateGreater5;
-  var selectedField = _ref5.selectedField,
-    _ref5$sections = _ref5.sections,
-    sections = _ref5$sections === void 0 ? [] : _ref5$sections,
-    _ref5$actionForm = _ref5.actionForm,
-    actionForm = _ref5$actionForm === void 0 ? [] : _ref5$actionForm,
-    onClose = _ref5.onClose,
-    updateField = _ref5.updateField,
-    serviceId = _ref5.serviceId,
-    _ref5$availableFormFi = _ref5.availableFormFields,
-    availableFormFields = _ref5$availableFormFi === void 0 ? [] : _ref5$availableFormFi;
-  var _useState11 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.dependentOn) || ""),
-    _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-    dependentOn = _useState12[0],
-    setDependentOn = _useState12[1];
-  var _useState13 = (0,react.useState)({
+var FieldEditModal = function FieldEditModal(_ref6) {
+  var _selectedField$minLen, _selectedField$maxLen, _selectedField$span, _selectedField$editab, _selectedField$value, _selectedField$isCons, _selectedField$requir, _selectedField$isChec, _selectedField$minLen2, _selectedField$maxLen2, _formData$dateGreater, _formData$dateGreater2, _formData$dateGreater3, _formData$dateGreater4, _formData$dateGreater5, _formData$options;
+  var selectedField = _ref6.selectedField,
+    _ref6$sections = _ref6.sections,
+    sections = _ref6$sections === void 0 ? [] : _ref6$sections,
+    _ref6$actionForm = _ref6.actionForm,
+    actionForm = _ref6$actionForm === void 0 ? [] : _ref6$actionForm,
+    onClose = _ref6.onClose,
+    updateField = _ref6.updateField,
+    serviceId = _ref6.serviceId,
+    _ref6$availableFormFi = _ref6.availableFormFields,
+    availableFormFields = _ref6$availableFormFi === void 0 ? [] : _ref6$availableFormFi;
+  var _useState15 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.dependentOn) || ""),
+    _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
+    dependentOn = _useState16[0],
+    setDependentOn = _useState16[1];
+  var _useState17 = (0,react.useState)({
       id: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.id) || "field-".concat(Date.now()),
       type: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.type) || "text",
       label: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.label) || "New Field",
@@ -26173,6 +26426,8 @@ var FieldEditModal = function FieldEditModal(_ref5) {
       span: (_selectedField$span = selectedField === null || selectedField === void 0 ? void 0 : selectedField.span) !== null && _selectedField$span !== void 0 ? _selectedField$span : 12,
       validationFunctions: Array.isArray(selectedField === null || selectedField === void 0 ? void 0 : selectedField.validationFunctions) ? selectedField.validationFunctions : [],
       transformationFunctions: Array.isArray(selectedField === null || selectedField === void 0 ? void 0 : selectedField.transformationFunctions) ? selectedField.transformationFunctions : [],
+      additionalFields: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.additionalFields) || {},
+      // 🔥 ADDED: Preserve follow-up fields
       accept: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.accept) || "",
       editable: (_selectedField$editab = selectedField === null || selectedField === void 0 ? void 0 : selectedField.editable) !== null && _selectedField$editab !== void 0 ? _selectedField$editab : true,
       value: (_selectedField$value = selectedField === null || selectedField === void 0 ? void 0 : selectedField.value) !== null && _selectedField$value !== void 0 ? _selectedField$value : undefined,
@@ -26201,77 +26456,77 @@ var FieldEditModal = function FieldEditModal(_ref5) {
       valueDependentOn: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.valueDependentOn) || "",
       dateGreaterThanConfig: (selectedField === null || selectedField === void 0 ? void 0 : selectedField.dateGreaterThanConfig) || null
     }),
-    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
-    formData = _useState14[0],
-    setFormData = _useState14[1];
-  var _useState15 = (0,react.useState)(formData.options.map(function (opt) {
+    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
+    formData = _useState18[0],
+    setFormData = _useState18[1];
+  var _useState19 = (0,react.useState)(formData.options.map(function (opt) {
       return opt.label;
     }).join(";")),
-    _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
-    optionInputText = _useState16[0],
-    setOptionInputText = _useState16[1];
-  var initialIsDependentMinLength = (0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.minLength) === "object" && (selectedField === null || selectedField === void 0 || (_selectedField$minLen2 = selectedField.minLength) === null || _selectedField$minLen2 === void 0 ? void 0 : _selectedField$minLen2.dependentOn);
-  var _useState17 = (0,react.useState)(initialIsDependentMinLength),
-    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
-    isDependentMinLength = _useState18[0],
-    setIsDependentMinLength = _useState18[1];
-  var _useState19 = (0,react.useState)((0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.minLength) === "object" ? selectedField.minLength.secondaryDependentOn || "" : ""),
     _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
-    secondaryMinLengthDependentOn = _useState20[0],
-    setSecondaryMinLengthDependentOn = _useState20[1];
-  var initialIsDependentMaxLength = (0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.maxLength) === "object" && (selectedField === null || selectedField === void 0 || (_selectedField$maxLen2 = selectedField.maxLength) === null || _selectedField$maxLen2 === void 0 ? void 0 : _selectedField$maxLen2.dependentOn);
-  var _useState21 = (0,react.useState)(initialIsDependentMaxLength),
+    optionInputText = _useState20[0],
+    setOptionInputText = _useState20[1];
+  var initialIsDependentMinLength = (0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.minLength) === "object" && (selectedField === null || selectedField === void 0 || (_selectedField$minLen2 = selectedField.minLength) === null || _selectedField$minLen2 === void 0 ? void 0 : _selectedField$minLen2.dependentOn);
+  var _useState21 = (0,react.useState)(initialIsDependentMinLength),
     _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
-    isDependentMaxLength = _useState22[0],
-    setIsDependentMaxLength = _useState22[1];
-  var _useState23 = (0,react.useState)((0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.maxLength) === "object" ? selectedField.maxLength.secondaryDependentOn || "" : ""),
+    isDependentMinLength = _useState22[0],
+    setIsDependentMinLength = _useState22[1];
+  var _useState23 = (0,react.useState)((0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.minLength) === "object" ? selectedField.minLength.secondaryDependentOn || "" : ""),
     _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
-    secondaryMaxLengthDependentOn = _useState24[0],
-    setSecondaryMaxLengthDependentOn = _useState24[1];
-  var _useState25 = (0,react.useState)({}),
+    secondaryMinLengthDependentOn = _useState24[0],
+    setSecondaryMinLengthDependentOn = _useState24[1];
+  var initialIsDependentMaxLength = (0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.maxLength) === "object" && (selectedField === null || selectedField === void 0 || (_selectedField$maxLen2 = selectedField.maxLength) === null || _selectedField$maxLen2 === void 0 ? void 0 : _selectedField$maxLen2.dependentOn);
+  var _useState25 = (0,react.useState)(initialIsDependentMaxLength),
     _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
-    dependentOptionInputs = _useState26[0],
-    setDependentOptionInputs = _useState26[1];
-  var _useState27 = (0,react.useState)(availableFormFields),
+    isDependentMaxLength = _useState26[0],
+    setIsDependentMaxLength = _useState26[1];
+  var _useState27 = (0,react.useState)((0,esm_typeof/* default */.A)(selectedField === null || selectedField === void 0 ? void 0 : selectedField.maxLength) === "object" ? selectedField.maxLength.secondaryDependentOn || "" : ""),
     _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
-    availableFields = _useState28[0],
-    setAvailableFields = _useState28[1];
-  var _useState29 = (0,react.useState)(false),
+    secondaryMaxLengthDependentOn = _useState28[0],
+    setSecondaryMaxLengthDependentOn = _useState28[1];
+  var _useState29 = (0,react.useState)({}),
     _useState30 = (0,slicedToArray/* default */.A)(_useState29, 2),
-    isFetchingFormFields = _useState30[0],
-    setIsFetchingFormFields = _useState30[1];
-  var _useState31 = (0,react.useState)([]),
+    dependentOptionInputs = _useState30[0],
+    setDependentOptionInputs = _useState30[1];
+  var _useState31 = (0,react.useState)(availableFormFields),
     _useState32 = (0,slicedToArray/* default */.A)(_useState31, 2),
-    officeTypes = _useState32[0],
-    setOfficeTypes = _useState32[1];
+    availableFields = _useState32[0],
+    setAvailableFields = _useState32[1];
   var _useState33 = (0,react.useState)(false),
     _useState34 = (0,slicedToArray/* default */.A)(_useState33, 2),
-    loadingOfficeTypes = _useState34[0],
-    setLoadingOfficeTypes = _useState34[1];
+    isFetchingFormFields = _useState34[0],
+    setIsFetchingFormFields = _useState34[1];
   var _useState35 = (0,react.useState)([]),
     _useState36 = (0,slicedToArray/* default */.A)(_useState35, 2),
-    availableTables = _useState36[0],
-    setAvailableTables = _useState36[1];
+    officeTypes = _useState36[0],
+    setOfficeTypes = _useState36[1];
   var _useState37 = (0,react.useState)(false),
     _useState38 = (0,slicedToArray/* default */.A)(_useState37, 2),
-    loadingTables = _useState38[0],
-    setLoadingTables = _useState38[1];
+    loadingOfficeTypes = _useState38[0],
+    setLoadingOfficeTypes = _useState38[1];
+  var _useState39 = (0,react.useState)([]),
+    _useState40 = (0,slicedToArray/* default */.A)(_useState39, 2),
+    availableTables = _useState40[0],
+    setAvailableTables = _useState40[1];
+  var _useState41 = (0,react.useState)(false),
+    _useState42 = (0,slicedToArray/* default */.A)(_useState41, 2),
+    loadingTables = _useState42[0],
+    setLoadingTables = _useState42[1];
   var isWorkflowContext = sections.length === 0 && actionForm.length > 0;
   var selectableFields = getSelectableFields(sections, actionForm);
   var filteredSelectableFields = selectableFields.filter(function (field) {
     return field.id !== (selectedField === null || selectedField === void 0 ? void 0 : selectedField.name);
   });
-  var _useState39 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.enableValueDependency) || false),
-    _useState40 = (0,slicedToArray/* default */.A)(_useState39, 2),
-    enableValueDependency = _useState40[0],
-    setEnableValueDependency = _useState40[1];
-  var _useState41 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.valueDependentOn) || ""),
-    _useState42 = (0,slicedToArray/* default */.A)(_useState41, 2),
-    valueDependentOn = _useState42[0],
-    setValueDependentOn = _useState42[1];
+  var _useState43 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.enableValueDependency) || false),
+    _useState44 = (0,slicedToArray/* default */.A)(_useState43, 2),
+    enableValueDependency = _useState44[0],
+    setEnableValueDependency = _useState44[1];
+  var _useState45 = (0,react.useState)((selectedField === null || selectedField === void 0 ? void 0 : selectedField.valueDependentOn) || ""),
+    _useState46 = (0,slicedToArray/* default */.A)(_useState45, 2),
+    valueDependentOn = _useState46[0],
+    setValueDependentOn = _useState46[1];
   (0,react.useEffect)(function () {
     var fetchTables = /*#__PURE__*/function () {
-      var _ref6 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
+      var _ref7 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
         var response, _t3;
         return regenerator_default().wrap(function (_context3) {
           while (1) switch (_context3.prev = _context3.next) {
@@ -26282,11 +26537,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
               return axiosConfig.get("/Designer/GetTables");
             case 2:
               response = _context3.sent;
-              if (response.data && Array.isArray(response.data)) {
-                setAvailableTables(response.data);
-              } else {
-                setAvailableTables([]);
-              }
+              if (response.data && Array.isArray(response.data)) setAvailableTables(response.data);else setAvailableTables([]);
               _context3.next = 4;
               break;
             case 3:
@@ -26306,7 +26557,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
         }, _callee3, null, [[1, 3, 4, 5]]);
       }));
       return function fetchTables() {
-        return _ref6.apply(this, arguments);
+        return _ref7.apply(this, arguments);
       };
     }();
     fetchTables();
@@ -26350,7 +26601,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
   }, [serviceId, availableFormFields]);
   (0,react.useEffect)(function () {
     var fetchOfficeTypes = /*#__PURE__*/function () {
-      var _ref7 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
+      var _ref8 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
         var response, _t4;
         return regenerator_default().wrap(function (_context5) {
           while (1) switch (_context5.prev = _context5.next) {
@@ -26380,7 +26631,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
         }, _callee5, null, [[1, 3, 4, 5]]);
       }));
       return function fetchOfficeTypes() {
-        return _ref7.apply(this, arguments);
+        return _ref8.apply(this, arguments);
       };
     }();
     fetchOfficeTypes();
@@ -26403,7 +26654,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
     }
   }, [formData.isConsentCheckbox, formData.type]);
   var handleDistrictCheckboxChange = /*#__PURE__*/function () {
-    var _ref8 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6(e) {
+    var _ref9 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6(e) {
       var checked, districts, districtOptions;
       return regenerator_default().wrap(function (_context6) {
         while (1) switch (_context6.prev = _context6.next) {
@@ -26452,7 +26703,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
       }, _callee6);
     }));
     return function handleDistrictCheckboxChange(_x2) {
-      return _ref8.apply(this, arguments);
+      return _ref9.apply(this, arguments);
     };
   }();
   var validateField = function validateField(fieldData) {
@@ -26511,14 +26762,12 @@ var FieldEditModal = function FieldEditModal(_ref5) {
     if (!primaryField || !secondaryField) return null;
     var primaryOptions = primaryField.options || [];
     var secondaryOptions = secondaryField.options || [];
-    if (primaryOptions.length === 0) {
-      return /*#__PURE__*/react.createElement(Alert/* default */.A, {
-        severity: "warning",
-        sx: {
-          mt: 2
-        }
-      }, "The primary field must have defined options.");
-    }
+    if (primaryOptions.length === 0) return /*#__PURE__*/react.createElement(Alert/* default */.A, {
+      severity: "warning",
+      sx: {
+        mt: 2
+      }
+    }, "The primary field must have defined options.");
     var getPrimaryConfig = function getPrimaryConfig(primaryValue) {
       var _lengthObject$primary;
       var config = (lengthObject === null || lengthObject === void 0 || (_lengthObject$primary = lengthObject.primaryConfig) === null || _lengthObject$primary === void 0 ? void 0 : _lengthObject$primary[primaryValue]) || {};
@@ -27351,14 +27600,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
       key: table,
       value: table
     }, table);
-  })), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, null, "Choose the database table that provides options for the source field (if needed).")), /*#__PURE__*/react.createElement(Typography/* default */.A, {
-    variant: "caption",
-    color: "text.secondary",
-    sx: {
-      mt: 1,
-      display: "block"
-    }
-  }, "The value of this field will be automatically synchronised with the selected field's value."))), /*#__PURE__*/react.createElement(SectionTitle, {
+  })), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, null, "Choose the database table that provides options for the source field (if needed).")))), /*#__PURE__*/react.createElement(SectionTitle, {
     helpTitle: "Answer checks",
     helpText: "Tick the checks the system should run on the citizen's answer before accepting it.",
     example: "Tick 'Valid Aadhaar' to require a 12-digit Aadhaar number."
@@ -27449,7 +27691,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
       key: f.id,
       value: f.id
     }, f.label, " (", f.id, ")");
-  })), /*#__PURE__*/react.createElement(FormHelperText/* default */.A, null, "Choose the field whose date will be used as the lower bound.")), ((_formData$dateGreater4 = formData.dateGreaterThanConfig) === null || _formData$dateGreater4 === void 0 ? void 0 : _formData$dateGreater4.type) === "static" && /*#__PURE__*/react.createElement(TextField/* default */.A, {
+  }))), ((_formData$dateGreater4 = formData.dateGreaterThanConfig) === null || _formData$dateGreater4 === void 0 ? void 0 : _formData$dateGreater4.type) === "static" && /*#__PURE__*/react.createElement(TextField/* default */.A, {
     fullWidth: true,
     label: "Fixed date (DD/MM/YYYY)",
     value: ((_formData$dateGreater5 = formData.dateGreaterThanConfig) === null || _formData$dateGreater5 === void 0 ? void 0 : _formData$dateGreater5.staticDate) || "",
@@ -27800,7 +28042,7 @@ var FieldEditModal = function FieldEditModal(_ref5) {
     label: "Citizen must answer this (required)"
   })), formData.type === "enclosure" && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(SectionTitle, {
     helpTitle: "Attachment group",
-    text: "An attachment group lets the citizen upload several related documents together."
+    helpText: "An attachment group lets the citizen upload several related documents together."
   }, "Attachment settings"), !isWorkflowContext && /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
     control: /*#__PURE__*/react.createElement(Checkbox/* default */.A, {
       checked: formData.isDependentEnclosure || false,
@@ -27946,7 +28188,57 @@ var FieldEditModal = function FieldEditModal(_ref5) {
     margin: "dense",
     placeholder: "e.g., image/*, .pdf",
     helperText: "Leave empty to allow any file type."
-  }), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+  }), (formData.type === "select" || formData.type === "enclosure") && ((_formData$options = formData.options) === null || _formData$options === void 0 ? void 0 : _formData$options.length) > 0 && /*#__PURE__*/react.createElement(Accordion/* default */.A, {
+    sx: {
+      mt: 2,
+      border: "1px solid #E2E8F0",
+      borderRadius: "8px !important",
+      "&:before": {
+        display: "none"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(AccordionSummary/* default */.A, {
+    expandIcon: /*#__PURE__*/react.createElement(ExpandMore/* default */.A, null)
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1
+    }
+  }, /*#__PURE__*/react.createElement(AccountTreeOutlined/* default */.A, {
+    sx: {
+      color: "#8B5CF6"
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle2",
+    sx: {
+      fontWeight: 700
+    }
+  }, "\uD83C\uDF33 Follow-up fields"), /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    label: "".concat(Object.values(formData.additionalFields || {}).reduce(function (acc, curr) {
+      return acc + (Array.isArray(curr) ? curr.length : 0);
+    }, 0), " total"),
+    size: "small",
+    sx: {
+      height: 20,
+      fontSize: "0.7rem",
+      bgcolor: "#F3E8FF",
+      color: "#7E22CE"
+    }
+  }))), /*#__PURE__*/react.createElement(AccordionDetails/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "caption",
+    sx: {
+      color: "#64748B",
+      display: "block",
+      mb: 2
+    }
+  }, "Add extra fields that will ", /*#__PURE__*/react.createElement("b", null, "only appear"), " when the citizen selects a specific option."), /*#__PURE__*/react.createElement(FollowUpFieldsManager, {
+    fieldData: formData,
+    setFieldData: setFormData,
+    sections: sections,
+    serviceId: serviceId,
+    availableFormFields: availableFormFields
+  }))), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
     fullWidth: true,
     variant: "contained",
     onClick: saveChanges,
@@ -30760,7 +31052,7 @@ function CreateService() {
       return setServiceName(e.target.value);
     },
     variant: "outlined",
-    helperText: "e.g., Application for JK-ISSS Pension",
+    helperText: "e.g., Application for JK-Citizen eServices",
     FormHelperTextProps: {
       sx: {
         fontSize: "0.75rem",
@@ -41351,671 +41643,80 @@ function EmailManager() {
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
     tabValue = _useState2[0],
     setTabValue = _useState2[1];
-
-  // Handle tab change
   var handleTabChange = function handleTabChange(event, newValue) {
-    setTabValue(newValue);
+    return setTabValue(newValue);
   };
 
-  // Dynamic Email Template Generator Component
-  var DynamicEmailTemplateGenerator = function DynamicEmailTemplateGenerator() {
+  // =========================================================================
+  // 1. Dynamic Notification Rules (UPDATED: Auto-loads SMS template from global DB)
+  // =========================================================================
+  var ACTIONS = ["Submission", "Resubmission", "Sanction", "Reject", "Forward", "ReturnToCitizen", "ReturnToPlayer", "OfficerAction"];
+  var NotificationRules = function NotificationRules() {
     var _useState3 = (0,react.useState)([]),
       _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
       services = _useState4[0],
       setServices = _useState4[1];
     var _useState5 = (0,react.useState)([]),
       _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
-      formFields = _useState6[0],
-      setFormFields = _useState6[1];
-    var _useState7 = (0,react.useState)({}),
+      steps = _useState6[0],
+      setSteps = _useState6[1];
+    var _useState7 = (0,react.useState)([]),
       _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
-      serviceDetails = _useState8[0],
-      setServiceDetails = _useState8[1];
-    var _useState9 = (0,react.useState)(""),
+      formFields = _useState8[0],
+      setFormFields = _useState8[1];
+    var _useState9 = (0,react.useState)({}),
       _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
-      selectedServiceId = _useState0[0],
-      setSelectedServiceId = _useState0[1];
-    var _useState1 = (0,react.useState)(""),
+      config = _useState0[0],
+      setConfig = _useState0[1];
+    var _useState1 = (0,react.useState)([]),
       _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
-      selectedLetterType = _useState10[0],
-      setSelectedLetterType = _useState10[1];
+      globalSmsTemplates = _useState10[0],
+      setGlobalSmsTemplates = _useState10[1]; // <-- Fetches from DB
     var _useState11 = (0,react.useState)(""),
       _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-      template = _useState12[0],
-      setTemplate = _useState12[1];
+      selectedServiceId = _useState12[0],
+      setSelectedServiceId = _useState12[1];
     var _useState13 = (0,react.useState)(""),
       _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
-      htmlOutput = _useState14[0],
-      setHtmlOutput = _useState14[1];
-
-    // Dummy data for preview (replace with actual API data if available)
-    var dummyServiceDetails = {};
-
-    // Fetch services
-    (0,react.useEffect)(function () {
-      var fetchServices = /*#__PURE__*/function () {
-        var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
-          var response, _t;
-          return regenerator_default().wrap(function (_context) {
-            while (1) switch (_context.prev = _context.next) {
-              case 0:
-                _context.prev = 0;
-                _context.next = 1;
-                return axiosConfig.get("/Base/GetServices");
-              case 1:
-                response = _context.sent;
-                if (response.data.status && response.data.services) {
-                  setServices(response.data.services);
-                } else {
-                  react_toastify_dist/* toast */.oR.error("No services found.");
-                }
-                _context.next = 3;
-                break;
-              case 2:
-                _context.prev = 2;
-                _t = _context["catch"](0);
-                console.error("Error fetching services:", _t);
-                react_toastify_dist/* toast */.oR.error("Failed to load services.");
-              case 3:
-              case "end":
-                return _context.stop();
-            }
-          }, _callee, null, [[0, 2]]);
-        }));
-        return function fetchServices() {
-          return _ref.apply(this, arguments);
-        };
-      }();
-      fetchServices();
-    }, []);
-
-    // Fetch form fields and email template when service or letter type changes
-    (0,react.useEffect)(function () {
-      if (!selectedServiceId) {
-        setFormFields([]);
-        setServiceDetails({});
-        setSelectedLetterType("");
-        setTemplate("");
-        setHtmlOutput("");
-        return;
-      }
-      var fetchFormFields = /*#__PURE__*/function () {
-        var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-          var response, _t2;
-          return regenerator_default().wrap(function (_context2) {
-            while (1) switch (_context2.prev = _context2.next) {
-              case 0:
-                _context2.prev = 0;
-                _context2.next = 1;
-                return axiosConfig.get("/Designer/GetFormElementsForEmail", {
-                  params: {
-                    serviceId: selectedServiceId
-                  }
-                });
-              case 1:
-                response = _context2.sent;
-                setFormFields(response.data.names || []);
-                _context2.next = 3;
-                break;
-              case 2:
-                _context2.prev = 2;
-                _t2 = _context2["catch"](0);
-                console.error("Error fetching form fields:", _t2);
-                react_toastify_dist/* toast */.oR.error("Failed to load form fields.");
-              case 3:
-              case "end":
-                return _context2.stop();
-            }
-          }, _callee2, null, [[0, 2]]);
-        }));
-        return function fetchFormFields() {
-          return _ref2.apply(this, arguments);
-        };
-      }();
-      var fetchEmailTemplate = /*#__PURE__*/function () {
-        var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
-          var response, _t3;
-          return regenerator_default().wrap(function (_context3) {
-            while (1) switch (_context3.prev = _context3.next) {
-              case 0:
-                if (selectedLetterType) {
-                  _context3.next = 1;
-                  break;
-                }
-                setTemplate("");
-                setHtmlOutput("");
-                return _context3.abrupt("return");
-              case 1:
-                _context3.prev = 1;
-                _context3.next = 2;
-                return axiosConfig.get("/Designer/GetEmailTemplate", {
-                  params: {
-                    serviceId: selectedServiceId,
-                    type: selectedLetterType
-                  }
-                });
-              case 2:
-                response = _context3.sent;
-                if (response.data.status) {
-                  setTemplate(response.data.template || "");
-                  react_toastify_dist/* toast */.oR.success("Email template loaded successfully.");
-                } else {
-                  setTemplate("");
-                  react_toastify_dist/* toast */.oR.info("No existing template found for this service and type.");
-                }
-                _context3.next = 4;
-                break;
-              case 3:
-                _context3.prev = 3;
-                _t3 = _context3["catch"](1);
-                console.error("Error fetching email template:", _t3);
-                setTemplate("");
-                react_toastify_dist/* toast */.oR.error("Failed to load email template.");
-              case 4:
-              case "end":
-                return _context3.stop();
-            }
-          }, _callee3, null, [[1, 3]]);
-        }));
-        return function fetchEmailTemplate() {
-          return _ref3.apply(this, arguments);
-        };
-      }();
-      fetchFormFields();
-      setServiceDetails(dummyServiceDetails); // Replace with actual API if available
-      if (selectedLetterType) {
-        fetchEmailTemplate();
-      }
-    }, [selectedServiceId, selectedLetterType]);
-    var insertVariable = function insertVariable(variable) {
-      var quillEditor = document.querySelector(".ql-editor");
-      var cursorPosition = (quillEditor === null || quillEditor === void 0 ? void 0 : quillEditor.selectionStart) || template.length;
-      setTemplate(function (prev) {
-        return prev.slice(0, cursorPosition) + "{".concat(variable, "}") + prev.slice(cursorPosition);
-      });
-    };
-    var handleTemplateChange = function handleTemplateChange(content) {
-      setTemplate(content);
-    };
-    var generateEmailHtml = function generateEmailHtml() {
-      var output = template;
-      var allVariables = [].concat((0,toConsumableArray/* default */.A)(formFields), (0,toConsumableArray/* default */.A)(Object.keys(serviceDetails)));
-      allVariables.forEach(function (variable) {
-        output = output.replace(new RegExp("{".concat(variable, "}"), "g"), dummyServiceDetails[variable] || "{".concat(variable, "}"));
-      });
-      var currentDate = new Date("2025-07-15T13:41:00+05:30");
-      var formattedDate = currentDate.toLocaleString("en-US", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-        timeZone: "Asia/Kolkata"
-      });
-      output = output.replace(new RegExp("{Date}", "g"), formattedDate);
-      var html = "\n        <div style='font-family: Arial, sans-serif;'>\n          ".concat(output, "\n          <br />\n          <p style='font-size: 12px; color: #888;'>Thank you,<br />Your Application Team</p>\n        </div>\n      ");
-      setHtmlOutput(html);
-      react_toastify_dist/* toast */.oR.success("Email template updated!");
-    };
-    var handleSaveTemplate = /*#__PURE__*/function () {
-      var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4() {
-        var formData, response, _t4;
-        return regenerator_default().wrap(function (_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
-            case 0:
-              if (!(!selectedServiceId || !selectedLetterType || !template)) {
-                _context4.next = 1;
-                break;
-              }
-              react_toastify_dist/* toast */.oR.error("Please select a service, email type, and enter a template.");
-              return _context4.abrupt("return");
-            case 1:
-              formData = new FormData();
-              formData.append("serviceId", selectedServiceId);
-              formData.append("type", selectedLetterType);
-              formData.append("template", template);
-              _context4.prev = 2;
-              _context4.next = 3;
-              return axiosConfig.post("/Designer/SaveEmailTemplate", formData);
-            case 3:
-              response = _context4.sent;
-              if (response.data.status) {
-                react_toastify_dist/* toast */.oR.success("Email template saved successfully!");
-              } else {
-                react_toastify_dist/* toast */.oR.error("Failed to save email template.");
-              }
-              _context4.next = 5;
-              break;
-            case 4:
-              _context4.prev = 4;
-              _t4 = _context4["catch"](2);
-              console.error("Error saving email template:", _t4);
-              react_toastify_dist/* toast */.oR.error("An error occurred while saving the email template.");
-            case 5:
-            case "end":
-              return _context4.stop();
-          }
-        }, _callee4, null, [[2, 4]]);
-      }));
-      return function handleSaveTemplate() {
-        return _ref4.apply(this, arguments);
-      };
-    }();
-    return /*#__PURE__*/react.createElement(Box/* default */.A, {
-      sx: {
-        p: 4,
-        maxWidth: 1200,
-        mx: "auto"
-      }
-    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "h4",
-      align: "center",
-      sx: {
-        fontWeight: "bold",
-        color: "primary.main",
-        mb: 3
-      }
-    }, "Dynamic Email Template Generator"), /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
-      md: 6
-    }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
-      fullWidth: true,
-      sx: {
-        mb: 2
-      }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "service-select-label"
-    }, "Select Service"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "service-select-label",
-      value: selectedServiceId,
-      label: "Select Service",
-      onChange: function onChange(e) {
-        return setSelectedServiceId(e.target.value);
-      }
-    }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-      value: "",
-      disabled: true
-    }, "Select a Service"), services.map(function (service) {
-      return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-        key: service.serviceId,
-        value: service.serviceId
-      }, service.serviceName);
-    }))), /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
-      fullWidth: true,
-      sx: {
-        mb: 2
-      }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "letter-type-select-label"
-    }, "Select Email Type"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "letter-type-select-label",
-      value: selectedLetterType,
-      label: "Select Email Type",
-      onChange: function onChange(e) {
-        return setSelectedLetterType(e.target.value);
-      },
-      disabled: !selectedServiceId
-    }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-      value: "",
-      disabled: true
-    }, "Select an Email Type"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-      value: "Submission"
-    }, "Application Submission"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-      value: "OfficerAction"
-    }, "Officer Action"))), /*#__PURE__*/react.createElement(Box/* default */.A, {
-      sx: {
-        mb: 2
-      }
-    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "subtitle1",
-      sx: {
-        mb: 1
-      }
-    }, "Template (Use formatting and insert variables like", " ", "{FirstName}", ", ", "{OfficerRole}", ", ", "{Date}", ")"), /*#__PURE__*/react.createElement((react_quill_lib_default()), {
-      value: template,
-      onChange: handleTemplateChange,
-      modules: {
-        toolbar: [[{
-          header: [1, 2, false]
-        }], ["bold", "italic", "underline", "strike"], [{
-          list: "ordered"
-        }, {
-          list: "bullet"
-        }], ["link"]]
-      },
-      formats: ["header", "bold", "italic", "underline", "strike", "list", "bullet", "link"],
-      style: {
-        height: "300px",
-        marginBottom: "16px",
-        backgroundColor: "#f5f5f5"
-      },
-      readOnly: !selectedServiceId || !selectedLetterType
-    })), /*#__PURE__*/react.createElement(Box/* default */.A, {
-      sx: {
-        mb: 2
-      }
-    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "subtitle1",
-      sx: {
-        mb: 1
-      }
-    }, "Insert Variable"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      value: "",
-      onChange: function onChange(e) {
-        return insertVariable(e.target.value);
-      },
-      displayEmpty: true,
-      disabled: !selectedServiceId || !selectedLetterType,
-      sx: {
-        mr: 2
-      }
-    }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-      value: "",
-      disabled: true
-    }, "Select Variable"), [].concat((0,toConsumableArray/* default */.A)(formFields), (0,toConsumableArray/* default */.A)(Object.keys(serviceDetails)), ["Date"]).map(function (field) {
-      return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-        key: field,
-        value: field
-      }, field);
-    }))), /*#__PURE__*/react.createElement(Box/* default */.A, {
-      sx: {
-        display: "flex",
-        gap: 2
-      }
-    }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-      variant: "contained",
-      color: "primary",
-      onClick: generateEmailHtml,
-      disabled: !selectedServiceId || !selectedLetterType
-    }, "Generate Email"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-      variant: "contained",
-      color: "success",
-      onClick: handleSaveTemplate,
-      disabled: !selectedServiceId || !selectedLetterType
-    }, "Save Template"))), /*#__PURE__*/react.createElement(Col/* default */.A, {
-      md: 6
-    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "h5",
-      sx: {
-        color: "grey.800",
-        mb: 2,
-        fontWeight: "bold"
-      }
-    }, "Email Preview"), htmlOutput ? /*#__PURE__*/react.createElement(Paper/* default */.A, {
-      elevation: 1,
-      sx: {
-        p: 2,
-        mb: 2,
-        bgcolor: "#f5f5f5"
-      }
-    }, /*#__PURE__*/react.createElement("div", {
-      dangerouslySetInnerHTML: {
-        __html: htmlOutput
-      }
-    })) : /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "body1",
-      sx: {
-        color: "grey.600",
-        mt: 2
-      }
-    }, "Edit the template to preview the email."), htmlOutput && /*#__PURE__*/react.createElement(react.Fragment, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "h6",
-      sx: {
-        mb: 2
-      }
-    }, "Generated HTML"), /*#__PURE__*/react.createElement(Paper/* default */.A, {
-      elevation: 1,
-      sx: {
-        p: 2,
-        bgcolor: "#f5f5f5"
-      }
-    }, /*#__PURE__*/react.createElement("pre", {
-      style: {
-        whiteSpace: "pre-wrap",
-        fontSize: "14px"
-      }
-    }, htmlOutput))))));
-  };
-
-  // Email Settings Component
-  var EmailSettings = function EmailSettings() {
-    var _useForm = (0,index_esm/* useForm */.mN)({
-        defaultValues: {
-          SenderName: "Social Welfare Department",
-          SenderEmail: "websiterandom24@gmail.com",
-          SmtpServer: "smtp.gmail.com",
-          SmtpPort: 587,
-          Password: "uuku vmsm auwi livn"
-        },
-        mode: "onChange"
-      }),
-      control = _useForm.control,
-      handleSubmit = _useForm.handleSubmit,
-      errors = _useForm.formState.errors;
-    var onSubmit = function onSubmit(data) {
-      try {
-        sessionStorage.setItem("emailSettings", JSON.stringify(data));
-        react_toastify_dist/* toast */.oR.success("Settings saved successfully!");
-      } catch (error) {
-        react_toastify_dist/* toast */.oR.error("An error occurred while saving settings.");
-        console.error(error);
-      }
-    };
-    return /*#__PURE__*/react.createElement(Box/* default */.A, {
-      sx: {
-        p: 4,
-        maxWidth: 500,
-        mx: "auto"
-      }
-    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
-      variant: "h4",
-      align: "center",
-      sx: {
-        fontWeight: "bold",
-        color: "primary.main",
-        mb: 3
-      }
-    }, "Email Settings"), /*#__PURE__*/react.createElement(Box/* default */.A, {
-      component: "form",
-      onSubmit: handleSubmit(onSubmit),
-      sx: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 2
-      }
-    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "SenderName",
-      control: control,
-      rules: {
-        required: "Sender Name is required"
-      },
-      render: function render(_ref5) {
-        var _errors$SenderName;
-        var field = _ref5.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Sender Name",
-          variant: "outlined",
-          fullWidth: true,
-          error: !!errors.SenderName,
-          helperText: (_errors$SenderName = errors.SenderName) === null || _errors$SenderName === void 0 ? void 0 : _errors$SenderName.message
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "SenderEmail",
-      control: control,
-      rules: {
-        required: "Sender Email is required",
-        pattern: {
-          value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-          message: "Invalid email address"
-        }
-      },
-      render: function render(_ref6) {
-        var _errors$SenderEmail;
-        var field = _ref6.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Sender Email",
-          type: "email",
-          variant: "outlined",
-          fullWidth: true,
-          error: !!errors.SenderEmail,
-          helperText: (_errors$SenderEmail = errors.SenderEmail) === null || _errors$SenderEmail === void 0 ? void 0 : _errors$SenderEmail.message
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "SmtpServer",
-      control: control,
-      rules: {
-        required: "SMTP Server is required"
-      },
-      render: function render(_ref7) {
-        var _errors$SmtpServer;
-        var field = _ref7.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "SMTP Server",
-          variant: "outlined",
-          fullWidth: true,
-          error: !!errors.SmtpServer,
-          helperText: (_errors$SmtpServer = errors.SmtpServer) === null || _errors$SmtpServer === void 0 ? void 0 : _errors$SmtpServer.message
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "SmtpPort",
-      control: control,
-      rules: {
-        required: "SMTP Port is required",
-        min: {
-          value: 1,
-          message: "Port must be greater than 0"
-        },
-        max: {
-          value: 65535,
-          message: "Port must be less than 65536"
-        }
-      },
-      render: function render(_ref8) {
-        var _errors$SmtpPort;
-        var field = _ref8.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "SMTP Port",
-          type: "number",
-          variant: "outlined",
-          fullWidth: true,
-          error: !!errors.SmtpPort,
-          helperText: (_errors$SmtpPort = errors.SmtpPort) === null || _errors$SmtpPort === void 0 ? void 0 : _errors$SmtpPort.message
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "Password",
-      control: control,
-      rules: {
-        required: "Password is required"
-      },
-      render: function render(_ref9) {
-        var _errors$Password;
-        var field = _ref9.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Password",
-          type: "password",
-          variant: "outlined",
-          fullWidth: true,
-          error: !!errors.Password,
-          helperText: (_errors$Password = errors.Password) === null || _errors$Password === void 0 ? void 0 : _errors$Password.message
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-      type: "submit",
-      variant: "contained",
-      color: "primary",
-      size: "large",
-      sx: {
-        mt: 2,
-        py: 1.5,
-        fontWeight: "medium"
-      }
-    }, "Save Settings")));
-  };
-
-  // =====================================================================
-  // Dynamic Notification Rules: per service + action, choose channel,
-  // recipients (citizen + location-bound workflow officers) and templates.
-  // =====================================================================
-  var ACTIONS = ["Submission", "Resubmission", "Sanction", "Reject", "Forward", "ReturnToCitizen", "ReturnToPlayer", "OfficerAction"];
-  var NotificationRules = function NotificationRules() {
-    var _useState15 = (0,react.useState)([]),
+      selectedAction = _useState14[0],
+      setSelectedAction = _useState14[1];
+    var _useState15 = (0,react.useState)("Email"),
       _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
-      services = _useState16[0],
-      setServices = _useState16[1];
+      channel = _useState16[0],
+      setChannel = _useState16[1];
     var _useState17 = (0,react.useState)([]),
       _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
-      steps = _useState18[0],
-      setSteps = _useState18[1];
-    var _useState19 = (0,react.useState)([]),
+      recipients = _useState18[0],
+      setRecipients = _useState18[1];
+    var _useState19 = (0,react.useState)(""),
       _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
-      formFields = _useState20[0],
-      setFormFields = _useState20[1];
-    var _useState21 = (0,react.useState)({}),
+      emailSubject = _useState20[0],
+      setEmailSubject = _useState20[1];
+    var _useState21 = (0,react.useState)(""),
       _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
-      config = _useState22[0],
-      setConfig = _useState22[1];
+      emailTemplate = _useState22[0],
+      setEmailTemplate = _useState22[1];
     var _useState23 = (0,react.useState)(""),
       _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
-      selectedServiceId = _useState24[0],
-      setSelectedServiceId = _useState24[1];
+      smsTemplate = _useState24[0],
+      setSmsTemplate = _useState24[1];
     var _useState25 = (0,react.useState)(""),
       _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
-      selectedAction = _useState26[0],
-      setSelectedAction = _useState26[1];
-    var _useState27 = (0,react.useState)("Email"),
-      _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
-      channel = _useState28[0],
-      setChannel = _useState28[1];
-    var _useState29 = (0,react.useState)([]),
-      _useState30 = (0,slicedToArray/* default */.A)(_useState29, 2),
-      recipients = _useState30[0],
-      setRecipients = _useState30[1]; // ["Citizen", "WorkflowStep:0", ...]
-    var _useState31 = (0,react.useState)(""),
-      _useState32 = (0,slicedToArray/* default */.A)(_useState31, 2),
-      emailSubject = _useState32[0],
-      setEmailSubject = _useState32[1];
-    var _useState33 = (0,react.useState)(""),
-      _useState34 = (0,slicedToArray/* default */.A)(_useState33, 2),
-      emailTemplate = _useState34[0],
-      setEmailTemplate = _useState34[1];
-    var _useState35 = (0,react.useState)(""),
-      _useState36 = (0,slicedToArray/* default */.A)(_useState35, 2),
-      smsTemplate = _useState36[0],
-      setSmsTemplate = _useState36[1];
+      smsTemplateId = _useState26[0],
+      setSmsTemplateId = _useState26[1];
     (0,react.useEffect)(function () {
-      var fetchServices = /*#__PURE__*/function () {
-        var _ref0 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5() {
-          var response, _t5;
-          return regenerator_default().wrap(function (_context5) {
-            while (1) switch (_context5.prev = _context5.next) {
-              case 0:
-                _context5.prev = 0;
-                _context5.next = 1;
-                return axiosConfig.get("/Base/GetServices");
-              case 1:
-                response = _context5.sent;
-                if (response.data.status && response.data.services) setServices(response.data.services);
-                _context5.next = 3;
-                break;
-              case 2:
-                _context5.prev = 2;
-                _t5 = _context5["catch"](0);
-                console.error("Error fetching services:", _t5);
-              case 3:
-              case "end":
-                return _context5.stop();
-            }
-          }, _callee5, null, [[0, 2]]);
-        }));
-        return function fetchServices() {
-          return _ref0.apply(this, arguments);
-        };
-      }();
-      fetchServices();
+      // Fetch services
+      axiosConfig.get("/Base/GetServices").then(function (r) {
+        if (r.data.status && r.data.services) setServices(r.data.services);
+      })["catch"](console.error);
+
+      // Fetch global SMS templates from DB to use as auto-fill fallback
+      axiosConfig.get("/Designer/GetSmsSettings").then(function (r) {
+        if (r.data.status && r.data.settings && r.data.settings.templates) {
+          var parsed = typeof r.data.settings.templates === "string" ? JSON.parse(r.data.settings.templates) : r.data.settings.templates;
+          setGlobalSmsTemplates(parsed);
+        }
+      })["catch"](console.error);
     }, []);
     (0,react.useEffect)(function () {
       if (!selectedServiceId) {
@@ -42024,6 +41725,7 @@ function EmailManager() {
         setRecipients([]);
         setEmailTemplate("");
         setSmsTemplate("");
+        setSmsTemplateId("");
         return;
       }
       axiosConfig.get("/Designer/GetServiceWorkflowSteps", {
@@ -42048,19 +41750,24 @@ function EmailManager() {
         return setConfig(r.data.config || {});
       })["catch"](console.error);
     }, [selectedServiceId]);
-
-    // Load the selected action's rule into the form.
     (0,react.useEffect)(function () {
       if (!selectedAction) return;
       var rule = config[selectedAction] || {};
       setChannel(rule.channel || "Email");
       setEmailSubject(rule.emailSubject || "");
       setEmailTemplate(rule.emailTemplate || "");
-      setSmsTemplate(rule.smsTemplate || "");
+
+      // AUTO-LOAD SMS TEMPLATE: Prefer saved rule, otherwise fallback to global DB array
+      var globalMatch = globalSmsTemplates.find(function (t) {
+        var _t$action;
+        return ((_t$action = t.action) === null || _t$action === void 0 ? void 0 : _t$action.toLowerCase()) === selectedAction.toLowerCase();
+      });
+      setSmsTemplate(rule.smsTemplate || (globalMatch === null || globalMatch === void 0 ? void 0 : globalMatch.template) || "");
+      setSmsTemplateId(rule.smsTemplateId || (globalMatch === null || globalMatch === void 0 ? void 0 : globalMatch.templateId) || "");
       setRecipients((rule.recipients || []).map(function (r) {
         return r.type === "WorkflowStep" ? "".concat(r.type, ":").concat(r.step) : r.type;
       }));
-    }, [selectedAction, config]);
+    }, [selectedAction, config, globalSmsTemplates]);
     var recipientOptions = [{
       value: "Citizen",
       label: "Citizen (Applicant)"
@@ -42070,7 +41777,7 @@ function EmailManager() {
     }].concat((0,toConsumableArray/* default */.A)(steps.map(function (s) {
       return {
         value: "WorkflowStep:".concat(s.step),
-        label: "".concat(s.designation).concat(s.accessLevel ? " (".concat(s.accessLevel, ", for this application)") : " (for this application)")
+        label: "".concat(s.designation).concat(s.accessLevel ? " (".concat(s.accessLevel, ")") : "")
       };
     })));
     var toggleRecipient = function toggleRecipient(value) {
@@ -42086,12 +41793,12 @@ function EmailManager() {
         emailSubject: emailSubject,
         emailTemplate: emailTemplate,
         smsTemplate: smsTemplate,
+        smsTemplateId: smsTemplateId,
         recipients: recipients.map(function (r) {
-          if (r.startsWith("WorkflowStep:")) return {
+          return r.startsWith("WorkflowStep:") ? {
             type: "WorkflowStep",
             step: Number(r.split(":")[1])
-          };
-          return {
+          } : {
             type: r
           };
         }).filter(function (r) {
@@ -42100,68 +41807,68 @@ function EmailManager() {
       };
     };
     var handleSave = /*#__PURE__*/function () {
-      var _ref1 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee6() {
-        var formData, response, res, _t6;
-        return regenerator_default().wrap(function (_context6) {
-          while (1) switch (_context6.prev = _context6.next) {
+      var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+        var formData, response, res, _t;
+        return regenerator_default().wrap(function (_context) {
+          while (1) switch (_context.prev = _context.next) {
             case 0:
               if (!(!selectedServiceId || !selectedAction)) {
-                _context6.next = 1;
+                _context.next = 1;
                 break;
               }
               react_toastify_dist/* toast */.oR.error("Please select a service and an action.");
-              return _context6.abrupt("return");
+              return _context.abrupt("return");
             case 1:
-              _context6.prev = 1;
+              _context.prev = 1;
               formData = new FormData();
               formData.append("serviceId", selectedServiceId);
               formData.append("action", selectedAction);
               formData.append("rule", JSON.stringify(buildRule()));
-              _context6.next = 2;
+              _context.next = 2;
               return axiosConfig.post("/Designer/SaveNotificationConfig", formData);
             case 2:
-              response = _context6.sent;
+              response = _context.sent;
               if (!response.data.status) {
-                _context6.next = 4;
+                _context.next = 4;
                 break;
               }
               react_toastify_dist/* toast */.oR.success("Notification rule saved.");
-              _context6.next = 3;
+              _context.next = 3;
               return axiosConfig.get("/Designer/GetNotificationConfig", {
                 params: {
                   serviceId: selectedServiceId
                 }
               });
             case 3:
-              res = _context6.sent;
+              res = _context.sent;
               setConfig(res.data.config || {});
-              _context6.next = 5;
+              _context.next = 5;
               break;
             case 4:
               react_toastify_dist/* toast */.oR.error(response.data.message || "Failed to save.");
             case 5:
-              _context6.next = 7;
+              _context.next = 7;
               break;
             case 6:
-              _context6.prev = 6;
-              _t6 = _context6["catch"](1);
-              console.error("Error saving notification config:", _t6);
+              _context.prev = 6;
+              _t = _context["catch"](1);
               react_toastify_dist/* toast */.oR.error("An error occurred while saving.");
             case 7:
             case "end":
-              return _context6.stop();
+              return _context.stop();
           }
-        }, _callee6, null, [[1, 6]]);
+        }, _callee, null, [[1, 6]]);
       }));
       return function handleSave() {
-        return _ref1.apply(this, arguments);
+        return _ref.apply(this, arguments);
       };
     }();
     var variables = (0,toConsumableArray/* default */.A)(new Set([].concat((0,toConsumableArray/* default */.A)(formFields), ["ApplicantName", "ServiceName", "ReferenceNumber", "OfficerRole", "OfficerArea", "ActionTaken", "Date"])));
     return /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
         maxWidth: 1200,
-        mx: "auto"
+        mx: "auto",
+        p: 2
       }
     }, /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
       md: 6
@@ -42170,10 +41877,7 @@ function EmailManager() {
       sx: {
         mb: 2
       }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "n-svc"
-    }, "Select Service"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "n-svc",
+    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Select Service"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
       value: selectedServiceId,
       label: "Select Service",
       onChange: function onChange(e) {
@@ -42193,10 +41897,7 @@ function EmailManager() {
       sx: {
         mb: 2
       }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "n-action"
-    }, "Select Action"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "n-action",
+    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Select Action"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
       value: selectedAction,
       label: "Select Action",
       disabled: !selectedServiceId,
@@ -42243,7 +41944,8 @@ function EmailManager() {
       variant: "subtitle1",
       sx: {
         mb: 1,
-        fontWeight: 600
+        fontWeight: 600,
+        mt: 2
       }
     }, "Send To"), /*#__PURE__*/react.createElement(FormGroup/* default */.A, null, recipientOptions.map(function (opt) {
       return /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
@@ -42256,7 +41958,7 @@ function EmailManager() {
         }),
         label: opt.label
       });
-    })), steps.length === 0 && /*#__PURE__*/react.createElement(FormHelperText/* default */.A, null, "No officer steps found yet for this service (add an application with its workflow to see them)."), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    })), steps.length === 0 && /*#__PURE__*/react.createElement(FormHelperText/* default */.A, null, "No officer steps found yet for this service."), /*#__PURE__*/react.createElement(TextField/* default */.A, {
       label: "Email Subject",
       fullWidth: true,
       sx: {
@@ -42277,16 +41979,6 @@ function EmailManager() {
     }, "Email Template"), /*#__PURE__*/react.createElement((react_quill_lib_default()), {
       value: emailTemplate,
       onChange: setEmailTemplate,
-      modules: {
-        toolbar: [[{
-          header: [1, 2, false]
-        }], ["bold", "italic", "underline", "strike"], [{
-          list: "ordered"
-        }, {
-          list: "bullet"
-        }], ["link"]]
-      },
-      formats: ["header", "bold", "italic", "underline", "strike", "list", "bullet", "link"],
       style: {
         height: "220px",
         marginBottom: "12px",
@@ -42301,11 +41993,7 @@ function EmailManager() {
       sx: {
         minWidth: 220
       }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "var-email"
-    }, "Insert into Email"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "var-email",
-      label: "Insert into Email",
+    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Insert into Email"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
       value: "",
       onChange: function onChange(e) {
         if (e.target.value) setEmailTemplate(function (t) {
@@ -42324,35 +42012,35 @@ function EmailManager() {
       variant: "subtitle1",
       sx: {
         mb: 1,
-        fontWeight: 600
+        fontWeight: 600,
+        mt: 3
       }
-    }, "SMS Template (plain text)"), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    }, "SMS Template (Plain Text)"), /*#__PURE__*/react.createElement(TextField/* default */.A, {
       multiline: true,
-      minRows: 4,
+      minRows: 3,
       fullWidth: true,
       value: smsTemplate,
       onChange: function onChange(e) {
         return setSmsTemplate(e.target.value);
       },
-      placeholder: "e.g. Dear {ApplicantName}, your application {ReferenceNumber} has been {ActionTaken}. - SWD",
+      placeholder: "Auto-loaded from database or type here...",
       sx: {
         mb: 1,
         backgroundColor: "#f5f5f5"
       }
     }), /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
-        mb: 3
+        mb: 3,
+        display: "flex",
+        gap: 2,
+        alignItems: "flex-start"
       }
     }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
       size: "small",
       sx: {
         minWidth: 220
       }
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "var-sms"
-    }, "Insert into SMS"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
-      labelId: "var-sms",
-      label: "Insert into SMS",
+    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Insert into SMS"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
       value: "",
       onChange: function onChange(e) {
         if (e.target.value) setSmsTemplate(function (t) {
@@ -42367,7 +42055,19 @@ function EmailManager() {
         key: f,
         value: f
       }, f);
-    })))), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    }))), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+      size: "small",
+      label: "DLT Template ID",
+      value: smsTemplateId,
+      onChange: function onChange(e) {
+        return setSmsTemplateId(e.target.value);
+      },
+      placeholder: "Auto-loaded from database or type here...",
+      sx: {
+        flexGrow: 1
+      },
+      helperText: "19-digit DLT ID registered for this specific message pattern."
+    })), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
       variant: "contained",
       color: "success",
       onClick: handleSave,
@@ -42375,119 +42075,175 @@ function EmailManager() {
     }, "Save Notification Rule"))));
   };
 
-  // =====================================================================
-  // SMS provider settings (generic — plug in any provider's credentials).
-  // =====================================================================
+  // =========================================================================
+  // 2. SMS Settings (100% Dynamic: Manages the global templates array)
+  // =========================================================================
   var SmsSettings = function SmsSettings() {
-    var _useForm2 = (0,index_esm/* useForm */.mN)({
+    var _useForm = (0,index_esm/* useForm */.mN)({
         defaultValues: {
           providername: "",
+          providertype: "",
           apiurl: "",
           httpmethod: "POST",
+          username: "",
+          password: "",
           apikey: "",
-          keylocation: "header",
-          keyname: "authkey",
+          keylocation: "body",
+          keyname: "",
           senderid: "",
-          bodytemplate: "",
           successindicator: "",
           enabled: false
         },
         mode: "onChange"
       }),
-      control = _useForm2.control,
-      handleSubmit = _useForm2.handleSubmit,
-      reset = _useForm2.reset,
-      errors = _useForm2.formState.errors;
+      control = _useForm.control,
+      handleSubmit = _useForm.handleSubmit,
+      reset = _useForm.reset;
+    var _useState27 = (0,react.useState)([]),
+      _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
+      templates = _useState28[0],
+      setTemplates = _useState28[1];
     (0,react.useEffect)(function () {
       axiosConfig.get("/Designer/GetSmsSettings").then(function (r) {
-        if (r.data.settings) reset({
-          providername: r.data.settings.providername || "",
-          apiurl: r.data.settings.apiurl || "",
-          httpmethod: r.data.settings.httpmethod || "POST",
-          apikey: "",
-          keylocation: r.data.settings.keylocation || "header",
-          keyname: r.data.settings.keyname || "authkey",
-          senderid: r.data.settings.senderid || "",
-          bodytemplate: r.data.settings.bodytemplate || "",
-          successindicator: r.data.settings.successindicator || "",
-          enabled: !!r.data.settings.enabled
-        });
+        if (r.data.status && r.data.settings) {
+          reset({
+            providername: r.data.settings.providername || "",
+            providertype: r.data.settings.providertype || "",
+            apiurl: r.data.settings.apiurl || "",
+            httpmethod: r.data.settings.httpmethod || "POST",
+            username: r.data.settings.username || "",
+            password: "",
+            apikey: "",
+            keylocation: r.data.settings.keylocation || "body",
+            keyname: r.data.settings.keyname || "",
+            senderid: r.data.settings.senderid || "",
+            successindicator: r.data.settings.successindicator || "",
+            enabled: !!r.data.settings.enabled
+          });
+          if (r.data.settings.templates) {
+            var parsed = typeof r.data.settings.templates === "string" ? JSON.parse(r.data.settings.templates) : r.data.settings.templates;
+            setTemplates(parsed);
+          } else {
+            setTemplates([]);
+          }
+        }
       })["catch"](console.error);
     }, [reset]);
+    var handleTemplateChange = function handleTemplateChange(index, field, value) {
+      var updated = (0,toConsumableArray/* default */.A)(templates);
+      updated[index][field] = value;
+      setTemplates(updated);
+    };
+    var addNewTemplate = function addNewTemplate() {
+      setTemplates([].concat((0,toConsumableArray/* default */.A)(templates), [{
+        action: "",
+        template: "",
+        templateId: ""
+      }]));
+    };
+    var removeTemplate = function removeTemplate(index) {
+      var updated = (0,toConsumableArray/* default */.A)(templates);
+      updated.splice(index, 1);
+      setTemplates(updated);
+    };
     var onSubmit = /*#__PURE__*/function () {
-      var _ref10 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee7(data) {
-        var formData, response, _t7;
-        return regenerator_default().wrap(function (_context7) {
-          while (1) switch (_context7.prev = _context7.next) {
+      var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2(data) {
+        var formData, response, _t2;
+        return regenerator_default().wrap(function (_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              _context7.prev = 0;
+              _context2.prev = 0;
               formData = new FormData();
               formData.append("providername", data.providername);
+              formData.append("providertype", data.providertype);
               formData.append("apiurl", data.apiurl);
               formData.append("httpmethod", data.httpmethod);
-              formData.append("apikey", data.apikey);
+              if (data.username) formData.append("username", data.username);
+              if (data.password) formData.append("password", data.password);
+              if (data.apikey) formData.append("apikey", data.apikey);
               formData.append("keylocation", data.keylocation);
               formData.append("keyname", data.keyname);
               formData.append("senderid", data.senderid);
-              formData.append("bodytemplate", data.bodytemplate);
               formData.append("successindicator", data.successindicator);
               formData.append("enabled", String(data.enabled));
-              _context7.next = 1;
+              formData.append("templates", JSON.stringify(templates));
+              _context2.next = 1;
               return axiosConfig.post("/Designer/SaveSmsSettings", formData);
             case 1:
-              response = _context7.sent;
-              if (response.data.status) react_toastify_dist/* toast */.oR.success("SMS settings saved.");else react_toastify_dist/* toast */.oR.error(response.data.message);
-              _context7.next = 3;
+              response = _context2.sent;
+              if (response.data.status) react_toastify_dist/* toast */.oR.success("SMS settings and templates saved successfully!");else react_toastify_dist/* toast */.oR.error(response.data.message || "Failed to save settings.");
+              _context2.next = 3;
               break;
             case 2:
-              _context7.prev = 2;
-              _t7 = _context7["catch"](0);
-              console.error(_t7);
+              _context2.prev = 2;
+              _t2 = _context2["catch"](0);
               react_toastify_dist/* toast */.oR.error("An error occurred while saving SMS settings.");
             case 3:
             case "end":
-              return _context7.stop();
+              return _context2.stop();
           }
-        }, _callee7, null, [[0, 2]]);
+        }, _callee2, null, [[0, 2]]);
       }));
       return function onSubmit(_x) {
-        return _ref10.apply(this, arguments);
+        return _ref2.apply(this, arguments);
       };
     }();
     return /*#__PURE__*/react.createElement(Box/* default */.A, {
       sx: {
-        maxWidth: 700,
-        mx: "auto"
+        maxWidth: 900,
+        mx: "auto",
+        p: 2
       }
     }, /*#__PURE__*/react.createElement(Alert/* default */.A, {
       severity: "info",
       sx: {
-        mb: 2
+        mb: 3
       }
-    }, "Generic SMS provider \u2014 endpoint, API key, sender id and request-body template are stored here. When you get real credentials, fill this form; no code change is needed. Sending stays ", /*#__PURE__*/react.createElement("b", null, "disabled"), " (log-only) until you toggle it on."), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    }, "Configure your SMS Gateway credentials below. All values are loaded directly from the database. Manage DLT Templates dynamically in the array below."), /*#__PURE__*/react.createElement(Box/* default */.A, {
       component: "form",
       onSubmit: handleSubmit(onSubmit),
       sx: {
         display: "flex",
         flexDirection: "column",
-        gap: 2
+        gap: 3
       }
+    }, /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
+      md: 6
     }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
       name: "providername",
       control: control,
-      render: function render(_ref11) {
-        var field = _ref11.field;
+      render: function render(_ref3) {
+        var field = _ref3.field;
         return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Provider Name (e.g. Msg91, Fast2SMS)",
+          label: "Provider Name",
           variant: "outlined",
           fullWidth: true
         }));
       }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+    })), /*#__PURE__*/react.createElement(Col/* default */.A, {
+      md: 6
+    }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+      fullWidth: true
+    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, null, "Provider Type"), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "providertype",
+      control: control,
+      render: function render(_ref4) {
+        var field = _ref4.field;
+        return /*#__PURE__*/react.createElement(Select_Select/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Provider Type"
+        }), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+          value: ""
+        }, /*#__PURE__*/react.createElement("em", null, "None")), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+          value: "Generic"
+        }, "Generic REST API"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+          value: "MobileSeva"
+        }, "Mobile Seva (DLT)"));
+      }
+    })))), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
       name: "apiurl",
       control: control,
-      render: function render(_ref12) {
-        var field = _ref12.field;
+      render: function render(_ref5) {
+        var field = _ref5.field;
         return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
           label: "API URL / Endpoint",
           variant: "outlined",
@@ -42496,122 +42252,349 @@ function EmailManager() {
       }
     }), /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
       md: 6
-    }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
-      fullWidth: true
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "sms-method"
-    }, "HTTP Method"), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "httpmethod",
+    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "username",
       control: control,
-      render: function render(_ref13) {
-        var field = _ref13.field;
-        return /*#__PURE__*/react.createElement(Select_Select/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          labelId: "sms-method",
-          label: "HTTP Method"
-        }), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-          value: "POST"
-        }, "POST"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-          value: "GET"
-        }, "GET"));
+      render: function render(_ref6) {
+        var field = _ref6.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Username",
+          variant: "outlined",
+          fullWidth: true
+        }));
       }
-    }))), /*#__PURE__*/react.createElement(Col/* default */.A, {
+    })), /*#__PURE__*/react.createElement(Col/* default */.A, {
       md: 6
     }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "keyname",
+      name: "password",
       control: control,
-      render: function render(_ref14) {
-        var field = _ref14.field;
+      render: function render(_ref7) {
+        var field = _ref7.field;
         return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "API Key Name (header/query param)",
+          label: "Password (Leave blank to keep existing)",
+          type: "password",
           variant: "outlined",
           fullWidth: true
         }));
       }
     }))), /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
       md: 6
-    }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
-      fullWidth: true
-    }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
-      id: "sms-keyloc"
-    }, "Key Location"), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "keylocation",
-      control: control,
-      render: function render(_ref15) {
-        var field = _ref15.field;
-        return /*#__PURE__*/react.createElement(Select_Select/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          labelId: "sms-keyloc",
-          label: "Key Location"
-        }), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-          value: "header"
-        }, "Header"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-          value: "query"
-        }, "Query string"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
-          value: "body"
-        }, "Request body"));
-      }
-    }))), /*#__PURE__*/react.createElement(Col/* default */.A, {
-      md: 6
     }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "senderid",
-      control: control,
-      render: function render(_ref16) {
-        var field = _ref16.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Sender ID",
-          variant: "outlined",
-          fullWidth: true
-        }));
-      }
-    }))), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
       name: "apikey",
       control: control,
-      render: function render(_ref17) {
-        var field = _ref17.field;
+      render: function render(_ref8) {
+        var field = _ref8.field;
         return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "API Key (leave blank to keep existing key)",
+          label: "Secure Key / API Key (Leave blank to keep existing)",
           type: "password",
           variant: "outlined",
           fullWidth: true
         }));
       }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "bodytemplate",
+    })), /*#__PURE__*/react.createElement(Col/* default */.A, {
+      md: 6
+    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "senderid",
       control: control,
-      render: function render(_ref18) {
-        var field = _ref18.field;
+      render: function render(_ref9) {
+        var field = _ref9.field;
         return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Request Body Template ({to} {message} {senderid} {apikey})",
-          variant: "outlined",
-          fullWidth: true,
-          multiline: true,
-          minRows: 2
-        }));
-      }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
-      name: "successindicator",
-      control: control,
-      render: function render(_ref19) {
-        var field = _ref19.field;
-        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
-          label: "Success Indicator (substring in successful response; optional)",
+          label: "Approved DLT Sender ID",
           variant: "outlined",
           fullWidth: true
         }));
       }
-    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+    }))), /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
+      md: 6
+    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "successindicator",
+      control: control,
+      render: function render(_ref0) {
+        var field = _ref0.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Success Indicator",
+          variant: "outlined",
+          fullWidth: true
+        }));
+      }
+    })), /*#__PURE__*/react.createElement(Col/* default */.A, {
+      md: 6,
+      className: "d-flex align-items-end"
+    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
       name: "enabled",
       control: control,
-      render: function render(_ref20) {
-        var field = _ref20.field;
+      render: function render(_ref1) {
+        var field = _ref1.field;
         return /*#__PURE__*/react.createElement(FormControlLabel/* default */.A, {
           control: /*#__PURE__*/react.createElement(Switch/* default */.A, {
             checked: !!field.value,
             onChange: function onChange(e) {
               return field.onChange(e.target.checked);
-            }
+            },
+            color: "primary"
           }),
-          label: "Enable SMS sending (when disabled, sends are simulated/logged)"
+          label: /*#__PURE__*/react.createElement(Typography/* default */.A, {
+            fontWeight: "bold"
+          }, "Enable SMS Sending")
         });
+      }
+    }))), /*#__PURE__*/react.createElement(Box/* default */.A, {
+      sx: {
+        mt: 4,
+        p: 3,
+        bgcolor: "#f8f9fa",
+        borderRadius: 2,
+        border: "1px solid #e0e0e0"
+      }
+    }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+      sx: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        mb: 3
+      }
+    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "h6",
+      sx: {
+        fontWeight: "bold",
+        color: "primary.main"
+      }
+    }, "DLT SMS Templates (Action-Mapped Array)"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+      variant: "outlined",
+      startIcon: /*#__PURE__*/react.createElement(Add/* default */.A, null),
+      onClick: addNewTemplate,
+      size: "small"
+    }, "Add Template")), templates.length === 0 && /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "body2",
+      sx: {
+        color: "text.secondary",
+        mb: 2,
+        fontStyle: "italic"
+      }
+    }, "No templates configured in the database yet. Click \"Add Template\" to create one."), templates.map(function (tpl, index) {
+      return /*#__PURE__*/react.createElement(Paper/* default */.A, {
+        key: index,
+        elevation: 0,
+        sx: {
+          p: 2,
+          mb: 2,
+          border: "1px solid #dee2e6",
+          bgcolor: "white",
+          position: "relative"
+        }
+      }, /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+        size: "small",
+        color: "error",
+        onClick: function onClick() {
+          return removeTemplate(index);
+        },
+        sx: {
+          position: "absolute",
+          top: 8,
+          right: 8
+        }
+      }, /*#__PURE__*/react.createElement(Delete/* default */.A, {
+        fontSize: "small"
+      })), /*#__PURE__*/react.createElement(Row/* default */.A, null, /*#__PURE__*/react.createElement(Col/* default */.A, {
+        md: 4
+      }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
+        size: "small",
+        label: "Action Name (e.g., Submission, Forward)",
+        value: tpl.action || "",
+        onChange: function onChange(e) {
+          return handleTemplateChange(index, "action", e.target.value);
+        },
+        fullWidth: true,
+        sx: {
+          mb: 2
+        },
+        helperText: "Must exactly match the workflow action name."
+      })), /*#__PURE__*/react.createElement(Col/* default */.A, {
+        md: 4
+      }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
+        size: "small",
+        label: "DLT Template ID",
+        value: tpl.templateId || "",
+        onChange: function onChange(e) {
+          return handleTemplateChange(index, "templateId", e.target.value);
+        },
+        fullWidth: true,
+        sx: {
+          mb: 2
+        },
+        placeholder: "e.g., 1077439460003612455"
+      }))), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+        multiline: true,
+        minRows: 2,
+        variant: "outlined",
+        size: "small",
+        label: "Template Content",
+        value: tpl.template || "",
+        onChange: function onChange(e) {
+          return handleTemplateChange(index, "template", e.target.value);
+        },
+        fullWidth: true,
+        helperText: "Use variables like {ServiceName}, {ReferenceNumber}, {ApplicantName}, {OfficerArea}, {ActionTaken}, {OfficerRole}"
+      }));
+    })), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+      type: "submit",
+      variant: "contained",
+      color: "primary",
+      size: "large",
+      sx: {
+        mt: 2,
+        py: 1.5,
+        fontWeight: "bold"
+      }
+    }, "Save SMS Settings & Templates")));
+  };
+
+  // =========================================================================
+  // 3. Email Settings (Unchanged)
+  // =========================================================================
+  var EmailSettings = function EmailSettings() {
+    var _useForm2 = (0,index_esm/* useForm */.mN)({
+        defaultValues: {
+          SenderName: "Social Welfare Department",
+          SenderEmail: "websiterandom24@gmail.com",
+          SmtpServer: "smtp.gmail.com",
+          SmtpPort: 587,
+          Password: "uuku vmsm auwi livn"
+        },
+        mode: "onChange"
+      }),
+      control = _useForm2.control,
+      handleSubmit = _useForm2.handleSubmit,
+      errors = _useForm2.formState.errors;
+    var onSubmit = function onSubmit(data) {
+      try {
+        sessionStorage.setItem("emailSettings", JSON.stringify(data));
+        react_toastify_dist/* toast */.oR.success("Settings saved successfully!");
+      } catch (error) {
+        react_toastify_dist/* toast */.oR.error("An error occurred while saving settings.");
+      }
+    };
+    return /*#__PURE__*/react.createElement(Box/* default */.A, {
+      sx: {
+        p: 4,
+        maxWidth: 500,
+        mx: "auto"
+      }
+    }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+      variant: "h4",
+      align: "center",
+      sx: {
+        fontWeight: "bold",
+        color: "primary.main",
+        mb: 3
+      }
+    }, "Email Settings"), /*#__PURE__*/react.createElement(Box/* default */.A, {
+      component: "form",
+      onSubmit: handleSubmit(onSubmit),
+      sx: {
+        display: "flex",
+        flexDirection: "column",
+        gap: 2
+      }
+    }, /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "SenderName",
+      control: control,
+      rules: {
+        required: "Sender Name is required"
+      },
+      render: function render(_ref10) {
+        var _errors$SenderName;
+        var field = _ref10.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Sender Name",
+          variant: "outlined",
+          fullWidth: true,
+          error: !!errors.SenderName,
+          helperText: (_errors$SenderName = errors.SenderName) === null || _errors$SenderName === void 0 ? void 0 : _errors$SenderName.message
+        }));
+      }
+    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "SenderEmail",
+      control: control,
+      rules: {
+        required: "Sender Email is required",
+        pattern: {
+          value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+          message: "Invalid email address"
+        }
+      },
+      render: function render(_ref11) {
+        var _errors$SenderEmail;
+        var field = _ref11.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Sender Email",
+          type: "email",
+          variant: "outlined",
+          fullWidth: true,
+          error: !!errors.SenderEmail,
+          helperText: (_errors$SenderEmail = errors.SenderEmail) === null || _errors$SenderEmail === void 0 ? void 0 : _errors$SenderEmail.message
+        }));
+      }
+    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "SmtpServer",
+      control: control,
+      rules: {
+        required: "SMTP Server is required"
+      },
+      render: function render(_ref12) {
+        var _errors$SmtpServer;
+        var field = _ref12.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "SMTP Server",
+          variant: "outlined",
+          fullWidth: true,
+          error: !!errors.SmtpServer,
+          helperText: (_errors$SmtpServer = errors.SmtpServer) === null || _errors$SmtpServer === void 0 ? void 0 : _errors$SmtpServer.message
+        }));
+      }
+    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "SmtpPort",
+      control: control,
+      rules: {
+        required: "SMTP Port is required",
+        min: {
+          value: 1,
+          message: "Port must be greater than 0"
+        },
+        max: {
+          value: 65535,
+          message: "Port must be less than 65536"
+        }
+      },
+      render: function render(_ref13) {
+        var _errors$SmtpPort;
+        var field = _ref13.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "SMTP Port",
+          type: "number",
+          variant: "outlined",
+          fullWidth: true,
+          error: !!errors.SmtpPort,
+          helperText: (_errors$SmtpPort = errors.SmtpPort) === null || _errors$SmtpPort === void 0 ? void 0 : _errors$SmtpPort.message
+        }));
+      }
+    }), /*#__PURE__*/react.createElement(index_esm/* Controller */.xI, {
+      name: "Password",
+      control: control,
+      rules: {
+        required: "Password is required"
+      },
+      render: function render(_ref14) {
+        var _errors$Password;
+        var field = _ref14.field;
+        return /*#__PURE__*/react.createElement(TextField/* default */.A, (0,esm_extends/* default */.A)({}, field, {
+          label: "Password",
+          type: "password",
+          variant: "outlined",
+          fullWidth: true,
+          error: !!errors.Password,
+          helperText: (_errors$Password = errors.Password) === null || _errors$Password === void 0 ? void 0 : _errors$Password.message
+        }));
       }
     }), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
       type: "submit",
@@ -42619,10 +42602,16 @@ function EmailManager() {
       color: "primary",
       size: "large",
       sx: {
-        mt: 1
+        mt: 2,
+        py: 1.5,
+        fontWeight: "medium"
       }
-    }, "Save SMS Settings")));
+    }, "Save Settings")));
   };
+
+  // =========================================================================
+  // Main Render (Duplicate Generator Removed)
+  // =========================================================================
   return /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       width: "100%",
@@ -42652,10 +42641,8 @@ function EmailManager() {
   }), /*#__PURE__*/react.createElement(Tab/* default */.A, {
     label: "SMS Settings"
   }), /*#__PURE__*/react.createElement(Tab/* default */.A, {
-    label: "Email Template Generator"
-  }), /*#__PURE__*/react.createElement(Tab/* default */.A, {
     label: "Email Settings"
-  })), tabValue === 0 && /*#__PURE__*/react.createElement(NotificationRules, null), tabValue === 1 && /*#__PURE__*/react.createElement(SmsSettings, null), tabValue === 2 && /*#__PURE__*/react.createElement(DynamicEmailTemplateGenerator, null), tabValue === 3 && /*#__PURE__*/react.createElement(EmailSettings, null), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
+  })), tabValue === 0 && /*#__PURE__*/react.createElement(NotificationRules, null), tabValue === 1 && /*#__PURE__*/react.createElement(SmsSettings, null), tabValue === 2 && /*#__PURE__*/react.createElement(EmailSettings, null), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, {
     position: "top-right",
     autoClose: 3000
   }));
@@ -69406,9 +69393,10 @@ function PaymentApplications() {
     form.submit();
   };
   var actionFunctions = {
+    // 🌟 RECONCILE: Only called for PENDING rows
     ReconcilePayment: function () {
       var _ReconcilePayment = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee(row) {
-        var userdata, res, _t;
+        var userdata, res, _error$response, message, _t;
         return regenerator_default().wrap(function (_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -69421,7 +69409,15 @@ function PaymentApplications() {
             case 2:
               res = _context.sent;
               if (res.data.status) {
-                if (res.data.reconciled && res.data.txnStatus === "100") {
+                // If backend marked it as FAILED (e.g., due to 905), refresh to show Retry button
+                if (res.data.paymentStatus === "FAILED") {
+                  react_toastify_dist/* toast */.oR.error("Payment confirmed failed. You can now retry.");
+                  setRefreshKey(function (k) {
+                    return k + 1;
+                  });
+                }
+                // If backend marked it as SUCCESS
+                else if (res.data.paymentStatus === "SUCCESS") {
                   react_toastify_dist/* toast */.oR.success("Payment confirmed successful!");
                   setTimeout(function () {
                     return navigate("/user/acknowledge", {
@@ -69430,8 +69426,10 @@ function PaymentApplications() {
                       }
                     });
                   }, 1500);
-                } else {
-                  react_toastify_dist/* toast */.oR.warning(res.data.message || "Reconciliation complete. Status updated.");
+                }
+                // Still PENDING
+                else {
+                  react_toastify_dist/* toast */.oR.warning(res.data.message || "Payment status is still pending.");
                   setRefreshKey(function (k) {
                     return k + 1;
                   });
@@ -69444,7 +69442,9 @@ function PaymentApplications() {
             case 3:
               _context.prev = 3;
               _t = _context["catch"](1);
-              react_toastify_dist/* toast */.oR.error("An error occurred during reconciliation.");
+              console.error("Reconciliation error:", _t);
+              message = (_t === null || _t === void 0 || (_error$response = _t.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || (_t === null || _t === void 0 ? void 0 : _t.message) || "An error occurred during reconciliation.";
+              react_toastify_dist/* toast */.oR.error(message);
             case 4:
             case "end":
               return _context.stop();
@@ -69456,21 +69456,19 @@ function PaymentApplications() {
       }
       return ReconcilePayment;
     }(),
+    // 🌟 RETRY: Only called for FAILED rows
     RetryPayment: function () {
       var _RetryPayment = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2(row) {
-        var userdata, payload, res, _t2;
+        var userdata, res, _error$response2, message, _t2;
         return regenerator_default().wrap(function (_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               userdata = row.original;
               _context2.prev = 1;
-              payload = {
-                referenceNumber: userdata.referenceNumber,
-                amount: "0",
-                cscId: sessionStorage.getItem("cscId") || "500100100014"
-              };
               _context2.next = 2;
-              return axiosConfig.post("/api/payment/initiate", payload);
+              return axiosConfig.post("/api/payment/initiate-from-ref", {
+                referenceNumber: userdata.referenceNumber
+              });
             case 2:
               res = _context2.sent;
               if (res.data.status) {
@@ -69483,7 +69481,9 @@ function PaymentApplications() {
             case 3:
               _context2.prev = 3;
               _t2 = _context2["catch"](1);
-              react_toastify_dist/* toast */.oR.error("An error occurred while initiating payment.");
+              console.error("Payment initiation error:", _t2);
+              message = (_t2 === null || _t2 === void 0 || (_error$response2 = _t2.response) === null || _error$response2 === void 0 || (_error$response2 = _error$response2.data) === null || _error$response2 === void 0 ? void 0 : _error$response2.message) || (_t2 === null || _t2 === void 0 ? void 0 : _t2.message) || "An error occurred while initiating payment.";
+              react_toastify_dist/* toast */.oR.error(message);
             case 4:
             case "end":
               return _context2.stop();
@@ -69512,6 +69512,12 @@ function PaymentApplications() {
     Title: "Payment History & Reconciliation"
   }));
 }
+// EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/Sync.js
+var Sync = __webpack_require__(45586);
+// EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/AccountBalanceWallet.js
+var AccountBalanceWallet = __webpack_require__(39353);
+// EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/Pending.js
+var Pending = __webpack_require__(89966);
 ;// ./src/screens/viewer/CSCDashboard.jsx
 
 
@@ -69524,10 +69530,131 @@ function CSCDashboard_objectSpread(e) { for (var r = 1; r < arguments.length; r+
 
 
 
- // 🌟 ADDED
- // 🌟 ADDED
 
 
+
+
+
+
+
+
+
+
+
+// 🌟 MODERN COLORFUL STAT CARD COMPONENT
+var CSCDashboard_StatCard = function StatCard(_ref) {
+  var title = _ref.title,
+    value = _ref.value,
+    Icon = _ref.icon,
+    colorTheme = _ref.colorTheme,
+    loading = _ref.loading;
+  // Vibrant gradients with perfect white text contrast
+  var themes = {
+    blue: {
+      bg: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)"
+    },
+    green: {
+      bg: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)"
+    },
+    amber: {
+      bg: "linear-gradient(135deg, #f59e0b 0%, #b45309 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)"
+    },
+    red: {
+      bg: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
+      text: "#ffffff",
+      iconBg: "rgba(255, 255, 255, 0.25)"
+    }
+  };
+  var theme = themes[colorTheme] || themes.blue;
+  return /*#__PURE__*/react.createElement(Card/* default */.A, {
+    sx: {
+      borderRadius: 4,
+      background: theme.bg,
+      color: theme.text,
+      p: 3,
+      height: "100%",
+      boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+      transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+      position: "relative",
+      overflow: "hidden",
+      "&:hover": {
+        transform: "translateY(-6px)",
+        boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1)"
+      },
+      // Subtle decorative circle in background
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        top: "-20%",
+        right: "-10%",
+        width: "150px",
+        height: "150px",
+        borderRadius: "50%",
+        background: "rgba(255,255,255,0.05)",
+        pointerEvents: "none"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    sx: {
+      position: "relative",
+      zIndex: 1
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, null, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle2",
+    sx: {
+      color: "rgba(255,255,255,0.9)",
+      fontWeight: 600,
+      textTransform: "uppercase",
+      letterSpacing: 1.2,
+      fontSize: "0.75rem",
+      mb: 1
+    }
+  }, title), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "h3",
+    sx: {
+      fontWeight: 800,
+      color: theme.text,
+      lineHeight: 1.1,
+      letterSpacing: "-0.02em",
+      textShadow: "0 2px 4px rgba(0,0,0,0.1)"
+    }
+  }, loading ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+    size: 32,
+    thickness: 5,
+    sx: {
+      color: theme.text
+    }
+  }) : value)), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      p: 1.5,
+      borderRadius: 3,
+      bgcolor: theme.iconBg,
+      color: theme.text,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backdropFilter: "blur(4px)",
+      border: "1px solid rgba(255,255,255,0.1)",
+      transition: "transform 0.3s ease",
+      "&:hover": {
+        transform: "scale(1.1) rotate(5deg)"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(Icon, {
+    sx: {
+      fontSize: 28
+    }
+  }))));
+};
 function CscDashboard() {
   var _useState = (0,react.useState)([]),
     _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
@@ -69537,37 +69664,56 @@ function CscDashboard() {
     _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
     loading = _useState4[0],
     setLoading = _useState4[1];
-
-  // 🌟 ADDED: Download menu state
   var _useState5 = (0,react.useState)(null),
     _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
-    anchorEl = _useState6[0],
-    setAnchorEl = _useState6[1];
+    reconcilingId = _useState6[0],
+    setReconcilingId = _useState6[1];
   var _useState7 = (0,react.useState)(null),
     _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
-    downloadType = _useState8[0],
-    setDownloadType = _useState8[1];
-  var _useState9 = (0,react.useState)({
-      serviceId: "",
-      districtId: "",
-      cscId: "",
-      fromDate: null,
-      toDate: null
-    }),
+    anchorEl = _useState8[0],
+    setAnchorEl = _useState8[1];
+  var _useState9 = (0,react.useState)(null),
     _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
-    filters = _useState0[0],
-    setFilters = _useState0[1];
-  var _useState1 = (0,react.useState)([]),
+    downloadType = _useState0[0],
+    setDownloadType = _useState0[1];
+  var _useState1 = (0,react.useState)({
+      total: 0,
+      success: 0,
+      pending: 0,
+      failed: 0
+    }),
     _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
-    services = _useState10[0],
-    setServices = _useState10[1];
-  var _useState11 = (0,react.useState)([]),
+    stats = _useState10[0],
+    setStats = _useState10[1];
+  var _useState11 = (0,react.useState)(false),
     _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
-    districts = _useState12[0],
-    setDistricts = _useState12[1];
+    statsLoading = _useState12[0],
+    setStatsLoading = _useState12[1];
+  var _useState13 = (0,react.useState)(function () {
+      var today = new Date();
+      return {
+        serviceId: "",
+        districtId: "",
+        cscId: "",
+        status: "",
+        fromDate: today,
+        toDate: today
+      };
+    }),
+    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
+    filters = _useState14[0],
+    setFilters = _useState14[1];
+  var _useState15 = (0,react.useState)([]),
+    _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
+    services = _useState16[0],
+    setServices = _useState16[1];
+  var _useState17 = (0,react.useState)([]),
+    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
+    districts = _useState18[0],
+    setDistricts = _useState18[1];
   (0,react.useEffect)(function () {
     var fetchDropdowns = /*#__PURE__*/function () {
-      var _ref = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+      var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
         var _yield$Promise$all, _yield$Promise$all2, resServices, resDistricts, _t;
         return regenerator_default().wrap(function (_context) {
           while (1) switch (_context.prev = _context.next) {
@@ -69588,14 +69734,6 @@ function CscDashboard() {
               _context.prev = 2;
               _t = _context["catch"](0);
               console.error("Failed to load dropdowns", _t);
-              setServices([{
-                serviceid: 1,
-                servicename: "Revenue Plus Fard"
-              }]);
-              setDistricts([{
-                districtid: 5,
-                districtname: "Srinagar"
-              }]);
             case 3:
             case "end":
               return _context.stop();
@@ -69603,14 +69741,15 @@ function CscDashboard() {
         }, _callee, null, [[0, 2]]);
       }));
       return function fetchDropdowns() {
-        return _ref.apply(this, arguments);
+        return _ref2.apply(this, arguments);
       };
     }();
     fetchDropdowns();
     fetchData();
+    fetchStats();
   }, []);
   var fetchData = /*#__PURE__*/function () {
-    var _ref2 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
+    var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
       var params, res, _t2;
       return regenerator_default().wrap(function (_context2) {
         while (1) switch (_context2.prev = _context2.next) {
@@ -69621,17 +69760,14 @@ function CscDashboard() {
             if (filters.serviceId) params.append("serviceId", filters.serviceId);
             if (filters.districtId) params.append("districtId", filters.districtId);
             if (filters.cscId) params.append("cscId", filters.cscId);
-            if (filters.fromDate) params.append("fromDate", filters.fromDate.toISOString().split("T")[0]);
-            if (filters.toDate) params.append("toDate", filters.toDate.toISOString().split("T")[0]);
+            if (filters.status) params.append("status", filters.status);
+            if (filters.fromDate) params.append("fromDate", (0,format/* format */.GP)(filters.fromDate, "yyyy-MM-dd"));
+            if (filters.toDate) params.append("toDate", (0,format/* format */.GP)(filters.toDate, "yyyy-MM-dd"));
             _context2.next = 2;
             return axiosConfig.get("/Viewer/GetCscDashboard?".concat(params.toString()));
           case 2:
             res = _context2.sent;
-            if (res.data.status) {
-              setData(res.data.data);
-            } else {
-              react_toastify_dist/* toast */.oR.error(res.data.message || "Failed to fetch data");
-            }
+            if (res.data.status) setData(res.data.data);else react_toastify_dist/* toast */.oR.error(res.data.message || "Failed to fetch data");
             _context2.next = 4;
             break;
           case 3:
@@ -69650,66 +69786,165 @@ function CscDashboard() {
       }, _callee2, null, [[1, 3, 4, 5]]);
     }));
     return function fetchData() {
-      return _ref2.apply(this, arguments);
+      return _ref3.apply(this, arguments);
+    };
+  }();
+  var fetchStats = /*#__PURE__*/function () {
+    var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3() {
+      var res, _t3;
+      return regenerator_default().wrap(function (_context3) {
+        while (1) switch (_context3.prev = _context3.next) {
+          case 0:
+            setStatsLoading(true);
+            _context3.prev = 1;
+            _context3.next = 2;
+            return axiosConfig.get("/Viewer/GetCscDashboardCounts");
+          case 2:
+            res = _context3.sent;
+            if (res.data.status) setStats(res.data.data);
+            _context3.next = 4;
+            break;
+          case 3:
+            _context3.prev = 3;
+            _t3 = _context3["catch"](1);
+            console.error("Failed to fetch stats", _t3);
+          case 4:
+            _context3.prev = 4;
+            setStatsLoading(false);
+            return _context3.finish(4);
+          case 5:
+          case "end":
+            return _context3.stop();
+        }
+      }, _callee3, null, [[1, 3, 4, 5]]);
+    }));
+    return function fetchStats() {
+      return _ref4.apply(this, arguments);
     };
   }();
   var handleFilterChange = function handleFilterChange(e) {
     setFilters(CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, e.target.name, e.target.value)));
+    setTimeout(function () {
+      return fetchData();
+    }, 100);
   };
   var handleDateChange = function handleDateChange(name, date) {
     setFilters(CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, name, date)));
+    setTimeout(function () {
+      return fetchData();
+    }, 100);
   };
   var handleReset = function handleReset() {
+    var today = new Date();
     setFilters({
       serviceId: "",
       districtId: "",
       cscId: "",
-      fromDate: null,
-      toDate: null
+      status: "",
+      fromDate: today,
+      toDate: today
     });
-    setTimeout(fetchData, 100);
+    setTimeout(function () {
+      fetchData();
+    }, 100);
   };
-
-  // 🌟 ADDED: Download handlers
-  var handleMenuOpen = function handleMenuOpen(event, format) {
+  var handleReconcile = /*#__PURE__*/function () {
+    var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(referenceNumber) {
+      var res, _error$response, _error$response2, msg, _t4;
+      return regenerator_default().wrap(function (_context4) {
+        while (1) switch (_context4.prev = _context4.next) {
+          case 0:
+            setReconcilingId(referenceNumber);
+            _context4.prev = 1;
+            _context4.next = 2;
+            return axiosConfig.post("/api/payment/reconcile", {
+              referenceNumber: referenceNumber
+            });
+          case 2:
+            res = _context4.sent;
+            if (res.data.status) {
+              if (res.data.reconciled && res.data.paymentStatus === "SUCCESS") react_toastify_dist/* toast */.oR.success("Payment confirmed successful!");else if (res.data.reconciled && res.data.paymentStatus === "FAILED") react_toastify_dist/* toast */.oR.error("Payment confirmed failed. Kiosk Operator can now retry.");else if (res.data.alreadyFinal) react_toastify_dist/* toast */.oR.info("Transaction is already ".concat(res.data.txnStatus, "."));else react_toastify_dist/* toast */.oR.warning(res.data.message || "Payment status is still pending with CSC.", {
+                autoClose: 6000
+              });
+              fetchData();
+              fetchStats();
+            } else {
+              react_toastify_dist/* toast */.oR.error(res.data.message || "Reconciliation failed.");
+            }
+            _context4.next = 4;
+            break;
+          case 3:
+            _context4.prev = 3;
+            _t4 = _context4["catch"](1);
+            console.error("Reconciliation error:", _t4);
+            msg = (_t4 === null || _t4 === void 0 || (_error$response = _t4.response) === null || _error$response === void 0 ? void 0 : _error$response.status) === 503 ? "CSC is currently not responding." : (_t4 === null || _t4 === void 0 || (_error$response2 = _t4.response) === null || _error$response2 === void 0 || (_error$response2 = _error$response2.data) === null || _error$response2 === void 0 ? void 0 : _error$response2.message) || "An error occurred.";
+            react_toastify_dist/* toast */.oR.error(msg);
+          case 4:
+            _context4.prev = 4;
+            setReconcilingId(null);
+            return _context4.finish(4);
+          case 5:
+          case "end":
+            return _context4.stop();
+        }
+      }, _callee4, null, [[1, 3, 4, 5]]);
+    }));
+    return function handleReconcile(_x) {
+      return _ref5.apply(this, arguments);
+    };
+  }();
+  var handleMenuOpen = function handleMenuOpen(event, formatType) {
     setAnchorEl(event.currentTarget);
-    setDownloadType(format);
+    setDownloadType(formatType);
   };
   var handleMenuClose = function handleMenuClose() {
     setAnchorEl(null);
     setDownloadType(null);
   };
   var handleDownload = /*#__PURE__*/function () {
-    var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(format, scope) {
-      var formData, response, extension, fileName, blobUrl, link, _t3;
-      return regenerator_default().wrap(function (_context3) {
-        while (1) switch (_context3.prev = _context3.next) {
+    var _ref6 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee5(formatType, scope) {
+      var _response$headers$con, formData, response, text, err, extension, fileName, blobUrl, link, _t5;
+      return regenerator_default().wrap(function (_context5) {
+        while (1) switch (_context5.prev = _context5.next) {
           case 0:
             setAnchorEl(null);
             setDownloadType(null);
             setLoading(true);
-            _context3.prev = 1;
+            _context5.prev = 1;
             formData = new FormData();
             formData.append("function", "GetCscDashboard");
-            formData.append("format", format);
+            formData.append("format", formatType);
             formData.append("scope", scope);
             if (scope === "InView") {
-              formData.append("pageIndex", "0"); // MaterialReactTable default page
-              formData.append("pageSize", "15"); // MaterialReactTable default size
+              formData.append("pageIndex", "0");
+              formData.append("pageSize", "15");
             }
             if (filters.serviceId) formData.append("serviceId", filters.serviceId);
             if (filters.districtId) formData.append("districtId", filters.districtId);
             if (filters.cscId) formData.append("cscId", filters.cscId);
-            if (filters.fromDate) formData.append("fromDate", filters.fromDate.toISOString().split("T")[0]);
-            if (filters.toDate) formData.append("toDate", filters.toDate.toISOString().split("T")[0]);
-            _context3.next = 2;
+            if (filters.status) formData.append("status", filters.status);
+            if (filters.fromDate) formData.append("fromDate", (0,format/* format */.GP)(filters.fromDate, "yyyy-MM-dd"));
+            if (filters.toDate) formData.append("toDate", (0,format/* format */.GP)(filters.toDate, "yyyy-MM-dd"));
+            _context5.next = 2;
             return axiosConfig.post("/Base/ExportData", formData, {
               responseType: "blob"
             });
           case 2:
-            response = _context3.sent;
-            extension = format === "Excel" ? "xlsx" : "csv";
-            fileName = "CSC_Dashboard_".concat(scope, "_").concat(new Date().toISOString().split("T")[0], ".").concat(extension);
+            response = _context5.sent;
+            if (!((_response$headers$con = response.headers["content-type"]) !== null && _response$headers$con !== void 0 && _response$headers$con.includes("application/json"))) {
+              _context5.next = 4;
+              break;
+            }
+            _context5.next = 3;
+            return response.data.text();
+          case 3:
+            text = _context5.sent;
+            err = JSON.parse(text);
+            react_toastify_dist/* toast */.oR.error(err.error || "Export failed.");
+            return _context5.abrupt("return");
+          case 4:
+            extension = formatType === "Excel" ? "xlsx" : "csv";
+            fileName = "CSC_Dashboard_".concat(scope, "_").concat((0,format/* format */.GP)(new Date(), "yyyy-MM-dd"), ".").concat(extension);
             blobUrl = window.URL.createObjectURL(new Blob([response.data]));
             link = document.createElement("a");
             link.href = blobUrl;
@@ -69718,30 +69953,41 @@ function CscDashboard() {
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(blobUrl);
-            react_toastify_dist/* toast */.oR.success("".concat(format, " file downloaded successfully!"));
-            _context3.next = 4;
+            react_toastify_dist/* toast */.oR.success("".concat(formatType, " file downloaded successfully!"));
+            _context5.next = 6;
             break;
-          case 3:
-            _context3.prev = 3;
-            _t3 = _context3["catch"](1);
-            console.error("Download error:", _t3);
-            react_toastify_dist/* toast */.oR.error("Failed to download ".concat(format, " file."));
-          case 4:
-            _context3.prev = 4;
-            setLoading(false);
-            return _context3.finish(4);
           case 5:
+            _context5.prev = 5;
+            _t5 = _context5["catch"](1);
+            console.error("Download error:", _t5);
+            react_toastify_dist/* toast */.oR.error("Failed to download ".concat(formatType, " file."));
+          case 6:
+            _context5.prev = 6;
+            setLoading(false);
+            return _context5.finish(6);
+          case 7:
           case "end":
-            return _context3.stop();
+            return _context5.stop();
         }
-      }, _callee3, null, [[1, 3, 4, 5]]);
+      }, _callee5, null, [[1, 5, 6, 7]]);
     }));
-    return function handleDownload(_x, _x2) {
-      return _ref3.apply(this, arguments);
+    return function handleDownload(_x2, _x3) {
+      return _ref6.apply(this, arguments);
     };
   }();
   var columns = (0,react.useMemo)(function () {
     return [{
+      header: "S.No",
+      accessorKey: "sno",
+      enableSorting: false,
+      Cell: function Cell(_ref7) {
+        var row = _ref7.row,
+          table = _ref7.table;
+        var pageIndex = table.getState().pagination.pageIndex;
+        var pageSize = table.getState().pagination.pageSize;
+        return pageIndex * pageSize + row.index + 1;
+      }
+    }, {
       accessorKey: "district",
       header: "District"
     }, {
@@ -69753,41 +69999,21 @@ function CscDashboard() {
     }, {
       accessorKey: "txnDate",
       header: "Date",
-      Cell: function Cell(_ref4) {
-        var cell = _ref4.cell;
-        return cell.getValue() ? new Date(cell.getValue()).toLocaleDateString() : "N/A";
+      Cell: function Cell(_ref8) {
+        var cell = _ref8.cell;
+        return cell.getValue() ? (0,format/* format */.GP)(new Date(cell.getValue()), "dd/MM/yyyy") : "N/A";
       }
     }, {
       accessorKey: "cscId",
       header: "CSC ID"
     }, {
-      accessorKey: "productId",
-      header: "Product ID"
-    }, {
-      accessorKey: "merchantTxn",
-      header: "Merchant Txn"
-    }, {
-      accessorKey: "merchantTxnDateTime",
-      header: "Merchant Txn Date",
-      Cell: function Cell(_ref5) {
-        var cell = _ref5.cell;
-        return cell.getValue() ? new Date(cell.getValue()).toLocaleString() : "N/A";
-      }
-    }, {
       accessorKey: "cscTxn",
       header: "CSC Txn"
     }, {
-      accessorKey: "cscTxnDateTime",
-      header: "CSC Txn Date",
-      Cell: function Cell(_ref6) {
-        var cell = _ref6.cell;
-        return cell.getValue() ? new Date(cell.getValue()).toLocaleString() : "N/A";
-      }
-    }, {
       accessorKey: "status",
       header: "Status",
-      Cell: function Cell(_ref7) {
-        var cell = _ref7.cell;
+      Cell: function Cell(_ref9) {
+        var cell = _ref9.cell;
         var status = cell.getValue() || "PENDING";
         var color = "#d97706";
         var bgColor = "#fffbeb";
@@ -69806,26 +70032,59 @@ function CscDashboard() {
             padding: "4px 12px",
             borderRadius: "9999px",
             fontSize: "0.75rem",
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-            display: "inline-block"
+            textTransform: "uppercase"
           }
         }, status);
       }
     }, {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      Cell: function Cell(_ref0) {
+        var row = _ref0.row;
+        var status = row.original.status;
+        var refId = row.original.referenceId;
+        if (status === "PENDING") {
+          return /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+            variant: "outlined",
+            size: "small",
+            color: "warning",
+            startIcon: reconcilingId === refId ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+              size: 16
+            }) : /*#__PURE__*/react.createElement(Sync/* default */.A, null),
+            disabled: reconcilingId === refId,
+            onClick: function onClick() {
+              return handleReconcile(refId);
+            },
+            sx: {
+              textTransform: "none",
+              borderRadius: 2
+            }
+          }, "Reconcile");
+        }
+        return null;
+      }
+    }, {
       accessorKey: "amount",
-      header: "Total Amount (₹)"
-    }, {
-      accessorKey: "applicationFee",
-      header: "App Fee (₹)"
-    }, {
-      accessorKey: "cscCharges",
-      header: "CSC Charges (₹)"
+      header: "Amount (₹)"
     }, {
       accessorKey: "remarks",
       header: "Remarks"
+    }, {
+      accessorKey: "merchantTxn",
+      header: "Merchant Txn"
     }];
-  }, []);
+  }, [reconcilingId]);
+  var iconBtnSx = {
+    border: "1px solid #e2e8f0",
+    bgcolor: "#fff",
+    color: "#64748b",
+    "&:hover": {
+      bgcolor: "#f8fafc",
+      color: "#2563eb",
+      borderColor: "#2563eb"
+    }
+  };
   return /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
       p: 3,
@@ -69834,18 +70093,21 @@ function CscDashboard() {
     }
   }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "h5",
-    fontWeight: "bold",
+    fontWeight: 700,
     gutterBottom: true,
     sx: {
       mb: 3,
-      color: "#0f172a"
+      color: "#0f172a",
+      letterSpacing: "-0.02em"
     }
   }, "CSC Payment Dashboard"), /*#__PURE__*/react.createElement(Paper/* default */.A, {
     sx: {
       p: 3,
       mb: 3,
       borderRadius: 3,
-      boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+      boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
+      border: "1px solid",
+      borderColor: "grey.100"
     }
   }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     container: true,
@@ -69855,7 +70117,7 @@ function CscDashboard() {
     item: true,
     xs: 12,
     sm: 6,
-    md: 2.4
+    md: 2
   }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
     select: true,
     fullWidth: true,
@@ -69875,7 +70137,7 @@ function CscDashboard() {
     item: true,
     xs: 12,
     sm: 6,
-    md: 2.4
+    md: 2
   }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
     select: true,
     fullWidth: true,
@@ -69895,27 +70157,48 @@ function CscDashboard() {
     item: true,
     xs: 12,
     sm: 6,
-    md: 2.4
+    md: 2
   }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
     fullWidth: true,
     size: "small",
     label: "CSC ID",
     name: "cscId",
     value: filters.cscId,
-    onChange: handleFilterChange,
-    placeholder: "e.g., 500100100014"
+    onChange: handleFilterChange
   })), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
     sm: 6,
-    md: 2.4
+    md: 2
+  }, /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    select: true,
+    fullWidth: true,
+    size: "small",
+    label: "Status",
+    name: "status",
+    value: filters.status,
+    onChange: handleFilterChange
+  }, /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: ""
+  }, "All Statuses"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "PENDING"
+  }, "PENDING"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "SUCCESS"
+  }, "SUCCESS"), /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+    value: "FAILED"
+  }, "FAILED"))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6,
+    md: 2
   }, /*#__PURE__*/react.createElement(LocalizationProvider/* LocalizationProvider */.$J, {
     dateAdapter: AdapterDateFns/* AdapterDateFns */.h
   }, /*#__PURE__*/react.createElement(DatePicker/* DatePicker */.l, {
     label: "From Date",
     value: filters.fromDate,
-    onChange: function onChange(date) {
-      return handleDateChange("fromDate", date);
+    format: "dd/MM/yyyy",
+    onChange: function onChange(d) {
+      return handleDateChange("fromDate", d);
     },
     slotProps: {
       textField: {
@@ -69927,14 +70210,15 @@ function CscDashboard() {
     item: true,
     xs: 12,
     sm: 6,
-    md: 2.4
+    md: 2
   }, /*#__PURE__*/react.createElement(LocalizationProvider/* LocalizationProvider */.$J, {
     dateAdapter: AdapterDateFns/* AdapterDateFns */.h
   }, /*#__PURE__*/react.createElement(DatePicker/* DatePicker */.l, {
     label: "To Date",
     value: filters.toDate,
-    onChange: function onChange(date) {
-      return handleDateChange("toDate", date);
+    format: "dd/MM/yyyy",
+    onChange: function onChange(d) {
+      return handleDateChange("toDate", d);
     },
     slotProps: {
       textField: {
@@ -69945,36 +70229,21 @@ function CscDashboard() {
   }))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
     item: true,
     xs: 12,
-    sm: 12,
-    md: 12,
     sx: {
       display: "flex",
       gap: 2,
       justifyContent: "flex-end",
-      mt: 1
+      mt: 1,
+      alignItems: "center"
     }
-  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
-    variant: "outlined",
-    onClick: handleReset,
-    sx: {
-      borderRadius: 2
-    }
-  }, "Reset Filters"), /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
+  }, /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
     title: "Download Excel",
     arrow: true
   }, /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+    size: "small",
+    sx: iconBtnSx,
     onClick: function onClick(e) {
       return handleMenuOpen(e, "Excel");
-    },
-    size: "small",
-    sx: {
-      border: "1px solid #cbd5e1",
-      bgcolor: "#fff",
-      "&:hover": {
-        bgcolor: "#f1f5f9",
-        borderColor: "#2562e9",
-        color: "#2562e9"
-      }
     }
   }, /*#__PURE__*/react.createElement(TableChart/* default */.A, {
     fontSize: "small"
@@ -69982,33 +70251,84 @@ function CscDashboard() {
     title: "Download CSV",
     arrow: true
   }, /*#__PURE__*/react.createElement(IconButton/* default */.A, {
+    size: "small",
+    sx: iconBtnSx,
     onClick: function onClick(e) {
       return handleMenuOpen(e, "Csv");
-    },
-    size: "small",
-    sx: {
-      border: "1px solid #cbd5e1",
-      bgcolor: "#fff",
-      "&:hover": {
-        bgcolor: "#f1f5f9",
-        borderColor: "#2562e9",
-        color: "#2562e9"
-      }
     }
   }, /*#__PURE__*/react.createElement(Description/* default */.A, {
     fontSize: "small"
   }))), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "outlined",
+    onClick: handleReset,
+    sx: {
+      borderRadius: 2,
+      textTransform: "none"
+    }
+  }, "Reset Filters"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
     variant: "contained",
     onClick: fetchData,
     disabled: loading,
     sx: {
       borderRadius: 2,
-      px: 3
+      px: 3,
+      textTransform: "none",
+      boxShadow: "none"
     }
   }, loading ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
     size: 24,
     color: "inherit"
-  }) : "Apply Filters")))), /*#__PURE__*/react.createElement(Menu/* default */.A, {
+  }) : "Apply Filters")))), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    container: true,
+    spacing: 3,
+    sx: {
+      mb: 4
+    }
+  }, /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6,
+    md: 3
+  }, /*#__PURE__*/react.createElement(CSCDashboard_StatCard, {
+    title: "Total Transactions",
+    value: stats.total,
+    icon: AccountBalanceWallet/* default */.A,
+    colorTheme: "blue",
+    loading: statsLoading
+  })), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6,
+    md: 3
+  }, /*#__PURE__*/react.createElement(CSCDashboard_StatCard, {
+    title: "Successful",
+    value: stats.success,
+    icon: CheckCircle/* default */.A,
+    colorTheme: "green",
+    loading: statsLoading
+  })), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6,
+    md: 3
+  }, /*#__PURE__*/react.createElement(CSCDashboard_StatCard, {
+    title: "Pending",
+    value: stats.pending,
+    icon: Pending/* default */.A,
+    colorTheme: "amber",
+    loading: statsLoading
+  })), /*#__PURE__*/react.createElement(Grid/* default */.Ay, {
+    item: true,
+    xs: 12,
+    sm: 6,
+    md: 3
+  }, /*#__PURE__*/react.createElement(CSCDashboard_StatCard, {
+    title: "Failed",
+    value: stats.failed,
+    icon: esm_Error/* default */.A,
+    colorTheme: "red",
+    loading: statsLoading
+  }))), /*#__PURE__*/react.createElement(Menu/* default */.A, {
     anchorEl: anchorEl,
     open: Boolean(anchorEl),
     onClose: handleMenuClose,
@@ -70022,7 +70342,7 @@ function CscDashboard() {
     },
     PaperProps: {
       sx: {
-        borderRadius: "8px",
+        borderRadius: 2,
         boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
         mt: 1
       }
@@ -70040,7 +70360,8 @@ function CscDashboard() {
       width: "100%",
       borderRadius: 3,
       overflow: "hidden",
-      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+      border: "1px solid",
+      borderColor: "grey.100"
     }
   }, /*#__PURE__*/react.createElement(dist_index_esm/* MaterialReactTable */.zp, {
     columns: columns,
@@ -70055,45 +70376,1129 @@ function CscDashboard() {
         pageSize: 15
       }
     },
-    enableColumnFilters: false,
-    enableSorting: true,
+    muiTableHeadRowProps: {
+      sx: {
+        backgroundColor: "#f8fafc"
+      }
+    },
     muiTableHeadCellProps: {
       sx: {
-        backgroundColor: "#f1f5f9",
-        color: "#0f172a",
-        fontWeight: 700,
-        fontSize: "0.8rem",
+        backgroundColor: "#f8fafc !important",
+        color: "#64748b !important",
+        fontWeight: 600,
+        fontSize: "0.75rem",
         textTransform: "uppercase",
         letterSpacing: "0.05em",
-        borderBottom: "2px solid #cbd5e1"
+        borderBottom: "1px solid #e2e8f0"
       }
     },
     muiTableBodyCellProps: {
       sx: {
         borderBottom: "1px solid #f1f5f9",
-        fontSize: "0.9rem",
+        fontSize: "0.875rem",
         color: "#334155",
         py: 1.5
       }
+    }
+  })));
+}
+;// ./src/screens/CscLoginComingSoon.jsx
+
+
+
+
+function CscLoginComingSoon() {
+  var navigate = (0,react_router_dist/* useNavigate */.Zp)();
+  return /*#__PURE__*/react.createElement(Container/* default */.A, {
+    maxWidth: false,
+    sx: {
+      width: "100vw",
+      height: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+      textAlign: "center",
+      gap: 2,
+      px: 3
+    }
+  }, /*#__PURE__*/react.createElement(HourglassEmpty/* default */.A, {
+    sx: {
+      fontSize: 96,
+      color: "primary.main",
+      mb: 1
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    sx: {
+      fontSize: {
+        xs: 32,
+        sm: 48
+      },
+      fontWeight: "bold"
+    }
+  }, "CSC Login Coming Soon"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    sx: {
+      fontSize: {
+        xs: 16,
+        sm: 20
+      },
+      color: "text.secondary",
+      maxWidth: 640,
+      lineHeight: 1.6
+    }
+  }, "The ability to log in via CSC / JanParichay is temporarily unavailable and will be enabled shortly. Please use the regular login for now."), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "contained",
+    size: "large",
+    onClick: function onClick() {
+      return navigate("/");
     },
-    muiTableBodyRowProps: {
-      sx: {
-        "&:hover": {
-          backgroundColor: "#f8fafc",
-          transition: "background-color 0.2s ease"
+    sx: {
+      mt: 2,
+      textTransform: "none",
+      fontSize: 16,
+      px: 4
+    }
+  }, "Back to Home"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    sx: {
+      fontSize: 13,
+      color: "text.disabled",
+      mt: 1
+    }
+  }, "If you believe this is a mistake, please contact support."));
+}
+;// ./src/screens/viewer/SearchApplicationViewer.jsx
+
+
+
+
+function SearchApplicationViewer_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function SearchApplicationViewer_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? SearchApplicationViewer_ownKeys(Object(t), !0).forEach(function (r) { (0,defineProperty/* default */.A)(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : SearchApplicationViewer_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var SearchApplicationViewer_SEARCH_OPTIONS = [{
+  value: "ReferenceNumber",
+  label: "Reference Number",
+  placeholder: "e.g. ABC/2024/00123"
+}, {
+  value: "AccountNumber",
+  label: "Account Number",
+  placeholder: "Enter account number"
+}];
+var SearchApplicationViewer_statusStyle = function statusStyle(status) {
+  var s = (status || "").toLowerCase();
+  if (s === "sanctioned") return {
+    bg: "#D1FAE5",
+    fg: "#065F46"
+  };
+  if (s === "rejected") return {
+    bg: "#FEE2E2",
+    fg: "#991B1B"
+  };
+  if (s === "pending") return {
+    bg: "#FEF3C7",
+    fg: "#92400E"
+  };
+  return {
+    bg: "#E0E7FF",
+    fg: "#3730A3"
+  };
+};
+
+// ★ NEW — chip palette for the "Is Withheld" column. Values arrive from the
+// backend as "YES" / "NO" / "N/A" (string), so we normalise defensively.
+var SearchApplicationViewer_withheldStyle = function withheldStyle(value) {
+  var v = (value || "").trim().toUpperCase();
+  if (v === "YES") return {
+    bg: "#FEE2E2",
+    fg: "#991B1B"
+  }; // red-ish
+  if (v === "NO") return {
+    bg: "#D1FAE5",
+    fg: "#065F46"
+  }; // green-ish
+  return {
+    bg: "#F1F5F9",
+    fg: "#64748B"
+  }; // neutral for "N/A"
+};
+
+// Reusable header cell — keeps header styling consistent and readable
+var SearchApplicationViewer_HeaderCell = function HeaderCell(_ref) {
+  var children = _ref.children,
+    _ref$align = _ref.align,
+    align = _ref$align === void 0 ? "left" : _ref$align,
+    width = _ref.width;
+  return /*#__PURE__*/react.createElement(TableCell/* default */.A, {
+    align: align,
+    sx: {
+      fontWeight: 700,
+      color: "#334155",
+      fontSize: "0.72rem",
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      bgcolor: "#F1F5F9",
+      borderBottom: "2px solid #E2E8F0",
+      whiteSpace: "nowrap",
+      py: 1.25,
+      width: width
+    }
+  }, children);
+};
+
+// Body cell — consistent padding + typography for readability
+var SearchApplicationViewer_BodyCell = function BodyCell(_ref2) {
+  var children = _ref2.children,
+    _ref2$align = _ref2.align,
+    align = _ref2$align === void 0 ? "left" : _ref2$align,
+    _ref2$sx = _ref2.sx,
+    sx = _ref2$sx === void 0 ? {} : _ref2$sx;
+  return /*#__PURE__*/react.createElement(TableCell/* default */.A, {
+    align: align,
+    sx: SearchApplicationViewer_objectSpread({
+      fontSize: "0.875rem",
+      color: "#1E293B",
+      borderBottom: "1px solid #F1F5F9",
+      whiteSpace: "nowrap",
+      py: 1.25
+    }, sx)
+  }, children);
+};
+function SearchApplicationViewer() {
+  var _services$find;
+  var _useState = (0,react.useState)([]),
+    _useState2 = (0,slicedToArray/* default */.A)(_useState, 2),
+    services = _useState2[0],
+    setServices = _useState2[1];
+  var _useState3 = (0,react.useState)(""),
+    _useState4 = (0,slicedToArray/* default */.A)(_useState3, 2),
+    serviceId = _useState4[0],
+    setServiceId = _useState4[1];
+  var _useState5 = (0,react.useState)(""),
+    _useState6 = (0,slicedToArray/* default */.A)(_useState5, 2),
+    officerRole = _useState6[0],
+    setOfficerRole = _useState6[1];
+  var _useState7 = (0,react.useState)(""),
+    _useState8 = (0,slicedToArray/* default */.A)(_useState7, 2),
+    officerArea = _useState8[0],
+    setOfficerArea = _useState8[1];
+  var _useState9 = (0,react.useState)("ReferenceNumber"),
+    _useState0 = (0,slicedToArray/* default */.A)(_useState9, 2),
+    searchBy = _useState0[0],
+    setSearchBy = _useState0[1];
+  var _useState1 = (0,react.useState)(""),
+    _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
+    searchValue = _useState10[0],
+    setSearchValue = _useState10[1];
+  var _useState11 = (0,react.useState)(false),
+    _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
+    loading = _useState12[0],
+    setLoading = _useState12[1];
+  var _useState13 = (0,react.useState)(null),
+    _useState14 = (0,slicedToArray/* default */.A)(_useState13, 2),
+    error = _useState14[0],
+    setError = _useState14[1];
+  var _useState15 = (0,react.useState)(""),
+    _useState16 = (0,slicedToArray/* default */.A)(_useState15, 2),
+    responseMessage = _useState16[0],
+    setResponseMessage = _useState16[1];
+  var _useState17 = (0,react.useState)([]),
+    _useState18 = (0,slicedToArray/* default */.A)(_useState17, 2),
+    searchResults = _useState18[0],
+    setSearchResults = _useState18[1];
+  var _useState19 = (0,react.useState)({
+      serviceId: "",
+      searchBy: "",
+      searchValue: ""
+    }),
+    _useState20 = (0,slicedToArray/* default */.A)(_useState19, 2),
+    searchedCriteria = _useState20[0],
+    setSearchedCriteria = _useState20[1];
+  var _useState21 = (0,react.useState)(null),
+    _useState22 = (0,slicedToArray/* default */.A)(_useState21, 2),
+    selectedApplication = _useState22[0],
+    setSelectedApplication = _useState22[1];
+  var _useState23 = (0,react.useState)({}),
+    _useState24 = (0,slicedToArray/* default */.A)(_useState23, 2),
+    formDetails = _useState24[0],
+    setFormDetails = _useState24[1];
+  var _useState25 = (0,react.useState)(false),
+    _useState26 = (0,slicedToArray/* default */.A)(_useState25, 2),
+    detailsOpen = _useState26[0],
+    setDetailsOpen = _useState26[1];
+  var _useState27 = (0,react.useState)(false),
+    _useState28 = (0,slicedToArray/* default */.A)(_useState27, 2),
+    detailsLoading = _useState28[0],
+    setDetailsLoading = _useState28[1];
+  var _useState29 = (0,react.useState)(false),
+    _useState30 = (0,slicedToArray/* default */.A)(_useState29, 2),
+    pdfModalOpen = _useState30[0],
+    setPdfModalOpen = _useState30[1];
+  var _useState31 = (0,react.useState)(""),
+    _useState32 = (0,slicedToArray/* default */.A)(_useState31, 2),
+    pdfUrl = _useState32[0],
+    setPdfUrl = _useState32[1];
+  var _useState33 = (0,react.useState)(false),
+    _useState34 = (0,slicedToArray/* default */.A)(_useState33, 2),
+    isSignedPdf = _useState34[0],
+    setIsSignedPdf = _useState34[1];
+  var detailsSectionRef = (0,react.useRef)(null);
+  (0,react.useEffect)(function () {
+    var fetchServices = /*#__PURE__*/function () {
+      var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee() {
+        var _t;
+        return regenerator_default().wrap(function (_context) {
+          while (1) switch (_context.prev = _context.next) {
+            case 0:
+              setLoading(true);
+              setError(null);
+              _context.prev = 1;
+              _context.next = 2;
+              return fetchServiceList(setServices, setOfficerRole, setOfficerArea);
+            case 2:
+              _context.next = 4;
+              break;
+            case 3:
+              _context.prev = 3;
+              _t = _context["catch"](1);
+              setError("Failed to load services.");
+              react_toastify_dist/* toast */.oR.error("Failed to load services. Please try again.", {
+                position: "top-right",
+                autoClose: 3000,
+                theme: "colored"
+              });
+            case 4:
+              _context.prev = 4;
+              setLoading(false);
+              return _context.finish(4);
+            case 5:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee, null, [[1, 3, 4, 5]]);
+      }));
+      return function fetchServices() {
+        return _ref3.apply(this, arguments);
+      };
+    }();
+    fetchServices();
+  }, []);
+  (0,react.useEffect)(function () {
+    if (pdfModalOpen) window.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+  }, [pdfModalOpen]);
+  var handleViewPdf = function handleViewPdf(url) {
+    setPdfUrl(url);
+    setIsSignedPdf(false);
+    setPdfModalOpen(true);
+  };
+  var handleModalClose = function handleModalClose() {
+    setPdfModalOpen(false);
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    setPdfUrl("");
+    setIsSignedPdf(false);
+  };
+  var resetResults = function resetResults() {
+    setSearchResults([]);
+    setSelectedApplication(null);
+    setFormDetails({});
+    setResponseMessage("");
+    setError(null);
+  };
+  var handleClear = function handleClear() {
+    setServiceId("");
+    setSearchBy("ReferenceNumber");
+    setSearchValue("");
+    resetResults();
+  };
+  var handleKeyDown = function handleKeyDown(e) {
+    if (e.key === "Enter" && !loading) handleSearch();
+  };
+  var handleSearch = /*#__PURE__*/function () {
+    var _ref4 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
+      var response, apps, _err$response, msg, _t2;
+      return regenerator_default().wrap(function (_context2) {
+        while (1) switch (_context2.prev = _context2.next) {
+          case 0:
+            if (serviceId) {
+              _context2.next = 1;
+              break;
+            }
+            react_toastify_dist/* toast */.oR.error("Please select a service.", {
+              position: "top-right",
+              autoClose: 3000,
+              theme: "colored"
+            });
+            return _context2.abrupt("return");
+          case 1:
+            if (searchValue.trim()) {
+              _context2.next = 2;
+              break;
+            }
+            react_toastify_dist/* toast */.oR.error("Please enter a value to search.", {
+              position: "top-right",
+              autoClose: 3000,
+              theme: "colored"
+            });
+            return _context2.abrupt("return");
+          case 2:
+            setLoading(true);
+            setError(null);
+            setResponseMessage("");
+            setSelectedApplication(null);
+            setFormDetails({});
+            setSearchResults([]);
+            _context2.prev = 3;
+            _context2.next = 4;
+            return axiosConfig.get("/Base/SearchApplication", {
+              params: {
+                Serviceid: serviceId,
+                SearchBy: searchBy,
+                SearchValue: searchValue.trim()
+              }
+            });
+          case 4:
+            response = _context2.sent;
+            if (response.data.status) {
+              apps = response.data.applications || [];
+              setSearchResults(apps);
+              setSearchedCriteria({
+                serviceId: serviceId,
+                searchBy: searchBy,
+                searchValue: searchValue.trim()
+              });
+              react_toastify_dist/* toast */.oR.success("".concat(apps.length, " application").concat(apps.length === 1 ? "" : "s", " found!"), {
+                position: "top-right",
+                autoClose: 2500,
+                theme: "colored"
+              });
+            } else {
+              setResponseMessage(response.data.message || "No application found matching your criteria.");
+            }
+            _context2.next = 6;
+            break;
+          case 5:
+            _context2.prev = 5;
+            _t2 = _context2["catch"](3);
+            msg = ((_err$response = _t2.response) === null || _err$response === void 0 || (_err$response = _err$response.data) === null || _err$response === void 0 ? void 0 : _err$response.message) || _t2.message || "An unexpected error occurred.";
+            setError(msg);
+            react_toastify_dist/* toast */.oR.error(msg, {
+              position: "top-right",
+              autoClose: 3000,
+              theme: "colored"
+            });
+          case 6:
+            _context2.prev = 6;
+            setLoading(false);
+            return _context2.finish(6);
+          case 7:
+          case "end":
+            return _context2.stop();
+        }
+      }, _callee2, null, [[3, 5, 6, 7]]);
+    }));
+    return function handleSearch() {
+      return _ref4.apply(this, arguments);
+    };
+  }();
+  var handleActionClick = /*#__PURE__*/function () {
+    var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee3(row) {
+      var _detailsSectionRef$cu, response, _err$response2, _t3;
+      return regenerator_default().wrap(function (_context3) {
+        while (1) switch (_context3.prev = _context3.next) {
+          case 0:
+            if (!((selectedApplication === null || selectedApplication === void 0 ? void 0 : selectedApplication.referenceNumber) === row.referenceNumber && Object.keys(formDetails).length > 0)) {
+              _context3.next = 1;
+              break;
+            }
+            (_detailsSectionRef$cu = detailsSectionRef.current) === null || _detailsSectionRef$cu === void 0 || _detailsSectionRef$cu.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+            return _context3.abrupt("return");
+          case 1:
+            setSelectedApplication(row);
+            setFormDetails({});
+            setDetailsLoading(true);
+            setDetailsOpen(false);
+            setTimeout(function () {
+              var _detailsSectionRef$cu2;
+              (_detailsSectionRef$cu2 = detailsSectionRef.current) === null || _detailsSectionRef$cu2 === void 0 || _detailsSectionRef$cu2.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+              });
+            }, 50);
+            _context3.prev = 2;
+            _context3.next = 3;
+            return axiosConfig.get("/Officer/GetApplicationDetails", {
+              params: {
+                ReferenceNumber: row.referenceNumber,
+                Serviceid: searchedCriteria.serviceId
+              }
+            });
+          case 3:
+            response = _context3.sent;
+            if (response.data.status) {
+              setFormDetails(response.data.formDetailsToken);
+            } else {
+              react_toastify_dist/* toast */.oR.error(response.data.message || "Failed to load details.", {
+                position: "top-right",
+                autoClose: 3000,
+                theme: "colored"
+              });
+              setSelectedApplication(null);
+            }
+            _context3.next = 5;
+            break;
+          case 4:
+            _context3.prev = 4;
+            _t3 = _context3["catch"](2);
+            react_toastify_dist/* toast */.oR.error(((_err$response2 = _t3.response) === null || _err$response2 === void 0 || (_err$response2 = _err$response2.data) === null || _err$response2 === void 0 ? void 0 : _err$response2.message) || "Failed to load application details.", {
+              position: "top-right",
+              autoClose: 3000,
+              theme: "colored"
+            });
+            setSelectedApplication(null);
+          case 5:
+            _context3.prev = 5;
+            setDetailsLoading(false);
+            return _context3.finish(5);
+          case 6:
+          case "end":
+            return _context3.stop();
+        }
+      }, _callee3, null, [[2, 4, 5, 6]]);
+    }));
+    return function handleActionClick(_x) {
+      return _ref5.apply(this, arguments);
+    };
+  }();
+  var serviceName = ((_services$find = services.find(function (s) {
+    return String(s.serviceid) === String(searchedCriteria.serviceId);
+  })) === null || _services$find === void 0 ? void 0 : _services$find.servicename) || "";
+  var searchOption = SearchApplicationViewer_SEARCH_OPTIONS.find(function (o) {
+    return o.value === searchBy;
+  }) || SearchApplicationViewer_SEARCH_OPTIONS[0];
+  return /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      bgcolor: "#F8FAFC",
+      minHeight: "100vh",
+      py: 4
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      maxWidth: 1400,
+      mx: "auto",
+      px: {
+        xs: 2,
+        md: 4
+      }
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      mb: 3
+    }
+  }, /*#__PURE__*/react.createElement(gov_GovPageHeader, {
+    title: "Search Applications",
+    hindiTitle: "\u0906\u0935\u0947\u0926\u0928 \u0916\u094B\u091C\u0947\u0902",
+    crumbs: [{
+      label: "Officer",
+      path: "/officer/home"
+    }, {
+      label: "Search Applications",
+      path: ""
+    }]
+  }), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1.5,
+      mt: 1
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      width: 40,
+      height: 40,
+      borderRadius: 1.5,
+      bgcolor: "#EFF6FF",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/react.createElement(ManageSearch/* default */.A, {
+    sx: {
+      fontSize: 22,
+      color: "#2562E9"
+    }
+  })), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      color: "#64748B"
+    }
+  }, officerRole && officerArea ? "".concat(officerRole, " \u2022 ").concat(officerArea) : "Find and review citizen applications across your jurisdiction"))), /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      p: {
+        xs: 2.5,
+        md: 3
+      },
+      mb: 3,
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      bgcolor: "white"
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1,
+      mb: 2.5
+    }
+  }, /*#__PURE__*/react.createElement(Search/* default */.A, {
+    sx: {
+      color: "#2562E9",
+      fontSize: 20
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle1",
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Search Criteria")), /*#__PURE__*/react.createElement(Stack/* default */.A, {
+    spacing: 2
+  }, /*#__PURE__*/react.createElement(components_ServiceSelectionForm, {
+    services: services,
+    errors: error ? {
+      serviceId: error
+    } : {},
+    onServiceSelect: setServiceId
+  }), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      gap: 2,
+      flexDirection: {
+        xs: "column",
+        sm: "row"
+      },
+      alignItems: {
+        xs: "stretch",
+        sm: "flex-start"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(FormControl_FormControl/* default */.A, {
+    variant: "outlined",
+    disabled: loading,
+    sx: {
+      minWidth: {
+        sm: 220
+      },
+      flex: {
+        xs: "1 1 auto",
+        sm: "0 0 220px"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(InputLabel/* default */.A, {
+    id: "search-by-label"
+  }, "Search By"), /*#__PURE__*/react.createElement(Select_Select/* default */.A, {
+    labelId: "search-by-label",
+    label: "Search By",
+    value: searchBy,
+    onChange: function onChange(e) {
+      return setSearchBy(e.target.value);
+    },
+    sx: {
+      bgcolor: "white",
+      "& fieldset": {
+        borderColor: "#E2E8F0"
+      },
+      "&:hover fieldset": {
+        borderColor: "#2562E9"
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#2562E9"
+      }
+    }
+  }, SearchApplicationViewer_SEARCH_OPTIONS.map(function (opt) {
+    return /*#__PURE__*/react.createElement(MenuItem_MenuItem/* default */.A, {
+      key: opt.value,
+      value: opt.value
+    }, opt.label);
+  }))), /*#__PURE__*/react.createElement(TextField/* default */.A, {
+    label: searchOption.label,
+    value: searchValue,
+    onChange: function onChange(e) {
+      return setSearchValue(e.target.value);
+    },
+    onKeyDown: handleKeyDown,
+    fullWidth: true,
+    variant: "outlined",
+    placeholder: searchOption.placeholder,
+    disabled: loading,
+    sx: {
+      flex: 1,
+      "& .MuiOutlinedInput-root": {
+        bgcolor: "white",
+        "& fieldset": {
+          borderColor: "#E2E8F0"
+        },
+        "&:hover fieldset": {
+          borderColor: "#2562E9"
+        },
+        "&.Mui-focused fieldset": {
+          borderColor: "#2562E9"
         }
       }
-    },
-    muiTablePaperProps: {
-      sx: {
-        borderRadius: 3,
-        boxShadow: "none"
+    }
+  }))), /*#__PURE__*/react.createElement(Divider/* default */.A, {
+    sx: {
+      my: 2.5
+    }
+  }), /*#__PURE__*/react.createElement(Stack/* default */.A, {
+    direction: "row",
+    spacing: 1.5,
+    justifyContent: "flex-end",
+    flexWrap: "wrap",
+    useFlexGap: true
+  }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "outlined",
+    onClick: handleClear,
+    disabled: loading,
+    startIcon: /*#__PURE__*/react.createElement(Clear/* default */.A, null),
+    sx: {
+      textTransform: "none",
+      fontWeight: 600,
+      px: 2.5,
+      py: 1,
+      borderColor: "#E2E8F0",
+      color: "#475569",
+      "&:hover": {
+        borderColor: "#94A3B8",
+        bgcolor: "#F8FAFC"
       }
+    }
+  }, "Clear"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+    variant: "contained",
+    onClick: handleSearch,
+    disabled: loading,
+    startIcon: loading ? /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+      size: 18,
+      color: "inherit"
+    }) : /*#__PURE__*/react.createElement(Search/* default */.A, null),
+    sx: {
+      bgcolor: "#2562E9",
+      "&:hover": {
+        bgcolor: "#1D4ED8"
+      },
+      textTransform: "none",
+      fontWeight: 600,
+      px: 3,
+      py: 1,
+      boxShadow: "0 4px 12px rgba(37, 99, 233, 0.2)"
+    }
+  }, loading ? "Searching..." : "Search Application"))), responseMessage && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "warning",
+    sx: {
+      mb: 3,
+      borderRadius: 2,
+      border: "1px solid #FDE68A",
+      "& .MuiAlert-icon": {
+        color: "#D97706"
+      }
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    fontWeight: 600
+  }, responseMessage)), error && /*#__PURE__*/react.createElement(Alert/* default */.A, {
+    severity: "error",
+    onClose: function onClose() {
+      return setError(null);
     },
-    muiTableContainerProps: {
+    sx: {
+      mb: 3,
+      borderRadius: 2,
+      border: "1px solid #FECACA"
+    }
+  }, /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    fontWeight: 600
+  }, error)), searchResults.length > 0 && /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      mb: 3,
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      bgcolor: "white",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      px: 3,
+      py: 1.75,
+      borderBottom: "1px solid #E2E8F0",
+      bgcolor: "#F8FAFC",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: 1
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      gap: 1
+    }
+  }, /*#__PURE__*/react.createElement(Description/* default */.A, {
+    sx: {
+      color: "#2562E9",
+      fontSize: 20
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle1",
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Matching Applications (", searchResults.length, ")")), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      color: "#64748B"
+    }
+  }, serviceName && /*#__PURE__*/react.createElement(react.Fragment, null, "Service: ", serviceName), searchedCriteria.searchValue && /*#__PURE__*/react.createElement(react.Fragment, null, " ", "\u2022", " ", searchedCriteria.searchBy === "ReferenceNumber" ? "Ref" : "Acct", ": ", searchedCriteria.searchValue))), /*#__PURE__*/react.createElement(TableContainer_TableContainer/* default */.A, {
+    sx: {
+      maxHeight: 520
+    }
+  }, /*#__PURE__*/react.createElement(Table/* default */.A, {
+    size: "small",
+    stickyHeader: true,
+    sx: {
+      minWidth: 1400
+    }
+  }, /*#__PURE__*/react.createElement(TableHead/* default */.A, null, /*#__PURE__*/react.createElement(TableRow/* default */.A, null, /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 60
+  }, "S.No"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 200
+  }, "Reference Number"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 180
+  }, "Applicant Name"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 160
+  }, "Account Number"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 140
+  }, "IFSC Code"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 130
+  }, "Date of Birth"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 130
+  }, "District"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 130
+  }, "Tehsil"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 110
+  }, "Status"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 110,
+    align: "center"
+  }, "Is Withheld"), /*#__PURE__*/react.createElement(SearchApplicationViewer_HeaderCell, {
+    width: 130,
+    align: "center"
+  }, "Action"))), /*#__PURE__*/react.createElement(TableBody/* default */.A, null, searchResults.map(function (row, idx) {
+    var s = SearchApplicationViewer_statusStyle(row.status);
+    var w = SearchApplicationViewer_withheldStyle(row.isWithheld);
+    var isActive = (selectedApplication === null || selectedApplication === void 0 ? void 0 : selectedApplication.referenceNumber) === row.referenceNumber;
+    return /*#__PURE__*/react.createElement(TableRow/* default */.A, {
+      key: row.referenceNumber,
+      hover: true,
       sx: {
-        maxHeight: "600px",
-        borderRadius: 3
+        bgcolor: isActive ? "#EFF6FF" : "inherit",
+        cursor: "pointer",
+        "&:hover": {
+          bgcolor: isActive ? "#DBEAFE" : "#F8FAFC"
+        }
+      },
+      onClick: function onClick() {
+        return handleActionClick(row);
+      }
+    }, /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        color: "#64748B",
+        fontWeight: 600
+      }
+    }, idx + 1), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        fontWeight: 600,
+        color: "#0F172A"
+      }
+    }, row.referenceNumber), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, null, row.applicantName || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        fontFamily: '"Roboto Mono", "SF Mono", Consolas, monospace',
+        fontSize: "0.8125rem",
+        color: "#0F172A"
+      }
+    }, row.accountNumber || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        fontFamily: '"Roboto Mono", "SF Mono", Consolas, monospace',
+        fontSize: "0.8125rem",
+        color: "#0F172A"
+      }
+    }, row.ifcCode || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        fontFamily: '"Roboto Mono", "SF Mono", Consolas, monospace',
+        fontSize: "0.8125rem",
+        color: "#0F172A"
+      }
+    }, row.datofBirth || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        color: "#475569"
+      }
+    }, row.districtName || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      sx: {
+        color: "#475569"
+      }
+    }, row.tehsilName || "—"), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, null, /*#__PURE__*/react.createElement(Chip/* default */.A, {
+      size: "small",
+      label: row.status || "—",
+      sx: {
+        bgcolor: s.bg,
+        color: s.fg,
+        fontWeight: 700,
+        fontSize: 11.5,
+        height: 24
+      }
+    })), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      align: "center"
+    }, /*#__PURE__*/react.createElement(Chip/* default */.A, {
+      size: "small",
+      label: row.isWithheld || "N/A",
+      sx: {
+        bgcolor: w.bg,
+        color: w.fg,
+        fontWeight: 700,
+        fontSize: 11.5,
+        height: 24,
+        minWidth: 56
+      }
+    })), /*#__PURE__*/react.createElement(SearchApplicationViewer_BodyCell, {
+      align: "center"
+    }, /*#__PURE__*/react.createElement(Tooltip/* default */.A, {
+      title: "View citizen details and action history"
+    }, /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
+      size: "small",
+      variant: "contained",
+      disableElevation: true,
+      startIcon: /*#__PURE__*/react.createElement(PlayArrow/* default */.A, {
+        fontSize: "small"
+      }),
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        handleActionClick(row);
+      },
+      sx: {
+        textTransform: "none",
+        fontWeight: 700,
+        fontSize: 12,
+        bgcolor: isActive ? "#1D4ED8" : "#2562E9",
+        "&:hover": {
+          bgcolor: "#1D4ED8"
+        },
+        minWidth: 100,
+        boxShadow: "0 2px 6px rgba(37, 99, 233, 0.25)"
+      }
+    }, "Action"))));
+  }))))), selectedApplication && /*#__PURE__*/react.createElement(Box/* default */.A, {
+    ref: detailsSectionRef,
+    sx: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 2.5,
+      scrollMarginTop: "16px"
+    }
+  }, /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      p: 2,
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      borderLeft: "4px solid #10B981",
+      bgcolor: "white",
+      display: "flex",
+      alignItems: "center",
+      gap: 1.5,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/react.createElement(CheckCircle/* default */.A, {
+    sx: {
+      color: "#10B981"
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      color: "#10B981",
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+      fontSize: "0.75rem"
+    }
+  }, "Selected Application"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "body2",
+    sx: {
+      color: "#475569",
+      fontWeight: 600
+    }
+  }, "Ref: ", selectedApplication.referenceNumber, selectedApplication.applicantName && /*#__PURE__*/react.createElement(react.Fragment, null, " \u2022 Applicant: ", selectedApplication.applicantName)), selectedApplication.isWithheld && selectedApplication.isWithheld !== "N/A" && /*#__PURE__*/react.createElement(Chip/* default */.A, {
+    size: "small",
+    label: selectedApplication.isWithheld === "YES" ? "Currently Withheld" : "Not Withheld",
+    sx: {
+      bgcolor: selectedApplication.isWithheld === "YES" ? "#FEE2E2" : "#D1FAE5",
+      color: selectedApplication.isWithheld === "YES" ? "#991B1B" : "#065F46",
+      fontWeight: 700,
+      fontSize: 11,
+      height: 22
+    }
+  })), /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      bgcolor: "white",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      px: 3,
+      py: 1.75,
+      borderBottom: "1px solid #E2E8F0",
+      display: "flex",
+      alignItems: "center",
+      gap: 1,
+      bgcolor: "#F8FAFC"
+    }
+  }, /*#__PURE__*/react.createElement(Description/* default */.A, {
+    sx: {
+      color: "#2562E9",
+      fontSize: 20
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle1",
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Citizen Details"), detailsLoading && /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+    size: 16,
+    sx: {
+      ml: 1,
+      color: "#2562E9"
+    }
+  })), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      p: {
+        xs: 2,
+        md: 2.5
+      }
+    }
+  }, detailsLoading ? /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      py: 6,
+      gap: 1.5
+    }
+  }, /*#__PURE__*/react.createElement(CircularProgress/* default */.A, {
+    size: 26,
+    sx: {
+      color: "#2562E9"
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    sx: {
+      color: "#64748B"
+    }
+  }, "Loading application details\u2026")) : Object.keys(formDetails).length > 0 ? /*#__PURE__*/react.createElement(officer_CollapsibleFormDetails, {
+    applicationId: selectedApplication.referenceNumber,
+    detailsOpen: detailsOpen,
+    formDetails: formDetails,
+    setDetailsOpen: setDetailsOpen,
+    onViewPdf: handleViewPdf
+  }) : /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    sx: {
+      color: "#94A3B8",
+      textAlign: "center",
+      py: 4
+    }
+  }, "No details available."))), !detailsLoading && Object.keys(formDetails).length > 0 && /*#__PURE__*/react.createElement(Paper/* default */.A, {
+    elevation: 0,
+    sx: {
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      bgcolor: "white",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      px: 3,
+      py: 1.75,
+      borderBottom: "1px solid #E2E8F0",
+      display: "flex",
+      alignItems: "center",
+      gap: 1,
+      bgcolor: "#F8FAFC"
+    }
+  }, /*#__PURE__*/react.createElement(History/* default */.A, {
+    sx: {
+      color: "#2562E9",
+      fontSize: 20
+    }
+  }), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+    variant: "subtitle1",
+    sx: {
+      fontWeight: 700,
+      color: "#0F172A"
+    }
+  }, "Action History")), /*#__PURE__*/react.createElement(Box/* default */.A, {
+    sx: {
+      p: {
+        xs: 1,
+        md: 2
+      }
+    }
+  }, /*#__PURE__*/react.createElement(components_ServerSideTable, {
+    key: selectedApplication.referenceNumber,
+    url: "/Officer/GetApplicationHistory",
+    extraParams: {
+      ApplicationId: selectedApplication.referenceNumber
+    },
+    actionFunctions: {},
+    Title: "",
+    showDownloadButtons: true
+  })))), /*#__PURE__*/react.createElement(components_BasicModal, {
+    open: pdfModalOpen,
+    handleClose: handleModalClose,
+    handleActionButton: null,
+    buttonText: null,
+    Title: isSignedPdf ? "Signed Document" : "Document Preview",
+    pdf: pdfUrl,
+    sx: {
+      "& .MuiDialog-paper": {
+        width: {
+          xs: "90%",
+          md: "80%"
+        },
+        maxWidth: "800px",
+        height: "80vh",
+        borderRadius: "12px"
       }
     }
   })));
@@ -70114,6 +71519,8 @@ function CscDashboard() {
 
  // Import the ProtectedRoute component
  // Create this component
+
+
 
 
 
@@ -70198,6 +71605,9 @@ var RoutesComponent = function RoutesComponent() {
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "/unauthorized",
     element: /*#__PURE__*/react.createElement(Unauthorized, null)
+  }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
+    path: "/csc-login",
+    element: /*#__PURE__*/react.createElement(CscLoginComingSoon, null)
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     element: /*#__PURE__*/react.createElement(src_ProtectedRoute, {
       requiredRoles: ["Citizen", "Kios Operator"]
@@ -70303,6 +71713,9 @@ var RoutesComponent = function RoutesComponent() {
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "aadhaarvalidations",
     element: /*#__PURE__*/react.createElement(AadhaarValidations, null)
+  }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
+    path: "searchapplication",
+    element: /*#__PURE__*/react.createElement(SearchApplicationViewer, null)
   }), /*#__PURE__*/react.createElement(react_router_dist/* Route */.qh, {
     path: "csc-dashboard",
     element: /*#__PURE__*/react.createElement(CscDashboard, null)
@@ -71441,6 +72854,14 @@ var MyNavbar = function MyNavbar() {
         path: "/viewer/home",
         key: "viewer-home"
       });
+      m.push({
+        name: "View Applications",
+        key: "view-apps",
+        subItems: [{
+          name: "Search Application",
+          path: "/viewer/searchapplication"
+        }]
+      });
     }
     if (userType === "CSC Viewer" && verified) {
       m.push({
@@ -71828,7 +73249,7 @@ var MyNavbar = function MyNavbar() {
         lg: "block"
       }
     }
-  }, username), /*#__PURE__*/react.createElement(Box/* default */.A, {
+  }, userType === "Kios Operator" ? "".concat(userType, " (").concat(username, ")") : username), /*#__PURE__*/react.createElement(Box/* default */.A, {
     onMouseEnter: function onMouseEnter(e) {
       return handleMouseEnter("profile", e.currentTarget);
     },
@@ -72495,7 +73916,7 @@ function Footer() {
       color: "white",
       lineHeight: 1.2
     }
-  }, "ISSS Pension"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, "Citizen eServices"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "body2",
     sx: {
       color: "rgba(255,255,255,0.6)"
@@ -73404,167 +74825,6 @@ root.render(/*#__PURE__*/react.createElement(src_App, null));
 
 /***/ }),
 
-/***/ 8108:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 14274:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27M6 10h8%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 17640:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 18590:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 23237:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 30644:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31368:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27%23fff%27%3e%3cpath d=%27M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31451:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23052c65%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 31815:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 35372:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%23dc3545%27%3e%3ccircle cx=%276%27 cy=%276%27 r=%274.5%27/%3e%3cpath stroke-linejoin=%27round%27 d=%27M5.8 3.6h.4L6 6.5z%27/%3e%3ccircle cx=%276%27 cy=%278.2%27 r=%27.6%27 fill=%27%23dc3545%27 stroke=%27none%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 35531:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23343a40%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 35782:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%2386b7fe%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 36366:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27rgba%28255, 255, 255, 0.55%29%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 41234:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 45419:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3e%3cpath fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%273%27 d=%27m6 10 3 3 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 47115:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3e%3cpath fill=%27none%27 stroke=%27%23dee2e6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 48734:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%28255, 255, 255, 0.25%29%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 50310:
-/***/ (() => {
-
-/* (ignored) */
-
-/***/ }),
-
-/***/ 50311:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27%23212529%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpath d=%27m2 5 6 6 6-6%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 54718:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%23fff%27/%3e%3c/svg%3e";
-
-/***/ }),
-
-/***/ 57154:
-/***/ ((module) => {
-
-"use strict";
-module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%280, 0, 0, 0.25%29%27/%3e%3c/svg%3e";
-
-/***/ }),
-
 /***/ 66671:
 /***/ (() => {
 
@@ -73650,7 +74910,7 @@ module.exports = "data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%
 },
 /******/ __webpack_require__ => { // webpackRuntimeModules
 /******/ var __webpack_exec__ = (moduleId) => (__webpack_require__(__webpack_require__.s = moduleId))
-/******/ __webpack_require__.O(0, [837,120,177,96], () => (__webpack_exec__(7478)));
+/******/ __webpack_require__.O(0, [837,120,177,96], () => (__webpack_exec__(57292)));
 /******/ var __webpack_exports__ = __webpack_require__.O();
 /******/ }
 ]);

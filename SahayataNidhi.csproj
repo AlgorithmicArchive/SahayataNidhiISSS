@@ -28,11 +28,13 @@
     <Delete Files="$(MSBuildProjectDirectory)\wwwroot\index.html" />
   </Target>
 
-  <!-- ADD THIS ITEM GROUP FOR THE LEGACY BRIDGEPG DLL -->
+    <!-- ADD THIS ITEM GROUP FOR THE LEGACY BRIDGEPG DLL -->
   <ItemGroup>
     <Reference Include="BridgePG">
       <HintPath>./BridgePG.dll</HintPath>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <!-- 🌟 ADD THIS LINE: Ensures the DLL is included in the 'publish' folder -->
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Reference>
   </ItemGroup>
   <!-- END ADDITION -->

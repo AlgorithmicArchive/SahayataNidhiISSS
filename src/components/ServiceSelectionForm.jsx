@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   FormControl,
@@ -15,34 +15,38 @@ import MiscellaneousServicesIcon from "@mui/icons-material/MiscellaneousServices
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
-/**
- * ServiceSelectionForm - GIGW-themed service selector used across officer screens.
- *
- * Props:
- *  - services: array of { label, value }
- *  - errors: react-hook-form style errors object (errors.Service)
- *  - onServiceSelect: (serviceId) => void
- *  - value: optional preselected serviceId
- */
 const ServiceSelectionForm = ({ services, errors, onServiceSelect, value }) => {
   const { control, handleSubmit, setValue } = useForm();
   const [selectedValue, setSelectedValue] = useState(null);
 
+  // Prevents firing onServiceSelect twice for the same service
+  // (e.g. selecting the already-selected item, or single-service auto-select
+  // firing on every re-render).
+  const lastTriggeredRef = useRef(null);
+
+  const triggerSelect = (serviceObj) => {
+    if (!serviceObj) return;
+    const v = serviceObj.value;
+    if (lastTriggeredRef.current === v) return;
+    lastTriggeredRef.current = v;
+    onServiceSelect(v);
+  };
+
+  // Kept only for keyboard users who land on the (now-optional) button
+  // and press Enter. Selection itself triggers the action.
   const onSubmit = (data) => {
     if (data.Service) {
-      onServiceSelect(data.Service.value);
+      triggerSelect(data.Service);
     }
   };
 
   useEffect(() => {
     if (services.length === 1) {
-      // Only one service: select automatically
       const defaultService = services[0];
       setSelectedValue(defaultService);
       setValue("Service", defaultService);
-      handleSubmit(onSubmit)();
+      triggerSelect(defaultService); // <- auto-fire, no button needed
     } else if (selectedValue === null) {
-      // Try to preselect the value passed by the parent (e.g. an active service)
       const match =
         value != null
           ? services.find((s) => String(s.value) === String(value))
@@ -50,6 +54,9 @@ const ServiceSelectionForm = ({ services, errors, onServiceSelect, value }) => {
       if (match) {
         setSelectedValue(match);
         setValue("Service", match);
+        // NOTE: intentionally do NOT call triggerSelect here — this is a
+        // parent-driven preselection, not a user action. Auto-firing here
+        // would create a feedback loop with the parent's `value` prop.
       } else {
         setSelectedValue(null);
         setValue("Service", null);
@@ -72,15 +79,8 @@ const ServiceSelectionForm = ({ services, errors, onServiceSelect, value }) => {
         justifyContent: "center",
       }}
     >
-      {/* Header */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
-          mb: 2.5,
-        }}
-      >
+      {/* Header (unchanged) */}
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2.5 }}>
         <Box
           sx={{
             width: 46,
@@ -124,6 +124,7 @@ const ServiceSelectionForm = ({ services, errors, onServiceSelect, value }) => {
               onChange={(event, newValue) => {
                 setSelectedValue(newValue);
                 onChange(newValue);
+                triggerSelect(newValue); // <- auto-fire on dropdown pick
               }}
               options={services}
               getOptionLabel={(option) => option.label || ""}
@@ -187,36 +188,6 @@ const ServiceSelectionForm = ({ services, errors, onServiceSelect, value }) => {
           </FormHelperText>
         )}
       </FormControl>
-
-      {services.length > 1 && (
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={!selectedValue}
-          endIcon={<ArrowForwardIcon />}
-          sx={{
-            mt: 3,
-            minWidth: 220,
-            background: "linear-gradient(135deg, #17418F 0%, #2561E8 100%)",
-            color: "#FFFFFF",
-            fontWeight: 600,
-            fontSize: "1rem",
-            borderRadius: "10px",
-            py: 1.2,
-            margin: "0 auto",
-            textTransform: "none",
-            "&:hover": {
-              background: "linear-gradient(135deg, #0E2A5C 0%, #17418F 100%)",
-            },
-            "&.Mui-disabled": {
-              background: "#E2E8F0",
-              color: "#94A3B8",
-            },
-          }}
-        >
-          Get Details
-        </Button>
-      )}
     </Box>
   );
 };

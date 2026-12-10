@@ -481,10 +481,6 @@ namespace SahayataNidhi.Controllers.Officer
             _logger.LogInformation("HandleAction called | AppID: {ApplicationId} | Action: {Action} | Officer: {OfficerRole} ({OfficerId})",
                 applicationId, action, officer.Role, officer.UserId);
 
-
-            // After currentPlayer bounds check, before any mutation
-
-
             // Parse additionalDetails
             JObject additionalDetailsObj = new JObject();
             if (!string.IsNullOrWhiteSpace(additionalDetailsStr))
@@ -512,7 +508,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
             }
 
-            JToken returnFieldsToken = additionalDetailsObj["returnFields"]!;
+            JToken? returnFieldsToken = additionalDetailsObj["returnFields"];
 
             try
             {
@@ -532,7 +528,6 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 var players = JArray.Parse(workFlow);
-
                 string expectedDesignation = players[currentPlayer]?["designation"]?.ToString() ?? "";
 
                 if (!string.IsNullOrEmpty(expectedDesignation) &&
@@ -549,7 +544,6 @@ namespace SahayataNidhi.Controllers.Officer
                         response = "This application has moved to a different stage. Please refresh."
                     });
                 }
-
 
                 // ---------- Bounds checks ----------
                 if (currentPlayer < 0 || currentPlayer >= players.Count)
@@ -572,6 +566,10 @@ namespace SahayataNidhi.Controllers.Officer
                     return Json(new { status = true, response = "Action already applied (idempotent)." });
                 }
 
+                // Clean variables to prevent whitespace/casing mismatches in SQL
+                string cleanAccessLevel = officer.AccessLevel?.Trim() ?? "Unknown";
+                int cleanAccessCode = officer.AccessCode ?? 0;
+
                 // ---------- 1. Apply action to workflow ----------
                 if (action == "Forward")
                 {
@@ -583,6 +581,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 else if (action == "ReturnToPlayer")
                 {
+                    await RemoveApplicationFromOfficerPoolAsync(formdetails.Serviceid.ToString()!, officer, applicationId);
                     players[currentPlayer]["status"] = "returned";
                     players[currentPlayer]["canPull"] = true;
                     players[currentPlayer - 1]["status"] = "pending";
@@ -604,69 +603,43 @@ namespace SahayataNidhi.Controllers.Officer
                 else if (action == "Sanction")
                 {
                     players[currentPlayer]["status"] = "sanctioned";
-
-                    await RemoveApplicationFromOfficerPoolAsync(
-                        formdetails.Serviceid.ToString()!, officer, applicationId);
+                    await RemoveApplicationFromOfficerPoolAsync(formdetails.Serviceid.ToString()!, officer, applicationId);
                 }
                 else if (action == "Reject")
                 {
                     players[currentPlayer]["status"] = "rejected";
-
-                    await RemoveApplicationFromOfficerPoolAsync(
-                        formdetails.Serviceid.ToString()!, officer, applicationId);
+                    await RemoveApplicationFromOfficerPoolAsync(formdetails.Serviceid.ToString()!, officer, applicationId);
                 }
                 else if (action == "PushToPool")
                 {
-                    // 1. Atomic append
-                    var rows = await dbcontext.Database.ExecuteSqlRawAsync(
-                        @"UPDATE ""pool"" 
-                        SET ""list"" = COALESCE(""pool"".""list"", '[]'::jsonb) || jsonb_build_array({0}::text) 
-                        WHERE ""serviceid"" = {1} 
-                            AND ""listtype"" = 'Pool' 
-                            AND ""accesslevel"" = {2} 
-                            AND ""accesscode"" = {3}
-                            AND NOT (COALESCE(""pool"".""list"", '[]'::jsonb) @> jsonb_build_array({0}::text))",
-                        applicationId, formdetails.Serviceid, officer.AccessLevel!, (int)officer.AccessCode!);
+                    // =================================================================
+                    // ROBUST ATOMIC UPSERT
+                    // 1. Attempts to INSERT a new pool row with the applicationId.
+                    // 2. If a row already exists for this service/level/code (ON CONFLICT), 
+                    //    it safely appends the applicationId ONLY if it's not already in the list.
+                    // This completely eliminates race conditions and "silent failures" where 
+                    // the UPDATE affects 0 rows but the row actually exists (e.g., due to casing).
+                    // =================================================================
+                    await dbcontext.Database.ExecuteSqlRawAsync(
+                        @"INSERT INTO ""pool"" (""serviceid"", ""listtype"", ""accesslevel"", ""accesscode"", ""list"")
+                  VALUES ({1}, 'Pool', {2}, {3}, jsonb_build_array({0}::text))
+                  ON CONFLICT (""serviceid"", ""listtype"", ""accesslevel"", ""accesscode"") 
+                  DO UPDATE SET 
+                      ""list"" = CASE 
+                          WHEN NOT (COALESCE(""pool"".""list"", '[]'::jsonb) @> jsonb_build_array({0}::text)) 
+                          THEN COALESCE(""pool"".""list"", '[]'::jsonb) || jsonb_build_array({0}::text)
+                          ELSE ""pool"".""list""
+                      END;",
+                        applicationId,
+                        formdetails.Serviceid,
+                        cleanAccessLevel,
+                        cleanAccessCode);
 
-                    // 2. If no row existed, create it
-                    if (rows == 0)
-                    {
-                        var exists = await dbcontext.Pool.AnyAsync(p =>
-                            p.Serviceid == formdetails.Serviceid &&
-                            p.Listtype == "Pool" &&
-                            p.Accesslevel == officer.AccessLevel &&
-                            p.Accesscode == officer.AccessCode);
-
-                        if (!exists)
-                        {
-                            dbcontext.Pool.Add(new Pool
-                            {
-                                Serviceid = formdetails.Serviceid,
-                                Listtype = "Pool",
-                                Accesslevel = officer.AccessLevel!,
-                                Accesscode = (int)officer.AccessCode!,
-                                List = System.Text.Json.JsonSerializer.Serialize(new[] { applicationId })
-                            });
-                            await dbcontext.SaveChangesAsync(); // Save immediately so it exists
-                        }
-                    }
-
-                    // 3. ONLY after pool is saved, update workflow status
                     players[currentPlayer]["status"] = "pushedtopool";
                 }
 
                 // =================================================================
                 // Legacy officer document upload (multi-document, officer-defined names)
-                // - Only on Forward action
-                // - Files posted as multipart parts named legacyDocument_0, _1, ...
-                // - Matching enclosure names posted as legacyDocumentName_0, _1, ...
-                // - Each file gets its own entry in Formdetails.Documents with:
-                //     name       = camelCase(enclosureName)
-                //     label      = enclosureName
-                //     Enclosure  = enclosureName
-                //     File       = stored path
-                // - Files stored via the same helper used by InsertFormDetails
-                //   (hash deduped, root folder = "document")
                 // =================================================================
                 if (action == "Forward")
                 {
@@ -697,10 +670,7 @@ namespace SahayataNidhi.Controllers.Officer
 
                             foreach (var (legacyFile, enclosureNameRaw) in legacyDocs)
                             {
-                                // Store the physical file (hash-deduped)
                                 string filePath = await helper.GetFilePath(legacyFile, null, null, "document");
-
-                                // Convert officer's enclosure name into a camelCase key
                                 string enclosureKey = ToCamelCase(enclosureNameRaw);
                                 if (string.IsNullOrEmpty(enclosureKey))
                                     enclosureKey = "legacyApplicationDocument";
@@ -718,21 +688,16 @@ namespace SahayataNidhi.Controllers.Officer
                                     applicationId, enclosureNameRaw, enclosureKey, filePath);
                             }
 
-                            // Persist the updated JSON back onto the entity
                             formdetails.Formdetails = formDetailsObj.ToString(Formatting.None);
                         }
                         catch (Exception ex)
                         {
-                            // Do not abort the Forward action if the attachment failed —
-                            // log and continue. The workflow change is the critical part.
-                            _logger.LogError(ex,
-                                "Legacy document upload FAILED | AppID: {AppId}", applicationId);
+                            _logger.LogError(ex, "Legacy document upload FAILED | AppID: {AppId}", applicationId);
                         }
                     }
                 }
-                // ========== End of legacy document upload ==========
 
-                // Common updates
+                // ========== Common updates ==========
                 players[currentPlayer]["remarks"] = remarks;
                 players[currentPlayer]["completedAt"] = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
 
@@ -743,22 +708,32 @@ namespace SahayataNidhi.Controllers.Officer
                     {
                         playerAdditional = new JObject();
                         currentPlayerObj["additionalDetails"] = playerAdditional;
+                        playerAdditional.Merge(additionalDetailsObj, new JsonMergeSettings
+                        {
+                            MergeArrayHandling = MergeArrayHandling.Replace
+                        });
                     }
-                    var remarksFieldsToRemove = additionalDetailsObj.Properties()
-                        .Where(p => p.Name.Equals("Remarks", StringComparison.OrdinalIgnoreCase) ||
-                                    p.Name.Equals("remarks", StringComparison.OrdinalIgnoreCase) ||
-                                    p.Name.Equals("Comment", StringComparison.OrdinalIgnoreCase) ||
-                                    p.Name.Equals("comment", StringComparison.OrdinalIgnoreCase))
-                        .Select(p => p.Name).ToList();
-                    foreach (var fieldName in remarksFieldsToRemove)
-                        additionalDetailsObj.Remove(fieldName);
-
-                    playerAdditional.Merge(additionalDetailsObj, new JsonMergeSettings
+                    else
                     {
-                        MergeArrayHandling = MergeArrayHandling.Replace
-                    });
+                        var remarksFieldsToRemove = additionalDetailsObj.Properties()
+                            .Where(p => p.Name.Equals("Remarks", StringComparison.OrdinalIgnoreCase) ||
+                                        p.Name.Equals("remarks", StringComparison.OrdinalIgnoreCase) ||
+                                        p.Name.Equals("Comment", StringComparison.OrdinalIgnoreCase) ||
+                                        p.Name.Equals("comment", StringComparison.OrdinalIgnoreCase))
+                            .Select(p => p.Name).ToList();
+                        foreach (var fieldName in remarksFieldsToRemove)
+                            additionalDetailsObj.Remove(fieldName);
+
+                        playerAdditional.Merge(additionalDetailsObj, new JsonMergeSettings
+                        {
+                            MergeArrayHandling = MergeArrayHandling.Replace
+                        });
+                    }
                 }
-                else currentPlayerObj.Remove("additionalDetails");
+                else
+                {
+                    currentPlayerObj.Remove("additionalDetails");
+                }
 
                 string newWorkFlow = players.ToString(Formatting.None);
                 if (action == "Reject" || action == "Sanction")
@@ -767,15 +742,15 @@ namespace SahayataNidhi.Controllers.Officer
                 formdetails.Workflow = newWorkFlow;
 
                 // =================================================================
-                // 2. Update status_counts_snapshot (Entity Framework only)
+                // 2. Update status_counts_snapshot
                 // =================================================================
                 string dataType = formdetails.Datatype ?? "new";
 
                 var currentOfficerKey = await GetOrCreateSnapshotForOfficer(
                     formdetails.Serviceid,
-                    officer.AccessLevel!,
-                    (int)officer.AccessCode!,
-                    GetDivisionForLevelAndCode(officer.AccessLevel!, (int)officer.AccessCode!),
+                    cleanAccessLevel,
+                    cleanAccessCode,
+                    GetDivisionForLevelAndCode(cleanAccessLevel, cleanAccessCode),
                     officer.Role!,
                     dataType);
 
@@ -835,7 +810,7 @@ namespace SahayataNidhi.Controllers.Officer
                     await dbcontext.SaveChangesAsync();
                     _logger.LogInformation("SaveChanges succeeded | AppID: {AppId} | Action: {Action}", applicationId, action);
 
-                    InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, formdetails.Serviceid);
+                    InvalidateDashboardCounts(cleanAccessLevel, cleanAccessCode, officer.Role!, formdetails.Serviceid);
                 }
                 catch (DbUpdateException dbEx)
                 {
@@ -849,8 +824,7 @@ namespace SahayataNidhi.Controllers.Officer
                 // =================================================================
                 try
                 {
-                    helper.InsertHistory(applicationId, action, officer.Role!, remarks,
-                        officer.AccessLevel!, (int)officer.AccessCode!);
+                    helper.InsertHistory(applicationId, action, officer.Role!, remarks, cleanAccessLevel, cleanAccessCode);
                 }
                 catch (Exception ex)
                 {
@@ -859,23 +833,12 @@ namespace SahayataNidhi.Controllers.Officer
 
                 if (action == "Sanction")
                 {
-                    try
-                    {
-                        await _expirationSyncService.SyncExpirationsAsync(formdetails, HttpContext.RequestAborted);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Expiration sync FAILED for {AppId}", applicationId);
-                    }
+                    try { await _expirationSyncService.SyncExpirationsAsync(formdetails, HttpContext.RequestAborted); }
+                    catch (Exception ex) { _logger.LogError(ex, "Expiration sync FAILED for {AppId}", applicationId); }
 
                     try
                     {
-                        await DispatchWebServicesAsync(
-                            "APPLICATION_SANCTIONED",
-                            formDetailsObj,
-                            JArray.Parse(newWorkFlow),
-                            formdetails,
-                            formdetails.Serviceid);
+                        await DispatchWebServicesAsync("APPLICATION_SANCTIONED", formDetailsObj, JArray.Parse(newWorkFlow), formdetails, formdetails.Serviceid);
                     }
                     catch (Exception ex)
                     {
@@ -889,15 +852,17 @@ namespace SahayataNidhi.Controllers.Officer
                     string appliedDistrictId = GetFieldValue("District", formDetailsObj);
                     string appliedTehsilId = GetFieldValue("Tehsil", formDetailsObj);
                     string districtName = "Unknown District";
+
                     if (!string.IsNullOrWhiteSpace(appliedDistrictId) && int.TryParse(appliedDistrictId, out int distId))
                         districtName = dbcontext.District.FirstOrDefault(d => d.Districtid == distId)?.Districtname ?? districtName;
-                    officerArea = officer.AccessLevel switch
+
+                    officerArea = cleanAccessLevel switch
                     {
                         "Tehsil" => !string.IsNullOrWhiteSpace(appliedTehsilId) && int.TryParse(appliedTehsilId, out int tId)
                             ? (dbcontext.Tswotehsil.FirstOrDefault(t => t.Tehsilid == tId)?.Tehsilname ?? "") + ", " + districtName
                             : districtName,
                         "District" => districtName,
-                        "Division" => officer.AccessCode == 1 ? "Jammu" : officer.AccessCode == 2 ? "Kashmir" : "Unknown Division",
+                        "Division" => cleanAccessCode == 1 ? "Jammu" : cleanAccessCode == 2 ? "Kashmir" : "Unknown Division",
                         "State" => "Jammu and Kashmir",
                         _ => "Unknown"
                     };
@@ -971,8 +936,7 @@ namespace SahayataNidhi.Controllers.Officer
         }
 
         // =================================================================
-        // Helper: convert a human-readable enclosure name like "Aadhaar Card"
-        // into a camelCase identifier like "aadhaarCard".
+        // Updated Helper: Atomic removal from pool
         // =================================================================
         private static string ToCamelCase(string label)
         {
@@ -1000,14 +964,14 @@ namespace SahayataNidhi.Controllers.Officer
             // Atomic SQL: removes ONLY this applicationId from the live jsonb array.
             // It will NEVER overwrite other items that were pushed concurrently or manually.
             await dbcontext.Database.ExecuteSqlRawAsync(
-    @"UPDATE ""pool"" 
-      SET ""list"" = COALESCE(""list"", '[]'::jsonb) - {0}::text 
-      WHERE ""serviceid"" = {1} 
-        AND ""listtype"" = 'Pool' 
-        AND ""accesslevel"" = {2} 
-        AND ""accesscode"" = {3}
-        AND COALESCE(""list"", '[]'::jsonb) @> jsonb_build_array({0}::text)",
-    applicationId, Convert.ToInt32(serviceId), officer.AccessLevel!, (int)officer.AccessCode!);
+            @"UPDATE ""pool"" 
+            SET ""list"" = COALESCE(""list"", '[]'::jsonb) - {0}::text 
+            WHERE ""serviceid"" = {1} 
+                AND ""listtype"" = 'Pool' 
+                AND ""accesslevel"" = {2} 
+                AND ""accesscode"" = {3}
+                AND COALESCE(""list"", '[]'::jsonb) @> jsonb_build_array({0}::text)",
+            applicationId, Convert.ToInt32(serviceId), officer.AccessLevel!, (int)officer.AccessCode!);
 
             // We do NOT delete the row if it becomes empty.
             // Keeping empty rows prevents concurrent INSERT race conditions later.

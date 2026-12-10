@@ -308,8 +308,40 @@ namespace SahayataNidhi.Controllers.Officer
                               && ca.LatestWfStatus == "pushedtopool")
                     .ToListAsync();
 
+                var timestamp = DateTime.Now.ToString(
+                                                         "dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
+
                 foreach (var app in appsToReset)
-                    app.LatestWfStatus = "pending";
+                {
+                    var wf = JArray.Parse(string.IsNullOrWhiteSpace(app.Workflow) ? "[]" : app.Workflow);
+
+                    var currentEntry = wf.OfType<JObject>()
+                        .FirstOrDefault(e => e.Value<int?>("playerId") == app.Currentplayer);
+
+                    if (currentEntry != null)
+                    {
+                        currentEntry["status"] = "pending";
+                        app.Workflow = wf.ToString(Formatting.None);
+
+                        dbcontext.Actionhistory.Add(new Actionhistory
+                        {
+                            Referencenumber = app.Referencenumber,
+                            Actiontaken = "Returned to Inbox",
+                            Actiontaker = officer.Role ?? "Unknown",
+                            Remarks = "Returned To Inbox",
+                            Locationlevel = officer.AccessLevel ?? "State",
+                            Locationvalue = officer.AccessCode ?? 0,
+                            Actiontakendate = timestamp,
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "RemoveFromPool: {Ref} — no workflow entry for currentplayer={Cp}; " +
+                            "pool row updated but workflow NOT reset (reverse orphan).",
+                            app.Referencenumber, app.Currentplayer);
+                    }
+                }
 
                 await dbcontext.SaveChangesAsync();
                 await tx.CommitAsync();

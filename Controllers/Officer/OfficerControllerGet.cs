@@ -2566,12 +2566,14 @@ namespace SahayataNidhi.Controllers.Officer
             public string? Referencenumber { get; set; }
             public string? Applicant_name { get; set; }
             public string? Parentage { get; set; }
+            public string? Date_of_birth { get; set; }
             public string? Mobile_number { get; set; }
             public string? Account_number { get; set; }
             public string? Ifsc_code { get; set; }
             public string? Bank_name { get; set; }
             public string? Branch_name { get; set; }
-            public string? ActionTakenOn { get; set; }   // maps to the quoted "ActionTakenOn" column
+            public string? Submission_date { get; set; }   // Maps to creation date
+            public string? Approved_date { get; set; }     // Maps to approved date in workflow
             public string? Iswithheld { get; set; }
             public string? Withheldtype { get; set; }
             public string? Withheldreason { get; set; }
@@ -3018,52 +3020,68 @@ namespace SahayataNidhi.Controllers.Officer
                                     .FirstOrDefault();
                             }
 
+                            // Use sanction dates if provided (Approved Date filter), otherwise fallback to submission dates
+                            DateTime? filterStartDate = fromDate;
+                            DateTime? filterEndDate = toDate;
+
+                            if (sanctionFromDate.HasValue || sanctionToDate.HasValue)
+                            {
+                                filterStartDate = sanctionFromDate ?? fromDate;
+                                filterEndDate = sanctionToDate ?? toDate;
+                            }
+
                             var withheldParameters = new[]
                             {
-                        new NpgsqlParameter("@p_role",           NpgsqlDbType.Varchar)   { Value = officer?.Role        ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_access_level",   NpgsqlDbType.Varchar)   { Value = accessLevel          ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_access_code",    NpgsqlDbType.Integer)   { Value = accessCode },
-                        new NpgsqlParameter("@p_service_id",     NpgsqlDbType.Integer)   { Value = serviceId },
-                        new NpgsqlParameter("@p_page_index",     NpgsqlDbType.Integer)   { Value = pageIndex },
-                        new NpgsqlParameter("@p_page_size",      NpgsqlDbType.Integer)   { Value = pageSize },
-                        new NpgsqlParameter("@p_is_paginated",   NpgsqlDbType.Boolean)   { Value = isPaginated },
-                        new NpgsqlParameter("@p_data_type",      NpgsqlDbType.Varchar)   { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
-                        new NpgsqlParameter("@p_division_code",  NpgsqlDbType.Integer)   { Value = divisionCode ?? (object)DBNull.Value },
-                        new NpgsqlParameter("@p_startdate",      NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value.Date : DBNull.Value },
-                        new NpgsqlParameter("@p_enddate",        NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value.Date   : DBNull.Value }
-                    };
+                                new NpgsqlParameter("@p_role",           NpgsqlDbType.Varchar)   { Value = officer?.Role        ?? (object)DBNull.Value },
+                                new NpgsqlParameter("@p_access_level",   NpgsqlDbType.Varchar)   { Value = accessLevel          ?? (object)DBNull.Value },
+                                new NpgsqlParameter("@p_access_code",    NpgsqlDbType.Integer)   { Value = accessCode },
+                                new NpgsqlParameter("@p_service_id",     NpgsqlDbType.Integer)   { Value = serviceId },
+                                new NpgsqlParameter("@p_page_index",     NpgsqlDbType.Integer)   { Value = pageIndex },
+                                new NpgsqlParameter("@p_page_size",      NpgsqlDbType.Integer)   { Value = pageSize },
+                                new NpgsqlParameter("@p_is_paginated",   NpgsqlDbType.Boolean)   { Value = isPaginated },
+                                new NpgsqlParameter("@p_data_type",      NpgsqlDbType.Varchar)   { Value = string.IsNullOrEmpty(dataType) ? DBNull.Value : dataType },
+                                new NpgsqlParameter("@p_division_code",  NpgsqlDbType.Integer)   { Value = divisionCode ?? (object)DBNull.Value },
+                                // Creation Date filter (fromDate/toDate)
+                                new NpgsqlParameter("@p_startdate",      NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value.Date : DBNull.Value },
+                                new NpgsqlParameter("@p_enddate",        NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value.Date   : DBNull.Value },
+                                // Approved Date filter (sanctionFromDate/sanctionToDate)
+                                new NpgsqlParameter("@p_approved_startdate", NpgsqlDbType.Timestamp) { Value = sanctionFromDate.HasValue ? (object)sanctionFromDate.Value.Date : DBNull.Value },
+                                new NpgsqlParameter("@p_approved_enddate",   NpgsqlDbType.Timestamp) { Value = sanctionToDate.HasValue   ? (object)sanctionToDate.Value.Date   : DBNull.Value }
+                            };
 
                             var withheldData = dbcontext.Database
                                 .SqlQueryRaw<WithheldDetailedReportDto>(
                                     "SELECT * FROM get_withheld_applications_report(" +
                                     "@p_role, @p_access_level, @p_access_code, @p_service_id, " +
                                     "@p_page_index, @p_page_size, @p_is_paginated, " +
-                                    "@p_data_type, @p_division_code, @p_startdate, @p_enddate)",
+                                    "@p_data_type, @p_division_code, @p_startdate, @p_enddate, " +
+                                    "@p_approved_startdate, @p_approved_enddate)",
                                     withheldParameters)
                                 .ToList();
-
                             totalRecords = (int)(withheldData.FirstOrDefault()?.Totalcount ?? 0);
                             data = withheldData.Cast<dynamic>().ToList();
 
                             columns = new List<dynamic>
-                    {
-                        new { accessorKey = "districtname",             header = "District" },
-                        new { accessorKey = "tswofficename",            header = "TSWO Office" },
-                        new { accessorKey = "application_status",       header = "Application Status" },
-                        new { accessorKey = "application_pending_with", header = "Application Pending With" },
-                        new { accessorKey = "referencenumber",          header = "Reference Number" },
-                        new { accessorKey = "applicant_name",           header = "Applicant Name" },
-                        new { accessorKey = "parentage",                header = "Parentage" },
-                        new { accessorKey = "mobile_number",            header = "Mobile Number" },
-                        new { accessorKey = "account_number",           header = "Account Number" },
-                        new { accessorKey = "ifsc_code",                header = "IFSC Code" },
-                        new { accessorKey = "bank_name",                header = "Bank Name" },
-                        new { accessorKey = "branch_name",              header = "Branch Name" },
-                        new { accessorKey = "actionTakenOn",            header = "Action Taken On" },
-                        new { accessorKey = "iswithheld",               header = "Is Withheld" },
-                        new { accessorKey = "withheldtype",             header = "Withheld Type" },
-                        new { accessorKey = "withheldreason",           header = "Withheld Reason" }
-                    };
+                            {
+                                new { accessorKey = "districtname",             header = "District" },
+                                new { accessorKey = "tswofficename",            header = "TSWO Office" },
+                                new { accessorKey = "application_status",       header = "Application Status" },
+                                new { accessorKey = "application_pending_with", header = "Application Pending With" },
+                                new { accessorKey = "referencenumber",          header = "Reference Number" },
+                                new { accessorKey = "applicant_name",           header = "Applicant Name" },
+                                new { accessorKey = "date_of_birth",            header = "Date of Birth" },
+                                new { accessorKey = "parentage",                header = "Parentage" },
+                                new { accessorKey = "mobile_number",            header = "Mobile Number" },
+                                new { accessorKey = "account_number",           header = "Account Number" },
+                                new { accessorKey = "ifsc_code",                header = "IFSC Code" },
+                                new { accessorKey = "bank_name",                header = "Bank Name" },
+                                new { accessorKey = "branch_name",              header = "Branch Name" },
+                                new { accessorKey = "submission_date",          header = "Creation Date" },
+                                new { accessorKey = "approved_date",            header = "Approved Date" },
+                                new { accessorKey = "iswithheld",               header = "Is Withheld" },
+                                new { accessorKey = "withheldtype",             header = "Withheld Type" },
+                                new { accessorKey = "withheldreason",           header = "Withheld Reason" }
+                            };
                         }
                         break;
 
@@ -6140,7 +6158,6 @@ namespace SahayataNidhi.Controllers.Officer
 
             // ★ access check removed — the SQL already governs what's searchable
             //   and the officer can only reach this endpoint by way of a reference
-            //   number that SearchApplication already returned.
 
             var formDetailsToken = JToken.Parse(application.FormDetails ?? "{}");
             formDetailsToken = ReorderFormDetails(
@@ -6149,7 +6166,6 @@ namespace SahayataNidhi.Controllers.Officer
                 application.Status == "Sanctioned");
             ReplaceCodeFieldsWithNames(formDetailsToken);
 
-            // ★ deserialise before calling GetFieldValue — same pattern as SearchApplication
             var formDetailsDynamic = JsonConvert.DeserializeObject<dynamic>(
                 application.FormDetails ?? "{}");
 

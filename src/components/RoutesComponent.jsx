@@ -69,6 +69,8 @@ import ApplicationTablePage from "../screens/officer/ApplicationTablePage";
 import PaymentFailed from "../screens/user/PaymentFailed";
 import PaymentApplications from "../screens/user/PaymentApplications";
 import CscDashboard from "../screens/viewer/CSCDashboard";
+import CscLoginComingSoon from "../screens/CscLoginComingSoon";
+import SearchApplicationViewer from "../screens/viewer/SearchApplicationViewer";
 
 const RoutesComponent = () => {
   return (
@@ -85,6 +87,7 @@ const RoutesComponent = () => {
 
       {/* Unauthorized Route */}
       <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route path="/csc-login" element={<CscLoginComingSoon />} />
 
       {/* Protected Routes */}
       <Route
@@ -146,7 +149,10 @@ const RoutesComponent = () => {
         <Route path="/viewer" element={<ViewerLayout />}>
           <Route path="home" element={<ViewerHome />} />
           <Route path="aadhaarvalidations" element={<AadhaarValidations />} />
-
+          <Route
+            path="searchapplication"
+            element={<SearchApplicationViewer />}
+          />
           {/* 🌟 NEW: Route specifically for the CSC Viewer Dashboard */}
           <Route path="csc-dashboard" element={<CscDashboard />} />
         </Route>

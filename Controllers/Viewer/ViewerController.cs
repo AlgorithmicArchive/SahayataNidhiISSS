@@ -10,6 +10,7 @@ using SahayataNidhi.Models.Entities;
 using Npgsql;
 using NpgsqlTypes;
 using SahayataNidhi.Models;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SahayataNidhi.Controllers.Officer
 {
@@ -888,26 +889,31 @@ namespace SahayataNidhi.Controllers.Officer
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetCscDashboard([FromQuery] int? serviceId = null, [FromQuery] int? districtId = null, [FromQuery] string? cscId = null, [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
+        public async Task<IActionResult> GetCscDashboard(
+      [FromQuery] int? serviceId = null,
+      [FromQuery] int? districtId = null,
+      [FromQuery] string? cscId = null,
+      [FromQuery] DateTime? fromDate = null,
+      [FromQuery] DateTime? toDate = null,
+      [FromQuery] string? status = null) // 🌟 NEW PARAMETER
         {
             try
             {
-                // Convert C# nulls to DBNull for PostgreSQL function parameters
                 var parameters = new[]
                 {
                     new NpgsqlParameter("p_service_id", serviceId.HasValue ? serviceId.Value : DBNull.Value),
                     new NpgsqlParameter("p_district_id", districtId.HasValue ? districtId.Value : DBNull.Value),
                     new NpgsqlParameter("p_csc_id", string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId),
                     new NpgsqlParameter("p_from_date", fromDate.HasValue ? fromDate.Value : DBNull.Value),
-                    new NpgsqlParameter("p_to_date", toDate.HasValue ? toDate.Value : DBNull.Value)
+                    new NpgsqlParameter("p_to_date", toDate.HasValue ? toDate.Value : DBNull.Value),
+                    new NpgsqlParameter("p_status", string.IsNullOrEmpty(status) ? DBNull.Value : status) // 🌟 NEW MAPPING
                 };
 
-                // Call the PostgreSQL function directly
                 var result = await dbcontext.Database
-                .SqlQueryRaw<CscDashboardDto>(
-                    "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date)",
-                    parameters)
-                .ToListAsync();
+                    .SqlQueryRaw<CscDashboardDto>(
+                        "SELECT * FROM public.get_csc_dashboard(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date, @p_status)",
+                        parameters)
+                    .ToListAsync();
 
                 return Ok(new { status = true, data = result });
             }
@@ -917,7 +923,61 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = "An error occurred while fetching dashboard data." });
             }
         }
-   
-   
+
+        [HttpGet]
+        public async Task<IActionResult> GetCscDashboardCounts(
+            [FromQuery] int? serviceId,
+            [FromQuery] int? districtId,
+            [FromQuery] string? cscId,
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate,
+            [FromQuery] string? status) // 🌟 ADDED
+        {
+            try
+            {
+                var parameters = new[]
+                {
+            new NpgsqlParameter("p_service_id",  NpgsqlDbType.Integer) { Value = serviceId.HasValue  ? (object)serviceId.Value  : DBNull.Value },
+            new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer) { Value = districtId.HasValue ? (object)districtId.Value : DBNull.Value },
+            new NpgsqlParameter("p_csc_id",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
+            new NpgsqlParameter("p_from_date",   NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value : DBNull.Value },
+            new NpgsqlParameter("p_to_date",     NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value   : DBNull.Value },
+            new NpgsqlParameter("p_status",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(status) ? DBNull.Value : status } // 🌟 ADDED
+        };
+
+                var result = await dbcontext.Database
+                    .SqlQueryRaw<CscDashboardCountsDto>(
+                        "SELECT * FROM public.get_csc_dashboard_counts(@p_service_id, @p_district_id, @p_csc_id, @p_from_date, @p_to_date, @p_status)", // 🌟 ADDED @p_status
+                        parameters)
+                    .FirstOrDefaultAsync();
+
+                return Ok(new
+                {
+                    status = true,
+                    data = result ?? new CscDashboardCountsDto { Total = 0, Success = 0, Pending = 0, Failed = 0 }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching CSC dashboard counts");
+                return StatusCode(500, new { status = false, message = ex.Message });
+            }
+        }
+
+        // DTO with proper column mapping
+        public class CscDashboardCountsDto
+        {
+            [Column("total_count")]
+            public long Total { get; set; }
+
+            [Column("success_count")]
+            public long Success { get; set; }
+
+            [Column("pending_count")]
+            public long Pending { get; set; }
+
+            [Column("failed_count")]
+            public long Failed { get; set; }
+        }
     }
 }

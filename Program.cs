@@ -202,7 +202,7 @@ builder.Services.AddScoped<SessionRepository>();
 builder.Services.AddScoped<IReferenceDataService, ReferenceDataService>();
 builder.Services.AddScoped<ApplicationCounterService>();
 builder.Services.AddScoped<CronServices>();
-builder.Services.AddTransient<ISmsSender, SmsSender>();
+builder.Services.AddTransient<ISmsSender, DatabaseSmsSender>();
 builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();

@@ -1394,7 +1394,6 @@ public partial class SwdjkContext : DbContext
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Apikey).HasColumnName("apikey");
             entity.Property(e => e.Apiurl).HasColumnName("apiurl");
-            entity.Property(e => e.Bodytemplate).HasColumnName("bodytemplate");
             entity.Property(e => e.Enabled)
                 .HasDefaultValue(false)
                 .HasColumnName("enabled");
@@ -1405,9 +1404,21 @@ public partial class SwdjkContext : DbContext
                 .HasDefaultValueSql("'header'::text")
                 .HasColumnName("keylocation");
             entity.Property(e => e.Keyname).HasColumnName("keyname");
+            entity.Property(e => e.Password)
+                .HasMaxLength(255)
+                .HasColumnName("password");
             entity.Property(e => e.Providername).HasColumnName("providername");
+            entity.Property(e => e.Providertype)
+                .HasMaxLength(50)
+                .HasColumnName("providertype");
             entity.Property(e => e.Senderid).HasColumnName("senderid");
             entity.Property(e => e.Successindicator).HasColumnName("successindicator");
+            entity.Property(e => e.Templates)
+                .HasColumnType("jsonb")
+                .HasColumnName("templates");
+            entity.Property(e => e.Username)
+                .HasMaxLength(255)
+                .HasColumnName("username");
         });
 
         modelBuilder.Entity<StatusCountsSnapshot>(entity =>

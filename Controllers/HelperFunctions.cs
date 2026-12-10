@@ -378,11 +378,11 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             throw new ArgumentException("Invalid JanParichay user data");
 
         // ── Each identity field from its own, explicit source ────────────────
-        var jpUserId = userSignature.UserId?.Trim();    // "myzamir2020@janparichay.gov.in"
-        var jpUserName = userSignature.UserName?.Trim();  // "MYZAMIR2020"
-        var jpLoginId = userSignature.LoginId?.Trim();   // "myzamir2020"
-        var jpEmail = userSignature.Email?.Trim();     // "aadilbashir2009@gmail.com"
-        var jpMobile = userSignature.MobileNo?.Trim();  // "7006976551"
+        var jpUserId = userSignature.UserId?.Trim();    // "user.1183054@janparichay.gov.in"
+        var jpUserName = userSignature.UserName?.Trim();  // "7006832672"
+        var jpLoginId = userSignature.LoginId?.Trim();   // "7006832672"
+        var jpEmail = userSignature.Email?.Trim();     // "gmanzoor92@gmail.com"
+        var jpMobile = userSignature.MobileNo?.Trim();  // "7006832672"
         var cscId = userSignature.CscId?.Trim();
         var issuer = userSignature.Issuer;
 
@@ -414,27 +414,56 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             && !string.IsNullOrWhiteSpace(issuer)
             && issuer.Equals("CSC", StringComparison.OrdinalIgnoreCase);
 
-        // ── Lookup ───────────────────────────────────────────────────────────
-        var lookupKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void AddKey(string? v)
+        // Config is a string ("true"/"false"). Missing or unparseable => default to ENABLED.
+        // ── CSC login kill-switch (config: CscLogin:Enabled, string "true"/"false") ──
+        var cscLoginEnabledRaw = _configuration["CscLogin:Enabled"];
+        bool cscLoginEnabled =
+            !bool.TryParse(cscLoginEnabledRaw, out var parsedCscLoginEnabled) || parsedCscLoginEnabled;
+
+        if (!cscLoginEnabled
+            && string.Equals(userSignature.Issuer, "CSC", StringComparison.OrdinalIgnoreCase))
         {
-            if (!string.IsNullOrWhiteSpace(v)) lookupKeys.Add(v!.Trim());
+            _logger.LogWarning(
+                "CSC SSO blocked by config. Issuer={Issuer}, UserId={UserId}, CscLogin:Enabled={Enabled}",
+                userSignature.Issuer, userSignature.UserId, cscLoginEnabledRaw);
+
+            return null!;   // caller (SSOCallback) redirects to /csc-login
         }
-        AddKey(jpUserId);
-        AddKey(jpUserName);
-        AddKey(jpLoginId);
-        AddKey(jpEmail);
-        AddKey(jpMobile);
+        // ════════════════════════════════════════════════════════════════════
+        // SAFE LOOKUP (Replaces the dangerous OR query)
+        // ════════════════════════════════════════════════════════════════════
+        Users? existingUser = null;
 
-        // Case-insensitive SQL IN(): LOWER(column) IN ('k1','k2',...)
-        var lookupKeysLower = lookupKeys.Select(k => k.ToLowerInvariant()).ToList();
+        // 1. Match by exact Email (Most reliable for preventing unique constraint crashes)
+        if (!string.IsNullOrWhiteSpace(actualEmail))
+        {
+            existingUser = await dbcontext.Users
+                .FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == actualEmail.ToLower());
+        }
 
-        var existingUser = await dbcontext.Users
-            .FirstOrDefaultAsync(u =>
-                (u.Username != null && lookupKeysLower.Contains(u.Username.ToLower())) ||
-                (u.Email != null && lookupKeysLower.Contains(u.Email.ToLower())) ||
-                (actualMobile != null && u.Mobilenumber == actualMobile)
-            );
+        // 2. Match by JanParichay UserId (in case it was saved in Username or Email by old code)
+        if (existingUser == null && !string.IsNullOrWhiteSpace(jpUserId))
+        {
+            var jpUserIdLower = jpUserId.ToLower();
+            existingUser = await dbcontext.Users
+                .FirstOrDefaultAsync(u => (u.Username != null && u.Username.ToLower() == jpUserIdLower) ||
+                                          (u.Email != null && u.Email.ToLower() == jpUserIdLower));
+        }
+
+        // 3. Match by Mobile Number
+        if (existingUser == null && !string.IsNullOrWhiteSpace(actualMobile))
+        {
+            existingUser = await dbcontext.Users
+                .FirstOrDefaultAsync(u => u.Mobilenumber == actualMobile);
+        }
+
+        // 4. Match by preferred Username (LoginId/UserName)
+        if (existingUser == null && !string.IsNullOrWhiteSpace(preferredUsername))
+        {
+            var prefUserLower = preferredUsername.ToLower();
+            existingUser = await dbcontext.Users
+                .FirstOrDefaultAsync(u => u.Username != null && u.Username.ToLower() == prefUserLower);
+        }
 
         _logger.LogInformation(
             "---- Existing User ------ {Existing}   User Signature: {Signature} ----------------- ",
@@ -499,13 +528,6 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             }
 
             // ──── 4. Username sync (skipped for protected JK officers) ──────
-            //
-            //  - "Protected officer" = Usertype == Officer (BEFORE Kios upgrade)
-            //    AND Username starts with "JK". These are admin-assigned and must
-            //    never be overwritten by SSO.
-            //  - Otherwise: if JP provides a username and the DB value differs,
-            //    update it (uniqueness enforced case-insensitively).
-            //  - Self-heal rows where old code wrote userId (email-shaped) here.
             bool isProtectedOfficerUsername =
                 string.Equals(originalUsertype, "Officer", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(existingUser.Username)
@@ -518,8 +540,6 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                     && existingUser.Username.Contains('@')
                     && existingUser.Username.Equals(jpUserId, StringComparison.OrdinalIgnoreCase);
 
-                // "Same" = exact string match. If DB has "myzamir2020" and JP
-                // sends "MYZAMIR2020", we treat them as different and sync.
                 bool needsUsernameUpdate =
                     string.IsNullOrEmpty(existingUser.Username)
                     || usernameIsBadJpUserId
@@ -529,12 +549,10 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                 {
                     var desiredLower = preferredUsername!.ToLowerInvariant();
 
-                    // Case-insensitive uniqueness check, excluding this row.
-                    // ⚠ Adjust `u.Id` to your actual PK property if different.
                     var usernameTaken = await dbcontext.Users.AnyAsync(u =>
-                    u.Userid != existingUser.Userid &&
-                    u.Username != null &&
-                    u.Username.ToLower() == desiredLower);  // ✅ EF Core CAN translate this
+                        u.Userid != existingUser.Userid &&
+                        u.Username != null &&
+                        u.Username.ToLower() == desiredLower);
 
                     if (!usernameTaken)
                     {
@@ -562,11 +580,25 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                     existingUser.Username);
             }
 
-            // 5. Email — only overwrite when we actually have one
+            // 5. Email — only overwrite when we actually have one AND it's not taken
             if (actualEmail != null && existingUser.Email != actualEmail)
             {
-                existingUser.Email = actualEmail;
-                updated = true;
+                var emailTaken = await dbcontext.Users.AnyAsync(u =>
+                    u.Userid != existingUser.Userid &&
+                    u.Email != null &&
+                    u.Email.ToLower() == actualEmail.ToLower());
+
+                if (!emailTaken)
+                {
+                    existingUser.Email = actualEmail;
+                    updated = true;
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Cannot sync email to {Email} for user {Id}: already taken by another user",
+                        actualEmail, existingUser.Userid);
+                }
             }
 
             // 6. Mobile
@@ -577,7 +609,17 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             }
 
             if (updated)
-                await dbcontext.SaveChangesAsync();
+            {
+                try
+                {
+                    await dbcontext.SaveChangesAsync();
+                }
+                catch (DbUpdateException ex)
+                {
+                    _logger.LogError(ex, "Failed to update user {UserId}. Constraint violation prevented.", existingUser.Userid);
+                    return null!; // Gracefully return null so SSOCallback redirects to frontend instead of throwing 500
+                }
+            }
 
             return existingUser.Isemailvalid == true ? existingUser : null!;
         }
@@ -595,9 +637,9 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         var newUser = new Users
         {
             Name = $"{userSignature.FirstName?.ToUpper()} {userSignature.LastName?.ToUpper()}".Trim(),
-            Username = preferredUsername,   // "MYZAMIR2020"
-            Email = actualEmail,         // "aadilbashir2009@gmail.com"
-            Mobilenumber = actualMobile,        // "7006976551"
+            Username = preferredUsername,   // "7006832672"
+            Email = actualEmail,            // "gmanzoor92@gmail.com"
+            Mobilenumber = actualMobile,    // "7006832672"
             Usertype = isCscKiosOperator ? "Kios Operator" : (userSignature.UserType ?? "Citizen"),
             Profile = userSignature.ProfilePic ?? "/assets/images/profile.jpg",
             Backupcodes = null,
@@ -607,15 +649,25 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         };
 
         dbcontext.Users.Add(newUser);
-        await dbcontext.SaveChangesAsync();
+
+        try
+        {
+            await dbcontext.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Failed to create user with email {Email} and username {Username}. Constraint violation prevented.", newUser.Email, newUser.Username);
+            return null!; // Graceful failure
+        }
+
         return newUser;
     }
 
 
     private static bool LooksLikeEmail(string? value) =>
-        !string.IsNullOrWhiteSpace(value)
-        && value.Contains('@')
-        && !value.Contains(' ');
+            !string.IsNullOrWhiteSpace(value)
+            && value.Contains('@')
+            && !value.Contains(' ');
 
     private static bool LooksLikeMobile(string? value)
     {

@@ -3,6 +3,12 @@ using System.Collections.Generic;
 
 namespace SahayataNidhi.Models.Entities;
 
+public class SmsTemplateConfig
+{
+    public string Action { get; set; } = "";
+    public string Template { get; set; } = "";
+    public string TemplateId { get; set; } = "";
+}
 public partial class Smssettings
 {
     public int Id { get; set; }
@@ -21,9 +27,15 @@ public partial class Smssettings
 
     public string? Senderid { get; set; }
 
-    public string? Bodytemplate { get; set; }
-
     public string? Successindicator { get; set; }
 
     public bool? Enabled { get; set; }
+
+    public string? Username { get; set; }
+
+    public string? Password { get; set; }
+
+    public string? Providertype { get; set; }
+
+    public string? Templates { get; set; }
 }

@@ -129,7 +129,7 @@ namespace SahayataNidhi.Controllers
             {
                 var sid = _configuration["JanParichay:ServiceId"]!;
                 var clientBaseUrl = _configuration["JanParichay:ClientBaseUrl"]!.TrimEnd('/');
-                var frontendUrl = _configuration["AppSettings:FrontendUrl"] ?? "http://localhost:3000";
+                var frontendUrl = (_configuration["AppSettings:FrontendUrl"] ?? "http://localhost:3000").TrimEnd('/');
 
                 var handshakeUrl = $"{clientBaseUrl}/handshake?handshakingId={@string}&sid={sid}";
                 _logger.LogInformation("Calling Handshake API: {HandshakeUrl}", handshakeUrl);
@@ -178,7 +178,23 @@ namespace SahayataNidhi.Controllers
 
                 _logger.LogInformation("COMPLETE JAN USER JSON: {JanUserJson}", janUserJson);
 
+                var cscLoginEnabledRaw = _configuration["CscLogin:Enabled"];
+                bool cscLoginEnabled =
+                    !bool.TryParse(cscLoginEnabledRaw, out var parsed) || parsed;
+
+                if (!cscLoginEnabled
+                    && string.Equals(janUser.Issuer, "CSC", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning(
+                        "CSC SSO blocked by config. Redirecting to /csc-login. UserId={UserId}",
+                        janUser.UserId);
+
+                    return Redirect($"{frontendUrl}/csc-login");
+                }
+
                 var localUser = await _helper.FindOrCreateJanParichayUser(janUser);
+
+
                 if (localUser == null)
                 {
                     _logger.LogError("USER CREATION FAILED");

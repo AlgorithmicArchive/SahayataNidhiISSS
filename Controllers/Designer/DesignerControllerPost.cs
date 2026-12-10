@@ -430,18 +430,22 @@ namespace SahayataNidhi.Controllers
                 }
 
                 sms.Providername = form["providername"].ToString();
+                sms.Providertype = form["providertype"].ToString();
                 sms.Apiurl = form["apiurl"].ToString();
-                sms.Httpmethod = string.IsNullOrWhiteSpace(form["httpmethod"].ToString())
-                    ? "POST" : form["httpmethod"].ToString();
-                sms.Keylocation = string.IsNullOrWhiteSpace(form["keylocation"].ToString())
-                    ? "header" : form["keylocation"].ToString();
+                sms.Httpmethod = string.IsNullOrWhiteSpace(form["httpmethod"].ToString()) ? "POST" : form["httpmethod"].ToString();
+                sms.Username = form["username"].ToString();
+                sms.Keylocation = string.IsNullOrWhiteSpace(form["keylocation"].ToString()) ? "header" : form["keylocation"].ToString();
                 sms.Keyname = form["keyname"].ToString();
                 sms.Senderid = form["senderid"].ToString();
-                sms.Bodytemplate = form["bodytemplate"].ToString();
                 sms.Successindicator = form["successindicator"].ToString();
 
                 if (bool.TryParse(form["enabled"].ToString(), out bool enabled))
                     sms.Enabled = enabled;
+
+                // Only update password/apikey if new values are provided
+                string password = form["password"].ToString();
+                if (!string.IsNullOrWhiteSpace(password))
+                    sms.Password = _encryptionService.Encrypt(password, _configuration["Encryption:Key"]!);
 
                 string apikey = form["apikey"].ToString();
                 if (!string.IsNullOrWhiteSpace(apikey))

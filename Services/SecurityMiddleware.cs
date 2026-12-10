@@ -34,7 +34,6 @@ public class SecurityMiddleware(RequestDelegate next, IConfiguration config)
         var env = context.RequestServices.GetRequiredService<IHostEnvironment>();
         var isDev = env.IsDevelopment();
 
-        // Build directives based on environment
         var scriptSrc = isDev
             ? $"script-src 'nonce-{nonce}' 'strict-dynamic' 'self' 'unsafe-eval' http://localhost:5004 https://translate.google.com https://translate.googleapis.com; "
             : $"script-src 'nonce-{nonce}' 'strict-dynamic' 'wasm-unsafe-eval' https://translate.google.com https://translate.googleapis.com; ";
@@ -47,6 +46,29 @@ public class SecurityMiddleware(RequestDelegate next, IConfiguration config)
             ? $"connect-src 'self' http://localhost:5004 ws://localhost:5004 wss://localhost:5004 https://translate.googleapis.com https://localhost:8000 http://localhost:8000; "
             : $"connect-src 'self' http://{stagingHost} https://translate.googleapis.com https://localhost:8000 http://localhost:8000; ";
 
+        // Form-action is config-driven so it stays in lockstep with
+        // CscPaymentOptions.PayUrl — no more silent CSP blocks after a
+        // gateway domain change.
+        //
+        // Expected appsettings.json shape:
+        //   "ContentSecurityPolicy": {
+        //     "FormActionAllowedOrigins": [
+        //       "'self'",
+        //       "https://wallet.csccloud.in"
+        //     ]
+        //   }
+        //
+        // Note: bridge.csccloud.in is used server-side only (BridgePgService),
+        // so it never appears in a browser form submission and does not need
+        // to be listed here.
+        var formActionOrigins = _config
+            .GetSection("ContentSecurityPolicy:FormActionAllowedOrigins")
+            .Get<string[]>()
+            ?? new[] { "'self'", "https://wallet.csccloud.in" };
+
+        var formActionDirective =
+            $"form-action {string.Join(" ", formActionOrigins)};";
+
         context.Response.Headers.ContentSecurityPolicy =
             "default-src 'self'; " +
             scriptSrc +
@@ -56,7 +78,7 @@ public class SecurityMiddleware(RequestDelegate next, IConfiguration config)
             connectSrc +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +
-            "form-action 'self' https://payuat.csccloud.in https://pay.csccloud.in;"; // <-- ALLOWED EXTERNAL FORM SUBMISSIONS
+            formActionDirective;
 
         // 4. Block standalone OPTIONS
         if (context.Request.Method == "OPTIONS" && !context.Request.Headers.ContainsKey("Origin"))
@@ -66,10 +88,6 @@ public class SecurityMiddleware(RequestDelegate next, IConfiguration config)
         }
 
         // 5. Remove server fingerprinting.
-        // Hooked via OnStarting so this runs immediately before headers are
-        // actually written to the response — guarantees removal even if a
-        // downstream middleware/component re-adds these headers after this
-        // point in the pipeline (removing them here, before _next(), does not).
         context.Response.OnStarting(() =>
         {
             context.Response.Headers.Remove("Server");
