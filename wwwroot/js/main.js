@@ -41648,7 +41648,7 @@ function EmailManager() {
   };
 
   // =========================================================================
-  // 1. Dynamic Notification Rules (UPDATED: Auto-loads SMS template from global DB)
+  // 1. Dynamic Notification Rules (Auto-loads global SMS template as default)
   // =========================================================================
   var ACTIONS = ["Submission", "Resubmission", "Sanction", "Reject", "Forward", "ReturnToCitizen", "ReturnToPlayer", "OfficerAction"];
   var NotificationRules = function NotificationRules() {
@@ -41671,7 +41671,7 @@ function EmailManager() {
     var _useState1 = (0,react.useState)([]),
       _useState10 = (0,slicedToArray/* default */.A)(_useState1, 2),
       globalSmsTemplates = _useState10[0],
-      setGlobalSmsTemplates = _useState10[1]; // <-- Fetches from DB
+      setGlobalSmsTemplates = _useState10[1];
     var _useState11 = (0,react.useState)(""),
       _useState12 = (0,slicedToArray/* default */.A)(_useState11, 2),
       selectedServiceId = _useState12[0],
@@ -41705,12 +41705,9 @@ function EmailManager() {
       smsTemplateId = _useState26[0],
       setSmsTemplateId = _useState26[1];
     (0,react.useEffect)(function () {
-      // Fetch services
       axiosConfig.get("/Base/GetServices").then(function (r) {
         if (r.data.status && r.data.services) setServices(r.data.services);
       })["catch"](console.error);
-
-      // Fetch global SMS templates from DB to use as auto-fill fallback
       axiosConfig.get("/Designer/GetSmsSettings").then(function (r) {
         if (r.data.status && r.data.settings && r.data.settings.templates) {
           var parsed = typeof r.data.settings.templates === "string" ? JSON.parse(r.data.settings.templates) : r.data.settings.templates;
@@ -41757,7 +41754,7 @@ function EmailManager() {
       setEmailSubject(rule.emailSubject || "");
       setEmailTemplate(rule.emailTemplate || "");
 
-      // AUTO-LOAD SMS TEMPLATE: Prefer saved rule, otherwise fallback to global DB array
+      // AUTO-LOAD: Use saved rule, otherwise fallback to global DB array
       var globalMatch = globalSmsTemplates.find(function (t) {
         var _t$action;
         return ((_t$action = t.action) === null || _t$action === void 0 ? void 0 : _t$action.toLowerCase()) === selectedAction.toLowerCase();
@@ -42023,7 +42020,7 @@ function EmailManager() {
       onChange: function onChange(e) {
         return setSmsTemplate(e.target.value);
       },
-      placeholder: "Auto-loaded from database or type here...",
+      placeholder: "Auto-loaded from global settings...",
       sx: {
         mb: 1,
         backgroundColor: "#f5f5f5"
@@ -42062,11 +42059,11 @@ function EmailManager() {
       onChange: function onChange(e) {
         return setSmsTemplateId(e.target.value);
       },
-      placeholder: "Auto-loaded from database or type here...",
+      placeholder: "Auto-loaded from global settings...",
       sx: {
         flexGrow: 1
       },
-      helperText: "19-digit DLT ID registered for this specific message pattern."
+      helperText: "19-digit DLT ID registered for this pattern."
     })), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
       variant: "contained",
       color: "success",
@@ -42076,7 +42073,7 @@ function EmailManager() {
   };
 
   // =========================================================================
-  // 2. SMS Settings (100% Dynamic: Manages the global templates array)
+  // 2. SMS Settings (Manages the global templates array)
   // =========================================================================
   var SmsSettings = function SmsSettings() {
     var _useForm = (0,index_esm/* useForm */.mN)({
@@ -42135,7 +42132,7 @@ function EmailManager() {
       setTemplates(updated);
     };
     var addNewTemplate = function addNewTemplate() {
-      setTemplates([].concat((0,toConsumableArray/* default */.A)(templates), [{
+      return setTemplates([].concat((0,toConsumableArray/* default */.A)(templates), [{
         action: "",
         template: "",
         templateId: ""
@@ -42610,7 +42607,7 @@ function EmailManager() {
   };
 
   // =========================================================================
-  // Main Render (Duplicate Generator Removed)
+  // Main Render
   // =========================================================================
   return /*#__PURE__*/react.createElement(Box/* default */.A, {
     sx: {
@@ -69548,7 +69545,6 @@ var CSCDashboard_StatCard = function StatCard(_ref) {
     Icon = _ref.icon,
     colorTheme = _ref.colorTheme,
     loading = _ref.loading;
-  // Vibrant gradients with perfect white text contrast
   var themes = {
     blue: {
       bg: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
@@ -69579,15 +69575,14 @@ var CSCDashboard_StatCard = function StatCard(_ref) {
       color: theme.text,
       p: 3,
       height: "100%",
-      boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+      boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
       transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       position: "relative",
       overflow: "hidden",
       "&:hover": {
         transform: "translateY(-6px)",
-        boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1)"
+        boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)"
       },
-      // Subtle decorative circle in background
       "&::after": {
         content: '""',
         position: "absolute",
@@ -69748,21 +69743,30 @@ function CscDashboard() {
     fetchData();
     fetchStats();
   }, []);
+
+  // 🌟 FIX: Accept overrideFilters to avoid React stale closure issues
   var fetchData = /*#__PURE__*/function () {
     var _ref3 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee2() {
-      var params, res, _t2;
+      var overrideFilters,
+        currentFilters,
+        params,
+        res,
+        _args2 = arguments,
+        _t2;
       return regenerator_default().wrap(function (_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
+            overrideFilters = _args2.length > 0 && _args2[0] !== undefined ? _args2[0] : null;
+            currentFilters = overrideFilters || filters;
             setLoading(true);
             _context2.prev = 1;
             params = new URLSearchParams();
-            if (filters.serviceId) params.append("serviceId", filters.serviceId);
-            if (filters.districtId) params.append("districtId", filters.districtId);
-            if (filters.cscId) params.append("cscId", filters.cscId);
-            if (filters.status) params.append("status", filters.status);
-            if (filters.fromDate) params.append("fromDate", (0,format/* format */.GP)(filters.fromDate, "yyyy-MM-dd"));
-            if (filters.toDate) params.append("toDate", (0,format/* format */.GP)(filters.toDate, "yyyy-MM-dd"));
+            if (currentFilters.serviceId) params.append("serviceId", currentFilters.serviceId);
+            if (currentFilters.districtId) params.append("districtId", currentFilters.districtId);
+            if (currentFilters.cscId) params.append("cscId", currentFilters.cscId);
+            if (currentFilters.status) params.append("status", currentFilters.status);
+            if (currentFilters.fromDate) params.append("fromDate", (0,format/* format */.GP)(currentFilters.fromDate, "yyyy-MM-dd"));
+            if (currentFilters.toDate) params.append("toDate", (0,format/* format */.GP)(currentFilters.toDate, "yyyy-MM-dd"));
             _context2.next = 2;
             return axiosConfig.get("/Viewer/GetCscDashboard?".concat(params.toString()));
           case 2:
@@ -69822,31 +69826,31 @@ function CscDashboard() {
       return _ref4.apply(this, arguments);
     };
   }();
+
+  // 🌟 FIX: Pass new filters directly to fetchData
   var handleFilterChange = function handleFilterChange(e) {
-    setFilters(CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, e.target.name, e.target.value)));
-    setTimeout(function () {
-      return fetchData();
-    }, 100);
+    var newFilters = CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, e.target.name, e.target.value));
+    setFilters(newFilters);
+    fetchData(newFilters);
   };
   var handleDateChange = function handleDateChange(name, date) {
-    setFilters(CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, name, date)));
-    setTimeout(function () {
-      return fetchData();
-    }, 100);
+    var newFilters = CSCDashboard_objectSpread(CSCDashboard_objectSpread({}, filters), {}, (0,defineProperty/* default */.A)({}, name, date));
+    setFilters(newFilters);
+    fetchData(newFilters);
   };
   var handleReset = function handleReset() {
     var today = new Date();
-    setFilters({
+    var newFilters = {
       serviceId: "",
       districtId: "",
       cscId: "",
       status: "",
       fromDate: today,
       toDate: today
-    });
-    setTimeout(function () {
-      fetchData();
-    }, 100);
+    };
+    setFilters(newFilters);
+    fetchData(newFilters);
+    fetchStats();
   };
   var handleReconcile = /*#__PURE__*/function () {
     var _ref5 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee4(referenceNumber) {
@@ -70267,7 +70271,10 @@ function CscDashboard() {
     }
   }, "Reset Filters"), /*#__PURE__*/react.createElement(Button_Button/* default */.A, {
     variant: "contained",
-    onClick: fetchData,
+    onClick: function onClick() {
+      fetchData();
+      fetchStats();
+    },
     disabled: loading,
     sx: {
       borderRadius: 2,

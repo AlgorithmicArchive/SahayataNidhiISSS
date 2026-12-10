@@ -29,7 +29,6 @@ import { format } from "date-fns";
 
 // 🌟 MODERN COLORFUL STAT CARD COMPONENT
 const StatCard = ({ title, value, icon: Icon, colorTheme, loading }) => {
-  // Vibrant gradients with perfect white text contrast
   const themes = {
     blue: {
       bg: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
@@ -52,7 +51,6 @@ const StatCard = ({ title, value, icon: Icon, colorTheme, loading }) => {
       iconBg: "rgba(255, 255, 255, 0.25)",
     },
   };
-
   const theme = themes[colorTheme] || themes.blue;
 
   return (
@@ -63,17 +61,14 @@ const StatCard = ({ title, value, icon: Icon, colorTheme, loading }) => {
         color: theme.text,
         p: 3,
         height: "100%",
-        boxShadow:
-          "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+        boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         position: "relative",
         overflow: "hidden",
         "&:hover": {
           transform: "translateY(-6px)",
-          boxShadow:
-            "0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1)",
+          boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)",
         },
-        // Subtle decorative circle in background
         "&::after": {
           content: '""',
           position: "absolute",
@@ -128,8 +123,6 @@ const StatCard = ({ title, value, icon: Icon, colorTheme, loading }) => {
             )}
           </Typography>
         </Box>
-
-        {/* Glassmorphic Icon Container */}
         <Box
           sx={{
             p: 1.5,
@@ -156,10 +149,8 @@ export default function CscDashboard() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [reconcilingId, setReconcilingId] = useState(null);
-
   const [anchorEl, setAnchorEl] = useState(null);
   const [downloadType, setDownloadType] = useState(null);
-
   const [stats, setStats] = useState({
     total: 0,
     success: 0,
@@ -203,18 +194,25 @@ export default function CscDashboard() {
     fetchStats();
   }, []);
 
-  const fetchData = async () => {
+  // 🌟 FIX: Accept overrideFilters to avoid React stale closure issues
+  const fetchData = async (overrideFilters = null) => {
+    const currentFilters = overrideFilters || filters;
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (filters.serviceId) params.append("serviceId", filters.serviceId);
-      if (filters.districtId) params.append("districtId", filters.districtId);
-      if (filters.cscId) params.append("cscId", filters.cscId);
-      if (filters.status) params.append("status", filters.status);
-      if (filters.fromDate)
-        params.append("fromDate", format(filters.fromDate, "yyyy-MM-dd"));
-      if (filters.toDate)
-        params.append("toDate", format(filters.toDate, "yyyy-MM-dd"));
+      if (currentFilters.serviceId)
+        params.append("serviceId", currentFilters.serviceId);
+      if (currentFilters.districtId)
+        params.append("districtId", currentFilters.districtId);
+      if (currentFilters.cscId) params.append("cscId", currentFilters.cscId);
+      if (currentFilters.status) params.append("status", currentFilters.status);
+      if (currentFilters.fromDate)
+        params.append(
+          "fromDate",
+          format(currentFilters.fromDate, "yyyy-MM-dd"),
+        );
+      if (currentFilters.toDate)
+        params.append("toDate", format(currentFilters.toDate, "yyyy-MM-dd"));
 
       const res = await axiosInstance.get(
         `/Viewer/GetCscDashboard?${params.toString()}`,
@@ -241,28 +239,32 @@ export default function CscDashboard() {
     }
   };
 
+  // 🌟 FIX: Pass new filters directly to fetchData
   const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
-    setTimeout(() => fetchData(), 100);
+    const newFilters = { ...filters, [e.target.name]: e.target.value };
+    setFilters(newFilters);
+    fetchData(newFilters);
   };
+
   const handleDateChange = (name, date) => {
-    setFilters({ ...filters, [name]: date });
-    setTimeout(() => fetchData(), 100);
+    const newFilters = { ...filters, [name]: date };
+    setFilters(newFilters);
+    fetchData(newFilters);
   };
 
   const handleReset = () => {
     const today = new Date();
-    setFilters({
+    const newFilters = {
       serviceId: "",
       districtId: "",
       cscId: "",
       status: "",
       fromDate: today,
       toDate: today,
-    });
-    setTimeout(() => {
-      fetchData();
-    }, 100);
+    };
+    setFilters(newFilters);
+    fetchData(newFilters);
+    fetchStats();
   };
 
   const handleReconcile = async (referenceNumber) => {
@@ -337,14 +339,12 @@ export default function CscDashboard() {
       const response = await axiosInstance.post("/Base/ExportData", formData, {
         responseType: "blob",
       });
-
       if (response.headers["content-type"]?.includes("application/json")) {
         const text = await response.data.text();
         const err = JSON.parse(text);
         toast.error(err.error || "Export failed.");
         return;
       }
-
       const extension = formatType === "Excel" ? "xlsx" : "csv";
       const fileName = `CSC_Dashboard_${scope}_${format(new Date(), "yyyy-MM-dd")}.${extension}`;
       const blobUrl = window.URL.createObjectURL(new Blob([response.data]));
@@ -476,7 +476,6 @@ export default function CscDashboard() {
         CSC Payment Dashboard
       </Typography>
 
-      {/* Filters */}
       <Paper
         sx={{
           p: 3,
@@ -608,9 +607,13 @@ export default function CscDashboard() {
             >
               Reset Filters
             </Button>
+            {/* 🌟 FIX: Apply Filters updates both table and stats */}
             <Button
               variant="contained"
-              onClick={fetchData}
+              onClick={() => {
+                fetchData();
+                fetchStats();
+              }}
               disabled={loading}
               sx={{
                 borderRadius: 2,
@@ -629,7 +632,6 @@ export default function CscDashboard() {
         </Grid>
       </Paper>
 
-      {/* 🌟 MODERN COLORFUL STATS CARDS */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard

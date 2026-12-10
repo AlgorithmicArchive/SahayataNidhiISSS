@@ -53,8 +53,9 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.2" />
     <PackageReference Include="Pkcs11Interop" Version="5.1.2" />
-    <PackageReference Include="SSH.NET" Version="2024.1.0" />
+    <PackageReference Include="SSH.NET" Version="2026.0.0" />
     <PackageReference Include="System.Drawing.Common" Version="7.0.0" />
+    <PackageReference Include="System.IO.Packaging" Version="11.0.0-rc.3.26522.148" />
     <PackageReference Include="UAParser.Core" Version="4.0.5" />
     <PackageReference Include="Wangkanai.Detection" Version="8.20.0" />
     <PackageReference Include="itext.bouncy-castle-fips-adapter" Version="8.0.5" />
