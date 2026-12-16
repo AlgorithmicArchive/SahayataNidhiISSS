@@ -1,54 +1,42 @@
+using System;
+using System.IO;
 using System.Net;
 using System.Net.Mail;
-using EncryptionHelper;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SahayataNidhi.Models.Entities;
 
 namespace SendEmails
 {
-    public class EmailSender(ILogger<EmailSender> logger, SwdjkContext dbcontext, IEncryptionService encryptionService, IConfiguration configuration) : IEmailSender
+    public class EmailSender : IEmailSender
     {
-        protected readonly SwdjkContext dbcontext = dbcontext;
-        private readonly ILogger<EmailSender> _logger = logger;
+        private readonly EmailSettings _settings;
+        private readonly ILogger<EmailSender> _logger;
 
-        private readonly IEncryptionService _encryptionService = encryptionService;
-        private readonly IConfiguration _configuration = configuration;
-
-        public async Task SendEmail(string email, string subject, string message)
+        public EmailSender(IOptions<EmailSettings> settings, ILogger<EmailSender> logger)
         {
-            await SendEmailWithAttachments(email, subject, message, [], string.Empty);
+            _settings = settings.Value;
+            _logger = logger;
         }
 
-
-
-        public async Task SendEmailWithAttachments(
-            string email,
-            string subject,
-            string message,
-            byte[] attachmentData,
-            string attachmentFileName
-        )
+        public async Task SendEmailWithAttachments(string email, string subject, string message, byte[] attachmentData, string attachmentFileName)
         {
             try
             {
-                var emailSettings = dbcontext.Emailsettings.FirstOrDefault();
-                if (emailSettings == null)
-                    throw new InvalidOperationException("Email settings not found.");
+                // Modern .NET automatically uses TLS 1.2/1.3 for SmtpClient/SslStream.
+                // No need for ServicePointManager.
 
-                string senderEmail = emailSettings.Senderemail!;
-                string? key = _configuration["Encryption:Key"];
-                string password = _encryptionService.Decrypt(emailSettings.Password!, key!);
-
-                using var client = new SmtpClient(emailSettings.Smtpserver, emailSettings.Smtpport)
+                using var smtpClient = new SmtpClient(_settings.SmtpServer)
                 {
+                    Port = _settings.SmtpPort,
+                    Credentials = new NetworkCredential(_settings.SenderEmail, _settings.Password),
                     EnableSsl = true,
-                    Credentials = new NetworkCredential(senderEmail, password),
-                    Timeout = 30000
+                    Timeout = 60000 // 60 seconds (prevents timeout on larger attachments)
                 };
 
                 using var mailMessage = new MailMessage
                 {
-                    From = new MailAddress(senderEmail),
+                    From = new MailAddress(_settings.SenderEmail!, _settings.SenderName),
                     Subject = subject,
                     Body = message,
                     IsBodyHtml = true
@@ -56,29 +44,34 @@ namespace SendEmails
 
                 mailMessage.To.Add(email);
 
-                // ✅ ATTACHMENT FROM MEMORY (NO FILE SYSTEM)
-                if (attachmentData != null && attachmentData.Length > 0)
+                // Safely attach the file
+                if (attachmentData != null && attachmentData.Length > 0 && !string.IsNullOrWhiteSpace(attachmentFileName))
                 {
-                    var attachmentStream = new MemoryStream(attachmentData);
-
-                    var attachment = new Attachment(
-                        attachmentStream,
-                        attachmentFileName,
-                        "application/pdf"
-                    );
-
+                    using var stream = new MemoryStream(attachmentData);
+                    var attachment = new Attachment(stream, attachmentFileName);
                     mailMessage.Attachments.Add(attachment);
                 }
 
-                await client.SendMailAsync(mailMessage);
+                await smtpClient.SendMailAsync(mailMessage);
+                _logger.LogInformation("✅ Email with attachment sent successfully to {Email}", email);
+            }
+            catch (SmtpException smtpEx)
+            {
+                _logger.LogError(smtpEx, "❌ SMTP Error sending email to {Email}. Verify Port, EnableSsl, and Credentials.", email);
+                throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending email with attachment");
+                _logger.LogError(ex, "❌ Unexpected error sending email to {Email}", email);
                 throw;
             }
         }
 
-
+        public async Task SendEmail(string email, string subject, string message)
+        {
+            throw new NotImplementedException("SendEmail is temporarily disabled.");
+            // Call the attachment method with null data for simplicity
+            await SendEmailWithAttachments(email, subject, message, null!, null!);
+        }
     }
 }

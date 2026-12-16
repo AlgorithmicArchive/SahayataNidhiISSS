@@ -1410,6 +1410,7 @@ namespace SahayataNidhi.Controllers.Officer
                                 citizenApplication.Serviceid,
                                 payload =>
                                 {
+                                    payload["CorrigendumId"] = corrigendum.Corrigendumid;
                                     var rawFields = payload["CorrigendumFields"];
                                     if (!IsEmptyOrMissing(rawFields))
                                     {
@@ -1803,8 +1804,19 @@ namespace SahayataNidhi.Controllers.Officer
         }
 
         [HttpPost]
+        [RequestSizeLimit(10 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 10 * 1024 * 1024)]
         public async Task<IActionResult> CreateWithheldApplication([FromForm] IFormCollection form)
         {
+            if (form == null)
+                return BadRequest(new { status = false, message = "Request body is not multipart/form-data." });
+
+            if (!ModelState.IsValid)
+                _logger.LogWarning("CreateWithheldApplication ModelState: {Errors}",
+                    string.Join(" | ", ModelState
+                        .Where(kv => kv.Value?.Errors.Count > 0)
+                        .Select(kv => $"{kv.Key}: {string.Join(",", kv.Value!.Errors.Select(e => e.ErrorMessage))}")));
+
             try
             {
                 var officer = GetOfficerDetails();
@@ -1934,9 +1946,6 @@ namespace SahayataNidhi.Controllers.Officer
 
                 string location = formDetailsJObject["Location"]?.ToString() ?? "";
 
-                // ─────────────────────────────────────────────────────────────────
-                // Build withheld workflow (Aligned with SubmitDocumentChange logic)
-                // ─────────────────────────────────────────────────────────────────
                 var filteredWorkflow = new JArray();
                 foreach (var player in workflow)
                 {
@@ -1947,7 +1956,7 @@ namespace SahayataNidhi.Controllers.Officer
                         ["status"] = player["status"]?.ToString() ?? "",
                         ["completedAt"] = player["completedAt"]?.ToString() ?? "",
                         ["remarks"] = player["remarks"]?.ToString() ?? "",
-                        ["canPull"] = false // ✅ Explicitly initialize as false
+                        ["canPull"] = false
                     });
                 }
 
@@ -1957,7 +1966,6 @@ namespace SahayataNidhi.Controllers.Officer
                 {
                     if (action == "approve")
                     {
-                        // Update the CURRENT player
                         filteredWorkflow[currentPlayerId]["status"] = "approved";
                         filteredWorkflow[currentPlayerId]["remarks"] = withheldReason;
                         filteredWorkflow[currentPlayerId]["completedAt"] = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
@@ -1965,13 +1973,11 @@ namespace SahayataNidhi.Controllers.Officer
                     }
                     else if (action == "forward")
                     {
-                        // Update the CURRENT player
                         filteredWorkflow[currentPlayerId]["status"] = "forwarded";
-                        filteredWorkflow[currentPlayerId]["canPull"] = true; // ✅ Set to true when forwarding
+                        filteredWorkflow[currentPlayerId]["canPull"] = true;
                         filteredWorkflow[currentPlayerId]["remarks"] = withheldReason;
                         filteredWorkflow[currentPlayerId]["completedAt"] = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
 
-                        // Update the NEXT player
                         if (currentPlayerId + 1 < filteredWorkflow.Count)
                         {
                             filteredWorkflow[currentPlayerId + 1]["status"] = "pending";
@@ -2031,6 +2037,7 @@ namespace SahayataNidhi.Controllers.Officer
                         serviceId,
                         payload =>
                         {
+                            payload["WithheldId"] = newApplication.WithheldId;
                             payload["Region"] = citizenDivision == 1 ? "Jammu"
                                               : citizenDivision == 2 ? "Kashmir"
                                               : "Unknown";
@@ -2073,9 +2080,7 @@ namespace SahayataNidhi.Controllers.Officer
             {
                 return StatusCode(500, new { status = false, message = "Failed to create application: " + ex.Message });
             }
-        }
-
-        // Helper function Start
+        }        // Helper function Start
         private string? FindDuplicatePaymentConflict(string referenceNumber)
         {
             var ca = dbcontext.CitizenApplications
@@ -2452,6 +2457,7 @@ namespace SahayataNidhi.Controllers.Officer
                         serviceId,
                         payload =>
                         {
+                            payload["WithheldId"] = application.WithheldId;
                             payload["Region"] = citizenDivision == 1 ? "Jammu"
                                               : citizenDivision == 2 ? "Kashmir"
                                               : "Unknown";

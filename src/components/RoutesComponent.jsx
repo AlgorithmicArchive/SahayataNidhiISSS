@@ -11,8 +11,8 @@ import UserLayout from "../screens/user/UserLayout";
 import DesignerLayout from "../screens/designer/DesignerLayout";
 import Dashboard from "../screens/designer/Dashboard";
 import Form from "../screens/user/Form";
-import ProtectedRoute from "../ProtectedRoute"; // Import the ProtectedRoute component
-import Unauthorized from "../screens/Unauthorized"; // Create this component
+import ProtectedRoute from "../ProtectedRoute";
+import Unauthorized from "../screens/Unauthorized";
 import OfficerRegisterScreen from "../screens/home/OfficerRegisterScreen";
 import Acknowledgement from "../screens/user/Acknowledgement";
 import Initiated from "../screens/user/Initiated";
@@ -100,7 +100,7 @@ const RoutesComponent = () => {
           <Route path="services" element={<Services />} />
           <Route path="form" element={<Form />} />
           <Route path="acknowledge" element={<Acknowledgement />} />
-          <Route path="payment-failed" element={<PaymentFailed />} />{" "}
+          <Route path="payment-failed" element={<PaymentFailed />} />
           <Route path="initiated" element={<Initiated />} />
           <Route path="incomplete" element={<Incomplete />} />
           <Route
@@ -153,7 +153,6 @@ const RoutesComponent = () => {
             path="searchapplication"
             element={<SearchApplicationViewer />}
           />
-          {/* 🌟 NEW: Route specifically for the CSC Viewer Dashboard */}
           <Route path="csc-dashboard" element={<CscDashboard />} />
         </Route>
       </Route>
@@ -191,7 +190,6 @@ const RoutesComponent = () => {
             path="submissionlimitations"
             element={<SubmissionLimitations />}
           />
-          {/* <Route path="createreports" element={<CreateReports />} /> */}
         </Route>
       </Route>
       <Route

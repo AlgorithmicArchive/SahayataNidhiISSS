@@ -925,25 +925,19 @@ namespace SahayataNidhi.Controllers.Officer
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetCscDashboardCounts(
-            [FromQuery] int? serviceId,
-            [FromQuery] int? districtId,
-            [FromQuery] string? cscId,
-            [FromQuery] DateTime? fromDate,
-            [FromQuery] DateTime? toDate,
-            [FromQuery] string? status) // 🌟 ADDED
+        public async Task<IActionResult> GetCscDashboardCounts([FromQuery] int? serviceId, [FromQuery] int? districtId, [FromQuery] string? cscId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] string? status) // 🌟 ADDED
         {
             try
             {
                 var parameters = new[]
                 {
-            new NpgsqlParameter("p_service_id",  NpgsqlDbType.Integer) { Value = serviceId.HasValue  ? (object)serviceId.Value  : DBNull.Value },
-            new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer) { Value = districtId.HasValue ? (object)districtId.Value : DBNull.Value },
-            new NpgsqlParameter("p_csc_id",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
-            new NpgsqlParameter("p_from_date",   NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value : DBNull.Value },
-            new NpgsqlParameter("p_to_date",     NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value   : DBNull.Value },
-            new NpgsqlParameter("p_status",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(status) ? DBNull.Value : status } // 🌟 ADDED
-        };
+                    new NpgsqlParameter("p_service_id",  NpgsqlDbType.Integer) { Value = serviceId.HasValue  ? (object)serviceId.Value  : DBNull.Value },
+                    new NpgsqlParameter("p_district_id", NpgsqlDbType.Integer) { Value = districtId.HasValue ? (object)districtId.Value : DBNull.Value },
+                    new NpgsqlParameter("p_csc_id",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(cscId) ? DBNull.Value : cscId },
+                    new NpgsqlParameter("p_from_date",   NpgsqlDbType.Timestamp) { Value = fromDate.HasValue ? (object)fromDate.Value : DBNull.Value },
+                    new NpgsqlParameter("p_to_date",     NpgsqlDbType.Timestamp) { Value = toDate.HasValue   ? (object)toDate.Value   : DBNull.Value },
+                    new NpgsqlParameter("p_status",      NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(status) ? DBNull.Value : status } // 🌟 ADDED
+                };
 
                 var result = await dbcontext.Database
                     .SqlQueryRaw<CscDashboardCountsDto>(

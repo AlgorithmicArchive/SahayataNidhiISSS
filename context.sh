@@ -6,3 +6,6 @@ dotnet ef dbcontext scaffold "Name=DefaultConnection" Npgsql.EntityFrameworkCore
 
 # Publish the application
  dotnet publish -c Release -r win-x64 -o publish
+
+#Production Frontend
+ $env:NODE_ENV="production"; npm run build  

@@ -287,7 +287,9 @@ export default function CscDashboard() {
             res.data.message || "Payment status is still pending with CSC.",
             { autoClose: 6000 },
           );
-        fetchData();
+
+        // 🌟 FIX: Explicitly pass current filters to prevent fetching all data
+        fetchData(filters);
         fetchStats();
       } else {
         toast.error(res.data.message || "Reconciliation failed.");
@@ -364,6 +366,7 @@ export default function CscDashboard() {
     }
   };
 
+  // 🌟 THE ACTUAL FIX: Added 'filters' to the dependency array below
   const columns = useMemo(
     () => [
       {
@@ -455,7 +458,7 @@ export default function CscDashboard() {
       { accessorKey: "remarks", header: "Remarks" },
       { accessorKey: "merchantTxn", header: "Merchant Txn" },
     ],
-    [reconcilingId],
+    [reconcilingId, filters], // 🌟 ADDED 'filters' HERE
   );
 
   const iconBtnSx = {
@@ -607,11 +610,11 @@ export default function CscDashboard() {
             >
               Reset Filters
             </Button>
-            {/* 🌟 FIX: Apply Filters updates both table and stats */}
+            {/* 🌟 FIX: Apply Filters updates both table and stats with explicit filters */}
             <Button
               variant="contained"
               onClick={() => {
-                fetchData();
+                fetchData(filters);
                 fetchStats();
               }}
               disabled={loading}

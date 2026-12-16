@@ -26,6 +26,14 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
     serverOptions.AddServerHeader = false; // Mitigates server fingerprinting
 });
 
+
+#if WINDOWS
+builder.Services.Configure<Microsoft.AspNetCore.Server.IIS.IISServerOptions>(options =>
+{
+    options.MaxRequestBodySize = 52428800; // 50 MB
+});
+#endif
+
 // ============================================================
 // 2. Database & Data Protection
 // ============================================================
@@ -223,6 +231,74 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
 // 2. Exception Handling & HSTS (Production only)
 if (!app.Environment.IsDevelopment())
 {
+
+    app.Use(async (context, next) =>
+    {
+        var requestPath = context.Request.Path.Value ?? "";
+
+        if (requestPath.Equals(
+            "/User/UpdateApplicationDetails",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var traceId = context.TraceIdentifier;
+
+            Console.WriteLine("==================================================");
+            Console.WriteLine("[UPLOAD DIAGNOSTICS] REQUEST ARRIVED");
+            Console.WriteLine($"Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}");
+            Console.WriteLine($"Trace ID: {traceId}");
+            Console.WriteLine($"Method: {context.Request.Method}");
+            Console.WriteLine($"Path: {requestPath}");
+            Console.WriteLine($"Content Type: {context.Request.ContentType}");
+            Console.WriteLine($"Content Length: {context.Request.ContentLength} bytes");
+            Console.WriteLine($"Remote IP: {context.Connection.RemoteIpAddress}");
+            Console.WriteLine("==================================================");
+
+            // Log the final response status.
+            context.Response.OnStarting(() =>
+            {
+                Console.WriteLine(
+                    $"[UPLOAD DIAGNOSTICS] RESPONSE STARTING | " +
+                    $"Trace ID: {traceId} | " +
+                    $"Status: {context.Response.StatusCode}");
+
+                return Task.CompletedTask;
+            });
+
+            try
+            {
+                await next();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("==================================================");
+                Console.WriteLine("[UPLOAD DIAGNOSTICS] UNHANDLED EXCEPTION");
+                Console.WriteLine($"Trace ID: {traceId}");
+                Console.WriteLine($"Exception: {ex.GetType().FullName}");
+                Console.WriteLine($"Message: {ex.Message}");
+                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
+                Console.WriteLine("==================================================");
+
+                throw;
+            }
+            finally
+            {
+                stopwatch.Stop();
+
+                Console.WriteLine("==================================================");
+                Console.WriteLine("[UPLOAD DIAGNOSTICS] REQUEST PIPELINE FINISHED");
+                Console.WriteLine($"Trace ID: {traceId}");
+                Console.WriteLine($"HTTP Status: {context.Response.StatusCode}");
+                Console.WriteLine($"Elapsed: {stopwatch.ElapsedMilliseconds} ms");
+                Console.WriteLine("==================================================");
+            }
+        }
+        else
+        {
+            await next();
+        }
+    });
+
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts(); // Enforce HTTP Strict Transport Security
 }

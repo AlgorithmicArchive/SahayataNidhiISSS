@@ -4994,334 +4994,314 @@ namespace SahayataNidhi.Controllers.Officer
         }
 
 
-        [HttpGet]
-        public IActionResult GetCorrigendumApplications(string type, string applicationType, string Serviceid, int pageIndex = 0, int pageSize = 10, string? searchQuery = null)
+        public string GetCorrigendumApplications(string? scope, string? columnOrder, string? columnVisibility, string type, string applicationType, string Serviceid, int pageIndex = 0, int pageSize = 10)
         {
             var officer = GetOfficerDetails();
-            if (officer == null) return Unauthorized();
-            _logger.LogInformation("Getting corrigendum applications for officer: {Officer}, search='{Search}'", officer.Role, searchQuery);
-            int serviceIdInt = Convert.ToInt32(Serviceid);
-            var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == serviceIdInt);
-            if (service == null) return NotFound("Service not found.");
+            if (officer == null)
+                return JsonConvert.SerializeObject(new
+                {
+                    data = new List<dynamic>(),
+                    columns = new List<dynamic>(),
+                    poolData = new List<dynamic>(),
+                    totalRecords = 0
+                });
+
+            _logger.LogInformation(
+                "----- GetCorrigendumApplications | Officer: {Officer} | Type: {Type} | Scope: {Scope} -----",
+                officer.Role, applicationType, scope);
+
+            var parameters = new[]
+            {
+        new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
+        new NpgsqlParameter("@officeraccesscode",  officer.AccessCode),
+        new NpgsqlParameter("@referencenumber",    DBNull.Value),
+        new NpgsqlParameter("@status",             type),
+        new NpgsqlParameter("@corrigendumid",      DBNull.Value),
+        new NpgsqlParameter("@type",               applicationType),
+        new NpgsqlParameter("@officerrole",        officer.Role)
+    };
+
+            var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == Convert.ToInt32(Serviceid));
+            if (service == null)
+                return JsonConvert.SerializeObject(new
+                {
+                    data = new List<dynamic>(),
+                    columns = new List<dynamic>(),
+                    poolData = new List<dynamic>(),
+                    totalRecords = 0
+                });
+
             List<dynamic> workflow;
             try
             {
-                workflow = JsonConvert.DeserializeObject<List<dynamic>>(service.Officereditablefield!) ?? new List<dynamic>();
+                workflow = JsonConvert.DeserializeObject<List<dynamic>>(service.Officereditablefield!) ?? new();
             }
             catch (JsonException ex)
             {
-                return StatusCode(500, $"Error parsing workflow: {ex.Message}");
+                return JsonConvert.SerializeObject(new { error = $"Error parsing workflow: {ex.Message}" });
             }
+
             if (workflow.Count == 0)
-                return Json(new { countList = new List<object>(), corrigendumList = new List<object>(), correctionList = new List<object>(), canSanction = false });
+                return JsonConvert.SerializeObject(new
+                {
+                    data = new List<dynamic>(),
+                    columns = new List<dynamic>(),
+                    poolData = new List<dynamic>(),
+                    totalRecords = 0
+                });
+
             dynamic authorities = workflow.FirstOrDefault(p => p.designation == officer.Role)!;
-            List<dynamic> data = new();
-            int totalRecords = 0;
-            try
+
+            var applications = dbcontext.Corrigendum
+                .FromSqlRaw("SELECT * FROM get_corrigendum_by_location_access(@officeraccesslevel, @officeraccesscode, @referencenumber, @status, @corrigendumid, @type, @officerrole)", parameters)
+                .ToList();
+
+            var applicationReferenceNumbers = applications.Select(c => c.Referencenumber).ToList();
+            var citizenApplications = dbcontext.CitizenApplications
+                .Where(ca => applicationReferenceNumbers.Contains(ca.Referencenumber))
+                .ToDictionary(ca => ca.Referencenumber!, ca => ca);
+
+            var sortedData = applications.OrderBy(a =>
             {
-                // ═══════════════════════════════════════════════════════════════
-                // BRANCH 1: Use SEARCH function ONLY if a search query is provided
-                // ═══════════════════════════════════════════════════════════════
-                if (!string.IsNullOrEmpty(searchQuery))
-                {
-                    var searchParameters = new[]
-                    {
-                new NpgsqlParameter("@p_officer_access_level", NpgsqlDbType.Varchar) { Value = officer.AccessLevel ?? (object)DBNull.Value },
-                new NpgsqlParameter("@p_officer_access_code",  NpgsqlDbType.Integer) { Value = officer.AccessCode ?? (object)DBNull.Value },
-                new NpgsqlParameter("@p_status",                NpgsqlDbType.Varchar) { Value = (object?)type ?? DBNull.Value },
-                new NpgsqlParameter("@p_type",                  NpgsqlDbType.Varchar) { Value = (object?)applicationType ?? DBNull.Value },
-                new NpgsqlParameter("@p_officer_role",          NpgsqlDbType.Varchar) { Value = officer.Role ?? (object)DBNull.Value },
-                new NpgsqlParameter("@p_service_id",            NpgsqlDbType.Integer) { Value = serviceIdInt },
-                new NpgsqlParameter("@p_page_index",            NpgsqlDbType.Integer) { Value = pageIndex },
-                new NpgsqlParameter("@p_page_size",             NpgsqlDbType.Integer) { Value = pageSize },
-                new NpgsqlParameter("@p_search_query",          NpgsqlDbType.Varchar) { Value = searchQuery }
-            };
-                    var applications = dbcontext.Database
-                        .SqlQueryRaw<CorrigendumSearchDto>(
-                            "SELECT * FROM search_corrigendum_applications_for_officer(@p_officer_access_level, @p_officer_access_code, @p_status, @p_type, @p_officer_role, @p_service_id, @p_page_index, @p_page_size, @p_search_query)",
-                            searchParameters)
-                        .ToList();
-                    totalRecords = applications.Count > 0 ? (int)applications[0].Totalrecords : 0;
-                    var applicationReferenceNumbers = applications
-                        .Select(c => c.Referencenumber)
-                        .Where(r => !string.IsNullOrEmpty(r))
-                        .Distinct()
-                        .ToList();
-                    var citizenApplications = dbcontext.CitizenApplications
-                        .Where(ca => applicationReferenceNumbers.Contains(ca.Referencenumber))
-                        .ToDictionary(ca => ca.Referencenumber!, ca => ca);
-                    foreach (var application in applications)
-                    {
-                        if (!citizenApplications.TryGetValue(application.Referencenumber!, out var citizenApp))
-                            continue;
-                        var formDetails = JsonConvert.DeserializeObject<dynamic>(citizenApp.Formdetails!);
-                        var workFlow = string.IsNullOrEmpty(application.Workflow)
-                            ? new JArray()
-                            : JsonConvert.DeserializeObject<JArray>(application.Workflow) ?? new JArray();
-                        var history = string.IsNullOrEmpty(application.History)
-                            ? new JArray()
-                            : JArray.Parse(application.History);
-                        string creationOfficerDesignation = "Legacy Data";
-                        string creationOfficerAccessLevel = "State";
-                        if (workFlow.Count > 0 && workFlow[0] is JObject firstEntry)
-                        {
-                            creationOfficerDesignation = (string?)firstEntry["designation"] ?? "Legacy Data";
-                            creationOfficerAccessLevel = (string?)firstEntry["accessLevel"] ?? "State";
-                        }
-                        int currentPlayer = application.Currentplayer;
-                        string officerDesignation = "N/A";
-                        string offierAccessLevel = "N/A";
-                        if (currentPlayer >= 0 && currentPlayer < workFlow.Count && workFlow[currentPlayer] is JObject currentEntry)
-                        {
-                            officerDesignation = (string?)currentEntry["designation"] ?? "N/A";
-                            offierAccessLevel = (string?)currentEntry["accessLevel"] ?? "N/A";
-                        }
-                        else if (workFlow.Count > 0)
-                        {
-                            var lastEntry = workFlow[workFlow.Count - 1] as JObject;
-                            officerDesignation = (string?)lastEntry?["designation"] ?? "N/A";
-                            offierAccessLevel = (string?)lastEntry?["accessLevel"] ?? "N/A";
-                        }
-                        var officerWithApplication = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(o => o["playerId"]?.Type == JTokenType.Integer && (int)o["playerId"]! == application.Currentplayer);
-                        string? CurrentStatus = officerWithApplication != null
-                            ? (string?)officerWithApplication["status"]
-                            : (workFlow.Count > 0 ? (string?)workFlow[workFlow.Count - 1]?["status"] : "Legacy Data");
-                        var firstAction = history.Count > 0 ? history[0] : null;
-                        string actionTaker = firstAction != null ? (string?)firstAction["actionTaker"] ?? "System" : "System";
-                        string currentOfficerArea = GetOfficerArea(offierAccessLevel, formDetails);
-                        string officerArea = GetOfficerArea(creationOfficerAccessLevel, JObject.Parse(citizenApp.Formdetails!));
-                        var customActions = new List<dynamic>();
-                        var currentOfficer = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String && (string)o["designation"]! == officer.Role);
+                var parts = a.Corrigendumid!.Split('/');
+                var numberPart = parts.Last();
+                return int.TryParse(numberPart, out int num) ? num : 0;
+            }).ToList();
 
-                        bool canPull = false;
-                        var canPullToken = currentOfficer?["canPull"];
-                        if (canPullToken != null)
-                        {
-                            if (canPullToken.Type == JTokenType.Boolean)
-                                canPull = (bool)canPullToken;
-                            else if (canPullToken.Type == JTokenType.String)
-                                bool.TryParse(canPullToken.ToString(), out canPull);
-                        }
+            var totalRecords = sortedData.Count;
 
-                        // ★ FIX: Pull and View are independent now
-                        if ((type == "forwarded" || type == "returned") && canPull)
-                        {
-                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
-                        }
-
-                        var matchedItem = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
-                        bool isToEdit = matchedItem != null
-                            && (string?)matchedItem["status"] == "pending"
-                            && matchedItem["playerId"]?.Type == JTokenType.Integer
-                            && (int?)matchedItem["playerId"] == application.Currentplayer
-                            && authorities != null
-                            && (bool?)authorities!.canCorrigendum == true
-                            && actionTaker != "Citizen";
-                        string actionFunction = isToEdit
-                            ? "handleEditCorrigendumApplication"
-                            : application.Status == "Sanctioned"
-                            ? "handleViewPdf"
-                            : "handleViewCorrigendumApplication";
-
-                        customActions.Add(new
-                        {
-                            type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
-                            tooltip = "View",
-                            corrigendumId = application.Corrigendumid,
-                            color = "#10B981",
-                            actionFunction,
-                        });
-
-                        data.Add(new
-                        {
-                            referenceNumber = application.Referencenumber,
-                            applicationId = application.Corrigendumid,
-                            createdBy = actionTaker == "Citizen" ? "Citizen" : creationOfficerDesignation + " " + officerArea,
-                            applicantName = application.Applicantname ?? GetFieldValue("ApplicantName", formDetails),
-                            currentlyWith = officerDesignation + " " + currentOfficerArea,
-                            currentStatus = CurrentStatus?.ToLower() == "sanctioned" ? "Issued" : CurrentStatus,
-                            creationDate = application.Createdat.ToString("dd MMM yyyy hh:mm:ss tt"),
-                            applicationType,
-                            serviceId = citizenApp.Serviceid,
-                            customActions
-                        });
-                    }
-                }
-                // ═══════════════════════════════════════════════════════════════
-                // BRANCH 2: Use ORIGINAL function when NO search query is provided
-                // ═══════════════════════════════════════════════════════════════
-                else
-                {
-                    var parameters = new[]
-                    {
-                new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
-                new NpgsqlParameter("@officeraccesscode", officer.AccessCode),
-                new NpgsqlParameter("@referencenumber", DBNull.Value),
-                new NpgsqlParameter("@status", type),
-                new NpgsqlParameter("@corrigendumid", DBNull.Value),
-                new NpgsqlParameter("@type", applicationType),
-                new NpgsqlParameter("@officerrole", officer.Role)
-            };
-                    var applications = dbcontext.Corrigendum
-                        .FromSqlRaw("SELECT * FROM get_corrigendum_by_location_access(@officeraccesslevel, @officeraccesscode, @referencenumber, @status, @corrigendumid, @type, @officerrole)", parameters)
-                        .ToList();
-                    var sortedData = applications.OrderBy(a =>
-                    {
-                        var parts = a.Corrigendumid!.Split('/');
-                        var numberPart = parts.Last();
-                        return int.TryParse(numberPart, out int num) ? num : 0;
-                    }).ToList();
-                    totalRecords = sortedData.Count;
-                    var pagedData = sortedData.Skip(pageIndex * pageSize).Take(pageSize).ToList();
-                    var applicationReferenceNumbers = pagedData.Select(c => c.Referencenumber).ToList();
-                    var citizenApplications = dbcontext.CitizenApplications
-                        .Where(ca => applicationReferenceNumbers.Contains(ca.Referencenumber))
-                        .ToDictionary(ca => ca.Referencenumber!, ca => ca);
-                    foreach (var application in pagedData)
-                    {
-                        if (!citizenApplications.TryGetValue(application.Referencenumber!, out var citizenApp))
-                            continue;
-                        var formDetails = JsonConvert.DeserializeObject<dynamic>(citizenApp.Formdetails!);
-                        var workFlow = JsonConvert.DeserializeObject<JArray>(application.Workflow!) ?? new JArray();
-                        var history = JArray.Parse(application.History!) ?? new JArray();
-                        string creationOfficerDesignation = "Legacy Data";
-                        string creationOfficerAccessLevel = "State";
-                        if (workFlow.Count > 0 && workFlow[0] is JObject firstEntry)
-                        {
-                            creationOfficerDesignation = (string?)firstEntry["designation"] ?? "Legacy Data";
-                            creationOfficerAccessLevel = (string?)firstEntry["accessLevel"] ?? "State";
-                        }
-                        int currentPlayer = application.Currentplayer;
-                        string officerDesignation = "N/A";
-                        string offierAccessLevel = "N/A";
-                        if (currentPlayer >= 0 && currentPlayer < workFlow.Count && workFlow[currentPlayer] is JObject currentEntry)
-                        {
-                            officerDesignation = (string?)currentEntry["designation"] ?? "N/A";
-                            offierAccessLevel = (string?)currentEntry["accessLevel"] ?? "N/A";
-                        }
-                        else if (workFlow.Count > 0)
-                        {
-                            var lastEntry = workFlow[workFlow.Count - 1] as JObject;
-                            officerDesignation = (string?)lastEntry?["designation"] ?? "N/A";
-                            offierAccessLevel = (string?)lastEntry?["accessLevel"] ?? "N/A";
-                        }
-                        var officerWithApplication = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(o => o["playerId"]?.Type == JTokenType.Integer && (int)o["playerId"]! == application.Currentplayer);
-                        string? CurrentStatus = officerWithApplication != null
-                            ? (string?)officerWithApplication["status"]
-                            : (workFlow.Count > 0 ? (string?)workFlow[workFlow.Count - 1]?["status"] : "Legacy Data");
-                        var firstAction = history.Count > 0 ? history[0] : null;
-                        string actionTaker = firstAction != null ? (string?)firstAction["actionTaker"] ?? "System" : "System";
-                        string currentOfficerArea = GetOfficerArea(offierAccessLevel, formDetails);
-                        string officerArea = GetOfficerArea(creationOfficerAccessLevel, JObject.Parse(citizenApp.Formdetails!));
-                        var customActions = new List<dynamic>();
-                        var currentOfficer = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String && (string)o["designation"]! == officer.Role);
-
-                        bool canPull = false;
-                        var canPullToken = currentOfficer?["canPull"];
-                        if (canPullToken != null)
-                        {
-                            if (canPullToken.Type == JTokenType.Boolean)
-                                canPull = (bool)canPullToken;
-                            else if (canPullToken.Type == JTokenType.String)
-                                bool.TryParse(canPullToken.ToString(), out canPull);
-                        }
-
-                        // ★ FIX: Pull and View are independent now
-                        if ((type == "forwarded" || type == "returned") && canPull)
-                        {
-                            customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
-                        }
-
-                        var matchedItem = workFlow
-                            .OfType<JObject>()
-                            .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String && (string)item["designation"]! == officer.Role);
-                        bool isToEdit = matchedItem != null
-                            && (string?)matchedItem["status"] == "pending"
-                            && matchedItem["playerId"]?.Type == JTokenType.Integer
-                            && (int?)matchedItem["playerId"] == application.Currentplayer
-                            && authorities != null
-                            && (bool?)authorities!.canCorrigendum == true
-                            && actionTaker != "Citizen";
-                        string actionFunction = isToEdit
-                            ? "handleEditCorrigendumApplication"
-                            : application.Status == "Sanctioned"
-                            ? "handleViewPdf"
-                            : "handleViewCorrigendumApplication";
-
-                        customActions.Add(new
-                        {
-                            type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
-                            tooltip = "View",
-                            corrigendumId = application.Corrigendumid,
-                            color = "#10B981",
-                            actionFunction,
-                        });
-
-                        data.Add(new
-                        {
-                            referenceNumber = application.Referencenumber,
-                            applicationId = application.Corrigendumid,
-                            createdBy = actionTaker == "Citizen" ? "Citizen" : creationOfficerDesignation + " " + officerArea,
-                            applicantName = GetFieldValue("ApplicantName", formDetails),
-                            currentlyWith = officerDesignation + " " + currentOfficerArea,
-                            currentStatus = CurrentStatus?.ToLower() == "sanctioned" ? "Issued" : CurrentStatus,
-                            creationDate = application.Createdat.ToString("dd MMM yyyy hh:mm:ss tt"),
-                            applicationType,
-                            serviceId = citizenApp.Serviceid,
-                            customActions
-                        });
-                    }
-                }
-            }
-            catch (Exception ex)
+            List<Corrigendum> pagedData;
+            if (string.Equals(scope, "All", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError(ex, "Error fetching corrigendum applications");
-                return StatusCode(500, new { error = "Failed to fetch applications" });
+                pagedData = sortedData;
             }
-            var serviceLocation = ResolveServiceLocationFields(service?.Formelement);
+            else
+            {
+                pagedData = sortedData
+                    .Skip(pageIndex * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            // ── 1. Batch Lookup for District & Tehsil Names (Avoids N+1 queries) ──
+            var districtIds = pagedData
+                .Select(a => a.LocationFlat)
+                .Where(lf => !string.IsNullOrEmpty(lf))
+                .Select(lf =>
+                {
+                    try { return JObject.Parse(lf)["District"]?.Value<int>(); } catch { return (int?)null; }
+                })
+                .Where(id => id.HasValue)
+                .Distinct()
+                .ToList();
+
+            var tehsilIds = pagedData
+                .Select(a => a.LocationFlat)
+                .Where(lf => !string.IsNullOrEmpty(lf))
+                .Select(lf =>
+                {
+                    try { return JObject.Parse(lf)["Tehsil"]?.Value<int>(); } catch { return (int?)null; }
+                })
+                .Where(id => id.HasValue)
+                .Distinct()
+                .ToList();
+
+            var districtDict = dbcontext.District
+                .Where(d => districtIds.Contains(d.Districtid))
+                .ToDictionary(d => d.Districtid, d => d.Districtname);
+
+            var tehsilDict = dbcontext.Tswotehsil
+                .Where(t => tehsilIds.Contains(t.Tehsilid))
+                .ToDictionary(t => t.Tehsilid, t => t.Tehsilname);
+
+            // ── 2. Resolve Service Location Fields for Dynamic Headers ──
+            var serviceLocation = ResolveServiceLocationFields(service.Formelement);
             bool serviceHasDistrict = serviceLocation.HasDistrict;
             bool serviceHasChildLocation = serviceLocation.HasChildLocation;
             string childLocationHeader = serviceLocation.ChildLocationHeader;
+
+            List<dynamic> data = new();
+
+            foreach (var application in pagedData)
+            {
+                if (!citizenApplications.TryGetValue(application.Referencenumber!, out var citizenApp))
+                    continue;
+
+                var formDetails = JsonConvert.DeserializeObject<dynamic>(citizenApp.Formdetails!);
+                var workFlow = JsonConvert.DeserializeObject<JArray>(application.Workflow!) ?? new JArray();
+                var history = JArray.Parse(application.History!) ?? new JArray();
+
+                string creationOfficerDesignation = "Legacy Data";
+                string creationOfficerAccessLevel = "State";
+                if (workFlow.Count > 0 && workFlow[0] is JObject firstEntry)
+                {
+                    creationOfficerDesignation = (string?)firstEntry["designation"] ?? "Legacy Data";
+                    creationOfficerAccessLevel = (string?)firstEntry["accessLevel"] ?? "State";
+                }
+
+                int currentPlayer = application.Currentplayer;
+                string officerDesignation = "N/A";
+                string offierAccessLevel = "N/A";
+
+                if (currentPlayer >= 0 && currentPlayer < workFlow.Count && workFlow[currentPlayer] is JObject currentEntry)
+                {
+                    officerDesignation = (string?)currentEntry["designation"] ?? "N/A";
+                    offierAccessLevel = (string?)currentEntry["accessLevel"] ?? "N/A";
+                }
+                else if (workFlow.Count > 0)
+                {
+                    var lastEntry = workFlow[workFlow.Count - 1] as JObject;
+                    officerDesignation = (string?)lastEntry?["designation"] ?? "N/A";
+                    offierAccessLevel = (string?)lastEntry?["accessLevel"] ?? "N/A";
+                }
+
+                var officerWithApplication = workFlow
+                    .OfType<JObject>()
+                    .FirstOrDefault(o => o["playerId"]?.Type == JTokenType.Integer
+                                         && (int)o["playerId"]! == application.Currentplayer);
+
+                string? CurrentStatus = officerWithApplication != null
+                    ? (string?)officerWithApplication["status"]
+                    : (workFlow.Count > 0 ? (string?)workFlow[workFlow.Count - 1]?["status"] : "Legacy Data");
+
+                var firstAction = history.Count > 0 ? history[0] : null;
+                var lastAction = history.Count > 0 ? history[history.Count - 1] : null;
+                string actionTaker = firstAction != null ? (string?)firstAction["actionTaker"] ?? "System" : "System";
+
+                string currentOfficerArea = GetOfficerArea(offierAccessLevel, formDetails);
+                string officerArea = GetOfficerArea(creationOfficerAccessLevel, JObject.Parse(citizenApp.Formdetails!));
+
+                // ── 3. Extract Remarks ──
+                string creationRemarks = "N/A";
+                if (workFlow.Count > 0 && workFlow[0] is JObject creationStep && creationStep["remarks"] != null)
+                    creationRemarks = creationStep["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(creationRemarks) && firstAction != null && firstAction["remarks"] != null)
+                    creationRemarks = firstAction["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(creationRemarks)) creationRemarks = "N/A";
+
+                string currentRemarks = "N/A";
+                if (officerWithApplication != null && officerWithApplication["remarks"] != null)
+                    currentRemarks = officerWithApplication["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(currentRemarks) && lastAction != null && lastAction["remarks"] != null)
+                    currentRemarks = lastAction["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(currentRemarks)) currentRemarks = "N/A";
+
+                // ── 4. Resolve District & Tehsil Names for this row ──
+                string districtName = "N/A";
+                string tehsilName = "N/A";
+                if (!string.IsNullOrEmpty(application.LocationFlat))
+                {
+                    try
+                    {
+                        var locFlat = JObject.Parse(application.LocationFlat);
+                        if (locFlat["District"] != null && int.TryParse(locFlat["District"].ToString(), out int distId) && districtDict.TryGetValue(distId, out var dName))
+                            districtName = dName;
+
+                        if (locFlat["Tehsil"] != null && int.TryParse(locFlat["Tehsil"].ToString(), out int tehsilId) && tehsilDict.TryGetValue(tehsilId, out var tName))
+                            tehsilName = tName;
+                    }
+                    catch { }
+                }
+
+                var customActions = new List<dynamic>();
+                var currentOfficer = workFlow
+                    .OfType<JObject>()
+                    .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String
+                                         && (string)o["designation"]! == officer.Role);
+
+                bool canPull = currentOfficer?["canPull"]?.Type == JTokenType.Boolean
+                            && (bool)currentOfficer["canPull"]!;
+
+                if ((type == "forwarded" || type == "returned") && canPull)
+                {
+                    customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
+                }
+                else
+                {
+                    var matchedItem = workFlow
+                        .OfType<JObject>()
+                        .FirstOrDefault(item => item["designation"]?.Type == JTokenType.String
+                                                && (string)item["designation"]! == officer.Role);
+
+                    bool isToEdit = matchedItem != null
+                        && (string?)matchedItem["status"] == "pending"
+                        && matchedItem["playerId"]?.Type == JTokenType.Integer
+                        && (int?)matchedItem["playerId"] == application.Currentplayer
+                        && authorities != null
+                        && (bool?)authorities!.canCorrigendum == true
+                        && actionTaker != "Citizen";
+
+                    string actionFunction = isToEdit
+                        ? "handleEditCorrigendumApplication"
+                        : application.Status == "Sanctioned"
+                            ? "handleViewPdf"
+                            : "handleViewCorrigendumApplication";
+
+                    customActions.Add(new
+                    {
+                        type = application.Status?.ToLower() == "sanctioned" ? "View" : "handleViewCorrigendumApplication",
+                        tooltip = "View",
+                        corrigendumId = application.Corrigendumid,
+                        color = "#10B981",
+                        actionFunction,
+                    });
+                }
+
+                data.Add(new
+                {
+                    districtName,      // <── Added for dynamic column mapping
+                    tehsilName,        // <── Added for dynamic column mapping
+                    referenceNumber = application.Referencenumber,
+                    applicationId = application.Corrigendumid,
+                    createdBy = actionTaker == "Citizen" ? "Citizen" : creationOfficerDesignation + " " + officerArea,
+                    creationRemarks,
+                    applicantName = GetFieldValue("ApplicantName", formDetails),
+                    currentlyWith = officerDesignation + " " + currentOfficerArea,
+                    currentRemarks,
+                    currentStatus = CurrentStatus?.ToLower() == "sanctioned" ? "Issued" : CurrentStatus,
+                    creationDate = application.Createdat.ToString("dd MMM yyyy hh:mm:ss tt"),
+                    applicationType,
+                    serviceId = citizenApp.Serviceid,
+                    customActions
+                });
+            }
+
+            // ── 5. Build Base Columns ──
             List<dynamic> columns = new()
     {
         new { accessorKey = "referenceNumber", header = "Reference Number" },
-        new { accessorKey = "applicationId",   header = applicationType + " Id" }
+        new { accessorKey = "applicationId",   header = applicationType + " Id" },
+        new { accessorKey = "createdBy",       header = "Creation Officer" },
+        new { accessorKey = "creationRemarks", header = "Creation Remarks" },
+        new { accessorKey = "applicantName",   header = "Applicant Name" },
+        new { accessorKey = "currentlyWith",   header = "Currently With" },
+        new { accessorKey = "currentRemarks",  header = "Current Remarks" },
+        new { accessorKey = "currentStatus",   header = "Current Status" },
+        new { accessorKey = "creationDate",    header = applicationType + " Creation Date" },
+        new { accessorKey = "applicationType", header = "Application Type" }
     };
+
+            // ── 6. Dynamically Insert District/Tehsil based on Access Level ──
             if (officer.AccessLevel == "State")
             {
-                columns.Add(new { accessorKey = "divisionName", header = "Division Name" });
-                if (serviceHasDistrict)
-                    columns.Add(new { accessorKey = "districtName", header = "District Name" });
+                columns.Insert(0, new { accessorKey = "districtName", header = "District" });
+                if (serviceHasChildLocation)
+                    columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
             }
             else if (officer.AccessLevel == "Division")
             {
                 if (serviceHasDistrict)
-                    columns.Add(new { accessorKey = "districtName", header = "District Name" });
+                    columns.Insert(0, new { accessorKey = "districtName", header = "District" });
                 if (serviceHasChildLocation)
-                    columns.Add(new { accessorKey = "tehsilName", header = childLocationHeader });
+                    columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
             }
             else if (officer.AccessLevel == "District")
             {
                 if (serviceHasChildLocation)
-                    columns.Add(new { accessorKey = "tehsilName", header = childLocationHeader });
+                    columns.Insert(0, new { accessorKey = "tehsilName", header = childLocationHeader });
             }
-            columns.Add(new { accessorKey = "createdBy", header = "Creation Officer" });
-            columns.Add(new { accessorKey = "applicantName", header = "Applicant Name" });
-            columns.Add(new { accessorKey = "currentlyWith", header = "Currently With" });
-            columns.Add(new { accessorKey = "currentStatus", header = "Current Status" });
-            columns.Add(new { accessorKey = "creationDate", header = applicationType + " Creation Date" });
-            columns.Add(new { accessorKey = "applicationType", header = "Application Type" });
-            return Json(new
+
+            return JsonConvert.SerializeObject(new
             {
                 data,
                 columns,
@@ -5329,8 +5309,6 @@ namespace SahayataNidhi.Controllers.Officer
                 totalRecords
             });
         }
-
-
         [HttpGet]
         public IActionResult GetCorrigendumApplication(string? referenceNumber = null, string? corrigendumId = null, string? type = null)
         {

@@ -79,19 +79,30 @@ const UserDetailsBasicModal = ({
   if (!open || !mounted) return null;
 
   // Build the same URL PdfViewer uses, then open it in a new tab.
-  const openPdfInNewTab = () => {
+  const openPdfInNewTab = async () => {
     if (!pdf) return;
 
-    // Mirror PdfViewer's "no file" guard so the button is consistent
     const trimmed = pdf.trim();
-    const isNoFile =
-      trimmed === "" ||
+    if (
+      !trimmed ||
       trimmed.toUpperCase() === "NO FILES" ||
-      trimmed.toUpperCase() === "NO FILE";
-    if (isNoFile) return;
+      trimmed.toUpperCase() === "NO FILE"
+    )
+      return;
 
-    const url = `${API_BASE}/Base/DisplayFile?filename=${encodeURIComponent(pdf)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    try {
+      // Replace `axiosInstance` with whatever authenticated client you use for API calls
+      const res = await axiosInstance.get(`${API_BASE}/Base/DisplayFile`, {
+        params: { filename: pdf },
+        responseType: "blob",
+      });
+
+      const blob = new Blob([res.data], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      console.error("Error opening PDF:", err);
+    }
   };
 
   return createPortal(

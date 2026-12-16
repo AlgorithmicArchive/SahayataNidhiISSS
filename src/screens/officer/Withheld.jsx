@@ -104,6 +104,14 @@ const pickServiceName = (svc) => {
   return "";
 };
 
+const MAX_FILE_BYTES = 600 * 1024; // 600 KB per file
+
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
 export default function Withheld() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -150,7 +158,7 @@ export default function Withheld() {
   const [canDirectWithheld, setCanDirectWithheld] = useState(false);
   const [canWithhold, setCanWithhold] = useState(false);
 
-  // ── NEW: duplicate-payment guard state ──────────────────────────────
+  // ── duplicate-payment guard state ──────────────────────────────
   const [canRelease, setCanRelease] = useState(true);
   const [releaseBlockerRef, setReleaseBlockerRef] = useState("");
   const [releaseBlockerMessage, setReleaseBlockerMessage] = useState("");
@@ -359,7 +367,7 @@ export default function Withheld() {
       setHasPendingReleaseRequest(res.data.hasPendingReleaseRequest || false);
       setPendingReleaseFromPlayer(res.data.pendingReleaseFromPlayer || "");
 
-      // ── NEW: duplicate-payment guard ─────────────────────────────
+      // ── duplicate-payment guard ─────────────────────────────
       setCanRelease(res.data.canRelease !== false);
       setReleaseBlockerRef(res.data.releaseBlockerRef || "");
       setReleaseBlockerMessage(res.data.releaseBlockerMessage || "");
@@ -447,14 +455,32 @@ export default function Withheld() {
   };
 
   const handleFileChange = (e) => {
-    const selectedFiles = Array.from(e.target.files).filter(
-      (file) => file.type === "application/pdf",
-    );
-    setFormData((prev) => ({
-      ...prev,
-      files: [...prev.files, ...selectedFiles],
-    }));
-    setFileError("");
+    const allFiles = Array.from(e.target.files || []);
+    // Reset input immediately so re-selecting the same file works
+    e.target.value = "";
+
+    const pdfFiles = allFiles.filter((file) => file.type === "application/pdf");
+
+    const oversized = pdfFiles.filter((file) => file.size > MAX_FILE_BYTES);
+    const accepted = pdfFiles.filter((file) => file.size <= MAX_FILE_BYTES);
+
+    if (oversized.length > 0) {
+      const names = oversized
+        .map((f) => `${f.name} (${formatFileSize(f.size)})`)
+        .join(", ");
+      setFileError(
+        `The following file(s) exceed the 600 KB limit and were not added: ${names}`,
+      );
+    } else {
+      setFileError("");
+    }
+
+    if (accepted.length > 0) {
+      setFormData((prev) => ({
+        ...prev,
+        files: [...prev.files, ...accepted],
+      }));
+    }
   };
 
   const handleRemoveFile = (fileToRemove) => {
@@ -483,7 +509,7 @@ export default function Withheld() {
     setError("");
     setFileError("");
 
-    // ── NEW: block release if duplicate payment conflict exists ────
+    // ── Block release if duplicate payment conflict exists ────
     if (isLockedReleaseAction && !canRelease) {
       setError(
         releaseBlockerMessage ||
@@ -524,6 +550,17 @@ export default function Withheld() {
     const totalFiles = existingFilesToKeep.length + formData.files.length;
     if (totalFiles === 0) {
       setFileError("At least one supporting document is required.");
+      scrollToError();
+      return;
+    }
+
+    // ── File size check: 600 KB max per file ─────────────────
+    const oversized = formData.files.find((f) => f.size > MAX_FILE_BYTES);
+    if (oversized) {
+      setFileError(
+        `File "${oversized.name}" is ${formatFileSize(oversized.size)}. ` +
+          `Maximum allowed per file is 600 KB. Please select a smaller file.`,
+      );
       scrollToError();
       return;
     }
@@ -579,11 +616,22 @@ export default function Withheld() {
   };
 
   const confirmSave = async () => {
-    // ── NEW: defense-in-depth guard at confirm time ───────────────
     if (isLockedReleaseAction && !canRelease) {
       setConfirmDialogOpen(false);
       setError(
         releaseBlockerMessage || "Cannot release — duplicate payment risk.",
+      );
+      scrollToError();
+      return;
+    }
+
+    // ── Defense-in-depth: re-check file size before upload ────
+    const oversized = formData.files.find((f) => f.size > MAX_FILE_BYTES);
+    if (oversized) {
+      setConfirmDialogOpen(false);
+      setFileError(
+        `File "${oversized.name}" is ${formatFileSize(oversized.size)}. ` +
+          `Maximum allowed per file is 600 KB. Please select a smaller file.`,
       );
       scrollToError();
       return;
@@ -608,8 +656,18 @@ export default function Withheld() {
       });
 
       const res = hasActiveRecord
-        ? await axiosInstance.post("/Officer/UpdateWithheldApplication", form)
-        : await axiosInstance.post("/Officer/CreateWithheldApplication", form);
+        ? await axiosInstance.post("/Officer/UpdateWithheldApplication", form, {
+            timeout: 120000,
+          })
+        : await axiosInstance.post("/Officer/CreateWithheldApplication", form, {
+            timeout: 120000,
+          });
+
+      if (!res.data || res.data.status === false) {
+        throw new Error(
+          res.data?.message || res.data?.response || "Operation failed.",
+        );
+      }
 
       setSuccessMessage(
         res.data.message || "Operation completed successfully.",
@@ -652,11 +710,32 @@ export default function Withheld() {
       setReleaseBlockerRef("");
       setReleaseBlockerMessage("");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.response?.data?.response ||
-          "Failed to save application. Please try again.",
-      );
+      console.error("SAVE FAILED", {
+        status: err.response?.status,
+        statusText: err.response?.statusText,
+        dataType: typeof err.response?.data,
+        data: err.response?.data,
+        code: err.code,
+        message: err.message,
+      });
+
+      let msg;
+      if (!err.response) {
+        msg = `Network error: ${err.message || err.code || "no response from server"}.`;
+      } else if (err.response.data == null || err.response.data === "") {
+        msg = `HTTP ${err.response.status} with empty body.`;
+      } else if (typeof err.response.data === "string") {
+        const snippet = String(err.response.data)
+          .replace(/\s+/g, " ")
+          .slice(0, 200);
+        msg = `HTTP ${err.response.status} — non-JSON response: "${snippet}"`;
+      } else {
+        msg =
+          err.response.data?.message ||
+          err.response.data?.response ||
+          `HTTP ${err.response.status} — no message.`;
+      }
+      setError(msg);
     } finally {
       setConfirmLoading(false);
       setConfirmDialogOpen(false);
@@ -1381,7 +1460,7 @@ export default function Withheld() {
                   </Alert>
                 )}
 
-                {/* ── NEW: duplicate-payment conflict alert ──────── */}
+                {/* ── duplicate-payment conflict alert ──────── */}
                 {isLockedReleaseAction && !canRelease && (
                   <Alert
                     severity="error"
@@ -1908,7 +1987,7 @@ export default function Withheld() {
                           Click to upload or drag and drop
                         </Typography>
                         <Typography variant="body2" sx={{ color: "#64748B" }}>
-                          PDF files only • Maximum file size: 10MB per file
+                          PDF files only • Maximum file size: 600 KB per file
                         </Typography>
                         {fileError && (
                           <Typography
@@ -1970,7 +2049,7 @@ export default function Withheld() {
                                         {file.name}
                                       </Typography>
                                     }
-                                    secondary={`${(file.size / 1024 / 1024).toFixed(2)} MB`}
+                                    secondary={formatFileSize(file.size)}
                                   />
                                 </ListItem>
                               ))}

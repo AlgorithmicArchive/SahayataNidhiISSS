@@ -57,12 +57,6 @@ module.exports = {
   },
   plugins: [
     new HtmlWebpackPlugin({
-      // NOTE: This template/output pair is a legacy CRA-style artifact used only by the
-      // webpack build to produce a standalone HTML file. The ASP.NET application does NOT
-      // serve this file at runtime - the actual page is rendered from Views/Shared/_Layout.cshtml
-      // via the MVC pipeline. Keep the template and output in src/ (NOT wwwroot/) to avoid
-      // the HtmlWebpackPlugin reading its own previous output as the next input (which
-      // caused the recursive script-tag pollution seen in wwwroot/index.html).
       template: path.resolve(__dirname, "src/index.html"),
       filename: "index.html",
       inject: "body",
@@ -78,9 +72,6 @@ module.exports = {
       chunks: "all",
       maxInitialRequests: 10,
       cacheGroups: {
-        // Isolate the heaviest, least-frequently-needed libs into their own
-        // chunks so a normal user never downloads them unless a route
-        // that actually uses them is visited.
         tensorflow: {
           test: /[\\/]node_modules[\\/](@tensorflow|face-api\.js)[\\/]/,
           name: "vendor-tensorflow",

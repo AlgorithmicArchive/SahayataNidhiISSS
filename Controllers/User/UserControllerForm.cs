@@ -159,14 +159,40 @@ namespace SahayataNidhi.Controllers.User
         public async Task<IActionResult> InsertFormDetails([FromForm] IFormCollection form)
         {
             int userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            int serviceId = Convert.ToInt32(form["serviceId"].ToString());
+
+            // --- FIX: Safe parsing for serviceId with DB fallback ---
+            int serviceId = 0;
+            string serviceIdStr = form["serviceId"].ToString();
+            if (!int.TryParse(serviceIdStr, out serviceId))
+            {
+                // If serviceId is missing/invalid (e.g., "undefined"), try to get it from the existing application
+                string refNum = form["referenceNumber"].ToString();
+                if (!string.IsNullOrEmpty(refNum))
+                {
+                    var existingApp = await dbcontext.CitizenApplications
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(a => a.Referencenumber == refNum);
+
+                    if (existingApp != null)
+                    {
+                        serviceId = existingApp.Serviceid;
+                    }
+                }
+
+                // If we still don't have a valid serviceId, return a clean error instead of a 500 crash
+                if (serviceId == 0)
+                {
+                    return Json(new { status = false, message = "Invalid or missing ServiceId." });
+                }
+            }
+            // --------------------------------------------------------
+
             string status = form["status"].ToString();
             string ReferenceNumber = form["referenceNumber"].ToString();
 
-            // 🌟 NEW: Determine DB status based on user role
+            // 🔄 NEW: Determine DB status based on user role
             string dbStatus = status;
             bool isKioskOperator = User.IsInRole("Kios Operator"); // Ensure this matches your JWT role claim exactly
-
             if (isKioskOperator && status == "Initiated")
             {
                 // Save as Incomplete (Draft) while payment is being processed
@@ -175,7 +201,6 @@ namespace SahayataNidhi.Controllers.User
 
             var formDetailsObj = JObject.Parse(form["formDetails"].ToString());
             var formdetailsToken = JToken.Parse(form["formDetails"].ToString());
-
             var allFields = formDetailsObj.Properties()
                 .Where(prop => prop.Value is JArray)
                 .SelectMany(prop => (JArray)prop.Value)
@@ -191,11 +216,13 @@ namespace SahayataNidhi.Controllers.User
                     byte[] hashBytes = await sha256.ComputeHashAsync(stream);
                     fileHash = Convert.ToBase64String(hashBytes);
                 }
+
                 if (!fileHashMap.TryGetValue(fileHash, out string? filePath))
                 {
                     filePath = await helper.GetFilePath(file, null, null, "document");
                     fileHashMap[fileHash] = filePath;
                 }
+
                 foreach (var field in allFields.Where(f => f["name"]?.ToString() == file.Name))
                     field["File"] = filePath;
             }
@@ -285,6 +312,7 @@ namespace SahayataNidhi.Controllers.User
                 ReferenceNumber = "01" + service.Serviceid.ToString("D2") + districtDetails.Districtid.ToString("D2") + finYear.Split("-")[1] + random.Next(100, 1000) + count;
 
                 var createdAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
+
                 var newFormDetails = new CitizenApplications
                 {
                     Referencenumber = ReferenceNumber,
@@ -295,7 +323,7 @@ namespace SahayataNidhi.Controllers.User
                     Formdetails = formDetailsObj.ToString(),
                     Currentplayer = 0,
                     Workflow = workFlow,
-                    Status = dbStatus, // 🌟 USE dbStatus HERE
+                    Status = dbStatus, // 🔄 USE dbStatus HERE
                     Datatype = "new",
                     Division = divisionCode,
                     CreatedAt = createdAt
@@ -310,8 +338,7 @@ namespace SahayataNidhi.Controllers.User
 
                 application.Formdetails = formDetailsObj.ToString();
                 if (application.Status != dbStatus)
-                    application.Status = dbStatus; // 🌟 USE dbStatus HERE
-
+                    application.Status = dbStatus; // 🔄 USE dbStatus HERE
                 application.CreatedAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
             }
 
@@ -383,7 +410,7 @@ namespace SahayataNidhi.Controllers.User
             }
             // ========== End of snapshot upsert ==========
 
-            // 🌟 CONDITIONAL ACKNOWLEDGEMENT GENERATION
+            // 📝 CONDITIONAL ACKNOWLEDGEMENT GENERATION
             if (dbStatus == "Initiated")
             {
                 // Normal citizen flow: Generate acknowledgement immediately
@@ -444,7 +471,7 @@ namespace SahayataNidhi.Controllers.User
             }
             else if (dbStatus == "Incomplete" && isKioskOperator)
             {
-                // 🌟 Kiosk Operator flow: Do NOT generate acknowledgement yet.
+                // 🏢 Kiosk Operator flow: Do NOT generate acknowledgement yet.
                 // Return type="Submit" so the React frontend shows the payment modal.
                 return Json(new { status = true, ReferenceNumber, type = "Submit" });
             }

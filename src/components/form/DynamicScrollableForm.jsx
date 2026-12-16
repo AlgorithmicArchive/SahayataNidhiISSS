@@ -1419,20 +1419,16 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       );
       return;
     }
-
     isSubmittingRef.current = true;
     setIsSubmitting(true);
-
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
-
     try {
       data = getValues();
       if (aadhaarExists && !aadhaarValid && operationType !== "save") {
         alert("Aadhaar Number is not validated.");
         return;
       }
-
       let emailFieldValue = "";
       formSections.forEach((section) => {
         section.fields.forEach((field) => {
@@ -1441,7 +1437,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           }
         });
       });
-
       if (
         operationType === "submit" &&
         !emailFieldValue &&
@@ -1450,17 +1445,14 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         setEmailAlertModalOpen(true);
         return;
       }
-
       setLoading(true);
       const groupedFormData = {};
       let returnFieldsArray = [];
-
       if (additionalDetails != null && additionalDetails !== "") {
         returnFieldsArray = normalizeReturnFields(
           additionalDetails.returnFields,
         );
       }
-
       formSections.forEach((section) => {
         groupedFormData[section.section] = [];
         section.fields.forEach((field) => {
@@ -1481,7 +1473,17 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       });
 
       const formdata = new FormData();
-      formdata.append("serviceId", selectedServiceId);
+
+      // --- FIX: Prevent sending literal "undefined" string to backend ---
+      if (selectedServiceId && selectedServiceId !== "undefined") {
+        formdata.append("serviceId", selectedServiceId);
+      } else {
+        // Send an empty string so the backend's TryParse fails gracefully
+        // and triggers the ReferenceNumber fallback logic.
+        formdata.append("serviceId", "");
+      }
+      // -------------------------------------------------------------------
+
       formdata.append("formDetails", JSON.stringify(groupedFormData));
 
       for (const section in groupedFormData) {
@@ -1524,7 +1526,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
       const response = await axiosInstance.post(url, formdata);
       const result = response.data;
-
       if (result.status) {
         if (result.type === "Submit") {
           if (userType === "Kios Operator") {

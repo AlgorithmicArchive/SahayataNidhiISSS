@@ -966,14 +966,14 @@ namespace SahayataNidhi.Controllers
 
             var parameters = new[]
             {
-                new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
-                new NpgsqlParameter("@officeraccesscode",  officer.AccessCode),
-                new NpgsqlParameter("@referencenumber",    DBNull.Value),
-                new NpgsqlParameter("@status",             type),
-                new NpgsqlParameter("@corrigendumid",      DBNull.Value),
-                new NpgsqlParameter("@type",               applicationType),
-                new NpgsqlParameter("@officerrole",        officer.Role)
-            };
+        new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
+        new NpgsqlParameter("@officeraccesscode",  officer.AccessCode),
+        new NpgsqlParameter("@referencenumber",    DBNull.Value),
+        new NpgsqlParameter("@status",             type),
+        new NpgsqlParameter("@corrigendumid",      DBNull.Value),
+        new NpgsqlParameter("@type",               applicationType),
+        new NpgsqlParameter("@officerrole",        officer.Role)
+    };
 
             var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == Convert.ToInt32(Serviceid));
             if (service == null)
@@ -1024,9 +1024,6 @@ namespace SahayataNidhi.Controllers
 
             var totalRecords = sortedData.Count;
 
-            // ── Pagination: "All" scope skips it entirely. ─────────────────────
-            // pagedData is List<Corrigendum> — NOT List<dynamic>. The foreach
-            // body depends on typed member access and lambdas.
             List<Corrigendum> pagedData;
             if (string.Equals(scope, "All", StringComparison.OrdinalIgnoreCase))
             {
@@ -1039,6 +1036,43 @@ namespace SahayataNidhi.Controllers
                     .Take(pageSize)
                     .ToList();
             }
+
+            // ── 1. Batch Lookup for District & Tehsil Names (Avoids N+1 queries) ──
+            var districtIds = pagedData
+                .Select(a => a.LocationFlat)
+                .Where(lf => !string.IsNullOrEmpty(lf))
+                .Select(lf =>
+                {
+                    try { return JObject.Parse(lf)["District"]?.Value<int>(); } catch { return (int?)null; }
+                })
+                .Where(id => id.HasValue)
+                .Distinct()
+                .ToList();
+
+            var tehsilIds = pagedData
+                .Select(a => a.LocationFlat)
+                .Where(lf => !string.IsNullOrEmpty(lf))
+                .Select(lf =>
+                {
+                    try { return JObject.Parse(lf)["Tehsil"]?.Value<int>(); } catch { return (int?)null; }
+                })
+                .Where(id => id.HasValue)
+                .Distinct()
+                .ToList();
+
+            var districtDict = dbcontext.District
+                .Where(d => districtIds.Contains(d.Districtid))
+                .ToDictionary(d => d.Districtid, d => d.Districtname);
+
+            var tehsilDict = dbcontext.Tswotehsil
+                .Where(t => tehsilIds.Contains(t.Tehsilid))
+                .ToDictionary(t => t.Tehsilid, t => t.Tehsilname);
+
+            // ── 2. Resolve Service Location Fields for Dynamic Headers ──
+            var serviceLocation = ResolveServiceLocationFields(service.Formelement);
+            bool serviceHasDistrict = serviceLocation.HasDistrict;
+            bool serviceHasChildLocation = serviceLocation.HasChildLocation;
+            string childLocationHeader = serviceLocation.ChildLocationHeader;
 
             List<dynamic> data = new();
 
@@ -1085,13 +1119,45 @@ namespace SahayataNidhi.Controllers
                     : (workFlow.Count > 0 ? (string?)workFlow[workFlow.Count - 1]?["status"] : "Legacy Data");
 
                 var firstAction = history.Count > 0 ? history[0] : null;
+                var lastAction = history.Count > 0 ? history[history.Count - 1] : null;
                 string actionTaker = firstAction != null ? (string?)firstAction["actionTaker"] ?? "System" : "System";
 
                 string currentOfficerArea = GetOfficerArea(offierAccessLevel, formDetails);
                 string officerArea = GetOfficerArea(creationOfficerAccessLevel, JObject.Parse(citizenApp.Formdetails!));
 
-                var customActions = new List<dynamic>();
+                // ── 3. Extract Remarks ──
+                string creationRemarks = "N/A";
+                if (workFlow.Count > 0 && workFlow[0] is JObject creationStep && creationStep["remarks"] != null)
+                    creationRemarks = creationStep["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(creationRemarks) && firstAction != null && firstAction["remarks"] != null)
+                    creationRemarks = firstAction["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(creationRemarks)) creationRemarks = "N/A";
 
+                string currentRemarks = "N/A";
+                if (officerWithApplication != null && officerWithApplication["remarks"] != null)
+                    currentRemarks = officerWithApplication["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(currentRemarks) && lastAction != null && lastAction["remarks"] != null)
+                    currentRemarks = lastAction["remarks"].ToString();
+                if (string.IsNullOrWhiteSpace(currentRemarks)) currentRemarks = "N/A";
+
+                // ── 4. Resolve District & Tehsil Names for this row ──
+                string districtName = "N/A";
+                string tehsilName = "N/A";
+                if (!string.IsNullOrEmpty(application.LocationFlat))
+                {
+                    try
+                    {
+                        var locFlat = JObject.Parse(application.LocationFlat);
+                        if (locFlat["District"] != null && int.TryParse(locFlat["District"].ToString(), out int distId) && districtDict.TryGetValue(distId, out var dName))
+                            districtName = dName;
+
+                        if (locFlat["Tehsil"] != null && int.TryParse(locFlat["Tehsil"].ToString(), out int tehsilId) && tehsilDict.TryGetValue(tehsilId, out var tName))
+                            tehsilName = tName;
+                    }
+                    catch { }
+                }
+
+                var customActions = new List<dynamic>();
                 var currentOfficer = workFlow
                     .OfType<JObject>()
                     .FirstOrDefault(o => o["designation"]?.Type == JTokenType.String
@@ -1102,13 +1168,7 @@ namespace SahayataNidhi.Controllers
 
                 if ((type == "forwarded" || type == "returned") && canPull)
                 {
-                    customActions.Add(new
-                    {
-                        type = "Pull",
-                        tooltip = "Pull",
-                        color = "#10B981",
-                        actionFunction = "pullCorrigendum"
-                    });
+                    customActions.Add(new { type = "Pull", tooltip = "Pull", color = "#10B981", actionFunction = "pullCorrigendum" });
                 }
                 else
                 {
@@ -1143,13 +1203,15 @@ namespace SahayataNidhi.Controllers
 
                 data.Add(new
                 {
+                    districtName,      // <── Added for dynamic column mapping
+                    tehsilName,        // <── Added for dynamic column mapping
                     referenceNumber = application.Referencenumber,
                     applicationId = application.Corrigendumid,
-                    createdBy = actionTaker == "Citizen"
-                                        ? "Citizen"
-                                        : creationOfficerDesignation + " " + officerArea,
+                    createdBy = actionTaker == "Citizen" ? "Citizen" : creationOfficerDesignation + " " + officerArea,
+                    creationRemarks,
                     applicantName = GetFieldValue("ApplicantName", formDetails),
                     currentlyWith = officerDesignation + " " + currentOfficerArea,
+                    currentRemarks,
                     currentStatus = CurrentStatus?.ToLower() == "sanctioned" ? "Issued" : CurrentStatus,
                     creationDate = application.Createdat.ToString("dd MMM yyyy hh:mm:ss tt"),
                     applicationType,
@@ -1158,17 +1220,40 @@ namespace SahayataNidhi.Controllers
                 });
             }
 
+            // ── 5. Build Base Columns ──
             List<dynamic> columns = new()
+    {
+        new { accessorKey = "referenceNumber", header = "Reference Number" },
+        new { accessorKey = "applicationId",   header = applicationType + " Id" },
+        new { accessorKey = "createdBy",       header = "Creation Officer" },
+        new { accessorKey = "creationRemarks", header = "Creation Remarks" },
+        new { accessorKey = "applicantName",   header = "Applicant Name" },
+        new { accessorKey = "currentlyWith",   header = "Currently With" },
+        new { accessorKey = "currentRemarks",  header = "Current Remarks" },
+        new { accessorKey = "currentStatus",   header = "Current Status" },
+        new { accessorKey = "creationDate",    header = applicationType + " Creation Date" },
+        new { accessorKey = "applicationType", header = "Application Type" }
+    };
+
+            // ── 6. Dynamically Insert District/Tehsil based on Access Level ──
+            if (officer.AccessLevel == "State")
             {
-                new { accessorKey = "referenceNumber", header = "Reference Number" },
-                new { accessorKey = "applicationId",   header = applicationType + " Id" },
-                new { accessorKey = "createdBy",       header = "Creation Officer" },
-                new { accessorKey = "applicantName",   header = "Applicant Name" },
-                new { accessorKey = "currentlyWith",   header = "Currently With" },
-                new { accessorKey = "currentStatus",   header = "Current Status" },
-                new { accessorKey = "creationDate",    header = applicationType + " Creation Date" },
-                new { accessorKey = "applicationType", header = "Application Type" }
-            };
+                columns.Insert(0, new { accessorKey = "districtName", header = "District" });
+                if (serviceHasChildLocation)
+                    columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
+            }
+            else if (officer.AccessLevel == "Division")
+            {
+                if (serviceHasDistrict)
+                    columns.Insert(0, new { accessorKey = "districtName", header = "District" });
+                if (serviceHasChildLocation)
+                    columns.Insert(1, new { accessorKey = "tehsilName", header = childLocationHeader });
+            }
+            else if (officer.AccessLevel == "District")
+            {
+                if (serviceHasChildLocation)
+                    columns.Insert(0, new { accessorKey = "tehsilName", header = childLocationHeader });
+            }
 
             return JsonConvert.SerializeObject(new
             {
@@ -2519,5 +2604,7 @@ namespace SahayataNidhi.Controllers
                 return Json(new { status = false, error = $"Error generating file: {ex.Message}" });
             }
         }
+
+
     }
 }
