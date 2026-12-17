@@ -86,27 +86,6 @@ export default function Footer() {
           {/* Column 1: Branding & About */}
           <Grid item xs={12} md={4}>
             <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-              <Box
-                sx={{
-                  width: 56,
-                  height: 56,
-                  bgcolor: "linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  border: "2px solid rgba(255,255,255,0.2)",
-                  boxShadow: "0 4px 12px rgba(37, 99, 235, 0.4)",
-                  mr: 2,
-                }}
-              >
-                <Typography
-                  variant="h6"
-                  sx={{ fontWeight: "bold", color: "white" }}
-                >
-                  ISSS
-                </Typography>
-              </Box>
               <Box>
                 <Typography
                   variant="h5"
