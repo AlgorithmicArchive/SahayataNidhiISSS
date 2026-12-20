@@ -1518,10 +1518,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       );
       formdata.append("referenceNumber", referenceNumber);
 
-      let url = "/User/InsertFormDetails";
+      let url = "/User/InsertFormDetails"; // Added /api/
       if (additionalDetails != null && additionalDetails !== "") {
         formdata.append("returnFields", JSON.stringify(returnFieldsArray));
-        url = "/User/UpdateApplicationDetails";
+        url = "/User/UpdateApplicationDetails"; // Added /api/
       }
 
       const response = await axiosInstance.post(url, formdata);

@@ -6,7 +6,7 @@ const API_BASE = window.__CONFIG__?.API_URL || "";
 
 // Create axios instance with dynamic baseURL
 const axiosInstance = axios.create({
-  baseURL: API_BASE, // This will now be "https://api.yourdomain.com" or whatever is set
+  baseURL: API_BASE, // This will now be "https:/api.yourdomain.com" or whatever is set
   // Optional: you can add timeout, headers, etc.
   // timeout: 15000,
   // withCredentials: true,    // Uncomment if you use cookies/sessions cross-origin

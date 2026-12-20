@@ -8,6 +8,7 @@ import PdfViewer from "./PdfViewer";
 import ServerSideTable from "./ServerSideTable";
 import UserDetailsAccordion from "./UserDetailsAccordion";
 import CustomButton from "./CustomButton";
+import axiosInstance from "../axiosConfig";
 
 // ★ Same constant PdfViewer uses — must match exactly
 const API_BASE = window.__CONFIG__?.API_URL || "";
@@ -91,7 +92,6 @@ const UserDetailsBasicModal = ({
       return;
 
     try {
-      // Replace `axiosInstance` with whatever authenticated client you use for API calls
       const res = await axiosInstance.get(`${API_BASE}/Base/DisplayFile`, {
         params: { filename: pdf },
         responseType: "blob",

@@ -148,7 +148,9 @@ export default function Services() {
       const userdata = row.original;
       const canProceed = await checkSubmissionLimit(userdata.serviceId);
       if (canProceed) {
-        navigate("/user/form", { state: { ServiceId: userdata.serviceId } });
+        navigate("/User/form", {
+          state: { ServiceId: userdata.serviceId },
+        });
       }
     },
   };
@@ -262,7 +264,7 @@ export default function Services() {
 
       <TableCard>
         <ServerSideTable
-          url="User/GetServices"
+          url="/User/GetServices"
           extraParams={{}}
           actionFunctions={actionFunctions}
           Title={"Available Services"}

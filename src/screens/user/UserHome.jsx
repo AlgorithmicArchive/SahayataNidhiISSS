@@ -184,14 +184,14 @@ export default function UserHome() {
             value={userDetails?.initiated ?? 0}
             color="#10B582"
             icon={<Description />}
-            onClick={() => navigate("/user/initiated")}
+            onClick={() => navigate("/User/initiated")}
           />
           <StatCard
             title="Incomplete"
             value={userDetails?.incomplete ?? 0}
             color="#F59E0B"
             icon={<WarningAmber />}
-            onClick={() => navigate("/user/incomplete")}
+            onClick={() => navigate("/User/incomplete")}
           />
         </Box>
 

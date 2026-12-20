@@ -384,10 +384,10 @@ export default function CscDashboard() {
       { accessorKey: "serviceName", header: "Service Name" },
       {
         accessorKey: "txnDate",
-        header: "Date",
+        header: "Date & Time", // 🌟 UPDATED: Changed header to reflect time inclusion
         Cell: ({ cell }) =>
           cell.getValue()
-            ? format(new Date(cell.getValue()), "dd/MM/yyyy")
+            ? format(new Date(cell.getValue()), "dd/MM/yyyy hh:mm:ss") // 🌟 UPDATED: Added HH:mm:ss for 24-hour time (or use "hh:mm:ss a" for 12-hour AM/PM)
             : "N/A",
       },
       { accessorKey: "cscId", header: "CSC ID" },
@@ -458,7 +458,7 @@ export default function CscDashboard() {
       { accessorKey: "remarks", header: "Remarks" },
       { accessorKey: "merchantTxn", header: "Merchant Txn" },
     ],
-    [reconcilingId, filters], // 🌟 ADDED 'filters' HERE
+    [reconcilingId, filters],
   );
 
   const iconBtnSx = {

@@ -1108,7 +1108,7 @@ export default function CreateWebService() {
                   name="apiEndPoint"
                   value={webServiceConfig.apiEndPoint}
                   onChange={handleInputChange}
-                  placeholder="https://api.example.com/endpoint"
+                  placeholder="https:/api.example.com/endpoint"
                   InputProps={{
                     startAdornment: (
                       <HttpIcon sx={{ mr: 1, color: "#94A3B8" }} />
