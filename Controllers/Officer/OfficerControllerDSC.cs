@@ -279,6 +279,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 catch (Exception ex)
                 {
+                    Console.WriteLine($"Failed due to {ex.Message}");
                     transaction.Rollback();
                     throw;
                 }
@@ -380,7 +381,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // Try all common field names the frontend might use
-                string certificateIdStr = null;
+                string? certificateIdStr = null;
                 foreach (var candidate in new[] { "certificateId", "uuid", "id", "certId", "certificate_id" })
                 {
                     if (form.TryGetValue(candidate, out var val) && !string.IsNullOrWhiteSpace(val))
@@ -446,6 +447,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 catch (Exception ex)
                 {
+                    Console.WriteLine($"Failed due to {ex.Message}");
                     transaction.Rollback();
                     throw; // Re-throw to be caught by the outer catch block
                 }

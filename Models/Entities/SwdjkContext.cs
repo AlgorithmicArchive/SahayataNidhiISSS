@@ -553,8 +553,6 @@ public partial class SwdjkContext : DbContext
 
             entity.HasIndex(e => e.Workflow, "idx_corrigendum_workflow_gin").HasMethod("gin");
 
-            entity.HasIndex(e => new { e.Referencenumber, e.Type, e.Status }, "ix_corrigendum_referencenumber_type_status");
-
             entity.Property(e => e.Corrigendumid)
                 .HasMaxLength(60)
                 .HasColumnName("corrigendumid");

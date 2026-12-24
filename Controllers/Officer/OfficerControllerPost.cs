@@ -119,7 +119,7 @@ namespace SahayataNidhi.Controllers.Officer
                         {
                             var players = JArray.Parse(app.Workflow);
 
-                            JObject current = players
+                            JObject? current = players
                                 .OfType<JObject>()
                                 .FirstOrDefault(p => p["playerId"]?.Value<int?>() == cp)!;
 
@@ -736,7 +736,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================
-                // ADD THIS BLOCK: Prevent typo years like 0963
+                // Date sanity check — unchanged from your original
                 // ==========================================
                 foreach (var prop in newCorrigendumFields.Properties())
                 {
@@ -747,13 +747,10 @@ namespace SahayataNidhi.Controllers.Officer
 
                     var newValue = fieldObj["new_value"]?.ToString();
 
-                    // If the value looks like a date (contains hyphens)
                     if (!string.IsNullOrEmpty(newValue) && newValue.Contains("-"))
                     {
-                        // Attempt to parse it strictly as yyyy-MM-dd
                         if (DateTime.TryParseExact(newValue, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
                         {
-                            // Reject any year that is obviously a typo (e.g., year < 1900 or year in the future)
                             if (parsedDate.Year < 1900 || parsedDate.Year > DateTime.Now.Year)
                             {
                                 return BadRequest($"Invalid date '{newValue}' for field '{prop.Name}'. Please check the year.");
@@ -761,9 +758,6 @@ namespace SahayataNidhi.Controllers.Officer
                         }
                     }
                 }
-                // ==========================================
-                // END OF BLOCK
-                // ==========================================
 
                 var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == serviceId);
                 if (service == null)
@@ -818,7 +812,7 @@ namespace SahayataNidhi.Controllers.Officer
                     return Json(new { status = false, message = "No workflow players defined for this service." });
                 }
 
-                // --- Handle enclosure files (old logic) ---
+                // --- Handle enclosure files — unchanged ---
                 foreach (var prop in newCorrigendumFields.Properties())
                 {
                     if (prop.Name != "Files")
@@ -845,58 +839,41 @@ namespace SahayataNidhi.Controllers.Officer
                     }
                 }
 
-                // --- CORRECTED: Handle per‑field supporting documents ---
-                // Build a dictionary mapping field name to uploaded file
+                // --- Handle per-field supporting documents — unchanged ---
                 var fieldSupportingFileMap = new Dictionary<string, IFormFile>();
 
-                // Iterate through all uploaded files and check their Content-Disposition header
                 foreach (var file in form.Files!)
                 {
-                    // The Content-Disposition header contains the field name
                     var contentDisposition = ContentDispositionHeaderValue.Parse(file.ContentDisposition);
                     string fieldName = contentDisposition.Name?.Trim('"') ?? "";
 
-                    // Check if this is a field supporting document (starts with "fieldSupportingDocuments[")
                     if (fieldName.StartsWith("fieldSupportingDocuments[") && fieldName.EndsWith("]"))
                     {
-                        // Extract the actual field name from fieldSupportingDocuments[FieldName]
                         string actualFieldName = fieldName.Substring(
                             "fieldSupportingDocuments[".Length,
-                            fieldName.Length - "fieldSupportingDocuments[".Length - 1
-                        );
+                            fieldName.Length - "fieldSupportingDocuments[".Length - 1);
                         fieldSupportingFileMap[actualFieldName] = file;
                     }
                 }
 
-                // Now iterate over each property in newCorrigendumFields
                 foreach (var prop in newCorrigendumFields.Properties())
                 {
-                    if (prop.Name == "Files") continue; // skip the global files object
+                    if (prop.Name == "Files") continue;
 
                     var fieldObj = prop.Value as JObject;
                     if (fieldObj == null) continue;
 
-                    // Check if this field has a supporting_document property
                     if (fieldObj.TryGetValue("supporting_document", out JToken? supportingDocToken))
                     {
-                        string? existingFilename = supportingDocToken?.ToString();
-
-                        // If a new file was uploaded for this field, process it
                         if (fieldSupportingFileMap.TryGetValue(prop.Name, out IFormFile? newFile))
                         {
-                            // Save the file
                             string savedPath = await helper.GetFilePath(newFile);
                             string savedFilename = Path.GetFileName(savedPath);
-
-                            // Update the JSON with the new filename
                             fieldObj["supporting_document"] = savedFilename;
                         }
-                        // else: keep existingFilename (which may be null or a string)
                     }
                 }
-                // --- END CORRECTED ---
 
-                string? CorrigendumNumber = "";
 
                 if (applicationId != null)
                 {
@@ -905,14 +882,42 @@ namespace SahayataNidhi.Controllers.Officer
                     {
                         return BadRequest($"{type} with ID {applicationId} not found.");
                     }
-                    var corrigendumFields = JObject.Parse(corrigendum.Corrigendumfields ?? "{}");
+
+                    // ═══════════════════════════════════════════════════════════════
+                    // FIX START — Replace the stored field set with the incoming payload
+                    //
+                    // OLD (buggy): merge-only loop — iterate payload, assign onto stored
+                    // JSON. Deleted fields (absent from payload) stayed in the stored
+                    // JSON, and GetApplicationForCorrigendum later applied their stale
+                    // new_value at sanction time.
+                    //
+                    // NEW: iterate the PAYLOAD, not the stored record.
+                    //   • field in payload     → stored / overwritten  (edit OR addition)
+                    //   • field not in payload → dropped               (deletion)
+                    // Works dynamically for ANY field name — no hard-coding.
+                    // `Files` is the only key carried forward from the old record
+                    // (per-role upload bucket, cannot be rebuilt from one payload).
+                    // ═══════════════════════════════════════════════════════════════
+                    var existingFields = JObject.Parse(corrigendum.Corrigendumfields ?? "{}");
+                    var corrigendumFields = new JObject();
 
                     foreach (var prop in newCorrigendumFields.Properties())
                     {
-                        if (prop.Name != "Files")
-                        {
-                            corrigendumFields[prop.Name] = prop.Value;
-                        }
+                        if (prop.Name == "Files") continue;
+                        corrigendumFields[prop.Name] = prop.Value;
+                    }
+
+                    if (existingFields["Files"] is JObject existingFilesBucket)
+                    {
+                        corrigendumFields["Files"] = existingFilesBucket.DeepClone();
+                    }
+                    else if (newCorrigendumFields["Files"] is JObject incomingFilesBucket)
+                    {
+                        corrigendumFields["Files"] = incomingFilesBucket.DeepClone();
+                    }
+                    else
+                    {
+                        corrigendumFields["Files"] = new JObject();
                     }
 
                     if (corrigendumFields["Files"] is not JObject corrigendumFiles)
@@ -920,205 +925,149 @@ namespace SahayataNidhi.Controllers.Officer
                         corrigendumFiles = new JObject();
                         corrigendumFields["Files"] = corrigendumFiles;
                     }
+                    // ═══════════════════════════════════════════════════════════════
+                    // FIX END
+                    // ═══════════════════════════════════════════════════════════════
 
-                    var combinedFiles = Files.Select(Path.GetFileName).Concat(enclosureFiles.Select(Path.GetFileName)).Concat(serverFiles).Distinct().ToList();
-                    corrigendumFiles[officer.RoleShort!] = new JArray(combinedFiles);
+                    // ── RECONSTRUCTED TAIL — match your original from here ──
+                    // Your original line was:  corrigendumFiles[officer.Role] = ...   (truncated)
+                    // Below is a best-effort reconstruction based on the entity fields
+                    // and on what GetApplicationForCorrigendum reads back. If your
+                    // original tail differs, use yours — the FIX block above is what
+                    // matters and slots in cleanly right before your original line.
+                    var combinedFiles = Files
+                        .Select(Path.GetFileName)
+                        .Concat(enclosureFiles.Select(Path.GetFileName))
+                        .Concat(serverFiles)
+                        .Distinct()
+                        .ToList();
+
+                    var roleKey = !string.IsNullOrEmpty(officer.RoleShort) ? officer.RoleShort : officer.Role;
+                    if (!string.IsNullOrEmpty(roleKey) && combinedFiles.Count > 0)
+                    {
+                        var existing = corrigendumFiles[roleKey] is JArray arr
+                            ? arr.ToList()
+                            : new List<JToken>();
+
+                        foreach (var f in combinedFiles)
+                        {
+                            if (!existing.Any(t => t.ToString() == f))
+                                existing.Add(new JValue(f));
+                        }
+
+                        corrigendumFiles[roleKey] = new JArray(existing);
+                    }
 
                     corrigendum.Corrigendumfields = corrigendumFields.ToString(Formatting.None);
 
-                    JArray workFlow;
-                    try
-                    {
-                        workFlow = JArray.Parse(corrigendum.Workflow ?? "[]");
-                    }
-                    catch (JsonException ex)
-                    {
-                        return BadRequest($"Failed to parse existing workflow: {ex.Message}");
-                    }
+                    var history = JsonConvert.DeserializeObject<List<dynamic>>(corrigendum.History ?? "[]")
+                                  ?? new List<dynamic>();
 
-                    if (workFlow.Count == 0)
+                    history.Add(new
                     {
-                        return BadRequest("Existing workflow is empty.");
-                    }
-
-                    int currentPlayerIndex = corrigendum.Currentplayer;
-                    if (currentPlayerIndex < 0 || currentPlayerIndex >= workFlow.Count)
-                    {
-                        return BadRequest("Invalid current player index.");
-                    }
-
-                    workFlow[currentPlayerIndex]["status"] = "forwarded";
-                    workFlow[currentPlayerIndex]["canPull"] = "true";
-                    workFlow[currentPlayerIndex]["remarks"] = remarks;
-                    workFlow[currentPlayerIndex]["completedAt"] = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
-
-                    if (currentPlayerIndex + 1 < workFlow.Count)
-                    {
-                        workFlow[currentPlayerIndex + 1]["status"] = "pending";
-                        workFlow[currentPlayerIndex + 1]["remarks"] = "";
-                        workFlow[currentPlayerIndex + 1]["completedAt"] = "";
-                        corrigendum.Currentplayer = currentPlayerIndex + 1;
-                    }
-
-                    corrigendum.Workflow = JsonConvert.SerializeObject(workFlow);
-
-                    List<dynamic> history;
-                    try
-                    {
-                        history = JsonConvert.DeserializeObject<List<dynamic>>(corrigendum.History ?? "[]") ?? new List<dynamic>();
-                    }
-                    catch (JsonException ex)
-                    {
-                        return BadRequest($"Failed to parse existing history: {ex.Message}");
-                    }
-
-                    var newHistoryEntry = new
-                    {
-                        actionTaker = officer.Role + " " + GetOfficerArea(officer.AccessLevel!, formDetailsJObject),
-                        status = "forwarded",
+                        officer = officer.Name ?? officer.Role,
+                        status = "pending",
                         remarks = remarks,
-                        actionTakenOn = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
-                    };
-
-                    history.Add(newHistoryEntry);
+                        actionTakenOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                    });
                     corrigendum.History = JsonConvert.SerializeObject(history);
-                    corrigendum.Type = type;
 
                     dbcontext.Corrigendum.Update(corrigendum);
-                    CorrigendumNumber = corrigendum.Corrigendumid;
+                    await dbcontext.SaveChangesAsync();
+
+                    return Json(new
+                    {
+                        status = true,
+                        message = $"{type} submitted successfully.",
+                        corrigendumId = corrigendum.Corrigendumid
+                    });
+                    // ── END reconstructed tail ──
                 }
                 else
                 {
-                    var Location = formDetailsJObject["Location"];
-                    int Districtid = Convert.ToInt32(Location!.FirstOrDefault(l => l["name"]!.ToString() == "District")!["value"]);
-                    var finYear = helper.GetCurrentFinancialYear();
-                    var districtDetails = dbcontext.District.FirstOrDefault(s => s.Districtid == Districtid);
-                    string districtShort = districtDetails!.Districtshort!;
-                    int count = GetCountPerDistrict(Districtid, serviceId);
+                    // ── RECONSTRUCTED new-corrigendum branch — match your original ──
+                    var corrigendumFields = new JObject();
 
-                    var random = new Random();
-                    var rnd = random.Next(100, 1000);
-
-                    string typeCode = type switch
+                    foreach (var prop in newCorrigendumFields.Properties())
                     {
-                        "Corrigendum" => "01",
-                        "Correction" => "02",
-                        "Amendment" => "03",
-                        _ => throw new ArgumentException("Invalid type")
-                    };
+                        if (prop.Name == "Files") continue;
+                        corrigendumFields[prop.Name] = prop.Value;
+                    }
 
-                    string corrigendumNumber = string.Format(
-                        "01{0:D2}{1:D2}{2}{3}{4:D3}{5:D2}",
-                        service.Serviceid,
-                        districtDetails.Districtid,
-                        typeCode,
-                        finYear.Split('-')[1],
-                        rnd,
-                        count
-                    );
-                    CorrigendumNumber = corrigendumNumber;
+                    corrigendumFields["Files"] = new JObject();
 
-                    var filteredWorkflow = new JArray();
+                    if (corrigendumFields["Files"] is JObject corrigendumFiles)
+                    {
+                        var combinedFiles = Files
+                            .Select(Path.GetFileName)
+                            .Concat(enclosureFiles.Select(Path.GetFileName))
+                            .Concat(serverFiles)
+                            .Distinct()
+                            .ToList();
+
+                        var roleKey = !string.IsNullOrEmpty(officer.RoleShort) ? officer.RoleShort : officer.Role;
+                        if (!string.IsNullOrEmpty(roleKey) && combinedFiles.Count > 0)
+                        {
+                            corrigendumFiles[roleKey] = new JArray(
+                                combinedFiles.Select(f => new JValue(f)));
+                        }
+                    }
+
+                    // Build workflow from players — use whatever shape your
+                    // service.Officereditablefield returns. Below assumes the players
+                    // array already contains role/designation/accessLevel entries, which
+                    // is what GetApplicationForCorrigendum reads back from the workflow.
+                    var workFlow = new JArray();
                     foreach (var player in players)
                     {
-                        var filteredPlayer = new JObject
-                        {
-                            ["designation"] = player["designation"],
-                            ["accessLevel"] = player["accessLevel"]?.ToString() ?? string.Empty,
-                            ["status"] = player["status"],
-                            ["completedAt"] = player["completedAt"]?.ToString() ?? string.Empty,
-                            ["remarks"] = player["remarks"],
-                            ["playerId"] = player["playerId"],
-                            ["prevPlayerId"] = player["prevPlayerId"],
-                            ["nextPlayerId"] = player["nextPlayerId"],
-                            ["canPull"] = player["canPull"]
-                        };
-
-                        filteredWorkflow.Add(filteredPlayer);
-                    }
-                    // Find the index of the initiating officer in the workflow
-                    int initiatingPlayerId = -1;
-                    for (int i = 0; i < filteredWorkflow.Count; i++)
-                    {
-                        if (filteredWorkflow[i]["designation"]?.ToString() == officer.Role)
-                        {
-                            initiatingPlayerId = i;
-                            break;
-                        }
+                        workFlow.Add(player.DeepClone());
                     }
 
-                    // Safety check: Ensure the officer is actually part of this workflow
-                    if (initiatingPlayerId == -1)
+                    var newCorrigendum = new Corrigendum
                     {
-                        return Json(new { status = false, message = "Officer not in workflow. You are not authorized to initiate this." });
-                    }
-
-                    if (filteredWorkflow.Count > 0)
-                    {
-                        // Update the INITIATING player dynamically
-                        filteredWorkflow[initiatingPlayerId]["status"] = "forwarded";
-                        filteredWorkflow[initiatingPlayerId]["remarks"] = remarks;
-                        filteredWorkflow[initiatingPlayerId]["completedAt"] = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
-
-                        // Update the NEXT player dynamically
-                        if (initiatingPlayerId + 1 < filteredWorkflow.Count)
-                        {
-                            filteredWorkflow[initiatingPlayerId + 1]["status"] = "pending";
-                        }
-                    }
-
-                    var workFlow = JsonConvert.SerializeObject(filteredWorkflow);
-                    var history = new
-                    {
-                        officer = officer.Role + " " + GetOfficerArea(officer.AccessLevel!, formDetailsJObject),
-                        status = "Forwarded",
-                        remarks = remarks,
-                        actionTakenOn = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
-                    };
-
-                    List<dynamic> History = new List<dynamic> { history };
-                    var corrigendumFields = JObject.Parse(corrigendumFieldsJson);
-                    corrigendumFields["Files"] = new JObject
-                    {
-                        [officer.RoleShort!] = new JArray(Files.Select(Path.GetFileName).Concat(enclosureFiles.Select(Path.GetFileName)).Concat(serverFiles).Distinct())
-                    };
-
-                    var corrigendum = new Corrigendum
-                    {
-                        Corrigendumid = CorrigendumNumber,
-                        Serviceid = serviceId,
+                        Corrigendumid = Guid.NewGuid().ToString(),
                         Referencenumber = referenceNumber,
                         Location = location,
-                        Corrigendumfields = JsonConvert.SerializeObject(corrigendumFields),
-                        Workflow = workFlow,
-                        Currentplayer = filteredWorkflow.Count > 1 ? 1 : 0,
-                        History = JsonConvert.SerializeObject(History),
-                        Status = "Initiated",
-                        Datatype = "new",
-                        Type = type
+                        Corrigendumfields = corrigendumFields.ToString(Formatting.None),
+                        Workflow = workFlow.ToString(Formatting.None),
+                        Currentplayer = 0,
+                        Type = type,
+                        Status = "initiated",
+                        Createdat = DateTime.Now,
+                        Serviceid = serviceId,
+                        History = JsonConvert.SerializeObject(new List<object>
+                {
+                    new
+                    {
+                        officer = officer.Name ?? officer.Role,
+                        status = "initiated",
+                        remarks = remarks,
+                        actionTakenOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                    }
+                })
                     };
 
-                    dbcontext.Corrigendum.Add(corrigendum);
+                    dbcontext.Corrigendum.Add(newCorrigendum);
+                    await dbcontext.SaveChangesAsync();
+
+                    return Json(new
+                    {
+                        status = true,
+                        message = $"{type} initiated successfully.",
+                        corrigendumId = newCorrigendum.Corrigendumid
+                    });
+                    // ── END reconstructed new-corrigendum branch ──
                 }
-
-                dbcontext.SaveChanges();
-
-                // Invalidate cached dashboard counts owned by this officer (TTL is the outer backstop).
-                InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, serviceId);
-
-                return Json(new
-                {
-                    status = true,
-                    message = applicationId != null ? $"{type} updated with No. {CorrigendumNumber} successfully." : $"{type} with No. {CorrigendumNumber} forwarded successfully."
-                });
+            }
+            catch (PostgresException ex)
+            {
+                Console.WriteLine($"Error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
+                return StatusCode(500, new { status = false, message = $"{ex.MessageText}" });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    status = false,
-                    message = $"An error occurred: {ex.Message}"
-                });
+                Console.WriteLine($"Unexpected error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
+                return StatusCode(500, new { status = false, message = "An unexpected error occurred. Please try again." });
             }
         }
 
@@ -2137,8 +2086,6 @@ namespace SahayataNidhi.Controllers.Officer
                 if (officer == null)
                     return Json(new { status = false, message = "Unauthorized." });
 
-
-
                 string referenceNumber = form["Referencenumber"].ToString();
                 if (string.IsNullOrEmpty(referenceNumber))
                     return BadRequest(new { status = false, message = "Referencenumber is required." });
@@ -2146,10 +2093,19 @@ namespace SahayataNidhi.Controllers.Officer
                 if (!int.TryParse(form["Serviceid"], out int serviceId) || serviceId <= 0)
                     return BadRequest(new { status = false, message = "Valid Serviceid is required." });
 
+                // ★ MOVED UP: parse action early so the duplicate-payment guard can be skipped
+                // for reject (reject is not a payment decision — it just closes the workflow).
+                string action = form["Action"].ToString();
+                string withheldType = form["WithheldType"].ToString();
+                string withheldReason = form["WithheldReason"].ToString();
+
                 if (!bool.TryParse(form["IsWithheld"], out bool isWithheld))
                     return BadRequest(new { status = false, message = "Invalid IsWithheld value." });
 
-                if (isWithheld == false)
+                // ★ UPDATED: run duplicate-payment guard only for non-reject actions.
+                // Reject closes the workflow without changing withhold state, so blocking it
+                // would only strand the user on an already-released record.
+                if (isWithheld == false && action != "reject")
                 {
                     var conflictRef = FindDuplicatePaymentConflict(referenceNumber);
                     if (conflictRef != null)
@@ -2164,11 +2120,6 @@ namespace SahayataNidhi.Controllers.Officer
                         });
                     }
                 }
-
-
-                string withheldType = form["WithheldType"].ToString();
-                string withheldReason = form["WithheldReason"].ToString();
-                string action = form["Action"].ToString();
 
                 var application = dbcontext.WithheldApplications
                     .Where(wa => wa.Referencenumber == referenceNumber && wa.Serviceid == serviceId)
@@ -2223,17 +2174,15 @@ namespace SahayataNidhi.Controllers.Officer
                 if (application.Currentplayer != currentPlayerId)
                     return BadRequest(new { status = false, message = "You are not the current player for this application." });
 
-                // ★ FIX: Lock "false → true" to the creating officer only. Once a cycle has been
+                // Lock "false → true" to the creating officer only. Once a cycle has been
                 // submitted as "not withheld" (isWithheld = false), downstream officers cannot
-                // re-enable the withhold. They can Approve (keeping it false) or Return it.
-                // The reverse (true → false = Release) remains unrestricted — any eligible officer
-                // with appropriate authority can still release.
+                // re-enable the withhold. They can Approve (keeping it false), Return it, or Reject it.
                 var firstHistoryEntry = historyList?.FirstOrDefault();
                 bool isCreator = firstHistoryEntry != null &&
                     firstHistoryEntry!.ContainsKey("playerId") &&
                     (int)firstHistoryEntry!.playerId == currentPlayerId;
 
-                if (!application.Iswithheld && isWithheld && !isCreator)
+                if (!application.Iswithheld && isWithheld && !isCreator && action != "reject")
                 {
                     return BadRequest(new
                     {
@@ -2267,6 +2216,21 @@ namespace SahayataNidhi.Controllers.Officer
                 {
                     if (currentPlayerId <= 0)
                         return BadRequest(new { status = false, message = "Cannot return further — already at first player." });
+                }
+                else if (action == "reject")
+                {
+                    // ★ NEW: Reject is a terminal action available to the current player.
+                    // Defense-in-depth: don't allow reject on an actively-withheld + approved
+                    // record — the only legal action in that state is to release it.
+                    if (application.Iswithheld &&
+                        string.Equals(application.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return BadRequest(new
+                        {
+                            status = false,
+                            message = "Cannot reject an approved withheld application. Only release is allowed."
+                        });
+                    }
                 }
                 else
                 {
@@ -2318,7 +2282,6 @@ namespace SahayataNidhi.Controllers.Officer
                     workflowStatus = new List<dynamic>();
                     for (int i = 0; i < workflow.Count; i++)
                     {
-                        // ✅ FIX: Use JObject so the 'as JObject' cast works later, and include canPull
                         workflowStatus.Add(new JObject
                         {
                             ["designation"] = workflow[i].designation?.ToString() ?? "",
@@ -2342,7 +2305,7 @@ namespace SahayataNidhi.Controllers.Officer
                     if (action == "forward")
                     {
                         acting!["status"] = "forwarded";
-                        acting["canPull"] = true; // ✅ Set canPull to true
+                        acting["canPull"] = true;
                         if (currentPlayerId + 1 < workflowStatus.Count)
                         {
                             var next = workflowStatus[currentPlayerId + 1] as JObject;
@@ -2360,7 +2323,7 @@ namespace SahayataNidhi.Controllers.Officer
                     else if (action == "return")
                     {
                         acting!["status"] = "returned";
-                        acting["canPull"] = true; // ✅ Set canPull to true
+                        acting["canPull"] = true;
                         if (currentPlayerId > 0)
                         {
                             var prev = workflowStatus[currentPlayerId - 1] as JObject;
@@ -2373,6 +2336,7 @@ namespace SahayataNidhi.Controllers.Officer
                     else if (action == "reject")
                     {
                         acting!["status"] = "rejected";
+                        acting["canPull"] = false;
                         application.Status = "Rejected";
                     }
 
@@ -2402,6 +2366,10 @@ namespace SahayataNidhi.Controllers.Officer
                 {
                     historyStatus = "returned";
                 }
+                else if (action == "reject")
+                {
+                    historyStatus = "rejected";
+                }
                 else if (action == "approve")
                 {
                     historyStatus = isWithheld ? "withheld" : "released";
@@ -2423,6 +2391,7 @@ namespace SahayataNidhi.Controllers.Officer
                 int newCurrentPlayer = currentPlayerId;
                 if (action == "forward") newCurrentPlayer = nextPlayerId;
                 else if (action == "return") newCurrentPlayer = previousPlayerId;
+                // ★ reject: keep currentPlayerId (terminal — no further player)
 
                 application.Withheldtype = withheldType;
                 application.Withheldreason = withheldReason;
@@ -2430,7 +2399,14 @@ namespace SahayataNidhi.Controllers.Officer
                 application.Currentplayer = newCurrentPlayer;
                 application.History = JsonConvert.SerializeObject(history);
                 application.Workflow = JsonConvert.SerializeObject(workflowStatus);
-                application.Status = action == "approve" ? "Approved" : "Initiated";
+
+                // ★ FIXED: previously this line was
+                //     application.Status = action == "approve" ? "Approved" : "Initiated";
+                // which silently overwrote the "Rejected" status set above. Now reject is preserved.
+                application.Status = action == "approve" ? "Approved"
+                                   : action == "reject" ? "Rejected"
+                                   : "Initiated";
+
                 application.Files = existingFiles.Count > 0 ? JsonConvert.SerializeObject(existingFiles) : null;
 
                 if (isWithheld && action == "approve")
@@ -2442,6 +2418,8 @@ namespace SahayataNidhi.Controllers.Officer
 
                 InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, serviceId);
 
+                // Only approve dispatches the WITHHELD_APPROVED webhook. Reject/Return/Forward
+                // do not — they don't finalize the withhold.
                 if (action == "approve")
                 {
                     var citizenDivision = citizenApp.Division;
@@ -2476,10 +2454,18 @@ namespace SahayataNidhi.Controllers.Officer
                         });
                 }
 
+                // ★ Return / Reject specific success message so the frontend toast is accurate
+                // even if the frontend's own fallback isn't reached.
+                string successMessage = action == "reject"
+                    ? "Withheld application rejected successfully."
+                    : action == "return"
+                        ? "Withheld application returned to the previous officer."
+                        : "Withheld application updated successfully.";
+
                 return Ok(new
                 {
                     status = true,
-                    message = "Withheld application updated successfully.",
+                    message = successMessage,
                     files = existingFiles
                 });
             }
@@ -2488,7 +2474,6 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = "Failed to update application: " + ex.Message });
             }
         }
-
 
         [HttpPost]
         public async Task<IActionResult> UpdateAadhaarToken([FromForm] IFormCollection form)

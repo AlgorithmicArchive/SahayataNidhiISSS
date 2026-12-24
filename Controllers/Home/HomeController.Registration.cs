@@ -56,7 +56,7 @@ namespace SahayataNidhi.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { status = true, message = $"Email and Mobile OTP sending is not working " });
+                return Json(new { status = true, message = $"Email and Mobile OTP sending is not working because {ex.Message}" });
             }
         }
 
@@ -360,7 +360,7 @@ namespace SahayataNidhi.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { status = true, message = $"Email and Mobile OTP sending is not working" });
+                return Json(new { status = true, message = $"Email and Mobile OTP sending is not working because {ex.Message}" });
             }
             return Json(new { status = true, message = "OTP sent to your email." });
         }

@@ -1,35 +1,80 @@
-import {
-  Box,
-  Grid,
-  Typography,
-  Link,
-  Divider,
-  Container,
-  IconButton,
-  Tooltip,
-  Chip,
-} from "@mui/material";
-import React from "react";
+import { Box, Grid, Typography, Link, Container } from "@mui/material";
+import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+
+// ⚠️ IMPORTANT: Adjust this import path to match your project's folder structure
+import { UserContext } from "../UserContext";
 
 // Icons
 import EmailIcon from "@mui/icons-material/Email";
-import PhoneIcon from "@mui/icons-material/Phone";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 import InstagramIcon from "@mui/icons-material/Instagram";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 
 export default function Footer() {
   const navigate = useNavigate();
 
+  // Consume context to check if user is already authenticated
+  const { userType, verified } = useContext(UserContext);
+
+  // Standard navigation for non-protected links (like Home)
   const handleNav = (path) => (e) => {
     e.preventDefault();
     navigate(path);
+    // Automatically scroll to the top of the page
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // SSO Navigation logic matching your MyNavbar component
+  const handleSSONavigate = (targetPath) => async (e) => {
+    e.preventDefault();
+
+    // If already logged in, just navigate normally without triggering SSO
+    if (userType && verified) {
+      navigate(targetPath);
+      window.scrollTo({ top: 0, behavior: "smooth" }); // Also scroll to top here
+      return;
+    }
+
+    try {
+      // Store intended destination so the app can redirect there after successful SSO login
+      if (targetPath) {
+        sessionStorage.setItem("post_sso_redirect", targetPath);
+      }
+
+      const API_BASE = window.__CONFIG__?.API_URL || "";
+      const SSO_TIMEOUT = 5000;
+
+      const ssoPromise = fetch(`${API_BASE}/Home/InitiateSSO`, {
+        method: "GET",
+      });
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("SSO timeout")), SSO_TIMEOUT),
+      );
+
+      const response = await Promise.race([ssoPromise, timeoutPromise]);
+      const d = await response.json();
+
+      if (d.redirectUrl) {
+        toast.success("Redirecting to SSO provider...");
+        setTimeout(() => (window.location.href = d.redirectUrl), 300);
+      } else {
+        toast.warning(d.message || "SSO failed");
+        navigate("/");
+      }
+    } catch (error) {
+      let errorMessage = "Login error";
+      if (error.message === "SSO timeout") {
+        errorMessage = "SSO service timeout ";
+      } else if (error.name === "TypeError") {
+        errorMessage = "Network error ";
+      }
+      toast.warning(errorMessage);
+      navigate("/");
+    }
   };
 
   const linkStyle = {
@@ -44,6 +89,17 @@ export default function Footer() {
       color: "#F9A825", // Brand orange/gold on hover
       transform: "translateX(4px)",
     },
+  };
+
+  const buttonLinkStyle = {
+    ...linkStyle,
+    cursor: "pointer",
+    background: "transparent",
+    border: "none",
+    padding: 0,
+    font: "inherit",
+    textAlign: "left",
+    width: "100%",
   };
 
   const sectionTitleStyle = {
@@ -97,7 +153,7 @@ export default function Footer() {
                   variant="body2"
                   sx={{ color: "rgba(255,255,255,0.6)" }}
                 >
-                  Social Welfare Portal
+                  Social Welfare Department Portal
                 </Typography>
               </Box>
             </Box>
@@ -106,74 +162,40 @@ export default function Footer() {
               variant="body2"
               sx={{ color: "rgba(255,255,255,0.7)", mb: 2, lineHeight: 1.7 }}
             >
-              Facilitating transparent and structured financial assistance for
-              every citizen of Jammu & Kashmir through a digital-first approach.
+              Facilitating transparent and structured financial assistance to
+              eligible citizens of Jammu & Kashmir through a digital-first
+              approach.
             </Typography>
-
-            <Box sx={{ display: "flex", gap: 1.5, mt: 3 }}>
-              {[
-                { icon: <TwitterIcon />, label: "Twitter" },
-                { icon: <FacebookIcon />, label: "Facebook" },
-                { icon: <YouTubeIcon />, label: "YouTube" },
-                { icon: <InstagramIcon />, label: "Instagram" },
-              ].map((social) => (
-                <Tooltip title={social.label} key={social.label}>
-                  <IconButton
-                    sx={{
-                      bgcolor: "rgba(255,255,255,0.05)",
-                      color: "rgba(255,255,255,0.8)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      "&:hover": {
-                        bgcolor: "#2563EB",
-                        color: "white",
-                        transform: "translateY(-2px)",
-                      },
-                      transition: "all 0.3s ease",
-                    }}
-                  >
-                    {social.icon}
-                  </IconButton>
-                </Tooltip>
-              ))}
-            </Box>
           </Grid>
 
           {/* Column 2: Portal Links */}
           <Grid item xs={6} sm={4} md={2}>
             <Typography sx={sectionTitleStyle}>Portal</Typography>
             <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <Link
-                href="/user/home"
-                onClick={handleNav("/user/home")}
-                sx={linkStyle}
-              >
+              {/* Standard Link for Home with smooth scroll to top */}
+              <Link href="/" onClick={handleNav("/")} sx={linkStyle}>
                 Home
               </Link>
+
+              {/* Button-styled Links for SSO-protected routes */}
               <Link
-                href="/user/services"
-                onClick={handleNav("/user/services")}
-                sx={linkStyle}
+                component="button"
+                onClick={handleSSONavigate("/user/services")}
+                sx={buttonLinkStyle}
               >
                 Apply for Service
               </Link>
               <Link
-                href="/user/initiated"
-                onClick={handleNav("/user/initiated")}
-                sx={linkStyle}
+                component="button"
+                onClick={handleSSONavigate("/user/initiated")}
+                sx={buttonLinkStyle}
               >
                 Track Status
               </Link>
               <Link
-                href="/feedback"
-                onClick={handleNav("/feedback")}
-                sx={linkStyle}
-              >
-                Feedback
-              </Link>
-              <Link
-                href="/register"
-                onClick={handleNav("/register")}
-                sx={linkStyle}
+                component="button"
+                onClick={handleSSONavigate("/")}
+                sx={buttonLinkStyle}
               >
                 Register / Login
               </Link>
@@ -184,55 +206,50 @@ export default function Footer() {
           <Grid item xs={6} sm={4} md={2}>
             <Typography sx={sectionTitleStyle}>Information</Typography>
             <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <Link href="#rti" sx={linkStyle}>
+              <Link
+                href="https://rtionline.jk.gov.in/"
+                target="_blank"
+                sx={linkStyle}
+              >
                 RTI
               </Link>
-              <Link href="#grievance" sx={linkStyle}>
+              <Link
+                href="https://samadhan.jk.gov.in/login"
+                target="_blank"
+                sx={linkStyle}
+              >
                 Grievance
-              </Link>
-              <Link href="#faq" sx={linkStyle}>
-                Help / FAQ
-              </Link>
-              <Link href="#sitemap" sx={linkStyle}>
-                Sitemap
-              </Link>
-              <Link href="#accessibility" sx={linkStyle}>
-                Accessibility
               </Link>
             </Box>
           </Grid>
 
-          {/* Column 4: Contact Info */}
+          {/* Column 4: Contact Info — plain text only */}
           <Grid item xs={12} sm={4} md={4}>
             <Typography sx={sectionTitleStyle}>Reach Us</Typography>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {/* Director Jammu */}
               <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
-                <LocationOnIcon sx={{ color: "#F9A825", mt: 0.3 }} />
+                <EmailIcon sx={{ color: "#F9A825", mt: 0.3 }} />
                 <Typography
                   variant="body2"
                   sx={{ color: "rgba(255,255,255,0.8)", lineHeight: 1.6 }}
                 >
-                  Directorate of Social Welfare,
+                  Directorate of Social Welfare, Jammu
                   <br />
-                  Jammu & Kashmir, India
+                  (director[dot]swj[at]jk[dt]gov[dot]in)
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <PhoneIcon sx={{ color: "#F9A825" }} />
+
+              {/* Director Kashmir */}
+              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+                <EmailIcon sx={{ color: "#F9A825", mt: 0.3 }} />
                 <Typography
                   variant="body2"
-                  sx={{ color: "rgba(255,255,255,0.8)" }}
+                  sx={{ color: "rgba(255,255,255,0.8)", lineHeight: 1.6 }}
                 >
-                  Helpline: 1800-XXX-XXXX (Toll Free)
-                </Typography>
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <EmailIcon sx={{ color: "#F9A825" }} />
-                <Typography
-                  variant="body2"
-                  sx={{ color: "rgba(255,255,255,0.8)" }}
-                >
-                  support@jkswd.gov.in
+                  Directorate of Social Welfare, Kashmir
+                  <br />
+                  (dirswkmr-jk[at]nic[dot]in)
                 </Typography>
               </Box>
             </Box>
@@ -256,125 +273,58 @@ export default function Footer() {
             transition: "opacity 0.3s ease",
           }}
         >
-          {["Digital India", "NIC", "MeitY", "MyGov", "J&K Govt"].map(
-            (initiative) => (
-              <Typography
-                key={initiative}
-                variant="caption"
-                sx={{
-                  fontWeight: 700,
-                  letterSpacing: "1px",
-                  color: "rgba(255,255,255,0.8)",
-                  textTransform: "uppercase",
-                }}
-              >
-                {initiative}
-              </Typography>
-            ),
-          )}
+          {[
+            { name: "Digital India", url: "https://www.digitalindia.gov.in/" },
+            { name: "NIC", url: "https://www.nic.in/" },
+            { name: "MeitY", url: "https://www.meity.gov.in/" },
+            { name: "MyGov", url: "https://www.mygov.in/" },
+            { name: "J&K Govt", url: "https://jkgad.nic.in/" },
+          ].map((initiative) => (
+            <Link
+              key={initiative.name}
+              href={initiative.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="caption"
+              sx={{
+                fontWeight: 700,
+                letterSpacing: "1px",
+                color: "rgba(255,255,255,0.8)",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                transition: "color 0.2s ease",
+                "&:hover": {
+                  color: "#F9A825",
+                  textDecoration: "underline",
+                },
+              }}
+            >
+              {initiative.name}
+            </Link>
+          ))}
         </Box>
 
-        {/* Bottom Bar */}
+        {/* Bottom Bar — copyright only */}
         <Box
           sx={{
             mt: 4,
             py: 3,
-            bgcolor: "#0B1120", // Solid dark background, NO opacity
+            bgcolor: "#0B1120",
             mx: { xs: -2, sm: -3, md: -4 },
             px: { xs: 2, sm: 3, md: 4 },
           }}
         >
-          <Box
+          <Typography
+            variant="body2"
             sx={{
-              display: "flex",
-              flexDirection: { xs: "column", md: "row" },
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 2,
+              color: "rgba(255,255,255,0.6)",
+              fontSize: "0.85rem",
+              textAlign: "center",
             }}
           >
-            {/* Left: Copyright & Stats */}
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: { xs: "column", sm: "row" },
-                alignItems: { xs: "flex-start", sm: "center" },
-                gap: { xs: 1, sm: 3 },
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}
-              >
-                © {new Date().getFullYear()} Department of Social Welfare, J&K.
-                All rights reserved.
-              </Typography>
-              <Box sx={{ display: "flex", gap: 2 }}>
-                <Chip
-                  icon={
-                    <CalendarMonthIcon sx={{ fontSize: "14px !important" }} />
-                  }
-                  label="Last Updated: Aug 2026"
-                  size="small"
-                  sx={{
-                    bgcolor: "rgba(255,255,255,0.05)",
-                    color: "rgba(255,255,255,0.7)",
-                    fontSize: "0.75rem",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                  }}
-                />
-                <Chip
-                  icon={<VisibilityIcon sx={{ fontSize: "14px !important" }} />}
-                  label="Visitors: 1,24,500"
-                  size="small"
-                  sx={{
-                    bgcolor: "rgba(255,255,255,0.05)",
-                    color: "rgba(255,255,255,0.7)",
-                    fontSize: "0.75rem",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                  }}
-                />
-              </Box>
-            </Box>
-
-            {/* Right: Legal Links & Back to Top */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
-              {["Privacy Policy", "Terms of Service", "Disclaimer"].map(
-                (link) => (
-                  <Link
-                    key={link}
-                    href={`#${link.toLowerCase().replace(/ /g, "-")}`}
-                    sx={{
-                      color: "rgba(255,255,255,0.6)",
-                      textDecoration: "none",
-                      fontSize: "0.85rem",
-                      "&:hover": {
-                        color: "#F9A825",
-                        textDecoration: "underline",
-                      },
-                    }}
-                  >
-                    {link}
-                  </Link>
-                ),
-              )}
-              <Tooltip title="Back to Top">
-                <IconButton
-                  onClick={() =>
-                    window.scrollTo({ top: 0, behavior: "smooth" })
-                  }
-                  sx={{
-                    bgcolor: "#2563EB",
-                    color: "white",
-                    "&:hover": { bgcolor: "#1D4ED8" },
-                    boxShadow: "0 4px 12px rgba(37, 99, 235, 0.4)",
-                  }}
-                >
-                  <ArrowUpwardIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Box>
+            © {new Date().getFullYear()} Department of Social Welfare, J&K. All
+            rights reserved.
+          </Typography>
         </Box>
       </Container>
     </Box>

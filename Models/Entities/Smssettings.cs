@@ -9,6 +9,7 @@ public class SmsTemplateConfig
     public string Template { get; set; } = "";
     public string TemplateId { get; set; } = "";
 }
+
 public partial class Smssettings
 {
     public int Id { get; set; }

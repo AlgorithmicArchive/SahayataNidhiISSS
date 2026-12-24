@@ -3698,7 +3698,6 @@ namespace SahayataNidhi.Controllers.Officer
             var s = (wa.LatestWfStatus ?? wa.Status ?? "").Trim().ToLower();
             return s != "approved" && s != "sanctioned" && s != "legacy data";
         }
-
         public IActionResult GetWithheldApplication(string referenceNumber, string serviceId)
         {
             if (string.IsNullOrEmpty(referenceNumber) || string.IsNullOrEmpty(serviceId))
@@ -3726,6 +3725,14 @@ namespace SahayataNidhi.Controllers.Officer
             var withheldApplication = allWithheldRecords.FirstOrDefault(IsWithheldRecordActive);
             var lastWithheldRecord = allWithheldRecords.LastOrDefault();
             var displayRecord = withheldApplication ?? lastWithheldRecord;
+
+            // ★ NEW: Compute the locked-release flag early so it can gate the Reject option.
+            // This is the case where the record is actively withheld AND approved — the only
+            // legal action is to release it. Reject is NOT offered in that state.
+            bool isCurrentlyWithheldAndApproved =
+                displayRecord != null
+                && displayRecord.Iswithheld == true
+                && string.Equals(displayRecord.Status, "approved", StringComparison.OrdinalIgnoreCase);
 
             // ★ REVOKE PULL PERMISSION: When the current officer opens the withheld application,
             // revoke the previous officer's ability to pull it back.
@@ -3825,11 +3832,8 @@ namespace SahayataNidhi.Controllers.Officer
             {
                 var historyList = JsonConvert.DeserializeObject<List<dynamic>>(withheldApplication.History ?? "[]");
 
-                // ★ FIX: The creator is whoever authored the FIRST history entry — regardless of
+                // The creator is whoever authored the FIRST history entry — regardless of
                 // whether that entry is "forwarded", "withheld", "approved", or "returned".
-                // Previously this searched for the first status=="withheld" entry, which returned
-                // null for records created via "forward", making every officer (including the
-                // creator) look like a non-creator. That's why District saw the isWithheld toggle.
                 var firstHistoryEntry = historyList?.FirstOrDefault();
                 isFirstOfficer = firstHistoryEntry != null &&
                     firstHistoryEntry!.ContainsKey("playerId") &&
@@ -3943,12 +3947,12 @@ namespace SahayataNidhi.Controllers.Officer
                 try
                 {
                     var formDetails = JToken.Parse(citizenApplication.Formdetails);
-                    var dswovalue = dbcontext.District
+                    var districtName = dbcontext.District
                         .FirstOrDefault(to => to.Districtid == Convert.ToInt32(GetFieldValue("District", formDetails)))?.Districtname ?? "N/A";
 
                     applicationDetails["applicantName"] = GetFieldValue("ApplicantName", formDetails) ?? "N/A";
                     applicationDetails["parentage"] = GetFieldValue("Parentage", formDetails) ?? "N/A";
-                    applicationDetails["r/o"] = $"DISTRICT: {dswovalue}, ADDRESS: {GetFieldValue("PresentAddress", formDetails)}";
+                    applicationDetails["r/o"] = $"DISTRICT: {districtName}, ADDRESS: {GetFieldValue("PresentAddress", formDetails)}";
                 }
                 catch (JsonException) { }
             }
@@ -4003,6 +4007,13 @@ namespace SahayataNidhi.Controllers.Officer
                         var nextOfficer = workflowList[currentPlayerId + 1];
                         options.Add(new { label = $"Forward to {nextOfficer.designation}", value = "forward" });
                     }
+
+                    // ★ NEW: Add Reject option for active records, EXCEPT the locked-release case
+                    // (isCurrentlyWithheldAndApproved) where the only legal action is to release.
+                    if (!isCurrentlyWithheldAndApproved)
+                    {
+                        options.Add(new { label = "Reject Application", value = "reject" });
+                    }
                 }
             }
             else
@@ -4025,11 +4036,6 @@ namespace SahayataNidhi.Controllers.Officer
             bool canRelease = true;
             string? releaseBlockerRef = null;
             string? releaseBlockerMessage = null;
-
-            bool isCurrentlyWithheldAndApproved =
-                displayRecord != null
-                && displayRecord.Iswithheld == true
-                && string.Equals(displayRecord.Status, "approved", StringComparison.OrdinalIgnoreCase);
 
             if (isCurrentlyWithheldAndApproved && citizenApplication?.Formdetails != null)
             {
@@ -4117,8 +4123,6 @@ namespace SahayataNidhi.Controllers.Officer
                 releaseBlockerMessage
             });
         }
-
-
         [HttpGet]
         public async Task<IActionResult> GetCorrigendumSanctionLetter(string referenceNumber, string corrigendumId, string type)
         {
@@ -5349,7 +5353,7 @@ namespace SahayataNidhi.Controllers.Officer
                 var districtIds = pagedData
                     .Select(a => a.LocationFlat)
                     .Where(lf => !string.IsNullOrEmpty(lf))
-                    .Select(lf => { try { return JObject.Parse(lf)["District"]?.Value<int>(); } catch { return (int?)null; } })
+                    .Select(lf => { try { return JObject.Parse(lf!)["District"]?.Value<int>(); } catch { return (int?)null; } })
                     .Where(id => id.HasValue)
                     .Distinct()
                     .ToList();
@@ -5357,7 +5361,7 @@ namespace SahayataNidhi.Controllers.Officer
                 var tehsilIds = pagedData
                     .Select(a => a.LocationFlat)
                     .Where(lf => !string.IsNullOrEmpty(lf))
-                    .Select(lf => { try { return JObject.Parse(lf)["Tehsil"]?.Value<int>(); } catch { return (int?)null; } })
+                    .Select(lf => { try { return JObject.Parse(lf!)["Tehsil"]?.Value<int>(); } catch { return (int?)null; } })
                     .Where(id => id.HasValue)
                     .Distinct()
                     .ToList();
@@ -5367,8 +5371,12 @@ namespace SahayataNidhi.Controllers.Officer
                     .ToDictionary(d => d.Districtid, d => d.Districtname);
 
                 var tehsilDict = dbcontext.Tswotehsil
-                    .Where(t => tehsilIds.Contains(t.Tehsilid))
-                    .ToDictionary(t => t.Tehsilid, t => t.Tehsilname);
+                .Where(t => t.Tehsilid.HasValue &&
+                            tehsilIds.Contains(t.Tehsilid.Value))
+                .ToDictionary(
+                    t => t.Tehsilid!.Value,
+                    t => t.Tehsilname
+                );
 
                 foreach (var application in pagedData)
                 {
@@ -5441,10 +5449,10 @@ namespace SahayataNidhi.Controllers.Officer
                         {
                             var locFlat = JObject.Parse(application.LocationFlat);
                             if (locFlat["District"] != null && int.TryParse(locFlat["District"]!.ToString(), out int distId) && districtDict.TryGetValue(distId, out var dName))
-                                districtName = dName;
+                                districtName = dName!;
 
                             if (locFlat["Tehsil"] != null && int.TryParse(locFlat["Tehsil"]!.ToString(), out int tehsilId) && tehsilDict.TryGetValue(tehsilId, out var tName))
-                                tehsilName = tName;
+                                tehsilName = tName!;
                         }
                         catch { }
                     }

@@ -173,13 +173,15 @@ namespace SahayataNidhi.Controllers.Admin
                 var docTypeStrings = certificateIds.Select(id => $"DSC_GOV_ORDER_{id}").ToList();
 
                 var documents = dbcontext.Userdocuments
-                    .Where(d => docTypeStrings.Contains(d.Documenttype))
+                    .Where(d => docTypeStrings.Contains(d.Documenttype!))
                     .Select(d => new { d.Documenttype, d.Filename })
                     .ToList();
 
                 // Create a dictionary for fast lookup: "DSC_GOV_ORDER_12" -> "unique-file-name.pdf"
-                var docMap = documents.ToDictionary(
-                    d => d.Documenttype,
+                var docMap = documents
+                .Where(d => !string.IsNullOrEmpty(d.Documenttype))
+                .ToDictionary(
+                    d => d.Documenttype!,
                     d => d.Filename
                 );
 
@@ -267,7 +269,7 @@ namespace SahayataNidhi.Controllers.Admin
 
                     // ── Resolve Gov Order filename from the map ─────────────────────
                     string docTypeKey = $"DSC_GOV_ORDER_{item.CertificateId}";
-                    string govOrderFileName = docMap.TryGetValue(docTypeKey, out var fname) ? fname : null;
+                    string? govOrderFileName = docMap.TryGetValue(docTypeKey, out var fname) ? fname : null;
 
                     // ── Conditional actions based on status ─────────────────────────
                     string status = (item.Status ?? "").Trim().ToUpperInvariant();

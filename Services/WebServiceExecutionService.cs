@@ -209,7 +209,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
             var actions = JArray.Parse(onActionJson);
 
             return actions.Any(x =>
-                NormalizeTrigger(x?.ToString()) == trigger);
+                NormalizeTrigger(x?.ToString()!) == trigger);
         }
         catch
         {
@@ -266,7 +266,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
                 {
                     var fieldName = child["field"]?.ToString();
 
-                    result[property.Name] = GetSourceValue(source, fieldName);
+                    result[property.Name] = GetSourceValue(source, fieldName!);
                 }
                 else
                 {
@@ -281,7 +281,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
     private JToken GetSourceValue(JObject source, string fieldName)
     {
         if (source == null || string.IsNullOrWhiteSpace(fieldName))
-            return null;
+            return null!;
 
         // Supports simple property or JSON path like "location.district"
         var token = source.SelectToken(fieldName);
@@ -289,7 +289,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
         if (token != null)
             return token;
 
-        return source.GetValue(fieldName, StringComparison.OrdinalIgnoreCase);
+        return source.GetValue(fieldName, StringComparison.OrdinalIgnoreCase)!;
     }
 
     private List<KeyValuePair<string, string>> ParseHeaders(string headersJson)
@@ -325,7 +325,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
     private string MaskHeaders(IEnumerable<KeyValuePair<string, string>> headers)
     {
         if (headers == null)
-            return null;
+            return null!;
 
         var masked = headers.Select(h => new
         {
@@ -360,7 +360,7 @@ public class WebServiceExecutionService : IWebServiceExecutionService
         {
             if (value.StartsWith("\"") && value.EndsWith("\""))
             {
-                return JsonConvert.DeserializeObject<string>(value);
+                return JsonConvert.DeserializeObject<string>(value)!;
             }
         }
         catch

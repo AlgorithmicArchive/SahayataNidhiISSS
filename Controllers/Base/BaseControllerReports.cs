@@ -1043,7 +1043,7 @@ namespace SahayataNidhi.Controllers
                 .Where(lf => !string.IsNullOrEmpty(lf))
                 .Select(lf =>
                 {
-                    try { return JObject.Parse(lf)["District"]?.Value<int>(); } catch { return (int?)null; }
+                    try { return JObject.Parse(lf!)["District"]?.Value<int>(); } catch { return (int?)null; }
                 })
                 .Where(id => id.HasValue)
                 .Distinct()
@@ -1054,7 +1054,7 @@ namespace SahayataNidhi.Controllers
                 .Where(lf => !string.IsNullOrEmpty(lf))
                 .Select(lf =>
                 {
-                    try { return JObject.Parse(lf)["Tehsil"]?.Value<int>(); } catch { return (int?)null; }
+                    try { return JObject.Parse(lf!)["Tehsil"]?.Value<int>(); } catch { return (int?)null; }
                 })
                 .Where(id => id.HasValue)
                 .Distinct()
@@ -1065,8 +1065,11 @@ namespace SahayataNidhi.Controllers
                 .ToDictionary(d => d.Districtid, d => d.Districtname);
 
             var tehsilDict = dbcontext.Tswotehsil
-                .Where(t => tehsilIds.Contains(t.Tehsilid))
-                .ToDictionary(t => t.Tehsilid, t => t.Tehsilname);
+            .Where(t => t.Tehsilid.HasValue && tehsilIds.Contains(t.Tehsilid.Value))
+            .ToDictionary(
+                t => t.Tehsilid!.Value,
+                t => t.Tehsilname
+            );
 
             // ── 2. Resolve Service Location Fields for Dynamic Headers ──
             var serviceLocation = ResolveServiceLocationFields(service.Formelement);
@@ -1128,16 +1131,16 @@ namespace SahayataNidhi.Controllers
                 // ── 3. Extract Remarks ──
                 string creationRemarks = "N/A";
                 if (workFlow.Count > 0 && workFlow[0] is JObject creationStep && creationStep["remarks"] != null)
-                    creationRemarks = creationStep["remarks"].ToString();
+                    creationRemarks = creationStep["remarks"]!.ToString();
                 if (string.IsNullOrWhiteSpace(creationRemarks) && firstAction != null && firstAction["remarks"] != null)
-                    creationRemarks = firstAction["remarks"].ToString();
+                    creationRemarks = firstAction["remarks"]!.ToString();
                 if (string.IsNullOrWhiteSpace(creationRemarks)) creationRemarks = "N/A";
 
                 string currentRemarks = "N/A";
                 if (officerWithApplication != null && officerWithApplication["remarks"] != null)
-                    currentRemarks = officerWithApplication["remarks"].ToString();
+                    currentRemarks = officerWithApplication["remarks"]!.ToString();
                 if (string.IsNullOrWhiteSpace(currentRemarks) && lastAction != null && lastAction["remarks"] != null)
-                    currentRemarks = lastAction["remarks"].ToString();
+                    currentRemarks = lastAction["remarks"]!.ToString();
                 if (string.IsNullOrWhiteSpace(currentRemarks)) currentRemarks = "N/A";
 
                 // ── 4. Resolve District & Tehsil Names for this row ──
@@ -1148,11 +1151,11 @@ namespace SahayataNidhi.Controllers
                     try
                     {
                         var locFlat = JObject.Parse(application.LocationFlat);
-                        if (locFlat["District"] != null && int.TryParse(locFlat["District"].ToString(), out int distId) && districtDict.TryGetValue(distId, out var dName))
-                            districtName = dName;
+                        if (locFlat["District"] != null && int.TryParse(locFlat["District"]!.ToString(), out int distId) && districtDict.TryGetValue(distId, out var dName))
+                            districtName = dName!;
 
-                        if (locFlat["Tehsil"] != null && int.TryParse(locFlat["Tehsil"].ToString(), out int tehsilId) && tehsilDict.TryGetValue(tehsilId, out var tName))
-                            tehsilName = tName;
+                        if (locFlat["Tehsil"] != null && int.TryParse(locFlat["Tehsil"]!.ToString(), out int tehsilId) && tehsilDict.TryGetValue(tehsilId, out var tName))
+                            tehsilName = tName!;
                     }
                     catch { }
                 }
@@ -2385,18 +2388,20 @@ namespace SahayataNidhi.Controllers
 
                     // ── Query the same SQL function the grid uses ───────────────
                     var rows = await dbcontext.Database.SqlQueryRaw<WebServiceLogRow>(
-                        @"SELECT * FROM public.fn_get_webservice_logs_paged(
-                            {0}::text, {1}::integer, {2}::text, {3}::boolean,
-                            {4}::integer[], {5}::integer, {6}::integer, {7}::text)",
-                        officer.AccessLevel ?? "State",
-                        officer.AccessCode!,
-                        officer.Role!,
-                        true,                              // p_show_all_in_area
-                        new[] { webserviceId },
-                        fetchPageIndex,
-                        fetchPageSize,
-                        string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery)
-                        .ToListAsync();
+                    @"SELECT * FROM public.fn_get_webservice_logs_paged(
+                        {0}::text, {1}::integer, {2}::text, {3}::boolean,
+                        {4}::integer[], {5}::integer, {6}::integer, {7}::text)",
+                    officer.AccessLevel ?? "State",
+                    officer.AccessCode!,
+                    officer.Role!,
+                    true,                              // p_show_all_in_area
+                    new[] { webserviceId },
+                    fetchPageIndex,
+                    fetchPageSize,
+                    (object)(string.IsNullOrWhiteSpace(searchQuery)
+                        ? DBNull.Value
+                        : searchQuery))
+                    .ToListAsync();
 
                     // ── Column set (NO actions column in the export) ────────────
                     var allColumns = new List<Dictionary<string, string>>

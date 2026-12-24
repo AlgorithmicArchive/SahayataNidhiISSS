@@ -159,25 +159,27 @@ namespace SahayataNidhi.Controllers
                 // Passing officer.Role would restrict to "only applications I
                 // personally sanctioned" — the wrong behaviour for view authority.
                 var rows = await dbcontext.Database
-     .SqlQueryRaw<WebServiceLogRow>(
-         @"SELECT * FROM public.fn_get_webservice_logs_paged(
-            {0}::text,
-            {1}::integer,
-            {2}::text,
-            {3}::boolean,
-            {4}::integer[],
-            {5}::integer,
-            {6}::integer,
-            {7}::text)",
-         officer.AccessLevel ?? "State",
-         officer.AccessCode!,
-         officer.Role!,                    // for SanctionedByOfficer
-         true,                             // p_show_all_in_area
-         webserviceIds,
-         pageIndex,
-         pageSize,
-         string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery)
-     .ToListAsync();
+                .SqlQueryRaw<WebServiceLogRow>(
+                    @"SELECT * FROM public.fn_get_webservice_logs_paged(
+                        {0}::text,
+                        {1}::integer,
+                        {2}::text,
+                        {3}::boolean,
+                        {4}::integer[],
+                        {5}::integer,
+                        {6}::integer,
+                        {7}::text)",
+                    officer.AccessLevel ?? "State",
+                    officer.AccessCode!,
+                    officer.Role!,
+                    true,
+                    webserviceIds,
+                    pageIndex,
+                    pageSize,
+                    string.IsNullOrWhiteSpace(searchQuery)
+                        ? DBNull.Value
+                        : searchQuery)
+                .ToListAsync();
 
                 var totalRecords = rows.Count > 0 ? rows[0].TotalRecords : 0;
 

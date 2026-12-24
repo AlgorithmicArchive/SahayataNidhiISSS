@@ -198,12 +198,44 @@ export default function Withheld() {
   const releaseAction = canReleaseApprove ? "approve" : "forward";
   const effectiveAction = isLockedReleaseAction ? releaseAction : action;
 
+  // ── Return / Reject derived flags ──────────────────────────────
+  const isReturnAction = effectiveAction === "return";
+  const isRejectAction = effectiveAction === "reject";
+  const isDestructiveAction = isReleaseMode || isRejectAction;
+
   // Only warn about re-withholding when the form will actually withhold again
   const willReWithhold =
     !isReleaseMode &&
+    !isRejectAction &&
     hasActiveRecord &&
     application?.isWithheld === false &&
     formData.isWithheld === "yes";
+
+  // ── Action options with Reject fallback ────────────────────────
+  // If the backend doesn't return a Reject option yet, synthesize one
+  // for active withhold records (not for locked release action).
+  const displayActionOptions = useMemo(() => {
+    const opts = Array.isArray(actionOptions) ? [...actionOptions] : [];
+    if (
+      hasActiveRecord &&
+      !isLockedReleaseAction &&
+      !opts.some((o) => o.value === "reject")
+    ) {
+      opts.push({ label: "Reject Application", value: "reject" });
+    }
+    return opts;
+  }, [actionOptions, hasActiveRecord, isLockedReleaseAction]);
+
+  // ── Values actually sent for reject (preserve current record) ──
+  const preservedWithheldType = isRejectAction
+    ? application?.withheldType || formData.withheldType
+    : formData.withheldType;
+
+  const preservedIsWithheld = isRejectAction
+    ? application?.isWithheld
+      ? "yes"
+      : "no"
+    : formData.isWithheld;
 
   useEffect(() => {
     let alive = true;
@@ -532,7 +564,11 @@ export default function Withheld() {
       return;
     }
     if (!formData.withheldReason.trim()) {
-      setError("Please provide a Withheld Reason.");
+      setError(
+        isRejectAction
+          ? "Please provide a Reject Reason."
+          : "Please provide a Withheld Reason.",
+      );
       scrollToError();
       return;
     }
@@ -568,6 +604,7 @@ export default function Withheld() {
     if (
       hasActiveRecord &&
       !isReleaseMode &&
+      !isRejectAction &&
       !canChooseWithheldType &&
       formData.withheldType !== application?.withheldType
     ) {
@@ -577,6 +614,7 @@ export default function Withheld() {
     }
     if (
       hasActiveRecord &&
+      !isRejectAction &&
       initialFormData?.withheldType === "Permanent" &&
       formData.withheldType !== "Permanent"
     ) {
@@ -616,6 +654,11 @@ export default function Withheld() {
   };
 
   const confirmSave = async () => {
+    // Capture the submitted action before any state resets
+    const submittedAction = effectiveAction;
+    const submittedIsReject = submittedAction === "reject";
+    const submittedIsReturn = submittedAction === "return";
+
     if (isLockedReleaseAction && !canRelease) {
       setConfirmDialogOpen(false);
       setError(
@@ -642,15 +685,33 @@ export default function Withheld() {
       const form = new FormData();
       form.append("ServiceId", serviceId);
       form.append("ReferenceNumber", referenceNumber);
+
+      // For Reject, preserve the current record's withheld state.
       form.append(
         "IsWithheld",
-        formData.isWithheld === "no" ? "false" : "true",
+        submittedIsReject
+          ? application?.isWithheld
+            ? "true"
+            : "false"
+          : formData.isWithheld === "no"
+            ? "false"
+            : "true",
       );
-      form.append("WithheldType", formData.withheldType);
+
+      // For Reject, preserve the current record's withheld type.
+      form.append(
+        "WithheldType",
+        submittedIsReject
+          ? application?.withheldType || formData.withheldType
+          : formData.withheldType,
+      );
+
       form.append("WithheldReason", formData.withheldReason);
-      form.append("Action", effectiveAction);
+      form.append("Action", submittedAction);
+
       if (existingFilesToKeep.length > 0)
         form.append("ExistingFiles", existingFilesToKeep.join(","));
+
       formData.files.forEach((file) => {
         if (file instanceof File) form.append("Files", file);
       });
@@ -669,8 +730,14 @@ export default function Withheld() {
         );
       }
 
+      // Return / Reject specific success fallback
       setSuccessMessage(
-        res.data.message || "Operation completed successfully.",
+        res.data.message ||
+          (submittedIsReject
+            ? "Application rejected successfully."
+            : submittedIsReturn
+              ? "Application returned to the previous officer successfully."
+              : "Operation completed successfully."),
       );
 
       setFormData({
@@ -793,6 +860,55 @@ export default function Withheld() {
     status === "yes" || status === "Yes" ? "#DC2626" : "#10B981";
   const getWithheldTypeColor = (type) =>
     type === "Permanent" ? "#DC2626" : "#F59E0B";
+
+  // ── Dialog title helper (adapts to Return / Reject) ─────────────
+  const dialogTitle = isLockedReleaseAction
+    ? canReleaseApprove
+      ? "Release Withheld Application"
+      : "Request Release (Forward)"
+    : isRejectAction
+      ? "Reject Withheld Application"
+      : isReturnAction
+        ? "Confirm Return to Previous Officer"
+        : isReleaseCycleInProgress
+          ? "Confirm Release Workflow Action"
+          : isNewRecordMode
+            ? "Create New Withheld Record"
+            : hasActiveRecord
+              ? "Update Withheld Application"
+              : "Create Withheld Application";
+
+  // ── Form card heading helper ────────────────────────────────────
+  const formHeading = isLockedReleaseAction
+    ? canReleaseApprove
+      ? "Release Withheld Application"
+      : "Request Release (Forward to Next Officer)"
+    : isRejectAction
+      ? "Reject Withheld Application"
+      : isReturnAction
+        ? "Return Application to Previous Officer"
+        : isReleaseCycleInProgress
+          ? "Release Workflow in Progress"
+          : isNewRecordMode
+            ? "Create New Withheld Record"
+            : hasActiveRecord
+              ? "Update Withheld Application"
+              : "Create Withheld Application";
+
+  // ── Form card subtitle helper ───────────────────────────────────
+  const formSubtitle = isLockedReleaseAction
+    ? "Withheld Type and Status are locked during release. Provide a reason and submit."
+    : isRejectAction
+      ? "Withheld Type and Status are preserved when rejecting. Provide a reason and submit."
+      : isReturnAction
+        ? "The workflow will return to the previous officer. Withheld status is not changed."
+        : isReleaseCycleInProgress
+          ? "The release cycle is already in progress. Choose to approve, forward, or return."
+          : isNewRecordMode
+            ? "Previous record is preserved in history. Create a new withhold entry."
+            : isFirstOfficer
+              ? "You are the first officer – you can modify all fields"
+              : "You can only add remarks and take action";
 
   return (
     <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 4 }}>
@@ -1386,28 +1502,10 @@ export default function Withheld() {
                       variant="h5"
                       sx={{ fontWeight: 800, color: "#0F172A", mb: 0.5 }}
                     >
-                      {isLockedReleaseAction
-                        ? canReleaseApprove
-                          ? "Release Withheld Application"
-                          : "Request Release (Forward to Next Officer)"
-                        : isReleaseCycleInProgress
-                          ? "Release Workflow in Progress"
-                          : isNewRecordMode
-                            ? "Create New Withheld Record"
-                            : hasActiveRecord
-                              ? "Update Withheld Application"
-                              : "Create Withheld Application"}
+                      {formHeading}
                     </Typography>
                     <Typography variant="body2" sx={{ color: "#64748B" }}>
-                      {isLockedReleaseAction
-                        ? "Withheld Type and Status are locked during release. Provide a reason and submit."
-                        : isReleaseCycleInProgress
-                          ? "The release cycle is already in progress. Choose to approve or return the workflow."
-                          : isNewRecordMode
-                            ? "Previous record is preserved in history. Create a new withhold entry."
-                            : isFirstOfficer
-                              ? "You are the first officer – you can modify all fields"
-                              : "You can only add remarks and take action"}
+                      {formSubtitle}
                     </Typography>
                   </Box>
                 </Box>
@@ -1457,6 +1555,68 @@ export default function Withheld() {
                         exceptional action that will reinstate the applicant.
                       </Typography>
                     )}
+                  </Alert>
+                )}
+
+                {/* ── Reject-specific alert ─────────────────────── */}
+                {isRejectAction && (
+                  <Alert
+                    severity="error"
+                    icon={<WarningIcon />}
+                    sx={{
+                      mb: 4,
+                      borderRadius: 2,
+                      border: "2px solid #FECACA",
+                    }}
+                  >
+                    <Typography
+                      variant="subtitle2"
+                      fontWeight={700}
+                      sx={{ mb: 1 }}
+                    >
+                      Reject Application
+                    </Typography>
+                    <Typography variant="body2">
+                      This will reject the withheld application. The withheld
+                      type and status are preserved as currently recorded.
+                    </Typography>
+                    {application?.withheldType === "Permanent" && (
+                      <Typography
+                        variant="body2"
+                        sx={{ mt: 1, fontWeight: 700, color: "#991B1B" }}
+                      >
+                        ⚠ Permanent (Weedout) record — rejecting is an
+                        exceptional action.
+                      </Typography>
+                    )}
+                  </Alert>
+                )}
+
+                {/* ── Return-specific alert ─────────────────────── */}
+                {isReturnAction && (
+                  <Alert
+                    severity="info"
+                    icon={
+                      <ArrowForwardIcon sx={{ transform: "rotate(180deg)" }} />
+                    }
+                    sx={{
+                      mb: 4,
+                      borderRadius: 2,
+                      border: "1px solid #BFDBFE",
+                    }}
+                  >
+                    <Typography
+                      variant="subtitle2"
+                      fontWeight={700}
+                      sx={{ mb: 1 }}
+                    >
+                      Return to Previous Officer
+                    </Typography>
+                    <Typography variant="body2">
+                      This will send the application back to the previous
+                      officer in the workflow. The withheld status is
+                      <strong> not changed</strong>.
+                    </Typography>
                   </Alert>
                 )}
 
@@ -1553,7 +1713,71 @@ export default function Withheld() {
                 <Grid container spacing={3}>
                   {/* Withheld Type */}
                   <Grid item xs={12} md={6}>
-                    {isReleaseMode || !canChooseWithheldType ? (
+                    {isRejectAction ? (
+                      <FormControl fullWidth disabled>
+                        <InputLabel>
+                          Withheld Type (Preserved on Reject)
+                        </InputLabel>
+                        <Select
+                          label="Withheld Type (Preserved on Reject)"
+                          value={
+                            application?.withheldType ||
+                            formData.withheldType ||
+                            ""
+                          }
+                          renderValue={(selected) => (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontWeight: 700,
+                                  color:
+                                    selected === "Permanent"
+                                      ? "#DC2626"
+                                      : selected === "Temporary"
+                                        ? "#F59E0B"
+                                        : "#0F172A",
+                                }}
+                              >
+                                {selected === "Permanent"
+                                  ? "Permanent (Weedout)"
+                                  : selected === "Temporary"
+                                    ? "Temporary"
+                                    : "Not set"}
+                              </Typography>
+                              <LockIcon
+                                fontSize="small"
+                                sx={{ color: "#64748B" }}
+                              />
+                            </Box>
+                          )}
+                          sx={{
+                            "&.Mui-disabled": {
+                              WebkitTextFillColor: "unset",
+                            },
+                            "& .MuiOutlinedInput-notchedOutline": {
+                              borderColor:
+                                application?.withheldType === "Permanent"
+                                  ? "#DC2626"
+                                  : "#F59E0B",
+                            },
+                          }}
+                        >
+                          <MenuItem value="Permanent">
+                            Permanent (Weedout)
+                          </MenuItem>
+                          <MenuItem value="Temporary">Temporary</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          🔒 Withheld type is preserved when rejecting.
+                        </FormHelperText>
+                      </FormControl>
+                    ) : isReleaseMode || !canChooseWithheldType ? (
                       <FormControl fullWidth disabled>
                         <InputLabel
                           sx={{
@@ -1658,7 +1882,59 @@ export default function Withheld() {
 
                   {/* Withheld Status */}
                   <Grid item xs={12} md={6}>
-                    {isLockedReleaseAction ? (
+                    {isRejectAction ? (
+                      <FormControl fullWidth disabled>
+                        <InputLabel>
+                          Withheld Status (Preserved on Reject)
+                        </InputLabel>
+                        <Select
+                          label="Withheld Status (Preserved on Reject)"
+                          value={application?.isWithheld ? "yes" : "no"}
+                          renderValue={(selected) => (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  fontWeight: 700,
+                                  color:
+                                    selected === "yes" ? "#DC2626" : "#10B981",
+                                }}
+                              >
+                                {selected === "yes"
+                                  ? "Withheld"
+                                  : "Not Withheld"}
+                              </Typography>
+                              <LockIcon
+                                fontSize="small"
+                                sx={{ color: "#64748B" }}
+                              />
+                            </Box>
+                          )}
+                          sx={{
+                            "&.Mui-disabled": {
+                              WebkitTextFillColor: "unset",
+                            },
+                            "& .MuiOutlinedInput-notchedOutline": {
+                              borderColor:
+                                application?.isWithheld === true
+                                  ? "#DC2626"
+                                  : "#10B981",
+                            },
+                          }}
+                        >
+                          <MenuItem value="yes">Withheld</MenuItem>
+                          <MenuItem value="no">Not Withheld</MenuItem>
+                        </Select>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          🔒 Withheld status is preserved when rejecting.
+                        </FormHelperText>
+                      </FormControl>
+                    ) : isLockedReleaseAction ? (
                       <FormControl fullWidth>
                         <InputLabel>Withheld Status (Release Only)</InputLabel>
                         <Select
@@ -1750,9 +2026,11 @@ export default function Withheld() {
                   <Grid item xs={12}>
                     <TextField
                       label={
-                        isReleaseMode
-                          ? "Release Reason *"
-                          : "Withheld Reason / Remarks *"
+                        isRejectAction
+                          ? "Reject Reason / Remarks *"
+                          : isReleaseMode
+                            ? "Release Reason *"
+                            : "Withheld Reason / Remarks *"
                       }
                       fullWidth
                       multiline
@@ -1765,9 +2043,11 @@ export default function Withheld() {
                         }))
                       }
                       helperText={
-                        isReleaseMode
-                          ? "Provide a clear reason for releasing this application."
-                          : "Provide a detailed reason for withholding this application."
+                        isRejectAction
+                          ? "Provide a clear reason for rejecting this application."
+                          : isReleaseMode
+                            ? "Provide a clear reason for releasing this application."
+                            : "Provide a detailed reason for withholding this application."
                       }
                     />
                   </Grid>
@@ -1817,7 +2097,7 @@ export default function Withheld() {
                           value={action}
                           onChange={(e) => setAction(e.target.value)}
                         >
-                          {actionOptions.map((option, index) => (
+                          {displayActionOptions.map((option, index) => (
                             <MenuItem
                               key={index}
                               value={option.value}
@@ -1836,6 +2116,8 @@ export default function Withheld() {
                                   <ArrowForwardIcon
                                     sx={{ transform: "rotate(180deg)" }}
                                   />
+                                ) : option.value === "reject" ? (
+                                  <WarningIcon color="error" />
                                 ) : (
                                   <CheckCircleIcon />
                                 )}
@@ -1871,7 +2153,15 @@ export default function Withheld() {
                                     sx={{ transform: "rotate(180deg)" }}
                                   />
                                   <Typography variant="body2">
-                                    Return to previous officer
+                                    Return to previous officer (status
+                                    unchanged)
+                                  </Typography>
+                                </>
+                              ) : action === "reject" ? (
+                                <>
+                                  <WarningIcon fontSize="small" color="error" />
+                                  <Typography variant="body2">
+                                    Reject this application
                                   </Typography>
                                 </>
                               ) : (
@@ -2099,33 +2389,43 @@ export default function Withheld() {
                         }
                         size="large"
                         sx={{
-                          bgcolor: isReleaseMode ? "#DC2626" : "#10B981",
+                          bgcolor: isRejectAction
+                            ? "#991B1B"
+                            : isReleaseMode
+                              ? "#DC2626"
+                              : "#10B981",
                           "&:hover": {
-                            bgcolor: isReleaseMode ? "#B91C1C" : "#059669",
+                            bgcolor: isRejectAction
+                              ? "#7F1D1D"
+                              : isReleaseMode
+                                ? "#B91C1C"
+                                : "#059669",
                           },
                           textTransform: "none",
                           fontWeight: 700,
                           px: 4,
-                          boxShadow: isReleaseMode
-                            ? "0 4px 12px rgba(220, 38, 38, 0.3)"
+                          boxShadow: isDestructiveAction
+                            ? "0 4px 12px rgba(153, 27, 27, 0.3)"
                             : "0 4px 12px rgba(16, 185, 129, 0.3)",
                         }}
                       >
-                        {isLockedReleaseAction
-                          ? canReleaseApprove
-                            ? "Release Application"
-                            : "Request Release"
-                          : isReleaseCycleInProgress
-                            ? effectiveAction === "return"
+                        {isRejectAction
+                          ? "Reject Application"
+                          : isLockedReleaseAction
+                            ? canReleaseApprove
+                              ? "Release Application"
+                              : "Request Release"
+                            : isReturnAction
                               ? "Return Application"
-                              : effectiveAction === "forward"
-                                ? "Forward Application"
-                                : "Approve Application"
-                            : isNewRecordMode
-                              ? "Create New Record"
-                              : hasActiveRecord
-                                ? "Update Application"
-                                : "Submit Application"}
+                              : isReleaseCycleInProgress
+                                ? effectiveAction === "forward"
+                                  ? "Forward Application"
+                                  : "Approve Application"
+                                : isNewRecordMode
+                                  ? "Create New Record"
+                                  : hasActiveRecord
+                                    ? "Update Application"
+                                    : "Submit Application"}
                       </Button>
                     </Stack>
                   </Grid>
@@ -2153,24 +2453,20 @@ export default function Withheld() {
         >
           <DialogTitle
             sx={{
-              bgcolor: isReleaseMode ? "#B91C1C" : "#2562E9",
+              bgcolor: isRejectAction
+                ? "#991B1B"
+                : isReleaseMode
+                  ? "#B91C1C"
+                  : isReturnAction
+                    ? "#2562E9"
+                    : "#2562E9",
               color: "white",
               fontWeight: 700,
               borderTopLeftRadius: 3,
               borderTopRightRadius: 3,
             }}
           >
-            {isLockedReleaseAction
-              ? canReleaseApprove
-                ? "Release Withheld Application"
-                : "Request Release (Forward)"
-              : isReleaseCycleInProgress
-                ? "Confirm Release Workflow Action"
-                : isNewRecordMode
-                  ? "Create New Withheld Record"
-                  : hasActiveRecord
-                    ? "Update Withheld Application"
-                    : "Create Withheld Application"}
+            {dialogTitle}
           </DialogTitle>
           <DialogContent sx={{ p: 4 }}>
             {confirmLoading ? (
@@ -2231,6 +2527,8 @@ export default function Withheld() {
                           color="primary"
                           sx={{ transform: "rotate(180deg)" }}
                         />
+                      ) : effectiveAction === "reject" ? (
+                        <WarningIcon color="error" />
                       ) : (
                         <CheckCircleIcon color="success" />
                       )}
@@ -2247,7 +2545,9 @@ export default function Withheld() {
                             ? "Forward"
                             : effectiveAction === "return"
                               ? "Return"
-                              : "Approve"}
+                              : effectiveAction === "reject"
+                                ? "Reject"
+                                : "Approve"}
                       </Typography>
                     </Box>
                   </Box>
@@ -2260,14 +2560,14 @@ export default function Withheld() {
                     </Typography>
                     <Chip
                       label={
-                        formData.withheldType === "Permanent"
+                        preservedWithheldType === "Permanent"
                           ? "Permanent (Weedout)"
-                          : formData.withheldType === "Temporary"
+                          : preservedWithheldType === "Temporary"
                             ? "Temporary"
                             : "Not selected"
                       }
                       color={
-                        formData.withheldType === "Permanent"
+                        preservedWithheldType === "Permanent"
                           ? "error"
                           : "warning"
                       }
@@ -2288,23 +2588,36 @@ export default function Withheld() {
                           ? canReleaseApprove
                             ? "Release Application"
                             : "Request Release"
-                          : formData.isWithheld === "yes"
-                            ? "Keep Withheld"
-                            : "Release (Locked)"
+                          : isRejectAction
+                            ? "Status Preserved (Reject)"
+                            : isReturnAction
+                              ? "Status Unchanged (Return)"
+                              : formData.isWithheld === "yes"
+                                ? "Keep Withheld"
+                                : "Release (Locked)"
                       }
                       color={
                         isLockedReleaseAction
                           ? "success"
-                          : formData.isWithheld === "yes"
+                          : isRejectAction
                             ? "error"
-                            : "default"
+                            : isReturnAction
+                              ? "default"
+                              : formData.isWithheld === "yes"
+                                ? "error"
+                                : "default"
                       }
                       icon={
-                        isLockedReleaseAction ||
-                        formData.isWithheld !== "yes" ? (
-                          <LockOpenIcon />
-                        ) : (
+                        isLockedReleaseAction || isRejectAction ? (
+                          preservedIsWithheld === "no" ? (
+                            <LockOpenIcon />
+                          ) : (
+                            <LockIcon />
+                          )
+                        ) : isReturnAction || formData.isWithheld === "yes" ? (
                           <LockIcon />
+                        ) : (
+                          <LockOpenIcon />
                         )
                       }
                       sx={{ mt: 1 }}
@@ -2325,6 +2638,52 @@ export default function Withheld() {
                       {existingFilesToKeep.length + formData.files.length}
                     </Typography>
                   </Box>
+
+                  {isRejectAction && (
+                    <Alert
+                      severity="error"
+                      icon={<WarningIcon />}
+                      sx={{ borderRadius: 2 }}
+                    >
+                      <Typography variant="subtitle2" fontWeight={700}>
+                        Reject Application
+                      </Typography>
+                      <Typography variant="body2">
+                        This will reject the withheld application. The withheld
+                        type and status are preserved as currently recorded.
+                      </Typography>
+                      {application?.withheldType === "Permanent" && (
+                        <Typography
+                          variant="body2"
+                          sx={{ mt: 1, fontWeight: 700 }}
+                        >
+                          ⚠ Permanent (Weedout) record — rejecting is an
+                          exceptional action.
+                        </Typography>
+                      )}
+                    </Alert>
+                  )}
+
+                  {isReturnAction && (
+                    <Alert
+                      severity="info"
+                      icon={
+                        <ArrowForwardIcon
+                          sx={{ transform: "rotate(180deg)" }}
+                        />
+                      }
+                      sx={{ borderRadius: 2 }}
+                    >
+                      <Typography variant="subtitle2" fontWeight={700}>
+                        Return to Previous Officer
+                      </Typography>
+                      <Typography variant="body2">
+                        This will send the application back to the previous
+                        officer in the workflow. The withheld status is{" "}
+                        <strong>not changed</strong>.
+                      </Typography>
+                    </Alert>
+                  )}
 
                   {isReleaseMode && (
                     <Alert
@@ -2407,10 +2766,24 @@ export default function Withheld() {
               }
               sx={{
                 textTransform: "none",
-                bgcolor: isReleaseMode ? "#DC2626" : "#2562E9",
-                "&:hover": { bgcolor: isReleaseMode ? "#B91C1C" : "#1D4ED8" },
+                bgcolor: isRejectAction
+                  ? "#991B1B"
+                  : isReleaseMode
+                    ? "#DC2626"
+                    : "#2562E9",
+                "&:hover": {
+                  bgcolor: isRejectAction
+                    ? "#7F1D1D"
+                    : isReleaseMode
+                      ? "#B91C1C"
+                      : "#1D4ED8",
+                },
                 "&.Mui-disabled": {
-                  bgcolor: isReleaseMode ? "#DC2626" : "#2562E9",
+                  bgcolor: isRejectAction
+                    ? "#991B1B"
+                    : isReleaseMode
+                      ? "#DC2626"
+                      : "#2562E9",
                   color: "#FFFFFF",
                   opacity: 0.7,
                 },
@@ -2420,9 +2793,13 @@ export default function Withheld() {
             >
               {confirmLoading
                 ? "Submitting..."
-                : isLockedReleaseAction && canReleaseApprove
-                  ? "Confirm & Release"
-                  : "Confirm & Submit"}
+                : isRejectAction
+                  ? "Confirm & Reject"
+                  : isReturnAction
+                    ? "Confirm & Return"
+                    : isLockedReleaseAction && canReleaseApprove
+                      ? "Confirm & Release"
+                      : "Confirm & Submit"}
             </Button>
           </DialogActions>
         </Dialog>

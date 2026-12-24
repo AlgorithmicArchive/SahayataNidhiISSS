@@ -395,7 +395,7 @@ export default function HomeScreen() {
                 }}
               >
                 <CustomCard
-                  heading="JK-Citizen eServices"
+                  heading="JK-ISSS"
                   description="Comprehensive pension program offering financial security to senior citizens, persons with disabilities, women in distress, and transgender individuals."
                   gradient="linear-gradient(135deg, #2561E8 0%, #1F43B4 100%)"
                   icon={<AccountBalanceSharp sx={{ fontSize: 40 }} />}

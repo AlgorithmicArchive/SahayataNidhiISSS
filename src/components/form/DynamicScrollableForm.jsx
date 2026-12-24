@@ -90,53 +90,6 @@ const normalizeValidationResult = (result) => {
   return true;
 };
 
-const collectRenderedFields = (formSections, formData) => {
-  const renderedFields = new Set();
-  formSections.forEach((section) => {
-    section.fields.forEach((field) => {
-      if (field.type === "enclosure") {
-        if (
-          !field.isDependentEnclosure ||
-          (field.isDependentEnclosure &&
-            field.dependentValues.includes(formData[field.dependentField]))
-        ) {
-          renderedFields.add(`${field.name}_select`);
-          renderedFields.add(`${field.name}_file`);
-        }
-      } else {
-        renderedFields.add(field.name);
-      }
-      if (field.additionalFields) {
-        const selectedValue = formData[field.name] || "";
-        const additionalFields = field.additionalFields[selectedValue] || [];
-        additionalFields.forEach((af) => {
-          const nestedFieldName = af.name || `${field.name}_${af.id}`;
-          renderedFields.add(nestedFieldName);
-          if (af.type === "enclosure") {
-            renderedFields.add(`${nestedFieldName}_select`);
-            renderedFields.add(`${nestedFieldName}_file`);
-          }
-          if (af.additionalFields) {
-            const nestedSelectedValue = formData[nestedFieldName] || "";
-            const nestedAdditionalFields =
-              af.additionalFields[nestedSelectedValue] || [];
-            nestedAdditionalFields.forEach((nestedAf) => {
-              const nestedNestedFieldName =
-                nestedAf.name || `${nestedFieldName}_${nestedAf.id}`;
-              renderedFields.add(nestedNestedFieldName);
-              if (nestedAf.type === "enclosure") {
-                renderedFields.add(`${nestedNestedFieldName}_select`);
-                renderedFields.add(`${nestedNestedFieldName}_file`);
-              }
-            });
-          }
-        });
-      }
-    });
-  });
-  return Array.from(renderedFields);
-};
-
 const flattenFormDetails = (nestedDetails) => {
   const flat = {};
   function recurse(fields) {
@@ -317,34 +270,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   const [permanentFieldMap, setPermanentFieldMap] = useState({});
   const isSyncingRef = useRef(false);
 
-  const findFieldInSection = (section, fieldName) => {
-    let found = section.fields.find((f) => f.name === fieldName);
-    if (found) return found;
-    const searchAdditional = (fieldsArray) => {
-      if (!fieldsArray) return null;
-      for (let f of fieldsArray) {
-        if (f.name === fieldName) return f;
-        if (f.additionalFields) {
-          for (let key in f.additionalFields) {
-            const subFound = searchAdditional(f.additionalFields[key]);
-            if (subFound) return subFound;
-          }
-        }
-      }
-      return null;
-    };
-    for (let key in section.fields) {
-      const field = section.fields[key];
-      if (field.additionalFields) {
-        for (let subKey in field.additionalFields) {
-          const subFound = searchAdditional(field.additionalFields[subKey]);
-          if (subFound) return subFound;
-        }
-      }
-    }
-    return null;
-  };
-
   useEffect(() => {
     const presentSection = formSections.find(
       (s) => s.section === "Present Address Details",
@@ -509,7 +434,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               getValues(fileFieldName) == null)
           ) {
             setValue(selectFieldName, initialData[field.name].selected || "", {
-              shouldValidate: !isFieldDisabled(field.name),
+              shouldValidate: !isFieldDisabled(field.name, field),
             });
             if (initialData[field.name].file)
               setDefaultFile(
@@ -519,7 +444,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               );
             else
               setValue(fileFieldName, null, {
-                shouldValidate: !isFieldDisabled(field.name),
+                shouldValidate: !isFieldDisabled(field.name, field),
               });
             clearErrors([selectFieldName, fileFieldName]);
           }
@@ -579,9 +504,17 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
     return Array.from(dependencies);
   };
 
-  const isFieldDisabled = (fieldName, fieldType = null) => {
-    if (mode === "edit" && additionalDetails && additionalDetails.returnFields)
+  // FIX: accept field object to honour `editable` flag (dynamic docs)
+  const isFieldDisabled = (fieldName, fieldObj = null) => {
+    if (
+      mode === "edit" &&
+      additionalDetails &&
+      additionalDetails.returnFields
+    ) {
+      // Editable fields (e.g. Additional Documents) remain editable in edit mode
+      if (fieldObj?.editable) return false;
       return !DependableFields.includes(fieldName);
+    }
     return false;
   };
 
@@ -1452,6 +1385,24 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         returnFieldsArray = normalizeReturnFields(
           additionalDetails.returnFields,
         );
+        // FIX: Ensure dynamically-added/editable documents are updated by the
+        // backend. These fields are not part of the original `returnFields`,
+        // so without this they would silently be dropped in edit mode.
+        const editableEnclosureNames = formSections
+          .flatMap((section) => section.fields)
+          .filter(
+            (field) =>
+              field &&
+              field.type === "enclosure" &&
+              field.editable === true &&
+              field.name,
+          )
+          .map((field) => field.name);
+        editableEnclosureNames.forEach((name) => {
+          if (!returnFieldsArray.includes(name)) {
+            returnFieldsArray.push(name);
+          }
+        });
       }
       formSections.forEach((section) => {
         groupedFormData[section.section] = [];
@@ -1478,11 +1429,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       if (selectedServiceId && selectedServiceId !== "undefined") {
         formdata.append("serviceId", selectedServiceId);
       } else {
-        // Send an empty string so the backend's TryParse fails gracefully
-        // and triggers the ReferenceNumber fallback logic.
         formdata.append("serviceId", "");
       }
-      // -------------------------------------------------------------------
 
       formdata.append("formDetails", JSON.stringify(groupedFormData));
 
@@ -1518,10 +1466,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       );
       formdata.append("referenceNumber", referenceNumber);
 
-      let url = "/User/InsertFormDetails"; // Added /api/
+      let url = "/User/InsertFormDetails";
       if (additionalDetails != null && additionalDetails !== "") {
         formdata.append("returnFields", JSON.stringify(returnFieldsArray));
-        url = "/User/UpdateApplicationDetails"; // Added /api/
+        url = "/User/UpdateApplicationDetails";
       }
 
       const response = await axiosInstance.post(url, formdata);
@@ -1578,9 +1526,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
 
     setButtonLoading(true);
     try {
-      // V3 backend ignores all client-supplied payment data and re-derives
-      // everything from the DB (amount, service, email, csc_id).
-      // The reference number is the only thing it needs.
       const res = await axiosInstance.post("/api/payment/initiate-from-ref", {
         referenceNumber: savedReferenceNumber,
       });
@@ -1597,7 +1542,6 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         return;
       }
 
-      // Submit the encrypted message to the CSC gateway via hidden form.
       const form = document.createElement("form");
       form.method = "POST";
       form.action = res.data.url;
@@ -1622,6 +1566,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
       setButtonLoading(false);
     }
   };
+
   const addDynamicEnclosure = (sectionId) => {
     const newId = `field-${Date.now()}`;
     const newField = {
@@ -1740,7 +1685,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue=""
             rules={{
               validate: async (value) => {
-                if (isFieldDisabled(field.name)) return true;
+                // FIX: pass field object so editable flag is honoured
+                if (isFieldDisabled(field.name, field)) return true;
 
                 if (
                   field.name === "AadharNumber" &&
@@ -1828,7 +1774,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           error: Boolean(errors[field.name]),
                           helperText: errors[field.name]?.message || "",
                           inputRef: ref,
-                          disabled: isFieldDisabled(field.name),
+                          disabled: isFieldDisabled(field.name, field),
                           InputLabelProps: {
                             shrink: true,
                             style: { fontSize: "1rem", color: "#17418F" },
@@ -1897,7 +1843,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                       }}
                       onBlur={() => trigger(field.name)}
                       inputRef={ref}
-                      disabled={isFieldDisabled(field.name)}
+                      disabled={isFieldDisabled(field.name, field)}
                       error={Boolean(errors[field.name])}
                       helperText={
                         typeof errors[field.name]?.message === "string"
@@ -1987,7 +1933,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             }
             rules={{
               validate: async (value) => {
-                if (isFieldDisabled(field.name)) return true;
+                if (isFieldDisabled(field.name, field)) return true;
 
                 if (field.required) {
                   if (field.isConsentCheckbox) return true;
@@ -2013,7 +1959,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 fullWidth
                 margin="normal"
                 error={Boolean(errors[field.name])}
-                disabled={isFieldDisabled(field.name)}
+                disabled={isFieldDisabled(field.name, field)}
               >
                 {field.isConsentCheckbox ? (
                   <Box display="flex" alignItems="flex-start">
@@ -2031,7 +1977,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                       }}
                       onBlur={() => trigger(field.name)}
                       inputRef={ref}
-                      disabled={isFieldDisabled(field.name)}
+                      disabled={isFieldDisabled(field.name, field)}
                       sx={{ paddingTop: 0, paddingBottom: 0 }}
                     />
                     {field.declaration && (
@@ -2075,7 +2021,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                             }}
                             onBlur={() => trigger(field.name)}
                             inputRef={ref}
-                            disabled={isFieldDisabled(field.name)}
+                            disabled={isFieldDisabled(field.name, field)}
                           />
                         }
                         label={
@@ -2105,7 +2051,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue={null}
             rules={{
               validate: async (value) => {
-                if (isFieldDisabled(field.name)) return true;
+                if (isFieldDisabled(field.name, field)) return true;
                 if (typeof value === "string" && value.trim() !== "")
                   return true;
 
@@ -2139,7 +2085,9 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                 <Button
                   variant="contained"
                   component="label"
-                  disabled={isFieldDisabled(field.name) || imageValidation}
+                  disabled={
+                    isFieldDisabled(field.name, field) || imageValidation
+                  }
                   sx={{ ...buttonStyles, position: "relative", minWidth: 200 }}
                   onBlur={() => trigger(field.name)}
                 >
@@ -2187,7 +2135,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
             defaultValue="Please Select"
             rules={{
               validate: async (value) => {
-                if (isFieldDisabled(field.name)) return true;
+                if (isFieldDisabled(field.name, field)) return true;
 
                 const result = await runValidations(
                   field,
@@ -2282,7 +2230,7 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                           }}
                           inputRef={ref}
                           sx={commonStyles}
-                          disabled={isFieldDisabled(field.name)}
+                          disabled={isFieldDisabled(field.name, field)}
                         />
                       )}
                       disableClearable
@@ -2323,7 +2271,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         const selectFieldName = `${field.name}_select`;
         const fileFieldName = `${field.name}_file`;
         const isDynamic = !field.options || field.options.length === 0;
-        const isDisabled = isFieldDisabled(field.name);
+        // FIX: pass field object so editable flag enables the controls
+        const isDisabled = isFieldDisabled(field.name, field);
         return (
           <Box sx={{ width: "100%", mb: 2, position: "relative" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
@@ -2391,7 +2340,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
                     }
                     rules={{
                       validate: async (value) => {
-                        if (isFieldDisabled(field.name)) return true;
+                        // FIX: pass field object
+                        if (isFieldDisabled(field.name, field)) return true;
 
                         if (
                           field.required &&
@@ -2454,7 +2404,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
               defaultValue={initialData?.[field.name]?.file || null}
               rules={{
                 validate: async (value) => {
-                  if (isFieldDisabled(field.name)) return true;
+                  // FIX: pass field object
+                  if (isFieldDisabled(field.name, field)) return true;
 
                   const selectValue = getValues(selectFieldName);
                   if (
