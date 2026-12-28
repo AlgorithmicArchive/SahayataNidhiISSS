@@ -155,17 +155,188 @@ namespace SahayataNidhi.Controllers.User
             return null;
         }
 
+        /// <summary>
+        /// Rebuilds the legacy nested shape from a flat key/value map, using the
+        /// service's Formelement config as the structural source of truth.
+        ///   Nested = { "Section": [ { label, name, value|Enclosure|File, additionalFields: [...] } ] }
+        /// </summary>
+        /// <summary>
+        /// Rebuilds the legacy nested shape from a flat key/value map, using the
+        /// service's Formelement config as the structural source of truth.
+        ///   Nested = { "Section": [ { label, name, value|Enclosure|File, additionalFields: [...] } ] }
+        /// </summary>
+        private static JObject BuildNestedFromFlat(
+            JObject flatDetails,
+            JArray formConfig,
+            Dictionary<string, string> uploadedFilePaths)   // fieldName -> saved file path
+        {
+            var result = new JObject();
+            var knownNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // Pass 0 – collect every field name in config (including unselected branches)
+            void Collect(JObject f)
+            {
+                var n = f["name"]?.ToString();
+                if (!string.IsNullOrEmpty(n)) knownNames.Add(n);
+                if (f["additionalFields"] is JObject add)
+                    foreach (var kv in add)
+                        if (kv.Value is JArray arr)
+                            foreach (JObject af in arr) Collect(af);
+            }
+            foreach (JObject sec in formConfig)
+                if (sec["fields"] is JArray fs)
+                    foreach (JObject f in fs) Collect(f);
+
+            // Pass 1 – walk config, pull values out of the flat object
+            JObject BuildField(JObject cfg)
+            {
+                var name = cfg["name"]?.ToString();
+                if (string.IsNullOrEmpty(name)) return null!;
+
+                var type = cfg["type"]?.ToString();
+
+                // ---- FIX: skip hidden dependent enclosures ----
+                // The frontend omits these from the flat payload (walk() returns early).
+                // If we still emit an empty shell here, UpdateApplicationDetails will
+                // see a field with no File and conclude the user "removed" the file,
+                // deleting it via helper.DeleteFile(oldFilePath). Skipping them here
+                // matches the old processField() behaviour exactly.
+                if (type == "enclosure")
+                {
+                    var isDepToken = cfg["isDependentEnclosure"];
+                    bool isDep;
+                    if (isDepToken == null || isDepToken.Type == JTokenType.Null)
+                        isDep = false;
+                    else if (isDepToken.Type == JTokenType.Boolean)
+                        isDep = isDepToken.Value<bool>();
+                    else
+                        isDep = !string.IsNullOrEmpty(isDepToken.ToString());
+
+                    var depField = cfg["dependentField"]?.ToString();
+
+                    if (isDep && !string.IsNullOrEmpty(depField))
+                    {
+                        var depVal = flatDetails[depField]?.ToString() ?? "";
+                        var depValuesArr = cfg["dependentValues"] as JArray ?? new JArray();
+                        bool shouldShow = depValuesArr.Any(v =>
+                            string.Equals(v?.ToString(), depVal, StringComparison.OrdinalIgnoreCase));
+
+                        if (!shouldShow)
+                            return null!;
+                    }
+                }
+
+                var output = new JObject
+                {
+                    ["label"] = cfg["label"]?.DeepClone(),
+                    ["name"] = name
+                };
+
+                JToken selectedValue = null!;
+
+                if (type == "enclosure")
+                {
+                    selectedValue = flatDetails[name]!;
+                    if (selectedValue != null)
+                        output["Enclosure"] = selectedValue.DeepClone();
+
+                    if (uploadedFilePaths.TryGetValue(name, out var uploadedPath))
+                        output["File"] = uploadedPath;
+                    else if (flatDetails.TryGetValue($"{name}_file", out var fileVal))
+                        output["File"] = fileVal.DeepClone();           // string path OR null (explicit removal)
+                }
+                else if (type == "file" ||
+                         string.Equals(name, "ApplicantImage", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (uploadedFilePaths.TryGetValue(name, out var uploadedPath))
+                        output["File"] = uploadedPath;
+                    else if (flatDetails[name] != null)
+                        output["File"] = flatDetails[name]!.DeepClone();
+                }
+                else
+                {
+                    output["value"] = flatDetails[name]?.DeepClone() ?? JValue.CreateString("");
+                    selectedValue = flatDetails[name]!;
+                }
+
+                // additionalFields: only the branch matching the selected value, as an array
+                if (cfg["additionalFields"] is JObject addCfg && addCfg.HasValues)
+                {
+                    var key = selectedValue?.ToString() ?? "";
+                    if (addCfg[key] is JArray branch)
+                    {
+                        var built = new JArray();
+                        foreach (JObject af in branch)
+                        {
+                            var b = BuildField(af);
+                            if (b != null) built.Add(b);
+                        }
+                        output["additionalFields"] = built;
+                    }
+                }
+
+                return output;
+            }
+
+            foreach (JObject section in formConfig)
+            {
+                var sectionName = section["section"]?.ToString();
+                var fields = section["fields"] as JArray;
+                if (string.IsNullOrEmpty(sectionName) || fields == null) continue;
+
+                var built = new JArray();
+                foreach (JObject fieldCfg in fields)
+                {
+                    var b = BuildField(fieldCfg);
+                    if (b != null) built.Add(b);
+                }
+                result[sectionName] = built;
+            }
+
+            // Pass 2 – dynamic "Other Document" entries (not in config, name pattern CustomDocument_*)
+            var dynamicDocs = flatDetails.Properties()
+                .Where(p => !p.Name.EndsWith("_file", StringComparison.OrdinalIgnoreCase)
+                            && !knownNames.Contains(p.Name)
+                            && (p.Value is JValue || p.Value is JArray))
+                .ToList();
+
+            if (dynamicDocs.Count > 0)
+            {
+                if (result["Documents"] is not JArray docs)
+                {
+                    docs = new JArray();
+                    result["Documents"] = docs;
+                }
+
+                foreach (var p in dynamicDocs)
+                {
+                    var entry = new JObject
+                    {
+                        ["label"] = "Other Document",
+                        ["name"] = p.Name,
+                        ["Enclosure"] = p.Value.DeepClone()
+                    };
+                    if (uploadedFilePaths.TryGetValue(p.Name, out var up))
+                        entry["File"] = up;
+                    else if (flatDetails.TryGetValue($"{p.Name}_file", out var fv))
+                        entry["File"] = fv.DeepClone();
+                    docs.Add(entry);
+                }
+            }
+
+            return result;
+        }
+
         [HttpPost]
         public async Task<IActionResult> InsertFormDetails([FromForm] IFormCollection form)
         {
             int userId = Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
 
-            // --- FIX: Safe parsing for serviceId with DB fallback ---
+            // --- Safe parsing for serviceId with DB fallback ---
             int serviceId = 0;
             string serviceIdStr = form["serviceId"].ToString();
             if (!int.TryParse(serviceIdStr, out serviceId))
             {
-                // If serviceId is missing/invalid (e.g., "undefined"), try to get it from the existing application
                 string refNum = form["referenceNumber"].ToString();
                 if (!string.IsNullOrEmpty(refNum))
                 {
@@ -179,57 +350,58 @@ namespace SahayataNidhi.Controllers.User
                     }
                 }
 
-                // If we still don't have a valid serviceId, return a clean error instead of a 500 crash
                 if (serviceId == 0)
                 {
                     return Json(new { status = false, message = "Invalid or missing ServiceId." });
                 }
             }
-            // --------------------------------------------------------
 
             string status = form["status"].ToString();
             string ReferenceNumber = form["referenceNumber"].ToString();
 
-            // 🔄 NEW: Determine DB status based on user role
+            // Determine DB status based on user role
             string dbStatus = status;
-            bool isKioskOperator = User.IsInRole("Kios Operator"); // Ensure this matches your JWT role claim exactly
+            bool isKioskOperator = User.IsInRole("Kios Operator");
             if (isKioskOperator && status == "Initiated")
             {
-                // Save as Incomplete (Draft) while payment is being processed
                 dbStatus = "Incomplete";
             }
 
-            var formDetailsObj = JObject.Parse(form["formDetails"].ToString());
-            var formdetailsToken = JToken.Parse(form["formDetails"].ToString());
-            var allFields = formDetailsObj.Properties()
-                .Where(prop => prop.Value is JArray)
-                .SelectMany(prop => (JArray)prop.Value)
-                .OfType<JObject>();
+            // ---- Flat vs nested detection ----
+            var raw = JObject.Parse(form["formDetails"].ToString());
+            bool isNested = raw.Properties()
+                .Any(p => p.Value is JArray arr && arr.Count > 0 && arr[0] is JObject);
 
-            var fileHashMap = new Dictionary<string, string>();
-            foreach (var file in form.Files)
+            var service = await dbcontext.Services.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Serviceid == serviceId);
+
+            JObject formDetailsObj;
+            if (isNested)
             {
-                string fileHash;
-                using (var stream = file.OpenReadStream())
-                using (var sha256 = SHA256.Create())
+                formDetailsObj = raw;
+            }
+            else
+            {
+                if (service == null)
+                    return Json(new { status = false, message = "Service not found." });
+
+                var formConfig = JArray.Parse(service.Formelement ?? "[]");
+
+                var fileMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var file in form.Files)
                 {
-                    byte[] hashBytes = await sha256.ComputeHashAsync(stream);
-                    fileHash = Convert.ToBase64String(hashBytes);
+                    fileMap[file.Name] = await helper.GetFilePath(file, null, null, "document");
                 }
 
-                if (!fileHashMap.TryGetValue(fileHash, out string? filePath))
-                {
-                    filePath = await helper.GetFilePath(file, null, null, "document");
-                    fileHashMap[fileHash] = filePath;
-                }
-
-                foreach (var field in allFields.Where(f => f["name"]?.ToString() == file.Name))
-                    field["File"] = filePath;
+                formDetailsObj = BuildNestedFromFlat(raw, formConfig, fileMap);
             }
 
-            int districtId = Convert.ToInt32(FormJsonHelper.FindFieldRecursively(formdetailsToken, "District")!["value"]);
-            var districtDetails = await dbcontext.District.AsNoTracking().FirstOrDefaultAsync(s => s.Districtid == districtId);
-            var service = await dbcontext.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Serviceid == serviceId);
+            var formdetailsToken = (JToken)formDetailsObj;
+
+            int districtId = Convert.ToInt32(
+                FormJsonHelper.FindFieldRecursively(formdetailsToken, "District")!["value"]);
+            var districtDetails = await dbcontext.District.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Districtid == districtId);
 
             if (districtDetails == null || service == null)
                 return Json(new { status = false, message = "District or service not found." });
@@ -238,11 +410,14 @@ namespace SahayataNidhi.Controllers.User
             int locationValue;
             string locationLevel;
 
-            var validationError = await ValidateSubmission(dbcontext, formdetailsToken, serviceId, userId, HttpContext, excludeReferenceNumber: string.IsNullOrEmpty(ReferenceNumber) ? null : ReferenceNumber);
+            var validationError = await ValidateSubmission(
+                dbcontext, formdetailsToken, serviceId, userId, HttpContext,
+                excludeReferenceNumber: string.IsNullOrEmpty(ReferenceNumber) ? null : ReferenceNumber);
             if (validationError != null)
                 return Json(new { status = false, message = validationError });
 
-            string? tehsilValue = FormJsonHelper.FindFieldRecursively(formdetailsToken, "Tehsil")?["value"]?.ToString();
+            string? tehsilValue = FormJsonHelper
+                .FindFieldRecursively(formdetailsToken, "Tehsil")?["value"]?.ToString();
             if (!string.IsNullOrWhiteSpace(tehsilValue))
             {
                 locationLevel = "Tehsil";
@@ -256,13 +431,15 @@ namespace SahayataNidhi.Controllers.User
 
             if (locationLevel == "Tehsil")
             {
-                var tehsil = await dbcontext.Tswotehsil.AsNoTracking().FirstOrDefaultAsync(t => t.Tehsilid == locationValue);
+                var tehsil = await dbcontext.Tswotehsil.AsNoTracking()
+                    .FirstOrDefaultAsync(t => t.Tehsilid == locationValue);
                 if (tehsil != null)
                 {
                     if (tehsil.Districtid == districtId) divisionCode = districtDetails.Division;
                     else
                     {
-                        var district = await dbcontext.District.AsNoTracking().FirstOrDefaultAsync(d => d.Districtid == tehsil.Districtid);
+                        var district = await dbcontext.District.AsNoTracking()
+                            .FirstOrDefaultAsync(d => d.Districtid == tehsil.Districtid);
                         divisionCode = district?.Division ?? 0;
                     }
                 }
@@ -307,9 +484,13 @@ namespace SahayataNidhi.Controllers.User
                 workFlow = filteredWorkflow.ToString(Formatting.None);
 
                 var finYear = helper.GetCurrentFinancialYear();
-                var ReferenceNumberAlphaNumber = "JK-" + service.Nameshort + "-" + districtShort + "/" + finYear + "/" + count;
+                var ReferenceNumberAlphaNumber =
+                    "JK-" + service.Nameshort + "-" + districtShort + "/" + finYear + "/" + count;
                 var random = new Random();
-                ReferenceNumber = "01" + service.Serviceid.ToString("D2") + districtDetails.Districtid.ToString("D2") + finYear.Split("-")[1] + random.Next(100, 1000) + count;
+                ReferenceNumber =
+                    "01" + service.Serviceid.ToString("D2") +
+                    districtDetails.Districtid.ToString("D2") +
+                    finYear.Split("-")[1] + random.Next(100, 1000) + count;
 
                 var createdAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
 
@@ -323,7 +504,7 @@ namespace SahayataNidhi.Controllers.User
                     Formdetails = formDetailsObj.ToString(),
                     Currentplayer = 0,
                     Workflow = workFlow,
-                    Status = dbStatus, // 🔄 USE dbStatus HERE
+                    Status = dbStatus,
                     Datatype = "new",
                     Division = divisionCode,
                     CreatedAt = createdAt
@@ -332,30 +513,34 @@ namespace SahayataNidhi.Controllers.User
             }
             else
             {
-                var application = await dbcontext.CitizenApplications.FirstOrDefaultAsync(a => a.Referencenumber == ReferenceNumber);
+                var application = await dbcontext.CitizenApplications
+                    .FirstOrDefaultAsync(a => a.Referencenumber == ReferenceNumber);
                 if (application == null)
                     return Json(new { status = false, message = "Application not found." });
 
                 application.Formdetails = formDetailsObj.ToString();
                 if (application.Status != dbStatus)
-                    application.Status = dbStatus; // 🔄 USE dbStatus HERE
-                application.CreatedAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
+                    application.Status = dbStatus;
+                application.CreatedAt =
+                    DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
             }
 
             await dbcontext.SaveChangesAsync();
 
-            // ========== Entity Framework Upsert for status_counts_snapshot ==========
+            // ========== status_counts_snapshot upsert ==========
             if (!string.IsNullOrEmpty(workFlow))
             {
                 string takenBy = "";
                 try
                 {
                     var workflowArray = JArray.Parse(workFlow);
-                    if (workflowArray.Count > 0) takenBy = workflowArray[0]["designation"]?.ToString() ?? "";
+                    if (workflowArray.Count > 0)
+                        takenBy = workflowArray[0]["designation"]?.ToString() ?? "";
                 }
                 catch { }
 
-                using var transaction = await dbcontext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                using var transaction = await dbcontext.Database
+                    .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                 try
                 {
                     var snapshotKey = new
@@ -384,7 +569,7 @@ namespace SahayataNidhi.Controllers.User
                     }
                     else
                     {
-                        var snapshot = new StatusCountsSnapshot
+                        dbcontext.StatusCountsSnapshot.Add(new StatusCountsSnapshot
                         {
                             CapturedAt = DateTime.UtcNow,
                             PAccessLevel = snapshotKey.p_access_level,
@@ -395,8 +580,7 @@ namespace SahayataNidhi.Controllers.User
                             PDataType = snapshotKey.p_data_type,
                             Pendingcount = 1,
                             Totalapplications = 1
-                        };
-                        dbcontext.StatusCountsSnapshot.Add(snapshot);
+                        });
                     }
 
                     await dbcontext.SaveChangesAsync();
@@ -408,15 +592,14 @@ namespace SahayataNidhi.Controllers.User
                     throw;
                 }
             }
-            // ========== End of snapshot upsert ==========
 
-            // 📝 CONDITIONAL ACKNOWLEDGEMENT GENERATION
+            // ========== Conditional acknowledgement generation ==========
             if (dbStatus == "Initiated")
             {
-                // Normal citizen flow: Generate acknowledgement immediately
                 try
                 {
-                    var webService = await dbcontext.Webservice.FirstOrDefaultAsync(ws => ws.Serviceid == serviceId && ws.Isactive);
+                    var webService = await dbcontext.Webservice
+                        .FirstOrDefaultAsync(ws => ws.Serviceid == serviceId && ws.Isactive);
                     if (webService != null)
                     {
                         var onAction = JsonConvert.DeserializeObject<List<string>>(webService.Onaction);
@@ -432,12 +615,18 @@ namespace SahayataNidhi.Controllers.User
                                     var fieldMap = MapServiceFieldsFromForm(formDetailsObj, fieldMapObj);
                                     await SendApiRequestAsync(webService.Apiendpoint, fieldMap);
                                 }
-                                catch (Exception ex) { _logger.LogError(ex, $"Background API failed for {ReferenceNumber}"); }
+                                catch (Exception ex)
+                                {
+                                    _logger.LogError(ex, $"Background API failed for {ReferenceNumber}");
+                                }
                             });
                         }
                     }
                 }
-                catch (Exception ex) { _logger.LogError(ex, $"Failed scheduling API for {ReferenceNumber}"); }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, $"Failed scheduling API for {ReferenceNumber}");
+                }
 
                 string fullPath = await FetchAcknowledgementDetails(ReferenceNumber);
                 byte[]? ackData = null;
@@ -450,7 +639,11 @@ namespace SahayataNidhi.Controllers.User
                 }
 
                 JArray? appWorkflow = null;
-                try { appWorkflow = string.IsNullOrEmpty(workFlow) ? null : JArray.Parse(workFlow); } catch { }
+                try
+                {
+                    appWorkflow = string.IsNullOrEmpty(workFlow) ? null : JArray.Parse(workFlow);
+                }
+                catch { }
 
                 await _notifier.DispatchAsync(new NotificationRequest
                 {
@@ -466,13 +659,12 @@ namespace SahayataNidhi.Controllers.User
                     AttachmentName = ackName
                 });
 
-                helper.InsertHistory(ReferenceNumber, "Application Submission", "Citizen", "Submitted", locationLevel, locationValue);
+                helper.InsertHistory(ReferenceNumber, "Application Submission", "Citizen",
+                    "Submitted", locationLevel, locationValue);
                 return Json(new { status = true, ReferenceNumber, type = "Submit" });
             }
             else if (dbStatus == "Incomplete" && isKioskOperator)
             {
-                // 🏢 Kiosk Operator flow: Do NOT generate acknowledgement yet.
-                // Return type="Submit" so the React frontend shows the payment modal.
                 return Json(new { status = true, ReferenceNumber, type = "Submit" });
             }
             else
@@ -481,7 +673,6 @@ namespace SahayataNidhi.Controllers.User
             }
         }
 
-
         [HttpPost]
         public async Task<IActionResult> UpdateApplicationDetails([FromForm] IFormCollection form)
         {
@@ -489,25 +680,57 @@ namespace SahayataNidhi.Controllers.User
             string returnFieldsJson = form["returnFields"].ToString();
             string formDetailsJson = form["formDetails"].ToString();
 
-            var updatedFieldNames = JsonConvert.DeserializeObject<List<string>>(returnFieldsJson) ?? new List<string>();
-            var submittedFormDetails = JObject.Parse(formDetailsJson);
+            var updatedFieldNames =
+                JsonConvert.DeserializeObject<List<string>>(returnFieldsJson) ?? new List<string>();
+            var rawSubmitted = JObject.Parse(formDetailsJson);
 
+            // ---- FIX: fetch application FIRST, source serviceid from DB ----
             var application = dbcontext.CitizenApplications
                 .FirstOrDefault(a => a.Referencenumber == referenceNumber);
 
             if (application == null)
                 return Json(new { status = false, message = "Application not found" });
 
+            int serviceid = application.Serviceid;
+
+            // ---- Flat vs nested detection & reconstruction ----
+            bool isNested = rawSubmitted.Properties()
+                .Any(p => p.Value is JArray arr && arr.Count > 0 && arr[0] is JObject);
+
+            JObject submittedFormDetails;
+            if (isNested)
+            {
+                submittedFormDetails = rawSubmitted;
+            }
+            else
+            {
+                var serviceCfg = dbcontext.Services.AsNoTracking()
+                    .FirstOrDefault(s => s.Serviceid == serviceid);
+                if (serviceCfg == null)
+                    return Json(new { status = false, message = "Service not found." });
+
+                var formConfig = JArray.Parse(serviceCfg.Formelement ?? "[]");
+
+                var fileMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var file in form.Files)
+                {
+                    fileMap[file.Name] = await helper.GetFilePath(file, null, null, "document");
+                }
+
+                submittedFormDetails = BuildNestedFromFlat(rawSubmitted, formConfig, fileMap);
+            }
+
             var existingFormDetails = JObject.Parse(application.Formdetails ?? "{}");
 
             // === 1. Location Change Detection ===
-            int shiftedFrom = GetShiftedFromTo(JsonConvert.SerializeObject(existingFormDetails["Location"] ?? new JObject()));
+            int shiftedFrom = GetShiftedFromTo(
+                JsonConvert.SerializeObject(existingFormDetails["Location"] ?? new JObject()));
             int shiftedTo = shiftedFrom;
             var submittedLocation = submittedFormDetails["Location"];
             if (submittedLocation != null && submittedLocation.HasValues)
                 shiftedTo = GetShiftedFromTo(submittedLocation.ToString());
 
-            // 🌟 UPDATE THIS CALL TO PASS updatedFieldNames
+            // === Validation (only for return fields) ===
             var validationError = await ValidateSubmission(
                 dbcontext,
                 submittedFormDetails,
@@ -515,7 +738,7 @@ namespace SahayataNidhi.Controllers.User
                 Convert.ToInt32(User.FindFirst(ClaimTypes.NameIdentifier)?.Value),
                 HttpContext,
                 excludeReferenceNumber: referenceNumber,
-                fieldsToValidate: updatedFieldNames // 🌟 PASS THE RETURN FIELDS HERE
+                fieldsToValidate: updatedFieldNames
             );
 
             if (validationError != null)
@@ -532,14 +755,17 @@ namespace SahayataNidhi.Controllers.User
                     {
                         foreach (var item in section.OfType<JObject>())
                         {
-                            if (string.Equals(item["name"]?.ToString(), name, StringComparison.OrdinalIgnoreCase))
+                            if (string.Equals(item["name"]?.ToString(), name,
+                                    StringComparison.OrdinalIgnoreCase))
                                 return item;
 
                             var addFields = item["additionalFields"] as JArray;
                             if (addFields != null)
                             {
                                 var nested = addFields.OfType<JObject>()
-                                    .FirstOrDefault(n => string.Equals(n["name"]?.ToString(), name, StringComparison.OrdinalIgnoreCase));
+                                    .FirstOrDefault(n => string.Equals(
+                                        n["name"]?.ToString(), name,
+                                        StringComparison.OrdinalIgnoreCase));
                                 if (nested != null) return nested;
                             }
                         }
@@ -561,10 +787,9 @@ namespace SahayataNidhi.Controllers.User
                 string? oldFilePath = existingField["File"]?.ToString();
                 bool hadFileBefore = !string.IsNullOrEmpty(oldFilePath);
 
-                // === Handle file upload/replacement/removal ===
+                // --- File upload / replace / remove ---
                 if (hasNewFileUpload)
                 {
-                    // New file uploaded → delete old + save new
                     if (hadFileBefore)
                     {
                         helper.DeleteFile(oldFilePath!);
@@ -577,12 +802,11 @@ namespace SahayataNidhi.Controllers.User
                 }
                 else
                 {
-                    // No new file uploaded
                     if (submittedField["File"] == null ||
                         submittedField["File"]!.Type == JTokenType.Null ||
-                        (submittedField["File"]!.Type == JTokenType.Object && submittedField["File"]!.HasValues == false))
+                        (submittedField["File"]!.Type == JTokenType.Object &&
+                         submittedField["File"]!.HasValues == false))
                     {
-                        // User explicitly removed the file
                         if (hadFileBefore)
                         {
                             helper.DeleteFile(oldFilePath!);
@@ -592,8 +816,6 @@ namespace SahayataNidhi.Controllers.User
                     }
                     else
                     {
-                        // Frontend sent empty object/string → means "keep existing file"
-                        // Restore the original file path
                         if (hadFileBefore)
                         {
                             submittedField["File"] = oldFilePath;
@@ -602,34 +824,29 @@ namespace SahayataNidhi.Controllers.User
                     }
                 }
 
-                // === Copy all other properties from submittedField to existingField ===
-                // This updates text values, labels, etc.
+                // --- Copy all other properties ---
                 foreach (var prop in submittedField.Properties())
                 {
-                    if (prop.Name != "File") // We already handled File above
+                    if (prop.Name != "File")
                     {
                         existingField[prop.Name] = prop.Value;
                     }
                 }
 
-                // Special: Ensure File is correctly set in existingField
                 if (submittedField["File"] != null)
-                {
                     existingField["File"] = submittedField["File"];
-                }
                 else
-                {
                     existingField.Remove("File");
-                }
             }
 
-            // === 3. Save ONLY the updated existingFormDetails (preserves untouched fields) ===
+            // === 3. Persist ===
             application.Formdetails = existingFormDetails.ToString();
             application.Additionaldetails = null;
 
             // === 4. Workflow & History ===
             var workFlow = JsonConvert.DeserializeObject<JArray>(application.Workflow ?? "[]");
-            var currentOfficer = workFlow?.FirstOrDefault(o => (int?)o["playerId"] == application.Currentplayer);
+            var currentOfficer = workFlow?
+                .FirstOrDefault(o => (int?)o["playerId"] == application.Currentplayer);
             if (currentOfficer != null)
             {
                 currentOfficer["status"] = "pending";
@@ -644,12 +861,14 @@ namespace SahayataNidhi.Controllers.User
             application.Workflow = workFlow?.ToString();
             application.CreatedAt = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
 
-            string locationLevel = GetFormFieldValue(existingFormDetails, "Tehsil") != null ? "Tehsil" : "District";
-            int locationValue = Convert.ToInt32(GetFormFieldValue(existingFormDetails, locationLevel ?? "District"));
+            string locationLevel = GetFormFieldValue(existingFormDetails, "Tehsil") != null
+                ? "Tehsil" : "District";
+            int locationValue = Convert.ToInt32(
+                GetFormFieldValue(existingFormDetails, locationLevel ?? "District"));
 
             dbcontext.SaveChanges();
 
-            // === 5a. Record location shift for denormalized shifted_count (Layer 2) ===
+            // === 5a. Record location shift ===
             if (shiftedFrom != shiftedTo && currentOfficer != null)
             {
                 try
@@ -672,12 +891,13 @@ namespace SahayataNidhi.Controllers.User
                     {
                         await dbcontext.Database.ExecuteSqlRawAsync(
                             @"INSERT INTO application_shifts
-                                  (reference_number, service_id, designation, shifted_from, shifted_to, tehsil_code, district_code)
-                              VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6})
-                              ON CONFLICT (reference_number, service_id, designation, shifted_from)
-                              DO UPDATE SET shifted_to = EXCLUDED.shifted_to,
-                                            tehsil_code = EXCLUDED.tehsil_code,
-                                            district_code = EXCLUDED.district_code",
+                          (reference_number, service_id, designation,
+                           shifted_from, shifted_to, tehsil_code, district_code)
+                      VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6})
+                      ON CONFLICT (reference_number, service_id, designation, shifted_from)
+                      DO UPDATE SET shifted_to   = EXCLUDED.shifted_to,
+                                    tehsil_code  = EXCLUDED.tehsil_code,
+                                    district_code = EXCLUDED.district_code",
                             referenceNumber,
                             application.Serviceid,
                             designation,
@@ -689,12 +909,14 @@ namespace SahayataNidhi.Controllers.User
                 }
                 catch (Exception ex)
                 {
-                    // Fail-open: shift tracking must never block a citizen edit.
-                    _logger.LogWarning(ex, "Failed to record application shift for {ReferenceNumber}", referenceNumber);
+                    _logger.LogWarning(ex,
+                        "Failed to record application shift for {ReferenceNumber}",
+                        referenceNumber);
                 }
             }
 
-            helper.InsertHistory(referenceNumber, "Re submission of Application", "Citizen", "Re submitted", locationLevel!, locationValue);
+            helper.InsertHistory(referenceNumber, "Re submission of Application",
+                "Citizen", "Re submitted", locationLevel!, locationValue);
 
             return Json(new
             {
@@ -704,8 +926,6 @@ namespace SahayataNidhi.Controllers.User
                 referenceNumber
             });
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> UpdateExpiringDocumentDetails([FromForm] IFormCollection form)

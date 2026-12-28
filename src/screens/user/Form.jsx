@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import React from "react";
 import DynamicScrollableForm from "../../components/form/DynamicScrollableForm";
+import { dummyDataList } from "../../assets/dummyData";
 
 export default function Form() {
   return (
@@ -16,7 +17,7 @@ export default function Form() {
           "linear-gradient(to bottom right, #f4f9ff 0%, #f9f3ec 100%)",
       }}
     >
-      <DynamicScrollableForm data={{}} />
+      <DynamicScrollableForm data={{ dummyDataList }} />
     </Box>
   );
 }

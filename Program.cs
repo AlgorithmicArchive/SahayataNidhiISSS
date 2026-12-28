@@ -15,6 +15,7 @@ using EncryptionHelper;
 using Newtonsoft.Json.Serialization;
 using Newtonsoft.Json;
 using SahayataNidhi.Models;
+using FaceRecognitionDotNet;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -215,6 +216,9 @@ builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<RsaKeyService>();
+var modelPath = Path.Combine(builder.Environment.WebRootPath, "Models");
+var faceRecognition = FaceRecognition.Create(modelPath);
+builder.Services.AddSingleton(faceRecognition);
 
 var app = builder.Build();
 

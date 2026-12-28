@@ -1752,9 +1752,54 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
+
+        private string? FindDuplicatePaymentConflict(string referenceNumber)
+        {
+            var ca = dbcontext.CitizenApplications
+                .AsNoTracking()
+                .FirstOrDefault(x => x.Referencenumber == referenceNumber);
+
+            if (ca?.Formdetails == null) return null;
+
+            string accountNumber;
+            try
+            {
+                var fd = JToken.Parse(ca.Formdetails);
+                accountNumber = (GetFieldValue("AccountNumber", fd) ?? "").Trim();
+            }
+            catch { return null; }
+
+            if (string.IsNullOrWhiteSpace(accountNumber)) return null;
+
+            var matchingRefs = dbcontext.Database
+                .SqlQueryRaw<string>(
+                    @"SELECT ca.referencenumber AS ""Value""
+              FROM public.citizen_applications ca
+              WHERE ca.referencenumber <> {0}
+                AND ca.status = 'Sanctioned'
+                AND ca.formdetails_flat->>'AccountNumber' = {1}",
+                    referenceNumber, accountNumber)
+                .ToList();
+
+            if (matchingRefs.Count == 0) return null;
+
+            var activelyWithheldRefs = dbcontext.WithheldApplications
+                .AsNoTracking()
+                .Where(wa => matchingRefs.Contains(wa.Referencenumber)
+                          && wa.Iswithheld == true
+                          && wa.Status != null
+                          && wa.Status.ToLower() == "approved")
+                .Select(wa => wa.Referencenumber)
+                .ToList()
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return matchingRefs
+                .Where(r => !activelyWithheldRefs.Contains(r))
+                .FirstOrDefault();
+        }
+        // Helper Function End
+
         [HttpPost]
-        [RequestSizeLimit(10 * 1024 * 1024)]
-        [RequestFormLimits(MultipartBodyLengthLimit = 10 * 1024 * 1024)]
         public async Task<IActionResult> CreateWithheldApplication([FromForm] IFormCollection form)
         {
             if (form == null)
@@ -2030,51 +2075,6 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = "Failed to create application: " + ex.Message });
             }
         }        // Helper function Start
-        private string? FindDuplicatePaymentConflict(string referenceNumber)
-        {
-            var ca = dbcontext.CitizenApplications
-                .AsNoTracking()
-                .FirstOrDefault(x => x.Referencenumber == referenceNumber);
-
-            if (ca?.Formdetails == null) return null;
-
-            string accountNumber;
-            try
-            {
-                var fd = JToken.Parse(ca.Formdetails);
-                accountNumber = (GetFieldValue("AccountNumber", fd) ?? "").Trim();
-            }
-            catch { return null; }
-
-            if (string.IsNullOrWhiteSpace(accountNumber)) return null;
-
-            var matchingRefs = dbcontext.Database
-                .SqlQueryRaw<string>(
-                    @"SELECT ca.referencenumber AS ""Value""
-              FROM public.citizen_applications ca
-              WHERE ca.referencenumber <> {0}
-                AND ca.status = 'Sanctioned'
-                AND ca.formdetails_flat->>'AccountNumber' = {1}",
-                    referenceNumber, accountNumber)
-                .ToList();
-
-            if (matchingRefs.Count == 0) return null;
-
-            var activelyWithheldRefs = dbcontext.WithheldApplications
-                .AsNoTracking()
-                .Where(wa => matchingRefs.Contains(wa.Referencenumber)
-                          && wa.Iswithheld == true
-                          && wa.Status != null
-                          && wa.Status.ToLower() == "approved")
-                .Select(wa => wa.Referencenumber)
-                .ToList()
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            return matchingRefs
-                .Where(r => !activelyWithheldRefs.Contains(r))
-                .FirstOrDefault();
-        }
-        // Helper Function End
 
         [HttpPost]
         public async Task<IActionResult> UpdateWithheldApplication([FromForm] IFormCollection form)
@@ -2086,7 +2086,7 @@ namespace SahayataNidhi.Controllers.Officer
                 if (officer == null)
                     return Json(new { status = false, message = "Unauthorized." });
 
-                string referenceNumber = form["Referencenumber"].ToString();
+                string referenceNumber = form["ReferenceNumber"].ToString();
                 if (string.IsNullOrEmpty(referenceNumber))
                     return BadRequest(new { status = false, message = "Referencenumber is required." });
 
@@ -2474,6 +2474,7 @@ namespace SahayataNidhi.Controllers.Officer
                 return StatusCode(500, new { status = false, message = "Failed to update application: " + ex.Message });
             }
         }
+
 
         [HttpPost]
         public async Task<IActionResult> UpdateAadhaarToken([FromForm] IFormCollection form)

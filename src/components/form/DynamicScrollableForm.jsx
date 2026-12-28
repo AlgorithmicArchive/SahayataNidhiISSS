@@ -1345,6 +1345,81 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
   };
   const aadhaarExists = watch("AadharNumber") !== undefined;
 
+  const buildFlatFormDetails = (sections, data, formdata) => {
+    const flat = {};
+
+    const walk = (fieldConfig) => {
+      const name = fieldConfig.name;
+      if (!name) return;
+
+      // Conditional visibility
+      if (
+        fieldConfig.enableConditionalVisibility &&
+        fieldConfig.conditionalField
+      ) {
+        const depVal = data[fieldConfig.conditionalField];
+        if (
+          fieldConfig.conditionalValues?.length > 0 &&
+          !fieldConfig.conditionalValues.includes(depVal)
+        ) {
+          return;
+        }
+      }
+
+      const type = fieldConfig.type;
+
+      if (type === "enclosure") {
+        // Dependent-enclosure visibility
+        if (fieldConfig.isDependentEnclosure && fieldConfig.dependentField) {
+          const depVal = data[fieldConfig.dependentField];
+          if (!fieldConfig.dependentValues?.includes(depVal)) return;
+        }
+
+        const selKey = `${name}_select`;
+        const fileKey = `${name}_file`;
+
+        if (data[selKey] !== undefined) flat[name] = data[selKey];
+
+        const fv = data[fileKey];
+        if (fv instanceof File) {
+          formdata.append(name, fv);
+        } else if (fv !== undefined) {
+          flat[`${name}_file`] = fv; // string path or null
+        }
+      } else if (type === "file") {
+        const fv = data[name];
+        if (fv instanceof File) {
+          formdata.append(name, fv);
+        } else if (fv !== undefined) {
+          flat[name] = fv;
+        }
+      } else {
+        // text, email, date, select, checkbox
+        const v = data[name];
+        if (v !== undefined) flat[name] = v;
+      }
+
+      // Recurse into the currently selected additionalFields branch
+      if (fieldConfig.additionalFields) {
+        const branchKey =
+          type === "enclosure"
+            ? data[`${name}_select`] || ""
+            : data[name] || "";
+
+        const branch = fieldConfig.additionalFields[branchKey];
+        if (Array.isArray(branch)) {
+          branch.forEach((af) => {
+            const afName = af.name || `${name}_${af.id}`;
+            walk({ ...af, name: afName });
+          });
+        }
+      }
+    };
+
+    sections.forEach((section) => section.fields.forEach(walk));
+    return flat;
+  };
+
   const onSubmit = async (data, operationType) => {
     if (isSubmittingRef.current) {
       console.warn(
@@ -1362,6 +1437,8 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         alert("Aadhaar Number is not validated.");
         return;
       }
+
+      // Email presence check (unchanged)
       let emailFieldValue = "";
       formSections.forEach((section) => {
         section.fields.forEach((field) => {
@@ -1378,16 +1455,15 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         setEmailAlertModalOpen(true);
         return;
       }
+
       setLoading(true);
-      const groupedFormData = {};
+
+      // ---- returnFields augmentation for edit mode (unchanged) ----
       let returnFieldsArray = [];
       if (additionalDetails != null && additionalDetails !== "") {
         returnFieldsArray = normalizeReturnFields(
           additionalDetails.returnFields,
         );
-        // FIX: Ensure dynamically-added/editable documents are updated by the
-        // backend. These fields are not part of the original `returnFields`,
-        // so without this they would silently be dropped in edit mode.
         const editableEnclosureNames = formSections
           .flatMap((section) => section.fields)
           .filter(
@@ -1404,62 +1480,36 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
           }
         });
       }
-      formSections.forEach((section) => {
-        groupedFormData[section.section] = [];
-        section.fields.forEach((field) => {
-          const sectionData = processField(field, data, initialData || {});
-          if (sectionData !== null) {
-            if (field.name === "AadharNumber") {
-              if (operationType === "submit" && aadhaarNumber !== "") {
-                sectionData.value = aadhaarNumber;
-              } else if (initialData && initialData["AadharNumber"]) {
-                sectionData.value = initialData["AadharNumber"];
-              } else {
-                sectionData.value = "";
-              }
-            }
-            groupedFormData[section.section].push(sectionData);
-          }
-        });
-      });
 
+      // ---- Build flat FormData ----
       const formdata = new FormData();
 
-      // --- FIX: Prevent sending literal "undefined" string to backend ---
+      // Preserve the existing serviceId guard
       if (selectedServiceId && selectedServiceId !== "undefined") {
         formdata.append("serviceId", selectedServiceId);
       } else {
         formdata.append("serviceId", "");
       }
 
-      formdata.append("formDetails", JSON.stringify(groupedFormData));
+      // Flat payload + new file uploads (formdata.append inside helper)
+      const flatDetails = buildFlatFormDetails(formSections, data, formdata);
 
-      for (const section in groupedFormData) {
-        groupedFormData[section].forEach((field) => {
-          if (field.hasOwnProperty("File") && field.File instanceof File) {
-            formdata.append(field.name, field.File);
-          } else if (
-            field.hasOwnProperty("Documents") &&
-            Array.isArray(field.Documents)
-          ) {
-            field.Documents.forEach((doc, index) => {
-              if (doc.file instanceof File)
-                formdata.append(`${field.name}_${index}`, doc.file);
-            });
-          }
-          if (field.additionalFields) {
-            field.additionalFields.forEach((nestedField) => {
-              if (
-                nestedField.hasOwnProperty("File") &&
-                nestedField.File instanceof File
-              ) {
-                formdata.append(nestedField.name, nestedField.File);
-              }
-            });
-          }
-        });
+      // ---- FIX: Aadhaar token override (matches old processField behaviour) ----
+      // handleOtpSubmit() leaves RHF state with the *masked* Aadhaar number,
+      // while the real token lives in `aadhaarNumber`. Backend ValidateSubmission
+      // compares against the token stored in Session["AadhaarVerified_{userId}"],
+      // so we must send that token on submit.
+      if ("AadharNumber" in flatDetails) {
+        if (operationType === "submit" && aadhaarNumber !== "") {
+          flatDetails.AadharNumber = aadhaarNumber;
+        } else if (initialData && initialData["AadharNumber"]) {
+          flatDetails.AadharNumber = initialData["AadharNumber"];
+        } else {
+          flatDetails.AadharNumber = "";
+        }
       }
 
+      formdata.append("formDetails", JSON.stringify(flatDetails));
       formdata.append(
         "status",
         operationType === "submit" ? "Initiated" : "Incomplete",
@@ -1492,7 +1542,10 @@ const DynamicScrollableForm = ({ mode = "new", data }) => {
         } else {
           setReferenceNumber(result.referenceNumber);
           toast.success(
-            `Form details have been saved as a draft. ${aadhaarExists && "If you don't submit the form, you will need to re-verify your Aadhaar number when you edit it later"}.`,
+            `Form details have been saved as a draft. ${
+              aadhaarExists &&
+              "If you don't submit the form, you will need to re-verify your Aadhaar number when you edit it later"
+            }.`,
           );
           if (formRef.current) {
             formRef.current.scrollIntoView({

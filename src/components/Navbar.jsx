@@ -621,7 +621,7 @@ const MyNavbar = () => {
                 fontSize: "1.1rem",
               }}
             >
-              ISSS Pension
+              Citizen eServices
             </Typography>
             <Typography
               variant="caption"

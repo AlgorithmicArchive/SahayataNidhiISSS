@@ -11205,9 +11205,72 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
     setEmailAlertModalOpen(false);
   };
   var aadhaarExists = watch("AadharNumber") !== undefined;
+  var buildFlatFormDetails = function buildFlatFormDetails(sections, data, formdata) {
+    var flat = {};
+    var _walk2 = function walk(fieldConfig) {
+      var name = fieldConfig.name;
+      if (!name) return;
+
+      // Conditional visibility
+      if (fieldConfig.enableConditionalVisibility && fieldConfig.conditionalField) {
+        var _fieldConfig$conditio;
+        var depVal = data[fieldConfig.conditionalField];
+        if (((_fieldConfig$conditio = fieldConfig.conditionalValues) === null || _fieldConfig$conditio === void 0 ? void 0 : _fieldConfig$conditio.length) > 0 && !fieldConfig.conditionalValues.includes(depVal)) {
+          return;
+        }
+      }
+      var type = fieldConfig.type;
+      if (type === "enclosure") {
+        // Dependent-enclosure visibility
+        if (fieldConfig.isDependentEnclosure && fieldConfig.dependentField) {
+          var _fieldConfig$dependen;
+          var _depVal = data[fieldConfig.dependentField];
+          if (!((_fieldConfig$dependen = fieldConfig.dependentValues) !== null && _fieldConfig$dependen !== void 0 && _fieldConfig$dependen.includes(_depVal))) return;
+        }
+        var selKey = "".concat(name, "_select");
+        var fileKey = "".concat(name, "_file");
+        if (data[selKey] !== undefined) flat[name] = data[selKey];
+        var fv = data[fileKey];
+        if (fv instanceof File) {
+          formdata.append(name, fv);
+        } else if (fv !== undefined) {
+          flat["".concat(name, "_file")] = fv; // string path or null
+        }
+      } else if (type === "file") {
+        var _fv = data[name];
+        if (_fv instanceof File) {
+          formdata.append(name, _fv);
+        } else if (_fv !== undefined) {
+          flat[name] = _fv;
+        }
+      } else {
+        // text, email, date, select, checkbox
+        var v = data[name];
+        if (v !== undefined) flat[name] = v;
+      }
+
+      // Recurse into the currently selected additionalFields branch
+      if (fieldConfig.additionalFields) {
+        var branchKey = type === "enclosure" ? data["".concat(name, "_select")] || "" : data[name] || "";
+        var branch = fieldConfig.additionalFields[branchKey];
+        if (Array.isArray(branch)) {
+          branch.forEach(function (af) {
+            var afName = af.name || "".concat(name, "_").concat(af.id);
+            _walk2(DynamicScrollableForm_objectSpread(DynamicScrollableForm_objectSpread({}, af), {}, {
+              name: afName
+            }));
+          });
+        }
+      }
+    };
+    sections.forEach(function (section) {
+      return section.fields.forEach(_walk2);
+    });
+    return flat;
+  };
   var onSubmit = /*#__PURE__*/function () {
     var _ref14 = (0,asyncToGenerator/* default */.A)(/*#__PURE__*/regenerator_default().mark(function _callee10(data, operationType) {
-      var scrollX, scrollY, emailFieldValue, groupedFormData, returnFieldsArray, editableEnclosureNames, formdata, section, url, response, result, _t9;
+      var scrollX, scrollY, emailFieldValue, returnFieldsArray, editableEnclosureNames, formdata, flatDetails, url, response, result, _t9;
       return regenerator_default().wrap(function (_context12) {
         while (1) switch (_context12.prev = _context12.next) {
           case 0:
@@ -11231,6 +11294,7 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
             alert("Aadhaar Number is not validated.");
             return _context12.abrupt("return");
           case 3:
+            // Email presence check (unchanged)
             emailFieldValue = "";
             formSections.forEach(function (section) {
               section.fields.forEach(function (field) {
@@ -11247,13 +11311,11 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
             return _context12.abrupt("return");
           case 4:
             setLoading(true);
-            groupedFormData = {};
+
+            // ---- returnFields augmentation for edit mode (unchanged) ----
             returnFieldsArray = [];
             if (additionalDetails != null && additionalDetails !== "") {
               returnFieldsArray = normalizeReturnFields(additionalDetails.returnFields);
-              // FIX: Ensure dynamically-added/editable documents are updated by the
-              // backend. These fields are not part of the original `returnFields`,
-              // so without this they would silently be dropped in edit mode.
               editableEnclosureNames = formSections.flatMap(function (section) {
                 return section.fields;
               }).filter(function (field) {
@@ -11267,49 +11329,31 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
                 }
               });
             }
-            formSections.forEach(function (section) {
-              groupedFormData[section.section] = [];
-              section.fields.forEach(function (field) {
-                var sectionData = _processField(field, data, initialData || {});
-                if (sectionData !== null) {
-                  if (field.name === "AadharNumber") {
-                    if (operationType === "submit" && aadhaarNumber !== "") {
-                      sectionData.value = aadhaarNumber;
-                    } else if (initialData && initialData["AadharNumber"]) {
-                      sectionData.value = initialData["AadharNumber"];
-                    } else {
-                      sectionData.value = "";
-                    }
-                  }
-                  groupedFormData[section.section].push(sectionData);
-                }
-              });
-            });
-            formdata = new FormData(); // --- FIX: Prevent sending literal "undefined" string to backend ---
+
+            // ---- Build flat FormData ----
+            formdata = new FormData(); // Preserve the existing serviceId guard
             if (selectedServiceId && selectedServiceId !== "undefined") {
               formdata.append("serviceId", selectedServiceId);
             } else {
               formdata.append("serviceId", "");
             }
-            formdata.append("formDetails", JSON.stringify(groupedFormData));
-            for (section in groupedFormData) {
-              groupedFormData[section].forEach(function (field) {
-                if (field.hasOwnProperty("File") && field.File instanceof File) {
-                  formdata.append(field.name, field.File);
-                } else if (field.hasOwnProperty("Documents") && Array.isArray(field.Documents)) {
-                  field.Documents.forEach(function (doc, index) {
-                    if (doc.file instanceof File) formdata.append("".concat(field.name, "_").concat(index), doc.file);
-                  });
-                }
-                if (field.additionalFields) {
-                  field.additionalFields.forEach(function (nestedField) {
-                    if (nestedField.hasOwnProperty("File") && nestedField.File instanceof File) {
-                      formdata.append(nestedField.name, nestedField.File);
-                    }
-                  });
-                }
-              });
+
+            // Flat payload + new file uploads (formdata.append inside helper)
+            flatDetails = buildFlatFormDetails(formSections, data, formdata); // ---- FIX: Aadhaar token override (matches old processField behaviour) ----
+            // handleOtpSubmit() leaves RHF state with the *masked* Aadhaar number,
+            // while the real token lives in `aadhaarNumber`. Backend ValidateSubmission
+            // compares against the token stored in Session["AadhaarVerified_{userId}"],
+            // so we must send that token on submit.
+            if ("AadharNumber" in flatDetails) {
+              if (operationType === "submit" && aadhaarNumber !== "") {
+                flatDetails.AadharNumber = aadhaarNumber;
+              } else if (initialData && initialData["AadharNumber"]) {
+                flatDetails.AadharNumber = initialData["AadharNumber"];
+              } else {
+                flatDetails.AadharNumber = "";
+              }
             }
+            formdata.append("formDetails", JSON.stringify(flatDetails));
             formdata.append("status", operationType === "submit" ? "Initiated" : "Incomplete");
             formdata.append("referenceNumber", referenceNumber);
             url = "/User/InsertFormDetails";
@@ -12811,7 +12855,1490 @@ var DynamicScrollableForm = function DynamicScrollableForm(_ref3) {
   }) : "Proceed to Payment")), /*#__PURE__*/react.createElement(react_toastify_dist/* ToastContainer */.N9, null));
 };
 /* harmony default export */ const form_DynamicScrollableForm = (DynamicScrollableForm);
+;// ./src/assets/dummyData.js
+
+
+function dummyData_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = dummyData_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function dummyData_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return dummyData_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? dummyData_arrayLikeToArray(r, a) : void 0; } }
+function dummyData_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+
+var indianWomenNames = ["Aditi Sharma", "Ananya Singh", "Anika Patel", "Anusha Reddy", "Arpita Mehta", "Chandni Chauhan", "Deepika Iyer", "Divya Kapoor", "Gauri Desai", "Ishita Joshi", "Jhanvi Agarwal", "Kavya Nair", "Lavanya Menon", "Meera Shah", "Neha Verma", "Nikita Sinha", "Pooja Bansal", "Priya Gupta", "Radhika Malhotra", "Rashmi Rao", "Riya Bhatt", "Sakshi Jain", "Saloni Chawla", "Sanya Bhargava", "Shreya Acharya", "Simran Kaur", "Sneha Kulkarni", "Srishti Chauhan", "Swati Deshmukh", "Tanvi Vyas", "Trisha Roy", "Vaishnavi Pillai", "Vidya Narayan", "Yashika Saxena"];
+var indianMotherNames = ["Anjali Mehta", "Bhavna Kapoor", "Chitra Reddy", "Deepa Iyer", "Geeta Sharma", "Hema Joshi", "Indira Nair", "Jaya Verma", "Kalpana Patel", "Lakshmi Rao", "Mamta Singh", "Neelam Desai", "Padma Shah", "Poonam Malhotra", "Radha Gupta", "Rekha Chauhan", "Sandhya Menon", "Sarita Bansal", "Seema Agarwal", "Shanti Pillai", "Sujata Bhargava", "Sunita Chawla", "Usha Kulkarni", "Vandana Sinha", "Veena Jain", "Vidya Bhatt", "Yamuna Acharya"];
+var indianFatherNames = ["Ajay Mehta", "Amit Sharma", "Anil Kapoor", "Ashok Patel", "Baldev Reddy", "Chandrakant Joshi", "Devendra Singh", "Dinesh Nair", "Ganesh Verma", "Harish Rao", "Kailash Gupta", "Lalit Malhotra", "Mahesh Agarwal", "Manoj Desai", "Mukesh Shah", "Narendra Chauhan", "Omprakash Menon", "Pradeep Bansal", "Rajesh Pillai", "Rakesh Bhargava", "Ravi Chawla", "Sanjay Iyer", "Suresh Kulkarni", "Tarun Sinha", "Vikas Bhatt", "Vijay Acharya", "Vinod Jain", "Yogesh Roy"];
+function getRandomDate() {
+  // Current date
+  var currentDate = new Date();
+
+  // Generate a random number between 1 and 6 for months to add
+  var randomMonths = Math.floor(Math.random() * 6) + 1;
+
+  // Add random months to the current date
+  currentDate.setMonth(currentDate.getMonth() + randomMonths);
+
+  // Format the date as DD MMM YYYY
+  var day = String(currentDate.getDate()).padStart(2, "0");
+  var month = currentDate.toLocaleString("en-US", {
+    month: "short"
+  }).toUpperCase();
+  var year = currentDate.getFullYear();
+  return "".concat(day, " ").concat(month, " ").concat(year);
+}
+function getRandomName(nameArray) {
+  var randomIndex = Math.floor(Math.random() * nameArray.length);
+  return nameArray[randomIndex];
+}
+var dummyDataList = [{
+  District: "5",
+  ApplicantName: getRandomName(indianWomenNames).toUpperCase(),
+  ApplicantImage: "/assets/dummyDocs/formImage.jpg",
+  DateOfBirth: "23 JUL 2000",
+  MobileNumber: "9127282373",
+  Email: "randomizerweb129@gmail.com",
+  Category: "PRIORITY HOUSEHOLD (PHH)",
+  DateOfMarriage: getRandomDate(),
+  RelationName: getRandomName(indianFatherNames).toUpperCase(),
+  MotherName: getRandomName(indianMotherNames).toUpperCase()
+},
+// Step 1
+{
+  PresentAddress: "161 GUJJAR NAGAR",
+  PresentDistrict: "5",
+  PresentTehsil: "79",
+  PresentBlock: "56",
+  PresentPanchayatMuncipality: "PANCHAYAT",
+  PresentVillage: "VILLAGE",
+  PresentWard: "WARD",
+  PresentPincode: "180001"
+},
+// Step 2
+{
+  PermanentAddress: "161 GUJJAR NAGAR",
+  PermanentDistrict: "5",
+  PermanentTehsil: "79",
+  PermanentBlock: "56",
+  PermanentPanchayatMuncipality: "PANCHAYAT",
+  PermanentVillage: "VILLAGE",
+  PermanentWard: "WARD",
+  PermanentPincode: "180001"
+},
+// Step 3
+{
+  BankName: "THE JAMMU AND KASHMIR BANK LTD.",
+  BranchName: "RESIDENCY ROAD",
+  IfscCode: "JAKA0KEEPER",
+  AccountNumber: "1234567891234567"
+},
+// Step 4
+{
+  IdentityProofEnclosure: "Driving Licence",
+  IdentityProofFile: "/assets/dummyDocs/DummyPDF.pdf",
+  AddressProofEnclosure: "Voter Card (Both Sides)",
+  AddressProofFile: "/assets/dummyDocs/DummyPDF.pdf",
+  RationCardEnclosure: "Ration Card (Inner & Outter Both)",
+  RationCardFile: "/assets/dummyDocs/DummyPDF.pdf",
+  EducationQualificationCertificateEnclosure: "Education Qualification Certificate",
+  EducationQualificationCertificateFile: "/assets/dummyDocs/DummyPDF.pdf",
+  ProofofDateofBirthEnclosure: "Birth Certificate issued by School",
+  ProofofDateofBirthFile: "/assets/dummyDocs/DummyPDF.pdf",
+  AadharCardEnclosure: "Aadhar Card (Both Sides)",
+  AadharCardFile: "/assets/dummyDocs/DummyPDF.pdf",
+  DomicileCertificateEnclosure: "Domicile Certificate",
+  DomicileCertificateFile: "/assets/dummyDocs/DummyPDF.pdf",
+  BankPassbookEnclosure: "Bank Passbook",
+  BankPassbookFile: "/assets/dummyDocs/DummyPDF.pdf",
+  MarriageCardEnclosure: "Marriage Card",
+  MarriageCardFile: "/assets/dummyDocs/DummyPDF.pdf",
+  AffidavitdulyattestedbytheJudicialMagistrateFirstClassEnclosure: "Affidavit duly attested by the Judicial Magistrate First Class",
+  AffidavitdulyattestedbytheJudicialMagistrateFirstClassFile: "/assets/dummyDocs/DummyPDF.pdf",
+  ConsentFormforAadharSeedingoftheBankAccountEnclosure: "Consent Form for Aadhar Seeding of the Bank Account",
+  ConsentFormforAadharSeedingoftheBankAccountFile: "/assets/dummyDocs/DummyPDF.pdf",
+  OtherEnclosure: "Other",
+  OtherFile: "/assets/dummyDocs/DummyPDF.pdf"
+} // Step 5
+];
+var insertDummyData = /*#__PURE__*/(/* unused pure expression or super */ null && (function () {
+  var _ref = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee(setValue, setSelectedDistrict, formConfig, step, fileInputRefs) {
+    var currentStepFields, currentDummyData, _iterator, _step, field, fieldName, fieldType, fileSelectorRef, fileResponse, fileBlob, fileName, file, _t, _t2;
+    return _regeneratorRuntime.wrap(function (_context) {
+      while (1) switch (_context.prev = _context.next) {
+        case 0:
+          currentStepFields = formConfig[step].fields;
+          currentDummyData = dummyDataList[step];
+          _iterator = dummyData_createForOfIteratorHelper(currentStepFields);
+          _context.prev = 1;
+          _iterator.s();
+        case 2:
+          if ((_step = _iterator.n()).done) {
+            _context.next = 9;
+            break;
+          }
+          field = _step.value;
+          fieldName = field.name;
+          fieldType = field.type;
+          if (!currentDummyData[fieldName]) {
+            _context.next = 8;
+            break;
+          }
+          if (!(fieldType === "file")) {
+            _context.next = 7;
+            break;
+          }
+          fileSelectorRef = fileInputRefs.current[fieldName];
+          if (!fileSelectorRef) {
+            _context.next = 6;
+            break;
+          }
+          _context.prev = 3;
+          _context.next = 4;
+          return axiosInstance.get("/User/GetFile", {
+            params: {
+              filePath: currentDummyData[fieldName]
+            },
+            responseType: "blob"
+          });
+        case 4:
+          fileResponse = _context.sent;
+          if (fileResponse.status === 200) {
+            fileBlob = fileResponse.data;
+            fileName = currentDummyData[fieldName];
+            file = new File([fileBlob], fileName, {
+              type: fileBlob.type
+            });
+            setValue(fieldName, file, {
+              shouldValidate: true,
+              shouldDirty: true
+            });
+            if (fieldName == "ApplicantImage") {
+              fileSelectorRef.setPreview(URL.createObjectURL(file));
+            } else {
+              fileSelectorRef.setSelectedFile(file);
+            }
+          }
+          _context.next = 6;
+          break;
+        case 5:
+          _context.prev = 5;
+          _t = _context["catch"](3);
+          console.error("Error fetching the file:", _t);
+        case 6:
+          _context.next = 8;
+          break;
+        case 7:
+          if (fieldType === "select") {
+            setValue(fieldName, currentDummyData[fieldName], {
+              shouldValidate: true,
+              shouldDirty: true
+            });
+            if (fieldName.toLowerCase().includes("district")) {
+              setSelectedDistrict(currentDummyData[fieldName]);
+            }
+          } else {
+            setValue(fieldName, currentDummyData[fieldName], {
+              shouldValidate: true,
+              shouldDirty: true
+            });
+          }
+        case 8:
+          _context.next = 2;
+          break;
+        case 9:
+          _context.next = 11;
+          break;
+        case 10:
+          _context.prev = 10;
+          _t2 = _context["catch"](1);
+          _iterator.e(_t2);
+        case 11:
+          _context.prev = 11;
+          _iterator.f();
+          return _context.finish(11);
+        case 12:
+        case "end":
+          return _context.stop();
+      }
+    }, _callee, null, [[1, 10, 11, 12], [3, 5]]);
+  }));
+  return function insertDummyData(_x, _x2, _x3, _x4, _x5) {
+    return _ref.apply(this, arguments);
+  };
+}()));
+var defaultFormConfig = [{
+  id: "section-1",
+  section: "Location",
+  fields: [{
+    type: "select",
+    id: "field-1740112986647",
+    label: "Select District",
+    name: "District",
+    minLength: 5,
+    maxLength: 50,
+    options: [{
+      value: "Please Select",
+      label: "Please Select"
+    }, {
+      value: 1,
+      label: "Anantnag"
+    }, {
+      value: 2,
+      label: "Budgam"
+    }, {
+      value: 3,
+      label: "Baramulla"
+    }, {
+      value: 4,
+      label: "Doda"
+    }, {
+      value: 5,
+      label: "Jammu"
+    }, {
+      value: 7,
+      label: "Kathua"
+    }, {
+      value: 8,
+      label: "Kupwara"
+    }, {
+      value: 10,
+      label: "Poonch"
+    }, {
+      value: 11,
+      label: "Pulwama"
+    }, {
+      value: 12,
+      label: "Rajouri"
+    }, {
+      value: 13,
+      label: "Srinagar"
+    }, {
+      value: 14,
+      label: "Udhampur"
+    }, {
+      value: 620,
+      label: "Kishtwar"
+    }, {
+      value: 621,
+      label: "Ramban"
+    }, {
+      value: 622,
+      label: "Kulgam"
+    }, {
+      value: 623,
+      label: "Bandipora"
+    }, {
+      value: 624,
+      label: "Samba"
+    }, {
+      value: 625,
+      label: "Shopian"
+    }, {
+      value: 626,
+      label: "Ganderbal"
+    }, {
+      value: 627,
+      label: "Reasi"
+    }],
+    span: 12,
+    validationFunctions: ["notEmpty"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-1",
+    optionsType: "independent",
+    editable: true
+  }, {
+    type: "select",
+    id: "field-1740113022969",
+    label: "Select Tehsil Social Welfare Office (TSWO)",
+    name: "Tehsil",
+    minLength: 5,
+    maxLength: 50,
+    options: [{
+      value: "Please Select",
+      label: "Please Select"
+    }],
+    span: 12,
+    validationFunctions: ["notEmpty"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-1",
+    optionsType: "independent",
+    editable: true
+  }],
+  editable: true
+}, {
+  id: "section-2",
+  section: "Applicant Details",
+  fields: [{
+    type: "text",
+    id: "field-1740113295080",
+    label: "Applicant Name",
+    name: "ApplicantName",
+    minLength: 5,
+    maxLength: 50,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "onlyAlphabets"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    editable: true
+  }, {
+    type: "file",
+    id: "field-1740113323210",
+    label: "Applicant Image",
+    name: "ApplicantImage",
+    minLength: 5,
+    maxLength: 50,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "validateFile"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: ".jpg,.png,.jpeg",
+    sectionId: "section-2",
+    editable: true
+  }, {
+    type: "date",
+    id: "field-1740113369706",
+    label: "Date of Birth",
+    name: "DateOfBirth",
+    minLength: 5,
+    maxLength: 50,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "isAgeGreaterThan"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    editable: true
+  }, {
+    type: "text",
+    id: "field-1740113510302",
+    label: "Mobile Number",
+    name: "MobileNumber",
+    minLength: 5,
+    maxLength: 10,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    editable: true
+  }, {
+    type: "email",
+    id: "field-1740113552892",
+    label: "Email",
+    name: "Email",
+    minLength: 5,
+    maxLength: 50,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "isEmailValid"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    editable: true
+  }, {
+    type: "select",
+    id: "field-1740214101402",
+    label: "Relation",
+    name: "Relation",
+    minLength: 5,
+    maxLength: 50,
+    options: [{
+      value: "Father",
+      label: "Father"
+    }, {
+      value: "Husband",
+      label: "Husband"
+    }, {
+      value: "Guardian",
+      label: "Guardian"
+    }],
+    span: 6,
+    validationFunctions: ["notEmpty"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    optionsType: "independent",
+    editable: true
+  }, {
+    type: "text",
+    id: "field-1740214191466",
+    label: "Relation Name",
+    name: "RelationName",
+    minLength: 5,
+    maxLength: 50,
+    options: [],
+    span: 6,
+    validationFunctions: ["notEmpty", "onlyAlphabets"],
+    transformationFunctions: [],
+    additionalFields: {},
+    accept: "",
+    sectionId: "section-2",
+    editable: true
+  }],
+  editable: true
+}, {
+  id: "section-3",
+  fields: [{
+    id: "field-1752138186300",
+    name: "PresentAddress",
+    span: 12,
+    type: "text",
+    label: "Present Address (H.No., Street Name)",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 100,
+    minLength: 5,
+    sectionId: "section-3",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty"],
+    isDependentEnclosure: false,
+    transformationFunctions: ["CaptilizeAlphabet"]
+  }, {
+    id: "field-1751525956730",
+    name: "PresentAddressType",
+    span: 12,
+    type: "select",
+    label: "Present Address Type",
+    accept: "",
+    options: [{
+      label: "Please Select",
+      value: "Please Select"
+    }, {
+      label: "Urban",
+      value: "Urban"
+    }, {
+      label: "Rural",
+      value: "Rural"
+    }],
+    editable: true,
+    maxLength: 50,
+    minLength: 5,
+    sectionId: "section-3",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {
+      Rural: [{
+        id: "field-1751536241956",
+        name: "PresentDistrict",
+        span: 12,
+        type: "select",
+        label: "Present District",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }, {
+          label: "Anantnag",
+          value: 1
+        }, {
+          label: "Budgam",
+          value: 2
+        }, {
+          label: "Baramulla",
+          value: 3
+        }, {
+          label: "Doda",
+          value: 4
+        }, {
+          label: "Jammu",
+          value: 5
+        }, {
+          label: "Kathua",
+          value: 7
+        }, {
+          label: "Kupwara",
+          value: 8
+        }, {
+          label: "Poonch",
+          value: 10
+        }, {
+          label: "Pulwama",
+          value: 11
+        }, {
+          label: "Rajouri",
+          value: 12
+        }, {
+          label: "Srinagar",
+          value: 13
+        }, {
+          label: "Udhampur",
+          value: 14
+        }, {
+          label: "Kishtwar",
+          value: 620
+        }, {
+          label: "Ramban",
+          value: 621
+        }, {
+          label: "Kulgam",
+          value: 622
+        }, {
+          label: "Bandipora",
+          value: 623
+        }, {
+          label: "Samba",
+          value: 624
+        }, {
+          label: "Shopian",
+          value: 625
+        }, {
+          label: "Ganderbal",
+          value: 626
+        }, {
+          label: "Reasi",
+          value: 627
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: [],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1755094201334-boqihrz3z",
+        name: "PresentTehsil",
+        span: 12,
+        type: "select",
+        label: "Present Tehsil",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536287859",
+        name: "PresentBlock",
+        span: 12,
+        type: "select",
+        label: "Present Block",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536315702",
+        name: "PresentHalqaPanchayat",
+        span: 12,
+        type: "select",
+        label: "Present Halqa Panchayat",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536351667",
+        name: "PresentVillage",
+        span: 12,
+        type: "select",
+        label: "Present Village",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }],
+      Urban: [{
+        id: "field-1751532498025",
+        name: "PresentDistrict",
+        span: 12,
+        type: "select",
+        label: "Present District",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }, {
+          label: "Anantnag",
+          value: 1
+        }, {
+          label: "Budgam",
+          value: 2
+        }, {
+          label: "Baramulla",
+          value: 3
+        }, {
+          label: "Doda",
+          value: 4
+        }, {
+          label: "Jammu",
+          value: 5
+        }, {
+          label: "Kathua",
+          value: 7
+        }, {
+          label: "Kupwara",
+          value: 8
+        }, {
+          label: "Poonch",
+          value: 10
+        }, {
+          label: "Pulwama",
+          value: 11
+        }, {
+          label: "Rajouri",
+          value: 12
+        }, {
+          label: "Srinagar",
+          value: 13
+        }, {
+          label: "Udhampur",
+          value: 14
+        }, {
+          label: "Kishtwar",
+          value: 620
+        }, {
+          label: "Ramban",
+          value: 621
+        }, {
+          label: "Kulgam",
+          value: 622
+        }, {
+          label: "Bandipora",
+          value: 623
+        }, {
+          label: "Samba",
+          value: 624
+        }, {
+          label: "Shopian",
+          value: 625
+        }, {
+          label: "Ganderbal",
+          value: 626
+        }, {
+          label: "Reasi",
+          value: 627
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1755094135111-g0xq6iie4",
+        name: "PresentTehsil",
+        span: 12,
+        type: "select",
+        label: "Present Tehsil",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751532532539",
+        name: "PresentMuncipality",
+        span: 12,
+        type: "select",
+        label: "Present Muncipality",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536186356",
+        name: "PresentWardNo",
+        span: 12,
+        type: "select",
+        label: "Present Ward No",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }]
+    },
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }, {
+    id: "field-1752138290223",
+    name: "PresentPincode",
+    span: 12,
+    type: "text",
+    label: "Present Pincode",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 6,
+    minLength: 5,
+    sectionId: "section-3",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }],
+  section: "Present Address Details",
+  editable: true
+}, {
+  id: "section-7",
+  fields: [{
+    id: "field-1752128286717",
+    name: "SameAsPresent",
+    span: 12,
+    type: "checkbox",
+    label: "Same As Present",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 50,
+    minLength: 5,
+    sectionId: "section-7",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: true,
+    validationFunctions: [],
+    isDependentEnclosure: false,
+    transformationFunctions: ["handleCopyAddress"]
+  }, {
+    id: "field-1752138327254",
+    name: "PermanentAddress",
+    span: 12,
+    type: "text",
+    label: "Permanent Address (H.No., Street Name)",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 100,
+    minLength: 5,
+    sectionId: "section-7",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty"],
+    isDependentEnclosure: false,
+    transformationFunctions: ["CaptilizeAlphabet"]
+  }, {
+    id: "field-1751536386500-x4iyxze",
+    name: "PermanentAddressType",
+    span: 12,
+    type: "select",
+    label: "Permanent Address Type",
+    accept: "",
+    options: [{
+      label: "Please Select",
+      value: "Please Select"
+    }, {
+      label: "Urban",
+      value: "Urban"
+    }, {
+      label: "Rural",
+      value: "Rural"
+    }],
+    editable: true,
+    maxLength: 50,
+    minLength: 5,
+    sectionId: "section-7",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {
+      Rural: [{
+        id: "field-1751536241956",
+        name: "PermanentDistrict",
+        span: 12,
+        type: "select",
+        label: "Permanent District",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }, {
+          label: "Anantnag",
+          value: 1
+        }, {
+          label: "Budgam",
+          value: 2
+        }, {
+          label: "Baramulla",
+          value: 3
+        }, {
+          label: "Doda",
+          value: 4
+        }, {
+          label: "Jammu",
+          value: 5
+        }, {
+          label: "Kathua",
+          value: 7
+        }, {
+          label: "Kupwara",
+          value: 8
+        }, {
+          label: "Poonch",
+          value: 10
+        }, {
+          label: "Pulwama",
+          value: 11
+        }, {
+          label: "Rajouri",
+          value: 12
+        }, {
+          label: "Srinagar",
+          value: 13
+        }, {
+          label: "Udhampur",
+          value: 14
+        }, {
+          label: "Kishtwar",
+          value: 620
+        }, {
+          label: "Ramban",
+          value: 621
+        }, {
+          label: "Kulgam",
+          value: 622
+        }, {
+          label: "Bandipora",
+          value: 623
+        }, {
+          label: "Samba",
+          value: 624
+        }, {
+          label: "Shopian",
+          value: 625
+        }, {
+          label: "Ganderbal",
+          value: 626
+        }, {
+          label: "Reasi",
+          value: 627
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1755094307339-dndjqr8ew",
+        name: "PermanentTehsil",
+        span: 12,
+        type: "select",
+        label: "Permanent Tehsil",
+        accept: "",
+        options: [{
+          label: "PLEASE SELECT",
+          value: "PLEASE SELECT"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536287859",
+        name: "PermanentBlock",
+        span: 12,
+        type: "select",
+        label: "Permanent Block",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536315702",
+        name: "PermanentHalqaPanchayat",
+        span: 12,
+        type: "select",
+        label: "Permanent Halqa Panchayat",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536351667",
+        name: "PermanentVillage",
+        span: 12,
+        type: "select",
+        label: "Permanent Village",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }],
+      Urban: [{
+        id: "field-1751532498025",
+        name: "PermanentDistrict",
+        span: 12,
+        type: "select",
+        label: "Permanent District",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }, {
+          label: "Anantnag",
+          value: 1
+        }, {
+          label: "Budgam",
+          value: 2
+        }, {
+          label: "Baramulla",
+          value: 3
+        }, {
+          label: "Doda",
+          value: 4
+        }, {
+          label: "Jammu",
+          value: 5
+        }, {
+          label: "Kathua",
+          value: 7
+        }, {
+          label: "Kupwara",
+          value: 8
+        }, {
+          label: "Poonch",
+          value: 10
+        }, {
+          label: "Pulwama",
+          value: 11
+        }, {
+          label: "Rajouri",
+          value: 12
+        }, {
+          label: "Srinagar",
+          value: 13
+        }, {
+          label: "Udhampur",
+          value: 14
+        }, {
+          label: "Kishtwar",
+          value: 620
+        }, {
+          label: "Ramban",
+          value: 621
+        }, {
+          label: "Kulgam",
+          value: 622
+        }, {
+          label: "Bandipora",
+          value: 623
+        }, {
+          label: "Samba",
+          value: 624
+        }, {
+          label: "Shopian",
+          value: 625
+        }, {
+          label: "Ganderbal",
+          value: 626
+        }, {
+          label: "Reasi",
+          value: 627
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1755094248835-3bvd7n8fz",
+        name: "PermanentTehsil",
+        span: 12,
+        type: "select",
+        label: "Permanent Tehsil",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751532532539",
+        name: "PermanentMuncipality",
+        span: 12,
+        type: "select",
+        label: "Permanent Muncipality",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }, {
+        id: "field-1751536186356",
+        name: "PermanentWardNo",
+        span: 12,
+        type: "select",
+        label: "Permanent Ward No",
+        accept: "",
+        options: [{
+          label: "Please Select",
+          value: "Please Select"
+        }],
+        editable: true,
+        maxLength: 50,
+        minLength: 5,
+        declaration: "",
+        optionsType: "independent",
+        officeTypeId: null,
+        isOfficeField: false,
+        checkboxLayout: "vertical",
+        dependentValues: [],
+        additionalFields: {},
+        dependentOptions: {},
+        isConsentCheckbox: false,
+        validationFunctions: ["notEmpty"],
+        isDependentEnclosure: false,
+        transformationFunctions: []
+      }]
+    },
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }, {
+    id: "field-1752138403723",
+    name: "PermanentPincode",
+    span: 12,
+    type: "text",
+    label: "Permanent Pincode",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 6,
+    minLength: 5,
+    sectionId: "section-7",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }],
+  section: "Permanent Address Details",
+  editable: true
+}, {
+  id: "section-5",
+  fields: [{
+    id: "field-1740199601220",
+    name: "BankName",
+    span: 12,
+    type: "select",
+    label: "Bank",
+    accept: "",
+    options: [{
+      label: "Please Select",
+      value: "Please Select"
+    }, {
+      value: 1
+    }, {
+      value: 2
+    }, {
+      value: 3
+    }, {
+      value: 4
+    }, {
+      value: 5
+    }, {
+      value: 6
+    }],
+    editable: true,
+    maxLength: 50,
+    minLength: 5,
+    sectionId: "section-5",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }, {
+    id: "field-1740199859569",
+    name: "IfscCode",
+    span: 12,
+    type: "text",
+    label: "IFSC Code",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 11,
+    minLength: 5,
+    sectionId: "section-5",
+    declaration: "",
+    dependentOn: "BranchName",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty", "specificLength", "validateIfscCode"],
+    isDependentEnclosure: false,
+    transformationFunctions: ["CaptilizeAlphabet"]
+  }, {
+    id: "field-1740199834738",
+    name: "BranchName",
+    span: 12,
+    type: "text",
+    label: "Branch Name",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: 50,
+    minLength: 5,
+    sectionId: "section-5",
+    declaration: "",
+    dependentOn: "BankName",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty", "onlyAlphabets"],
+    isDependentEnclosure: false,
+    transformationFunctions: ["CaptilizeAlphabet"]
+  }, {
+    id: "field-1740199893324",
+    name: "AccountNumber",
+    span: 12,
+    type: "text",
+    label: "Account Number",
+    accept: "",
+    options: [],
+    editable: true,
+    maxLength: {
+      1: 16,
+      2: 16,
+      3: 16,
+      4: 16,
+      5: 16,
+      6: 16,
+      dependentOn: "BankName",
+      "Please Select": 16
+    },
+    minLength: {
+      1: 16,
+      2: 11,
+      3: 12,
+      4: 14,
+      5: 14,
+      6: 14,
+      dependentOn: "BankName",
+      "Please Select": 11
+    },
+    sectionId: "section-5",
+    declaration: "",
+    optionsType: "independent",
+    officeTypeId: null,
+    isOfficeField: false,
+    checkboxLayout: "vertical",
+    dependentValues: [],
+    additionalFields: {},
+    dependentOptions: {},
+    isConsentCheckbox: false,
+    validationFunctions: ["notEmpty", "onlyDigits", "specificLength", "duplicateAccountNumber"],
+    isDependentEnclosure: false,
+    transformationFunctions: []
+  }],
+  section: "Bank Details",
+  editable: true
+}, {
+  id: "section-6",
+  section: "Documents",
+  fields: [],
+  editable: false
+}];
 ;// ./src/screens/user/Form.jsx
+
 
 
 
@@ -12840,7 +14367,9 @@ function Form() {
       background: "linear-gradient(to bottom right, #f4f9ff 0%, #f9f3ec 100%)"
     }
   }, /*#__PURE__*/react.createElement(form_DynamicScrollableForm, {
-    data: {}
+    data: {
+      dummyDataList: dummyDataList
+    }
   }));
 }
 ;// ./src/ProtectedRoute.js
@@ -28598,1488 +30127,6 @@ var _AdditionalFieldsModal = function AdditionalFieldsModal(_ref) {
   }));
 };
 /* harmony default export */ const AdditionalFieldsModal = (_AdditionalFieldsModal);
-;// ./src/assets/dummyData.js
-
-
-function dummyData_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = dummyData_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function dummyData_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return dummyData_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? dummyData_arrayLikeToArray(r, a) : void 0; } }
-function dummyData_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-var indianWomenNames = ["Aditi Sharma", "Ananya Singh", "Anika Patel", "Anusha Reddy", "Arpita Mehta", "Chandni Chauhan", "Deepika Iyer", "Divya Kapoor", "Gauri Desai", "Ishita Joshi", "Jhanvi Agarwal", "Kavya Nair", "Lavanya Menon", "Meera Shah", "Neha Verma", "Nikita Sinha", "Pooja Bansal", "Priya Gupta", "Radhika Malhotra", "Rashmi Rao", "Riya Bhatt", "Sakshi Jain", "Saloni Chawla", "Sanya Bhargava", "Shreya Acharya", "Simran Kaur", "Sneha Kulkarni", "Srishti Chauhan", "Swati Deshmukh", "Tanvi Vyas", "Trisha Roy", "Vaishnavi Pillai", "Vidya Narayan", "Yashika Saxena"];
-var indianMotherNames = ["Anjali Mehta", "Bhavna Kapoor", "Chitra Reddy", "Deepa Iyer", "Geeta Sharma", "Hema Joshi", "Indira Nair", "Jaya Verma", "Kalpana Patel", "Lakshmi Rao", "Mamta Singh", "Neelam Desai", "Padma Shah", "Poonam Malhotra", "Radha Gupta", "Rekha Chauhan", "Sandhya Menon", "Sarita Bansal", "Seema Agarwal", "Shanti Pillai", "Sujata Bhargava", "Sunita Chawla", "Usha Kulkarni", "Vandana Sinha", "Veena Jain", "Vidya Bhatt", "Yamuna Acharya"];
-var indianFatherNames = ["Ajay Mehta", "Amit Sharma", "Anil Kapoor", "Ashok Patel", "Baldev Reddy", "Chandrakant Joshi", "Devendra Singh", "Dinesh Nair", "Ganesh Verma", "Harish Rao", "Kailash Gupta", "Lalit Malhotra", "Mahesh Agarwal", "Manoj Desai", "Mukesh Shah", "Narendra Chauhan", "Omprakash Menon", "Pradeep Bansal", "Rajesh Pillai", "Rakesh Bhargava", "Ravi Chawla", "Sanjay Iyer", "Suresh Kulkarni", "Tarun Sinha", "Vikas Bhatt", "Vijay Acharya", "Vinod Jain", "Yogesh Roy"];
-function getRandomDate() {
-  // Current date
-  var currentDate = new Date();
-
-  // Generate a random number between 1 and 6 for months to add
-  var randomMonths = Math.floor(Math.random() * 6) + 1;
-
-  // Add random months to the current date
-  currentDate.setMonth(currentDate.getMonth() + randomMonths);
-
-  // Format the date as DD MMM YYYY
-  var day = String(currentDate.getDate()).padStart(2, "0");
-  var month = currentDate.toLocaleString("en-US", {
-    month: "short"
-  }).toUpperCase();
-  var year = currentDate.getFullYear();
-  return "".concat(day, " ").concat(month, " ").concat(year);
-}
-function getRandomName(nameArray) {
-  var randomIndex = Math.floor(Math.random() * nameArray.length);
-  return nameArray[randomIndex];
-}
-var dummyDataList = [{
-  District: "5",
-  ApplicantName: getRandomName(indianWomenNames).toUpperCase(),
-  ApplicantImage: "/assets/dummyDocs/formImage.jpg",
-  DateOfBirth: "23 JUL 2000",
-  MobileNumber: "9127282373",
-  Email: "randomizerweb129@gmail.com",
-  Category: "PRIORITY HOUSEHOLD (PHH)",
-  DateOfMarriage: getRandomDate(),
-  RelationName: getRandomName(indianFatherNames).toUpperCase(),
-  MotherName: getRandomName(indianMotherNames).toUpperCase()
-},
-// Step 1
-{
-  PresentAddress: "161 GUJJAR NAGAR",
-  PresentDistrict: "5",
-  PresentTehsil: "79",
-  PresentBlock: "56",
-  PresentPanchayatMuncipality: "PANCHAYAT",
-  PresentVillage: "VILLAGE",
-  PresentWard: "WARD",
-  PresentPincode: "180001"
-},
-// Step 2
-{
-  PermanentAddress: "161 GUJJAR NAGAR",
-  PermanentDistrict: "5",
-  PermanentTehsil: "79",
-  PermanentBlock: "56",
-  PermanentPanchayatMuncipality: "PANCHAYAT",
-  PermanentVillage: "VILLAGE",
-  PermanentWard: "WARD",
-  PermanentPincode: "180001"
-},
-// Step 3
-{
-  BankName: "THE JAMMU AND KASHMIR BANK LTD.",
-  BranchName: "RESIDENCY ROAD",
-  IfscCode: "JAKA0KEEPER",
-  AccountNumber: "1234567891234567"
-},
-// Step 4
-{
-  IdentityProofEnclosure: "Driving Licence",
-  IdentityProofFile: "/assets/dummyDocs/DummyPDF.pdf",
-  AddressProofEnclosure: "Voter Card (Both Sides)",
-  AddressProofFile: "/assets/dummyDocs/DummyPDF.pdf",
-  RationCardEnclosure: "Ration Card (Inner & Outter Both)",
-  RationCardFile: "/assets/dummyDocs/DummyPDF.pdf",
-  EducationQualificationCertificateEnclosure: "Education Qualification Certificate",
-  EducationQualificationCertificateFile: "/assets/dummyDocs/DummyPDF.pdf",
-  ProofofDateofBirthEnclosure: "Birth Certificate issued by School",
-  ProofofDateofBirthFile: "/assets/dummyDocs/DummyPDF.pdf",
-  AadharCardEnclosure: "Aadhar Card (Both Sides)",
-  AadharCardFile: "/assets/dummyDocs/DummyPDF.pdf",
-  DomicileCertificateEnclosure: "Domicile Certificate",
-  DomicileCertificateFile: "/assets/dummyDocs/DummyPDF.pdf",
-  BankPassbookEnclosure: "Bank Passbook",
-  BankPassbookFile: "/assets/dummyDocs/DummyPDF.pdf",
-  MarriageCardEnclosure: "Marriage Card",
-  MarriageCardFile: "/assets/dummyDocs/DummyPDF.pdf",
-  AffidavitdulyattestedbytheJudicialMagistrateFirstClassEnclosure: "Affidavit duly attested by the Judicial Magistrate First Class",
-  AffidavitdulyattestedbytheJudicialMagistrateFirstClassFile: "/assets/dummyDocs/DummyPDF.pdf",
-  ConsentFormforAadharSeedingoftheBankAccountEnclosure: "Consent Form for Aadhar Seeding of the Bank Account",
-  ConsentFormforAadharSeedingoftheBankAccountFile: "/assets/dummyDocs/DummyPDF.pdf",
-  OtherEnclosure: "Other",
-  OtherFile: "/assets/dummyDocs/DummyPDF.pdf"
-} // Step 5
-];
-var insertDummyData = /*#__PURE__*/(/* unused pure expression or super */ null && (function () {
-  var _ref = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime.mark(function _callee(setValue, setSelectedDistrict, formConfig, step, fileInputRefs) {
-    var currentStepFields, currentDummyData, _iterator, _step, field, fieldName, fieldType, fileSelectorRef, fileResponse, fileBlob, fileName, file, _t, _t2;
-    return _regeneratorRuntime.wrap(function (_context) {
-      while (1) switch (_context.prev = _context.next) {
-        case 0:
-          currentStepFields = formConfig[step].fields;
-          currentDummyData = dummyDataList[step];
-          _iterator = dummyData_createForOfIteratorHelper(currentStepFields);
-          _context.prev = 1;
-          _iterator.s();
-        case 2:
-          if ((_step = _iterator.n()).done) {
-            _context.next = 9;
-            break;
-          }
-          field = _step.value;
-          fieldName = field.name;
-          fieldType = field.type;
-          if (!currentDummyData[fieldName]) {
-            _context.next = 8;
-            break;
-          }
-          if (!(fieldType === "file")) {
-            _context.next = 7;
-            break;
-          }
-          fileSelectorRef = fileInputRefs.current[fieldName];
-          if (!fileSelectorRef) {
-            _context.next = 6;
-            break;
-          }
-          _context.prev = 3;
-          _context.next = 4;
-          return axiosInstance.get("/User/GetFile", {
-            params: {
-              filePath: currentDummyData[fieldName]
-            },
-            responseType: "blob"
-          });
-        case 4:
-          fileResponse = _context.sent;
-          if (fileResponse.status === 200) {
-            fileBlob = fileResponse.data;
-            fileName = currentDummyData[fieldName];
-            file = new File([fileBlob], fileName, {
-              type: fileBlob.type
-            });
-            setValue(fieldName, file, {
-              shouldValidate: true,
-              shouldDirty: true
-            });
-            if (fieldName == "ApplicantImage") {
-              fileSelectorRef.setPreview(URL.createObjectURL(file));
-            } else {
-              fileSelectorRef.setSelectedFile(file);
-            }
-          }
-          _context.next = 6;
-          break;
-        case 5:
-          _context.prev = 5;
-          _t = _context["catch"](3);
-          console.error("Error fetching the file:", _t);
-        case 6:
-          _context.next = 8;
-          break;
-        case 7:
-          if (fieldType === "select") {
-            setValue(fieldName, currentDummyData[fieldName], {
-              shouldValidate: true,
-              shouldDirty: true
-            });
-            if (fieldName.toLowerCase().includes("district")) {
-              setSelectedDistrict(currentDummyData[fieldName]);
-            }
-          } else {
-            setValue(fieldName, currentDummyData[fieldName], {
-              shouldValidate: true,
-              shouldDirty: true
-            });
-          }
-        case 8:
-          _context.next = 2;
-          break;
-        case 9:
-          _context.next = 11;
-          break;
-        case 10:
-          _context.prev = 10;
-          _t2 = _context["catch"](1);
-          _iterator.e(_t2);
-        case 11:
-          _context.prev = 11;
-          _iterator.f();
-          return _context.finish(11);
-        case 12:
-        case "end":
-          return _context.stop();
-      }
-    }, _callee, null, [[1, 10, 11, 12], [3, 5]]);
-  }));
-  return function insertDummyData(_x, _x2, _x3, _x4, _x5) {
-    return _ref.apply(this, arguments);
-  };
-}()));
-var defaultFormConfig = [{
-  id: "section-1",
-  section: "Location",
-  fields: [{
-    type: "select",
-    id: "field-1740112986647",
-    label: "Select District",
-    name: "District",
-    minLength: 5,
-    maxLength: 50,
-    options: [{
-      value: "Please Select",
-      label: "Please Select"
-    }, {
-      value: 1,
-      label: "Anantnag"
-    }, {
-      value: 2,
-      label: "Budgam"
-    }, {
-      value: 3,
-      label: "Baramulla"
-    }, {
-      value: 4,
-      label: "Doda"
-    }, {
-      value: 5,
-      label: "Jammu"
-    }, {
-      value: 7,
-      label: "Kathua"
-    }, {
-      value: 8,
-      label: "Kupwara"
-    }, {
-      value: 10,
-      label: "Poonch"
-    }, {
-      value: 11,
-      label: "Pulwama"
-    }, {
-      value: 12,
-      label: "Rajouri"
-    }, {
-      value: 13,
-      label: "Srinagar"
-    }, {
-      value: 14,
-      label: "Udhampur"
-    }, {
-      value: 620,
-      label: "Kishtwar"
-    }, {
-      value: 621,
-      label: "Ramban"
-    }, {
-      value: 622,
-      label: "Kulgam"
-    }, {
-      value: 623,
-      label: "Bandipora"
-    }, {
-      value: 624,
-      label: "Samba"
-    }, {
-      value: 625,
-      label: "Shopian"
-    }, {
-      value: 626,
-      label: "Ganderbal"
-    }, {
-      value: 627,
-      label: "Reasi"
-    }],
-    span: 12,
-    validationFunctions: ["notEmpty"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-1",
-    optionsType: "independent",
-    editable: true
-  }, {
-    type: "select",
-    id: "field-1740113022969",
-    label: "Select Tehsil Social Welfare Office (TSWO)",
-    name: "Tehsil",
-    minLength: 5,
-    maxLength: 50,
-    options: [{
-      value: "Please Select",
-      label: "Please Select"
-    }],
-    span: 12,
-    validationFunctions: ["notEmpty"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-1",
-    optionsType: "independent",
-    editable: true
-  }],
-  editable: true
-}, {
-  id: "section-2",
-  section: "Applicant Details",
-  fields: [{
-    type: "text",
-    id: "field-1740113295080",
-    label: "Applicant Name",
-    name: "ApplicantName",
-    minLength: 5,
-    maxLength: 50,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "onlyAlphabets"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    editable: true
-  }, {
-    type: "file",
-    id: "field-1740113323210",
-    label: "Applicant Image",
-    name: "ApplicantImage",
-    minLength: 5,
-    maxLength: 50,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "validateFile"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: ".jpg,.png,.jpeg",
-    sectionId: "section-2",
-    editable: true
-  }, {
-    type: "date",
-    id: "field-1740113369706",
-    label: "Date of Birth",
-    name: "DateOfBirth",
-    minLength: 5,
-    maxLength: 50,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "isAgeGreaterThan"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    editable: true
-  }, {
-    type: "text",
-    id: "field-1740113510302",
-    label: "Mobile Number",
-    name: "MobileNumber",
-    minLength: 5,
-    maxLength: 10,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    editable: true
-  }, {
-    type: "email",
-    id: "field-1740113552892",
-    label: "Email",
-    name: "Email",
-    minLength: 5,
-    maxLength: 50,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "isEmailValid"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    editable: true
-  }, {
-    type: "select",
-    id: "field-1740214101402",
-    label: "Relation",
-    name: "Relation",
-    minLength: 5,
-    maxLength: 50,
-    options: [{
-      value: "Father",
-      label: "Father"
-    }, {
-      value: "Husband",
-      label: "Husband"
-    }, {
-      value: "Guardian",
-      label: "Guardian"
-    }],
-    span: 6,
-    validationFunctions: ["notEmpty"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    optionsType: "independent",
-    editable: true
-  }, {
-    type: "text",
-    id: "field-1740214191466",
-    label: "Relation Name",
-    name: "RelationName",
-    minLength: 5,
-    maxLength: 50,
-    options: [],
-    span: 6,
-    validationFunctions: ["notEmpty", "onlyAlphabets"],
-    transformationFunctions: [],
-    additionalFields: {},
-    accept: "",
-    sectionId: "section-2",
-    editable: true
-  }],
-  editable: true
-}, {
-  id: "section-3",
-  fields: [{
-    id: "field-1752138186300",
-    name: "PresentAddress",
-    span: 12,
-    type: "text",
-    label: "Present Address (H.No., Street Name)",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 100,
-    minLength: 5,
-    sectionId: "section-3",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty"],
-    isDependentEnclosure: false,
-    transformationFunctions: ["CaptilizeAlphabet"]
-  }, {
-    id: "field-1751525956730",
-    name: "PresentAddressType",
-    span: 12,
-    type: "select",
-    label: "Present Address Type",
-    accept: "",
-    options: [{
-      label: "Please Select",
-      value: "Please Select"
-    }, {
-      label: "Urban",
-      value: "Urban"
-    }, {
-      label: "Rural",
-      value: "Rural"
-    }],
-    editable: true,
-    maxLength: 50,
-    minLength: 5,
-    sectionId: "section-3",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {
-      Rural: [{
-        id: "field-1751536241956",
-        name: "PresentDistrict",
-        span: 12,
-        type: "select",
-        label: "Present District",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }, {
-          label: "Anantnag",
-          value: 1
-        }, {
-          label: "Budgam",
-          value: 2
-        }, {
-          label: "Baramulla",
-          value: 3
-        }, {
-          label: "Doda",
-          value: 4
-        }, {
-          label: "Jammu",
-          value: 5
-        }, {
-          label: "Kathua",
-          value: 7
-        }, {
-          label: "Kupwara",
-          value: 8
-        }, {
-          label: "Poonch",
-          value: 10
-        }, {
-          label: "Pulwama",
-          value: 11
-        }, {
-          label: "Rajouri",
-          value: 12
-        }, {
-          label: "Srinagar",
-          value: 13
-        }, {
-          label: "Udhampur",
-          value: 14
-        }, {
-          label: "Kishtwar",
-          value: 620
-        }, {
-          label: "Ramban",
-          value: 621
-        }, {
-          label: "Kulgam",
-          value: 622
-        }, {
-          label: "Bandipora",
-          value: 623
-        }, {
-          label: "Samba",
-          value: 624
-        }, {
-          label: "Shopian",
-          value: 625
-        }, {
-          label: "Ganderbal",
-          value: 626
-        }, {
-          label: "Reasi",
-          value: 627
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: [],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1755094201334-boqihrz3z",
-        name: "PresentTehsil",
-        span: 12,
-        type: "select",
-        label: "Present Tehsil",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536287859",
-        name: "PresentBlock",
-        span: 12,
-        type: "select",
-        label: "Present Block",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536315702",
-        name: "PresentHalqaPanchayat",
-        span: 12,
-        type: "select",
-        label: "Present Halqa Panchayat",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536351667",
-        name: "PresentVillage",
-        span: 12,
-        type: "select",
-        label: "Present Village",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }],
-      Urban: [{
-        id: "field-1751532498025",
-        name: "PresentDistrict",
-        span: 12,
-        type: "select",
-        label: "Present District",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }, {
-          label: "Anantnag",
-          value: 1
-        }, {
-          label: "Budgam",
-          value: 2
-        }, {
-          label: "Baramulla",
-          value: 3
-        }, {
-          label: "Doda",
-          value: 4
-        }, {
-          label: "Jammu",
-          value: 5
-        }, {
-          label: "Kathua",
-          value: 7
-        }, {
-          label: "Kupwara",
-          value: 8
-        }, {
-          label: "Poonch",
-          value: 10
-        }, {
-          label: "Pulwama",
-          value: 11
-        }, {
-          label: "Rajouri",
-          value: 12
-        }, {
-          label: "Srinagar",
-          value: 13
-        }, {
-          label: "Udhampur",
-          value: 14
-        }, {
-          label: "Kishtwar",
-          value: 620
-        }, {
-          label: "Ramban",
-          value: 621
-        }, {
-          label: "Kulgam",
-          value: 622
-        }, {
-          label: "Bandipora",
-          value: 623
-        }, {
-          label: "Samba",
-          value: 624
-        }, {
-          label: "Shopian",
-          value: 625
-        }, {
-          label: "Ganderbal",
-          value: 626
-        }, {
-          label: "Reasi",
-          value: 627
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1755094135111-g0xq6iie4",
-        name: "PresentTehsil",
-        span: 12,
-        type: "select",
-        label: "Present Tehsil",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751532532539",
-        name: "PresentMuncipality",
-        span: 12,
-        type: "select",
-        label: "Present Muncipality",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536186356",
-        name: "PresentWardNo",
-        span: 12,
-        type: "select",
-        label: "Present Ward No",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }]
-    },
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }, {
-    id: "field-1752138290223",
-    name: "PresentPincode",
-    span: 12,
-    type: "text",
-    label: "Present Pincode",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 6,
-    minLength: 5,
-    sectionId: "section-3",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }],
-  section: "Present Address Details",
-  editable: true
-}, {
-  id: "section-7",
-  fields: [{
-    id: "field-1752128286717",
-    name: "SameAsPresent",
-    span: 12,
-    type: "checkbox",
-    label: "Same As Present",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 50,
-    minLength: 5,
-    sectionId: "section-7",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: true,
-    validationFunctions: [],
-    isDependentEnclosure: false,
-    transformationFunctions: ["handleCopyAddress"]
-  }, {
-    id: "field-1752138327254",
-    name: "PermanentAddress",
-    span: 12,
-    type: "text",
-    label: "Permanent Address (H.No., Street Name)",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 100,
-    minLength: 5,
-    sectionId: "section-7",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty"],
-    isDependentEnclosure: false,
-    transformationFunctions: ["CaptilizeAlphabet"]
-  }, {
-    id: "field-1751536386500-x4iyxze",
-    name: "PermanentAddressType",
-    span: 12,
-    type: "select",
-    label: "Permanent Address Type",
-    accept: "",
-    options: [{
-      label: "Please Select",
-      value: "Please Select"
-    }, {
-      label: "Urban",
-      value: "Urban"
-    }, {
-      label: "Rural",
-      value: "Rural"
-    }],
-    editable: true,
-    maxLength: 50,
-    minLength: 5,
-    sectionId: "section-7",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {
-      Rural: [{
-        id: "field-1751536241956",
-        name: "PermanentDistrict",
-        span: 12,
-        type: "select",
-        label: "Permanent District",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }, {
-          label: "Anantnag",
-          value: 1
-        }, {
-          label: "Budgam",
-          value: 2
-        }, {
-          label: "Baramulla",
-          value: 3
-        }, {
-          label: "Doda",
-          value: 4
-        }, {
-          label: "Jammu",
-          value: 5
-        }, {
-          label: "Kathua",
-          value: 7
-        }, {
-          label: "Kupwara",
-          value: 8
-        }, {
-          label: "Poonch",
-          value: 10
-        }, {
-          label: "Pulwama",
-          value: 11
-        }, {
-          label: "Rajouri",
-          value: 12
-        }, {
-          label: "Srinagar",
-          value: 13
-        }, {
-          label: "Udhampur",
-          value: 14
-        }, {
-          label: "Kishtwar",
-          value: 620
-        }, {
-          label: "Ramban",
-          value: 621
-        }, {
-          label: "Kulgam",
-          value: 622
-        }, {
-          label: "Bandipora",
-          value: 623
-        }, {
-          label: "Samba",
-          value: 624
-        }, {
-          label: "Shopian",
-          value: 625
-        }, {
-          label: "Ganderbal",
-          value: 626
-        }, {
-          label: "Reasi",
-          value: 627
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1755094307339-dndjqr8ew",
-        name: "PermanentTehsil",
-        span: 12,
-        type: "select",
-        label: "Permanent Tehsil",
-        accept: "",
-        options: [{
-          label: "PLEASE SELECT",
-          value: "PLEASE SELECT"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536287859",
-        name: "PermanentBlock",
-        span: 12,
-        type: "select",
-        label: "Permanent Block",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536315702",
-        name: "PermanentHalqaPanchayat",
-        span: 12,
-        type: "select",
-        label: "Permanent Halqa Panchayat",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536351667",
-        name: "PermanentVillage",
-        span: 12,
-        type: "select",
-        label: "Permanent Village",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }],
-      Urban: [{
-        id: "field-1751532498025",
-        name: "PermanentDistrict",
-        span: 12,
-        type: "select",
-        label: "Permanent District",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }, {
-          label: "Anantnag",
-          value: 1
-        }, {
-          label: "Budgam",
-          value: 2
-        }, {
-          label: "Baramulla",
-          value: 3
-        }, {
-          label: "Doda",
-          value: 4
-        }, {
-          label: "Jammu",
-          value: 5
-        }, {
-          label: "Kathua",
-          value: 7
-        }, {
-          label: "Kupwara",
-          value: 8
-        }, {
-          label: "Poonch",
-          value: 10
-        }, {
-          label: "Pulwama",
-          value: 11
-        }, {
-          label: "Rajouri",
-          value: 12
-        }, {
-          label: "Srinagar",
-          value: 13
-        }, {
-          label: "Udhampur",
-          value: 14
-        }, {
-          label: "Kishtwar",
-          value: 620
-        }, {
-          label: "Ramban",
-          value: 621
-        }, {
-          label: "Kulgam",
-          value: 622
-        }, {
-          label: "Bandipora",
-          value: 623
-        }, {
-          label: "Samba",
-          value: 624
-        }, {
-          label: "Shopian",
-          value: 625
-        }, {
-          label: "Ganderbal",
-          value: 626
-        }, {
-          label: "Reasi",
-          value: 627
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1755094248835-3bvd7n8fz",
-        name: "PermanentTehsil",
-        span: 12,
-        type: "select",
-        label: "Permanent Tehsil",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751532532539",
-        name: "PermanentMuncipality",
-        span: 12,
-        type: "select",
-        label: "Permanent Muncipality",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }, {
-        id: "field-1751536186356",
-        name: "PermanentWardNo",
-        span: 12,
-        type: "select",
-        label: "Permanent Ward No",
-        accept: "",
-        options: [{
-          label: "Please Select",
-          value: "Please Select"
-        }],
-        editable: true,
-        maxLength: 50,
-        minLength: 5,
-        declaration: "",
-        optionsType: "independent",
-        officeTypeId: null,
-        isOfficeField: false,
-        checkboxLayout: "vertical",
-        dependentValues: [],
-        additionalFields: {},
-        dependentOptions: {},
-        isConsentCheckbox: false,
-        validationFunctions: ["notEmpty"],
-        isDependentEnclosure: false,
-        transformationFunctions: []
-      }]
-    },
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }, {
-    id: "field-1752138403723",
-    name: "PermanentPincode",
-    span: 12,
-    type: "text",
-    label: "Permanent Pincode",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 6,
-    minLength: 5,
-    sectionId: "section-7",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty", "onlyDigits", "specificLength"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }],
-  section: "Permanent Address Details",
-  editable: true
-}, {
-  id: "section-5",
-  fields: [{
-    id: "field-1740199601220",
-    name: "BankName",
-    span: 12,
-    type: "select",
-    label: "Bank",
-    accept: "",
-    options: [{
-      label: "Please Select",
-      value: "Please Select"
-    }, {
-      value: 1
-    }, {
-      value: 2
-    }, {
-      value: 3
-    }, {
-      value: 4
-    }, {
-      value: 5
-    }, {
-      value: 6
-    }],
-    editable: true,
-    maxLength: 50,
-    minLength: 5,
-    sectionId: "section-5",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }, {
-    id: "field-1740199859569",
-    name: "IfscCode",
-    span: 12,
-    type: "text",
-    label: "IFSC Code",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 11,
-    minLength: 5,
-    sectionId: "section-5",
-    declaration: "",
-    dependentOn: "BranchName",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty", "specificLength", "validateIfscCode"],
-    isDependentEnclosure: false,
-    transformationFunctions: ["CaptilizeAlphabet"]
-  }, {
-    id: "field-1740199834738",
-    name: "BranchName",
-    span: 12,
-    type: "text",
-    label: "Branch Name",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: 50,
-    minLength: 5,
-    sectionId: "section-5",
-    declaration: "",
-    dependentOn: "BankName",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty", "onlyAlphabets"],
-    isDependentEnclosure: false,
-    transformationFunctions: ["CaptilizeAlphabet"]
-  }, {
-    id: "field-1740199893324",
-    name: "AccountNumber",
-    span: 12,
-    type: "text",
-    label: "Account Number",
-    accept: "",
-    options: [],
-    editable: true,
-    maxLength: {
-      1: 16,
-      2: 16,
-      3: 16,
-      4: 16,
-      5: 16,
-      6: 16,
-      dependentOn: "BankName",
-      "Please Select": 16
-    },
-    minLength: {
-      1: 16,
-      2: 11,
-      3: 12,
-      4: 14,
-      5: 14,
-      6: 14,
-      dependentOn: "BankName",
-      "Please Select": 11
-    },
-    sectionId: "section-5",
-    declaration: "",
-    optionsType: "independent",
-    officeTypeId: null,
-    isOfficeField: false,
-    checkboxLayout: "vertical",
-    dependentValues: [],
-    additionalFields: {},
-    dependentOptions: {},
-    isConsentCheckbox: false,
-    validationFunctions: ["notEmpty", "onlyDigits", "specificLength", "duplicateAccountNumber"],
-    isDependentEnclosure: false,
-    transformationFunctions: []
-  }],
-  section: "Bank Details",
-  editable: true
-}, {
-  id: "section-6",
-  section: "Documents",
-  fields: [],
-  editable: false
-}];
 // EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/Undo.js
 var Undo = __webpack_require__(91143);
 // EXTERNAL MODULE: ./node_modules/@mui/icons-material/esm/Settings.js
@@ -73363,7 +73410,7 @@ var MyNavbar = function MyNavbar() {
       lineHeight: 1.2,
       fontSize: "1.1rem"
     }
-  }, "ISSS Pension"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
+  }, "Citizen eServices"), /*#__PURE__*/react.createElement(Typography/* default */.A, {
     variant: "caption",
     sx: {
       color: "#6B7280",
