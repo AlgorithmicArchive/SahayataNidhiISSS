@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 using Npgsql;
@@ -32,15 +33,15 @@ internal class NotificationTarget
     public string Name { get; set; } = "";
     public string Email { get; set; } = "";
     public string Mobile { get; set; } = "";
+    public string RecipientType { get; set; } = "";
 }
 
 public class NotificationDispatcher(
     SwdjkContext dbcontext,
     ILogger<NotificationDispatcher> logger,
-    IEmailSender emailSender,
-    ISmsSender smsSender,
     IReferenceDataService referenceData,
-    IBackgroundTaskQueue taskQueue) : INotificationDispatcher
+    IBackgroundTaskQueue taskQueue,
+    IServiceScopeFactory scopeFactory) : INotificationDispatcher
 {
     public async Task DispatchAsync(NotificationRequest request)
     {
@@ -66,63 +67,106 @@ public class NotificationDispatcher(
                 return;
             }
 
-            var rule = (JObject)rawRule;
-            string channel = rule["channel"]?.ToString() ?? "Both";
-            if (string.Equals(channel, "None", StringComparison.OrdinalIgnoreCase)) return;
-
             string serviceName = service.Servicename ?? "";
-            var targets = await ResolveRecipientsAsync(request, rule, serviceName);
+            var (emailEntries, smsEntries) = NormalizeRule((JObject)rawRule);
 
-            bool sendEmail = channel.Contains("mail", StringComparison.OrdinalIgnoreCase);
-            bool sendSms = channel.Contains("sms", StringComparison.OrdinalIgnoreCase);
-
-            // --- EMAIL TEMPLATE RESOLUTION ---
-            string emailSubject = Render(rule["emailSubject"]?.ToString() ?? $"{serviceName} - {request.ReferenceNumber}", request, serviceName, null);
-            string emailHtml = Render(rule["emailTemplate"]?.ToString() ?? "", request, serviceName, null);
-
-            // --- SMS TEMPLATE RESOLUTION (Reads directly from rule, just like email) ---
-            string smsText = "";
-            string? smsTemplateId = null;
-
-            if (sendSms)
+            // --- EMAIL ---
+            foreach (var entry in emailEntries)
             {
-                smsText = Render(rule["smsTemplate"]?.ToString() ?? "", request, serviceName, null);
-                smsTemplateId = rule["smsTemplateId"]?.ToString();
-            }
+                if (entry["enabled"]?.Value<bool>() == false) continue;
 
-            foreach (var target in targets)
-            {
-                if (sendEmail && !string.IsNullOrWhiteSpace(target.Email))
+                var targets = await ResolveRecipientsAsync(request, entry["recipients"] as JArray, entry["recipientFields"] as JObject);
+                string subject = Render(entry["subject"]?.ToString() ?? $"{serviceName} - {request.ReferenceNumber}", request, serviceName, null);
+                string html = Render(entry["template"]?.ToString() ?? "", request, serviceName, null);
+                if (string.IsNullOrWhiteSpace(html)) continue;
+
+                string label = entry["name"]?.ToString() ?? "(unnamed)";
+                if (targets.Count == 0)
                 {
-                    string to = target.Email, subject = emailSubject, html = emailHtml, name = target.Name;
+                    logger.LogWarning("NOTIFY: Email entry '{Label}' for {Action}/{Ref} resolved 0 recipients.",
+                        label, request.Action, request.ReferenceNumber);
+                    continue;
+                }
+
+                int queued = 0;
+                foreach (var target in targets)
+                {
+                    if (string.IsNullOrWhiteSpace(target.Email))
+                    {
+                        logger.LogWarning("NOTIFY: Email target '{Name}' has no email address; skipped.", target.Name);
+                        continue;
+                    }
+                    string to = target.Email, name = target.Name;
                     byte[]? attach = request.AttachmentData; string? attachName = request.AttachmentName;
+                    string capturedSubject = subject, capturedHtml = html;
 
                     taskQueue.QueueBackgroundWorkItem(async _ =>
                     {
                         try
                         {
+                            using var scope = scopeFactory.CreateScope();
+                            var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
                             if (attach != null && attach.Length > 0)
-                                await emailSender.SendEmailWithAttachments(to, subject, html, attach, attachName!);
+                                await sender.SendEmailWithAttachments(to, capturedSubject, capturedHtml, attach, attachName!);
                             else
-                                await emailSender.SendEmail(to, subject, html);
+                                await sender.SendEmail(to, capturedSubject, capturedHtml);
                         }
                         catch (Exception ex) { logger.LogError(ex, "Email dispatch failed for {Ref} -> {To}", request.ReferenceNumber, to); }
                     });
-                    Log($"Queued email for {request.Action} -> {name} <{to}>", request);
+                    Log($"Queued email '{label}' for {request.Action} -> {name} <{to}>", request);
+                    queued++;
+                }
+                if (queued == 0)
+                    logger.LogWarning("NOTIFY: Email entry '{Label}' for {Action}/{Ref} queued 0 sendable targets.",
+                        label, request.Action, request.ReferenceNumber);
+            }
+
+            // --- SMS ---
+            foreach (var entry in smsEntries)
+            {
+                if (entry["enabled"]?.Value<bool>() == false) continue;
+
+                string text = StripHtml(Render(entry["template"]?.ToString() ?? "", request, serviceName, null));
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                string? templateId = entry["templateId"]?.ToString();
+
+                var targets = await ResolveRecipientsAsync(request, entry["recipients"] as JArray, entry["recipientFields"] as JObject);
+
+                string label = entry["name"]?.ToString() ?? "(unnamed)";
+                if (targets.Count == 0)
+                {
+                    logger.LogWarning("NOTIFY: SMS entry '{Label}' for {Action}/{Ref} resolved 0 recipients.",
+                        label, request.Action, request.ReferenceNumber);
+                    continue;
                 }
 
-                if (sendSms && !string.IsNullOrWhiteSpace(target.Mobile) && !string.IsNullOrWhiteSpace(smsText))
+                int queued = 0;
+                foreach (var target in targets)
                 {
-                    string to = target.Mobile, text = StripHtml(smsText), name = target.Name;
-                    string? capturedTemplateId = smsTemplateId;
+                    if (string.IsNullOrWhiteSpace(target.Mobile))
+                    {
+                        logger.LogWarning("NOTIFY: SMS target '{Name}' has no mobile number; skipped.", target.Name);
+                        continue;
+                    }
+                    string to = target.Mobile, name = target.Name, capturedText = text;
+                    string? capturedTemplateId = templateId;
 
                     taskQueue.QueueBackgroundWorkItem(async _ =>
                     {
-                        try { await smsSender.SendSmsAsync(to, text, capturedTemplateId); }
+                        try
+                        {
+                            using var scope = scopeFactory.CreateScope();
+                            var sender = scope.ServiceProvider.GetRequiredService<ISmsSender>();
+                            await sender.SendSmsAsync(to, capturedText, capturedTemplateId);
+                        }
                         catch (Exception ex) { logger.LogError(ex, "SMS dispatch failed for {Ref} -> {To}", request.ReferenceNumber, to); }
                     });
-                    Log($"Queued SMS for {request.Action} -> {name} <{to}> (Template: {smsTemplateId})", request);
+                    Log($"Queued SMS '{label}' for {request.Action} -> {name} <{to}> (Template: {capturedTemplateId})", request);
+                    queued++;
                 }
+                if (queued == 0)
+                    logger.LogWarning("NOTIFY: SMS entry '{Label}' for {Action}/{Ref} queued 0 sendable targets.",
+                        label, request.Action, request.ReferenceNumber);
             }
         }
         catch (Exception ex)
@@ -131,14 +175,70 @@ public class NotificationDispatcher(
         }
     }
 
-    private async Task<List<NotificationTarget>> ResolveRecipientsAsync(NotificationRequest request, JObject rule, string serviceName)
+    private static (List<JObject> Email, List<JObject> Sms) NormalizeRule(JObject rule)
+    {
+        var emailList = new List<JObject>();
+        var smsList = new List<JObject>();
+
+        // Current shape: { email:[...], sms:[...] } — pass through verbatim.
+        if (rule["email"] is JArray || rule["sms"] is JArray)
+        {
+            if (rule["email"] is JArray ea) emailList.AddRange(ea.OfType<JObject>());
+            if (rule["sms"] is JArray sa) smsList.AddRange(sa.OfType<JObject>());
+            return (emailList, smsList);
+        }
+
+        // Legacy shape: { channel:"Both", recipients:[...], email:{subject,template}, smsTemplate, smsTemplateId, ... }
+        string channel = rule["channel"]?.ToString() ?? "Both";
+        if (string.Equals(channel, "None", StringComparison.OrdinalIgnoreCase)) return (emailList, smsList);
+
+        bool sendEmail = string.Equals(channel, "Email", StringComparison.OrdinalIgnoreCase) || string.Equals(channel, "Both", StringComparison.OrdinalIgnoreCase);
+        bool sendSms = string.Equals(channel, "Sms", StringComparison.OrdinalIgnoreCase) || string.Equals(channel, "Both", StringComparison.OrdinalIgnoreCase);
+
+        var recipients = rule["recipients"] as JArray ?? new JArray();
+        var recipientFields = rule["recipientFields"] as JObject;
+
+        if (sendEmail)
+        {
+            var emailObj = rule["email"] as JObject;
+            string subject = emailObj?["subject"]?.ToString() ?? rule["emailSubject"]?.ToString() ?? "";
+            string template = emailObj?["template"]?.ToString() ?? rule["emailTemplate"]?.ToString() ?? "";
+            if (!string.IsNullOrWhiteSpace(template))
+                emailList.Add(new JObject
+                {
+                    ["enabled"] = true,
+                    ["recipients"] = recipients,
+                    ["recipientFields"] = recipientFields,
+                    ["subject"] = subject,
+                    ["template"] = template
+                });
+        }
+
+        if (sendSms)
+        {
+            string smsTemplate = rule["smsTemplate"]?.ToString() ?? "";
+            if (!string.IsNullOrWhiteSpace(smsTemplate))
+                smsList.Add(new JObject
+                {
+                    ["enabled"] = true,
+                    ["recipients"] = recipients,
+                    ["recipientFields"] = recipientFields,
+                    ["template"] = smsTemplate,
+                    ["templateId"] = rule["smsTemplateId"]?.ToString()
+                });
+        }
+
+        return (emailList, smsList);
+    }
+
+    private async Task<List<NotificationTarget>> ResolveRecipientsAsync(NotificationRequest request, JArray? recipients, JObject? recipientFields)
     {
         var targets = new List<NotificationTarget>();
-        var recipientFields = (JObject?)rule["recipientFields"];
-        string citizenEmailField = recipientFields?["citizenEmail"]?.ToString() ?? "Email";
-        string citizenMobileField = recipientFields?["citizenMobile"]?.ToString() ?? "MobileNumber";
 
-        foreach (var recipientToken in rule["recipients"] as JArray ?? new JArray())
+        string citizenEmailField = recipientFields?["citizenEmail"]?.ToString() ?? "";
+        string citizenMobileField = recipientFields?["citizenMobile"]?.ToString() ?? "";
+
+        foreach (var recipientToken in recipients ?? new JArray())
         {
             var recipient = (JObject?)recipientToken;
             string type = recipient?["type"]?.ToString() ?? "";
@@ -149,8 +249,9 @@ public class NotificationDispatcher(
                     targets.Add(new NotificationTarget
                     {
                         Name = referenceData.GetFieldValue("ApplicantName", request.FormDetails),
-                        Email = referenceData.GetFieldValue(citizenEmailField, request.FormDetails),
-                        Mobile = referenceData.GetFieldValue(citizenMobileField, request.FormDetails)
+                        Email = ResolveCitizenField(request.FormDetails, citizenEmailField, "Email", "CitizenEmail", "ApplicantEmail", "EmailAddress"),
+                        Mobile = ResolveCitizenField(request.FormDetails, citizenMobileField, "MobileNumber", "Mobile", "CitizenMobile", "Phone", "PhoneNumber"),
+                        RecipientType = "Citizen"
                     });
                     break;
 
@@ -159,29 +260,77 @@ public class NotificationDispatcher(
                     {
                         var acting = await dbcontext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Userid == actingId);
                         if (acting != null)
-                            targets.Add(new NotificationTarget { Name = acting.Name ?? "", Email = acting.Email ?? "", Mobile = acting.Mobilenumber ?? "" });
+                            targets.Add(new NotificationTarget
+                            {
+                                Name = acting.Name ?? "",
+                                Email = acting.Email ?? "",
+                                Mobile = acting.Mobilenumber ?? "",
+                                RecipientType = "Officer"
+                            });
                     }
                     break;
 
                 case "WorkflowStep":
                     int step = recipient?["step"]?.Value<int?>() ?? -1;
-                    if (step >= 0 && request.ApplicationWorkflow != null && step < request.ApplicationWorkflow.Count)
+                    if (step < 0 || request.ApplicationWorkflow == null) break;
+
+                    var workflowSteps = request.ApplicationWorkflow.OfType<JObject>().ToList();
+                    JObject? stepObj =
+                        // Preferred: match by explicit `step` property on the workflow item.
+                        workflowSteps.FirstOrDefault(s => s["step"]?.Value<int?>() == step)
+                        // Fallback 1: step is a 0-based array index.
+                        ?? (step < workflowSteps.Count ? workflowSteps[step] : null)
+                        // Fallback 2: step is a 1-based ordinal.
+                        ?? (step - 1 >= 0 && step - 1 < workflowSteps.Count ? workflowSteps[step - 1] : null);
+
+                    if (stepObj == null)
                     {
-                        var stepObj = (JObject?)request.ApplicationWorkflow[step];
-                        string designation = stepObj?["designation"]?.ToString() ?? "";
-                        string accessLevel = stepObj?["accessLevel"]?.ToString() ?? "";
-                        if (!string.IsNullOrWhiteSpace(designation))
-                        {
-                            int? accessCode = ResolveAccessCode(accessLevel, request.FormDetails);
-                            var officers = await FindOfficersAsync(designation, accessLevel, accessCode);
-                            foreach (var o in officers)
-                                targets.Add(new NotificationTarget { Name = o.Name ?? designation, Email = o.Email ?? "", Mobile = o.MobileNumber ?? "" });
-                        }
+                        logger.LogWarning("NOTIFY: WorkflowStep {Step} could not be resolved for {Ref} (workflow count={Count}).",
+                            step, request.ReferenceNumber, workflowSteps.Count);
+                        break;
                     }
+
+                    string designation = stepObj["designation"]?.ToString() ?? "";
+                    string accessLevel = stepObj["accessLevel"]?.ToString() ?? "";
+                    if (string.IsNullOrWhiteSpace(designation)) break;
+
+                    int? accessCode = ResolveAccessCode(accessLevel, request.FormDetails);
+                    var officers = await FindOfficersAsync(designation, accessLevel, accessCode);
+                    if (officers.Count == 0)
+                        logger.LogWarning("NOTIFY: No officers found for designation='{Designation}' level='{Level}' code={Code} (step {Step}).",
+                            designation, accessLevel, accessCode, step);
+
+                    foreach (var o in officers)
+                        targets.Add(new NotificationTarget
+                        {
+                            Name = o.Name ?? designation,
+                            Email = o.Email ?? "",
+                            Mobile = o.MobileNumber ?? "",
+                            RecipientType = "WorkflowStep"
+                        });
                     break;
             }
         }
         return targets;
+    }
+
+    /// <summary>
+    /// Resolves a citizen contact value by trying the explicitly configured field
+    /// first, then falling back to a list of common field names.
+    /// </summary>
+    private string ResolveCitizenField(JObject formDetails, string configuredField, params string[] fallbacks)
+    {
+        if (!string.IsNullOrWhiteSpace(configuredField))
+        {
+            var v = referenceData.GetFieldValue(configuredField, formDetails);
+            if (!string.IsNullOrWhiteSpace(v)) return v;
+        }
+        foreach (var name in fallbacks)
+        {
+            var v = referenceData.GetFieldValue(name, formDetails);
+            if (!string.IsNullOrWhiteSpace(v)) return v;
+        }
+        return "";
     }
 
     private int? ResolveAccessCode(string accessLevel, JObject formDetails)
@@ -225,6 +374,8 @@ public class NotificationDispatcher(
 
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            // Built-ins first so they always win over identically named form fields.
+            ["Date"] = DateTime.Now.ToString("dd MMM yyyy, hh:mm tt"),
             ["ApplicantName"] = referenceData.GetFieldValue("ApplicantName", request.FormDetails),
             ["ServiceName"] = serviceName,
             ["ReferenceNumber"] = request.ReferenceNumber,
@@ -233,13 +384,15 @@ public class NotificationDispatcher(
             ["ActionTaken"] = string.IsNullOrEmpty(request.ActionTaken) ? request.Action : request.ActionTaken,
         };
 
-        foreach (var field in EnumerateFormFields(request.FormDetails)) values.TryAdd(field.Key, field.Value);
-        if (extra != null) foreach (var kv in extra) values.TryAdd(kv.Key, kv.Value);
+        foreach (var field in EnumerateFormFields(request.FormDetails))
+            values.TryAdd(field.Key, field.Value);
+        if (extra != null)
+            foreach (var kv in extra)
+                values.TryAdd(kv.Key, kv.Value);
 
-        string date = DateTime.Now.ToString("dd MMM yyyy, hh:mm tt");
         string result = template;
-        foreach (var kv in values) result = result.Replace($"{{{kv.Key}}}", kv.Value, StringComparison.OrdinalIgnoreCase);
-        result = result.Replace("{Date}", date);
+        foreach (var kv in values)
+            result = result.Replace($"{{{kv.Key}}}", kv.Value, StringComparison.OrdinalIgnoreCase);
         return result;
     }
 

@@ -44,6 +44,10 @@ const OPERATORS = [
   { value: "notIn", label: "Not In (comma-separated)", needsValue: true },
   { value: "isEmpty", label: "Is Empty", needsValue: false },
   { value: "isNotEmpty", label: "Is Not Empty", needsValue: false },
+  // "Is Empty" is true for a field that is blank OR missing from the application.
+  // These two look only at whether the field exists in the application's form data at all.
+  { value: "isPresent", label: "Is Present", needsValue: false },
+  { value: "isNotPresent", label: "Is Not Present (field missing)", needsValue: false },
 ];
 
 const operatorNeedsValue = (op) =>
@@ -53,6 +57,47 @@ const emptyVisibility = () => ({ logic: "AND", conditions: [] });
 
 const hasActiveVisibility = (v) =>
   v && Array.isArray(v.conditions) && v.conditions.length > 0;
+
+// A condition entry is either a leaf {field, operator, value} or a nested
+// group {logic, conditions:[...]}. Nesting lets one rule express things like
+// "A OR (B AND C)". Old flat rules (leaves only) keep working unchanged.
+const isCondGroup = (c) => !!c && Array.isArray(c.conditions);
+
+const newLeaf = () => ({ field: "", operator: "equals", value: "" });
+const newSubGroup = () => ({ logic: "AND", conditions: [newLeaf()] });
+
+// Immutable update of the group found by following `path` (indices).
+const updateGroupAt = (group, path, fn) =>
+  path.length === 0
+    ? fn(group)
+    : {
+        ...group,
+        conditions: group.conditions.map((c, i) =>
+          i === path[0] ? updateGroupAt(c, path.slice(1), fn) : c,
+        ),
+      };
+
+// Drop blank leaves and empty groups; returns null when nothing is left.
+const cleanVisibility = (g) => {
+  const conditions = g.conditions
+    .map((c) =>
+      isCondGroup(c)
+        ? cleanVisibility(c)
+        : c.field && c.field.trim() !== ""
+          ? c
+          : null,
+    )
+    .filter(Boolean);
+  return conditions.length ? { logic: g.logic || "AND", conditions } : null;
+};
+
+// A row that has a value typed but no field chosen (anywhere in the tree).
+const hasPartialRow = (g) =>
+  g.conditions.some((c) =>
+    isCondGroup(c)
+      ? hasPartialRow(c)
+      : (!c.field || c.field.trim() === "") && (c.value || "").trim() !== "",
+  );
 
 const isGroupShape = (f) =>
   typeof f === "object" && f !== null && Array.isArray(f.fields);
@@ -265,30 +310,42 @@ const Corrections = () => {
   // ─────────────────────────────────────────────────────────
   // Visibility condition editor helpers
   // ─────────────────────────────────────────────────────────
-  const addCondition = () => {
-    setModalVisibility((v) => ({
-      ...v,
-      conditions: [
-        ...v.conditions,
-        { field: "", operator: "equals", value: "" },
-      ],
-    }));
+  // `groupPath` / `path` are index paths into the condition tree; [] is the root.
+  const addCondition = (groupPath = [], asGroup = false) => {
+    setModalVisibility((v) =>
+      updateGroupAt(v, groupPath, (g) => ({
+        ...g,
+        conditions: [...g.conditions, asGroup ? newSubGroup() : newLeaf()],
+      })),
+    );
   };
 
-  const updateCondition = (idx, patch) => {
-    setModalVisibility((v) => ({
-      ...v,
-      conditions: v.conditions.map((c, i) =>
-        i === idx ? { ...c, ...patch } : c,
-      ),
-    }));
+  const updateCondition = (path, patch) => {
+    const last = path[path.length - 1];
+    setModalVisibility((v) =>
+      updateGroupAt(v, path.slice(0, -1), (g) => ({
+        ...g,
+        conditions: g.conditions.map((c, i) =>
+          i === last ? { ...c, ...patch } : c,
+        ),
+      })),
+    );
   };
 
-  const removeCondition = (idx) => {
-    setModalVisibility((v) => ({
-      ...v,
-      conditions: v.conditions.filter((_, i) => i !== idx),
-    }));
+  const removeCondition = (path) => {
+    const last = path[path.length - 1];
+    setModalVisibility((v) =>
+      updateGroupAt(v, path.slice(0, -1), (g) => ({
+        ...g,
+        conditions: g.conditions.filter((_, i) => i !== last),
+      })),
+    );
+  };
+
+  const setGroupLogic = (groupPath, logic) => {
+    setModalVisibility((v) =>
+      updateGroupAt(v, groupPath, (g) => ({ ...g, logic })),
+    );
   };
 
   const clearConditions = () => setModalVisibility(emptyVisibility());
@@ -306,22 +363,12 @@ const Corrections = () => {
       return;
     }
 
-    const validConditions = modalVisibility.conditions.filter(
-      (c) => c.field && c.field.trim() !== "",
-    );
-
-    const hasPartialRow = modalVisibility.conditions.some(
-      (c) =>
-        (!c.field || c.field.trim() === "") && (c.value || "").trim() !== "",
-    );
-    if (hasPartialRow) {
+    if (hasPartialRow(modalVisibility)) {
       toast.error("Every visibility condition needs a field selected.");
       return;
     }
 
-    const visibility = validConditions.length
-      ? { logic: modalVisibility.logic, conditions: validConditions }
-      : null;
+    const visibility = cleanVisibility(modalVisibility);
 
     let fieldEntry;
     if (isGroup) {
@@ -431,32 +478,37 @@ const Corrections = () => {
   // ─────────────────────────────────────────────────────────
   // Rendering helpers
   // ─────────────────────────────────────────────────────────
+  const formatLeaf = (c) => {
+    const op = OPERATORS.find((o) => o.value === c.operator);
+    const label = fieldOptions.find((f) => f.name === c.field)?.label || c.field;
+
+    if (!op?.needsValue) return `${label} ${op?.label.toLowerCase()}`;
+
+    // Multi-value operators render each option label
+    if (c.operator === "in" || c.operator === "notIn") {
+      const vals = (c.value || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((v) => optionLabelFor(c.field, v))
+        .join(", ");
+      return `${label} ${op?.label.toLowerCase()} "${vals}"`;
+    }
+
+    return `${label} ${op?.label.toLowerCase()} "${optionLabelFor(
+      c.field,
+      c.value,
+    )}"`;
+  };
+
+  const formatNode = (g) =>
+    g.conditions
+      .map((c) => (isCondGroup(c) ? `(${formatNode(c)})` : formatLeaf(c)))
+      .join(` ${g.logic} `);
+
   const formatVisibility = (v) => {
     if (!hasActiveVisibility(v)) return "";
-    const parts = v.conditions.map((c) => {
-      const op = OPERATORS.find((o) => o.value === c.operator);
-      const label =
-        fieldOptions.find((f) => f.name === c.field)?.label || c.field;
-
-      if (!op?.needsValue) return `${label} ${op?.label.toLowerCase()}`;
-
-      // Multi-value operators render each option label
-      if (c.operator === "in" || c.operator === "notIn") {
-        const vals = (c.value || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map((v) => optionLabelFor(c.field, v))
-          .join(", ");
-        return `${label} ${op?.label.toLowerCase()} "${vals}"`;
-      }
-
-      return `${label} ${op?.label.toLowerCase()} "${optionLabelFor(
-        c.field,
-        c.value,
-      )}"`;
-    });
-    return `Hidden unless ${parts.join(` ${v.logic} `)}`;
+    return `Hidden unless ${formatNode(v)}`;
   };
 
   const renderVisibilityChip = (v) => (
@@ -578,7 +630,7 @@ const Corrections = () => {
   // Value input renderer — picks a dropdown when the field
   // is a select with real options, otherwise free text.
   // ─────────────────────────────────────────────────────────
-  const renderConditionValueInput = (condition, idx) => {
+  const renderConditionValueInput = (condition, path) => {
     if (!operatorNeedsValue(condition.operator)) return null;
 
     const fieldDef = fieldOptions.find((f) => f.name === condition.field);
@@ -617,7 +669,7 @@ const Corrections = () => {
               value={selectedArray}
               onChange={(e) => {
                 const joined = e.target.value.join(", ");
-                updateCondition(idx, { value: joined });
+                updateCondition(path, { value: joined });
               }}
               renderValue={(sel) =>
                 sel
@@ -657,7 +709,7 @@ const Corrections = () => {
           size="small"
           label="Value"
           value={condition.value || ""}
-          onChange={(e) => updateCondition(idx, { value: e.target.value })}
+          onChange={(e) => updateCondition(path, { value: e.target.value })}
           sx={{ flex: "1 1 180px", minWidth: 180 }}
         >
           <MenuItem value="" disabled>
@@ -679,18 +731,184 @@ const Corrections = () => {
         label="Value"
         placeholder={isMulti ? "value1, value2" : "Enter value"}
         value={condition.value}
-        onChange={(e) => updateCondition(idx, { value: e.target.value })}
+        onChange={(e) => updateCondition(path, { value: e.target.value })}
         sx={{ flex: "1 1 180px", minWidth: 180 }}
         helperText={
           isSelectType && usableOptions.length === 0
             ? "This select has no options; type a value."
-            : idx === 0
+            : path.length === 1 && path[0] === 0
               ? "Raw value, not label"
               : " "
         }
       />
     );
   };
+
+  // ─────────────────────────────────────────────────────────
+  // Recursive condition-group editor
+  // ─────────────────────────────────────────────────────────
+  const renderConditionGroup = (group, path) => (
+    <Box>
+      {group.conditions.length > 1 && (
+        <Box sx={{ mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
+          <Typography variant="body2">Match</Typography>
+          <TextField
+            select
+            size="small"
+            value={group.logic}
+            onChange={(e) => setGroupLogic(path, e.target.value)}
+            sx={{ width: 110 }}
+          >
+            <MenuItem value="AND">ALL (AND)</MenuItem>
+            <MenuItem value="OR">ANY (OR)</MenuItem>
+          </TextField>
+          <Typography variant="body2">of the following:</Typography>
+        </Box>
+      )}
+
+      {group.conditions.map((c, idx) => {
+        const childPath = [...path, idx];
+
+        // ── Nested group ──
+        if (isCondGroup(c)) {
+          return (
+            <Box
+              key={idx}
+              sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                borderLeft: "4px solid",
+                borderLeftColor: "primary.main",
+                borderRadius: 1,
+                p: 1.5,
+                mb: 1.5,
+                bgcolor: "grey.50",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  mb: 1,
+                }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                  Condition group
+                </Typography>
+                <Tooltip title="Remove group">
+                  <IconButton
+                    size="small"
+                    color="error"
+                    onClick={() => removeCondition(childPath)}
+                  >
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+              {renderConditionGroup(c, childPath)}
+            </Box>
+          );
+        }
+
+        // ── Single condition ──
+        return (
+          <Box
+            key={idx}
+            sx={{
+              display: "flex",
+              gap: 1,
+              alignItems: "flex-start",
+              mb: 1,
+              flexWrap: "wrap",
+            }}
+          >
+            <TextField
+              select
+              size="small"
+              label="Field"
+              value={c.field}
+              onChange={(e) =>
+                updateCondition(childPath, {
+                  field: e.target.value,
+                  // Reset value if the new field's options don't include
+                  // the current value, otherwise stale values linger.
+                  ...(c.value &&
+                  !fieldOptions
+                    .find((f) => f.name === e.target.value)
+                    ?.options?.some((o) => String(o.value) === String(c.value))
+                    ? { value: "" }
+                    : {}),
+                })
+              }
+              sx={{ flex: "1 1 200px", minWidth: 200 }}
+            >
+              <MenuItem value="" disabled>
+                Select field…
+              </MenuItem>
+              {fieldOptions.map((f) => (
+                <MenuItem key={f.name} value={f.name}>
+                  {f.label} ({f.name})
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              select
+              size="small"
+              label="Operator"
+              value={c.operator}
+              onChange={(e) =>
+                updateCondition(childPath, {
+                  operator: e.target.value,
+                  ...(operatorNeedsValue(e.target.value) ? {} : { value: "" }),
+                })
+              }
+              sx={{ width: 170 }}
+            >
+              {OPERATORS.map((o) => (
+                <MenuItem key={o.value} value={o.value}>
+                  {o.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {renderConditionValueInput(c, childPath)}
+
+            <Tooltip title="Remove condition">
+              <IconButton
+                size="small"
+                color="error"
+                onClick={() => removeCondition(childPath)}
+                sx={{ mt: 0.5 }}
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        );
+      })}
+
+      <Box sx={{ display: "flex", gap: 1, mt: 0.5 }}>
+        <Button
+          size="small"
+          startIcon={<AddIcon />}
+          onClick={() => addCondition(path, false)}
+          sx={{ textTransform: "none" }}
+        >
+          Add Condition
+        </Button>
+        <Button
+          size="small"
+          startIcon={<AddIcon />}
+          onClick={() => addCondition(path, true)}
+          sx={{ textTransform: "none" }}
+        >
+          Add Group (AND / OR)
+        </Button>
+      </Box>
+    </Box>
+  );
 
   // ─────────────────────────────────────────────────────────
   // Render
@@ -900,119 +1118,8 @@ const Corrections = () => {
                 below holds. Leave empty to always show.
               </Typography>
 
-              {modalVisibility.conditions.length > 1 && (
-                <Box
-                  sx={{ mt: 2, display: "flex", alignItems: "center", gap: 1 }}
-                >
-                  <Typography variant="body2">Match</Typography>
-                  <TextField
-                    select
-                    size="small"
-                    value={modalVisibility.logic}
-                    onChange={(e) =>
-                      setModalVisibility((v) => ({
-                        ...v,
-                        logic: e.target.value,
-                      }))
-                    }
-                    sx={{ width: 110 }}
-                  >
-                    <MenuItem value="AND">ALL (AND)</MenuItem>
-                    <MenuItem value="OR">ANY (OR)</MenuItem>
-                  </TextField>
-                  <Typography variant="body2">of the following:</Typography>
-                </Box>
-              )}
-
               <Box sx={{ mt: 2 }}>
-                {modalVisibility.conditions.map((c, idx) => (
-                  <Box
-                    key={idx}
-                    sx={{
-                      display: "flex",
-                      gap: 1,
-                      alignItems: "flex-start",
-                      mb: 1,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <TextField
-                      select
-                      size="small"
-                      label="Field"
-                      value={c.field}
-                      onChange={(e) =>
-                        updateCondition(idx, {
-                          field: e.target.value,
-                          // Reset value if the new field's options don't include
-                          // the current value, otherwise stale values linger.
-                          ...(c.value &&
-                          !fieldOptions
-                            .find((f) => f.name === e.target.value)
-                            ?.options?.some(
-                              (o) => String(o.value) === String(c.value),
-                            )
-                            ? { value: "" }
-                            : {}),
-                        })
-                      }
-                      sx={{ flex: "1 1 200px", minWidth: 200 }}
-                    >
-                      <MenuItem value="" disabled>
-                        Select field…
-                      </MenuItem>
-                      {fieldOptions.map((f) => (
-                        <MenuItem key={f.name} value={f.name}>
-                          {f.label} ({f.name})
-                        </MenuItem>
-                      ))}
-                    </TextField>
-
-                    <TextField
-                      select
-                      size="small"
-                      label="Operator"
-                      value={c.operator}
-                      onChange={(e) =>
-                        updateCondition(idx, {
-                          operator: e.target.value,
-                          ...(operatorNeedsValue(e.target.value)
-                            ? {}
-                            : { value: "" }),
-                        })
-                      }
-                      sx={{ width: 170 }}
-                    >
-                      {OPERATORS.map((o) => (
-                        <MenuItem key={o.value} value={o.value}>
-                          {o.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-
-                    {renderConditionValueInput(c, idx)}
-
-                    <Tooltip title="Remove condition">
-                      <IconButton
-                        size="small"
-                        color="error"
-                        onClick={() => removeCondition(idx)}
-                        sx={{ mt: 0.5 }}
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </Box>
-                ))}
-
-                <Button
-                  size="small"
-                  startIcon={<AddIcon />}
-                  onClick={addCondition}
-                  sx={{ mt: 1, textTransform: "none" }}
-                >
-                  Add Condition
-                </Button>
+                {renderConditionGroup(modalVisibility, [])}
               </Box>
             </Box>
 

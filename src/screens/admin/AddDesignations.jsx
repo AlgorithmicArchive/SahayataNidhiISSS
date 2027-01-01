@@ -70,7 +70,7 @@ export default function AddDesignations() {
       setIsLoading(true);
       try {
         const response = await axiosInstance.get(
-          "/Admin/GetCurrentAdminDetails",
+          "/api/getcurrentdetails",
         );
         if (!response.data || !response.data.additionalDetails) {
           throw new Error("Officer data is missing");
@@ -110,7 +110,7 @@ export default function AddDesignations() {
       formData.append("DepartmentId", departmentId.toString());
 
       const response = await axiosInstance.post(
-        "/Admin/AddDesignation",
+        "/api/adddesignation",
         formData,
       );
 
@@ -147,7 +147,7 @@ export default function AddDesignations() {
       formData.append("DepartmentId", departmentId.toString());
 
       const response = await axiosInstance.post(
-        "/Admin/UpdateDesignation",
+        "/api/updatedesignation",
         formData,
       );
 
@@ -180,7 +180,7 @@ export default function AddDesignations() {
       formData.append("DesignationId", designationId);
 
       const response = await axiosInstance.post(
-        "/Admin/DeleteDesignation",
+        "/api/deletedesignation",
         formData,
       );
 
@@ -420,7 +420,7 @@ export default function AddDesignations() {
           </Box>
 
           <ServerSideTable
-            url="/Admin/GetDesignations"
+            url="/api/getdesignations"
             Title="Existing Designations"
             extraParams={{}}
             canSanction={false}

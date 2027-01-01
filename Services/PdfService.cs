@@ -42,58 +42,6 @@ public class PdfService(IWebHostEnvironment webHostEnvironment, SwdjkContext dbc
         return areaName;
     }
 
-    public string GetBranchOffice(string applicationId)
-    {
-        var citizenDetails = dbcontext.CitizenApplications
-            .FirstOrDefault(ca => ca.Referencenumber == applicationId);
-
-        if (citizenDetails == null || string.IsNullOrEmpty(citizenDetails.Formdetails))
-            throw new Exception("Application not found or form data missing.");
-
-        int serviceId = citizenDetails.Serviceid;
-
-        // Deserialize form data
-        var formdata = JsonConvert.DeserializeObject<JObject>(citizenDetails.Formdetails!);
-
-        // Extract District -> Division
-        var locationArray = formdata!["Location"] as JArray;
-        int? districtValue = (int?)locationArray?
-            .FirstOrDefault(item => item["name"]?.ToString() == "District")?["value"];
-
-        if (districtValue == null)
-            throw new Exception("District not found in form data.");
-
-        string division = dbcontext.District
-            .FirstOrDefault(d => d.Districtid == districtValue)!.Division == 1 ? "Jammu" : "Kashmir";
-
-        // Get bank details JSON
-        var bankDetailsJson = dbcontext.Services
-            .FirstOrDefault(s => s.Serviceid == serviceId)?.Bankdetails;
-
-        if (string.IsNullOrEmpty(bankDetailsJson))
-            throw new Exception("Bank details not found.");
-
-        // Deserialize as JObject
-        var bankDetailsObj = JsonConvert.DeserializeObject<JObject>(bankDetailsJson!);
-
-        // Determine branch office
-        string branchOffice = "";
-
-        // Case 1: Contains division-specific structure
-        if (bankDetailsObj!.ContainsKey("Jammu") || bankDetailsObj.ContainsKey("Kashmir"))
-        {
-            var divisionObj = bankDetailsObj[division] as JObject;
-            branchOffice = divisionObj?["BranchOffice"]?.ToString() ?? "";
-        }
-        // Case 2: Flat structure
-        else
-        {
-            branchOffice = bankDetailsObj["BranchOffice"]?.ToString() ?? "";
-        }
-
-        return branchOffice;
-    }
-
     public async Task CreateAcknowledgement(OrderedDictionary details, string applicationId, string serviceName)
     {
         // Generate PDF into MemoryStream

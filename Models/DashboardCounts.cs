@@ -48,10 +48,6 @@ public class DashboardCounts
     // Shifted count
     public long ShiftedCount { get; set; }
 
-    // Temporary disability counts
-    public long TemporaryDisabilityExpiringSoonCount { get; set; }
-    public long TotalPhysicallyChallengedApplications { get; set; }
-
     // Legacy counts
     public int LegacyTotal { get; set; }
     public int LegacyPending { get; set; }

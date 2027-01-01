@@ -15,14 +15,6 @@ namespace SahayataNidhi.Controllers.User
 {
     public partial class UserController
     {
-        [HttpPost]
-        public IActionResult SetServiceForm([FromForm] IFormCollection form)
-        {
-            int serviceId = Convert.ToInt32(form["serviceId"].ToString());
-
-            return Json(new { status = true, url = "/user/form" });
-        }
-
         public static string FormatKey(string input)
         {
             if (string.IsNullOrEmpty(input))
@@ -42,42 +34,6 @@ namespace SahayataNidhi.Controllers.User
         }
 
         [HttpGet]
-        public IActionResult GetDistrictsForService()
-        {
-            // Fetch only required fields from Users table
-            var officerDetailsJsons = dbcontext.Users
-                .Where(u => u.Usertype == "Officer" && u.Additionaldetails != null)
-                .Select(u => u.Additionaldetails)
-                .ToList(); // Materialize data first
-
-            // Now parse JSON and filter in-memory
-            var districtIds = officerDetailsJsons
-                .Select(json => JsonConvert.DeserializeObject<Dictionary<string, object>>(json!))
-                .Where(details =>
-                    details!.ContainsKey("AccessLevel") &&
-                    details["AccessLevel"]?.ToString() == "District" &&
-                    details.ContainsKey("AccessCode"))
-                .Select(details => Convert.ToInt32(details!["AccessCode"]))
-                .Distinct()
-                .ToList();
-
-            // Fetch matched districts
-            var districts = dbcontext.District
-                .Where(d => districtIds.Contains(d.Districtid))
-                .ToList();
-
-            return Json(new { status = true, districts });
-        }
-
-        [HttpGet]
-        public IActionResult GetTehsils(string districtId)
-        {
-            int.TryParse(districtId, out int Districtid);
-            var tehsils = dbcontext.Tehsil.Where(u => u.Districtid == Districtid).ToList();
-            return Json(new { status = true, tehsils });
-        }
-
-        [HttpGet]
         // BUG FIX: previously did `FirstOrDefault(...)!.Districtname!` - a
         // null-forgiving dereference with no null check, which throws
         // NullReferenceException for an unknown districtId. Delegating to the
@@ -94,28 +50,6 @@ namespace SahayataNidhi.Controllers.User
         public string GetOfficerArea(string accessLevel, dynamic formDetails) => _referenceData.GetOfficerArea(accessLevel, formDetails);
 
         public string GetOfficerAreaForHistory(string accessLevel, int? accessCode) => _referenceData.GetOfficerAreaForHistory(accessLevel, accessCode);
-
-        private static string SaveFile(IFormFile file)
-        {
-            // Define the folder to store files (e.g., wwwroot/uploads)
-            string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
-            // Generate a unique filename using a GUID and preserve the file extension
-            string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-            string filePath = Path.Combine(folderPath, uniqueFileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                file.CopyTo(stream);
-            }
-
-            // Return the relative path (or absolute, as needed) for storage in your JSON.
-            return "/uploads/" + uniqueFileName;
-        }
 
 
         public string GetFieldValue(string fieldName, dynamic data) => _referenceData.GetFieldValue(fieldName, data);
@@ -258,69 +192,6 @@ namespace SahayataNidhi.Controllers.User
                 return dbcontext.Bank.FirstOrDefault(b => b.Id == BankId)?.Bankname ?? "Unknown Bank";
 
             return s;
-        }
-
-        public string GetStringValue(string fieldName, dynamic data)
-        {
-            foreach (var section in data)
-            {
-                if (section.First is JArray fields)
-                {
-                    foreach (var field in fields)
-                    {
-                        if (field["name"] != null && field["name"]?.ToString() == fieldName)
-                        {
-                            int value = Convert.ToInt32(field["value"]);
-
-                            if (fieldName == "Tehsil")
-                                return dbcontext.Tswotehsil.FirstOrDefault(t => t.Tehsilid == value)?.Tehsilname ?? "Unknown Tehsil";
-
-                            else if (fieldName == "District")
-                                return dbcontext.District.FirstOrDefault(d => d.Districtid == value)?.Districtname ?? "Unknown District";
-
-                            else if (fieldName.EndsWith("Tehsil"))
-                                return dbcontext.Tehsil.FirstOrDefault(t => t.Tehsilid == value)?.Tehsilname ?? "Unknown Tehsil";
-
-
-                            else
-                                return "Unknown Value";
-                        }
-                    }
-                }
-            }
-            return "Unknown Value";
-        }
-
-        public dynamic GetSanctionDetails(string applicationId, string serviceId)
-        {
-            var formdetails = dbcontext.CitizenApplications.FirstOrDefault(fd => fd.Referencenumber == applicationId);
-            // Get the Letters JSON string
-            var lettersJson = dbcontext.Services
-                         .FirstOrDefault(s => s.Serviceid == Convert.ToInt32(formdetails!.Serviceid))?.Letters;
-
-            var parsed = JsonConvert.DeserializeObject<Dictionary<string, dynamic>>(lettersJson!);
-            dynamic? sanctionSection = parsed!.TryGetValue("Sanction", out var sanction) ? sanction : null;
-            var tableFields = sanctionSection!.tableFields;
-            var sanctionLetterFor = sanctionSection.sanctionLetterFor;
-
-            var details = dbcontext.CitizenApplications
-                .FirstOrDefault(ca => ca.Referencenumber == applicationId);
-
-
-            var formData = JsonConvert.DeserializeObject<JObject>(details!.Formdetails!);
-
-            // Final key-value pair list for the PDF
-            var pdfFields = new Dictionary<string, string>();
-
-            foreach (var item in tableFields)
-            {
-                var formatted = GetFormattedValue(item, formData, formdetails);
-                string label = formatted.Label ?? "[Label Missing]";
-                string value = formatted.Value ?? "";
-
-                pdfFields[label] = value;
-            }
-            return Json(new { success = true, sanctionDetails = pdfFields });
         }
 
         private async Task<string> FetchAcknowledgementDetails(string applicationId)

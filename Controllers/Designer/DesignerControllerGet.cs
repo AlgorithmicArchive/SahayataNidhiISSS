@@ -155,82 +155,6 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetActionFields(string actionTaken)
-        {
-            try
-            {
-                var fields = new List<object>();
-
-                switch (actionTaken?.ToLower())
-                {
-                    case "sanction":
-                        // Workflow subfields from the application's workflow column
-                        fields = new List<object>
-                        {
-                            new { name = "completedAt", label = "Completed At (last step)", section = "Workflow" },
-                            new { name = "designation", label = "Designation (last step)", section = "Workflow" },
-                            new { name = "status", label = "Status (last step)", section = "Workflow" }
-                        };
-                        break;
-
-                    case "corrigendum":
-                    case "correction":
-                        fields = new List<object>
-                {
-                    new { name = "corrigendumid", label = "Corrigendum ID", section = "Corrigendum" },
-                    new { name = "referencenumber", label = "Reference Number", section = "Corrigendum" },
-                    new { name = "location", label = "Location (JSON)", section = "Corrigendum" },
-                    new { name = "corrigendumfields", label = "Corrigendum Fields (JSON)", section = "Corrigendum" },
-                    new { name = "workflow", label = "Workflow (JSON)", section = "Corrigendum" },
-                    new { name = "currentplayer", label = "Current Player", section = "Corrigendum" },
-                    new { name = "type", label = "Corrigendum Type", section = "Corrigendum" },
-                    new { name = "history", label = "History (JSON)", section = "Corrigendum" },
-                    new { name = "status", label = "Corrigendum Status", section = "Corrigendum" },
-                    new { name = "createdat", label = "Created At", section = "Corrigendum" },
-                    // Workflow subfields from corrigendum's workflow column
-                    new { name = "completedAt", label = "Completed At (last step)", section = "Corrigendum" },
-                    new { name = "designation", label = "Designation (last step)", section = "Corrigendum" },
-                    new { name = "status", label = "Status (last step)", section = "Corrigendum" }
-                };
-                        break;
-
-                    case "withheld":
-                        fields = new List<object>
-                {
-                    new { name = "withheld_id", label = "Withheld ID", section = "Withheld" },
-                    new { name = "serviceid", label = "Service ID", section = "Withheld" },
-                    new { name = "referencenumber", label = "Reference Number", section = "Withheld" },
-                    new { name = "location", label = "Location (JSON)", section = "Withheld" },
-                    new { name = "workflow", label = "Workflow (JSON)", section = "Withheld" },
-                    new { name = "currentplayer", label = "Current Player", section = "Withheld" },
-                    new { name = "history", label = "History (JSON)", section = "Withheld" },
-                    new { name = "iswithheld", label = "Is Withheld", section = "Withheld" },
-                    new { name = "withheldtype", label = "Withheld Type", section = "Withheld" },
-                    new { name = "withheldreason", label = "Withheld Reason", section = "Withheld" },
-                    new { name = "files", label = "Files (JSON)", section = "Withheld" },
-                    new { name = "status", label = "Withheld Status", section = "Withheld" },
-                    new { name = "withheldon", label = "Withheld On", section = "Withheld" },
-                    // Workflow subfields from withheld's workflow column
-                    new { name = "completedAt", label = "Completed At (last step)", section = "Withheld" },
-                    new { name = "designation", label = "Designation (last step)", section = "Withheld" },
-                    new { name = "status", label = "Status (last step)", section = "Withheld" }
-                };
-                        break;
-
-                    default:
-                        return Json(new { status = false, message = "Unknown action" });
-                }
-
-                return Json(new { status = true, fields });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching action fields");
-                return Json(new { status = false, message = ex.Message });
-            }
-        }
-
-        [HttpGet]
         public async Task<IActionResult> GetWebServiceLogs([FromQuery] int? webserviceId = null, [FromQuery] int pageIndex = 0, [FromQuery] int pageSize = 20)
         {
             try
@@ -611,51 +535,10 @@ namespace SahayataNidhi.Controllers
             }
         }
 
-        [HttpGet]
-        public IActionResult GetEmailTemplate([FromQuery] int serviceId, [FromQuery] string type)
-        {
-            if (serviceId <= 0 || string.IsNullOrEmpty(type))
-            {
-                return Json(new { status = false, message = "Invalid service ID or email type." });
-            }
-
-            var service = dbcontext.Emailsettings.FirstOrDefault(s => s.Id == serviceId);
-            if (service == null)
-            {
-                return Json(new { status = false, message = "Service not found." });
-            }
-
-            // Assuming email templates are stored in a column named EmailTemplates as JSON
-            if (string.IsNullOrEmpty(service.Templates))
-            {
-                return Json(new { status = true, template = "" });
-            }
-
-            try
-            {
-                var emailTemplates = JsonConvert.DeserializeObject<Dictionary<string, string>>(service.Templates);
-                var template = emailTemplates?.ContainsKey(type) == true ? emailTemplates[type] : "";
-                return Json(new { status = true, template });
-            }
-            catch (Newtonsoft.Json.JsonException ex)
-            {
-                _logger.LogError(ex, "Failed to parse email templates");
-                return Json(new { status = false, message = "Failed to parse email templates." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving email template");
-                return Json(new { status = false, message = $"Error retrieving email template: {ex.Message}" });
-            }
-        }
-
         // =====================================================================
         // Dynamic notifications: SMS provider settings, per-service notification
         // rules, and the workflow steps used to build recipient options.
-        // =====================================================================
-        // =====================================================================
-        // Dynamic notifications: SMS provider settings, per-service notification
-        // rules, and the workflow steps used to build recipient options.
+        // Email/SMS message templates live per-service in services.notificationconfig.
         // =====================================================================
         [HttpGet]
         public async Task<IActionResult> GetSmsSettings()
@@ -680,7 +563,6 @@ namespace SahayataNidhi.Controllers
                     sms.Senderid,
                     sms.Successindicator,
                     sms.Enabled,
-                    sms.Templates, // Returns the JSON array string directly
                     HasPassword = !string.IsNullOrEmpty(sms.Password),
                     HasApiKey = !string.IsNullOrEmpty(sms.Apikey)
                 }
@@ -904,15 +786,6 @@ namespace SahayataNidhi.Controllers
             {
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var type = await dbcontext.ExpirationTypes.FindAsync(id);
-            if (type == null)
-                return NotFound(new { status = false, message = "Record not found" });
-            return Ok(new { status = true, data = type });
         }
 
         [HttpPost]

@@ -69,8 +69,6 @@ namespace SendEmails
 
         public async Task SendEmail(string email, string subject, string message)
         {
-            throw new NotImplementedException("SendEmail is temporarily disabled.");
-            // Call the attachment method with null data for simplicity
             await SendEmailWithAttachments(email, subject, message, null!, null!);
         }
     }

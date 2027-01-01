@@ -36,22 +36,6 @@ namespace SahayataNidhi.Controllers
             public string? CreatedBy { get; set; }
         }
 
-        public class ReportColumn
-        {
-            public string? Name { get; set; }
-            public string? JsonPath { get; set; }
-            public string? Display { get; set; }
-            public string? Type { get; set; }
-        }
-
-        public class ReportFilter
-        {
-            public string? Field { get; set; }
-            public string? JsonPath { get; set; }
-            public string? Operator { get; set; }
-            public object? Value { get; set; }
-        }
-
         public string GetOfficerAreaForHistory(string accessLevel, int? accessCode) => _referenceData.GetOfficerAreaForHistory(accessLevel, accessCode);
 
         public string GetOfficerArea(string accessLevel, dynamic formDetails) => _referenceData.GetOfficerArea(accessLevel, formDetails);

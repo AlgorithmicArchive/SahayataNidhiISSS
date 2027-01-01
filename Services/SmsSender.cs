@@ -1,10 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using EncryptionHelper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using SahayataNidhi.Helpers;
 using SahayataNidhi.Models.Entities;
 using SahayataNidhi.Services;
-using SahayataNidhi.Helpers; // 🌟 NEW
+
+namespace SahayataNidhi.Services;
 
 public class SmsSender(
     ILogger<SmsSender> logger,
@@ -14,131 +23,169 @@ public class SmsSender(
     IConfiguration configuration) : ISmsSender
 {
     private readonly ILogger<SmsSender> _logger = logger;
+    private readonly SwdjkContext _dbcontext = dbcontext;
     private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
     private readonly IEncryptionService _encryptionService = encryptionService;
     private readonly IConfiguration _configuration = configuration;
 
-    public Task<bool> SendSmsAsync(string to, string message)
-        => SendCoreAsync(to, message, templateId: null, variables: Array.Empty<string>());
+    public Task<bool> SendSmsAsync(string to, string message, string? templateId = null)
+        => SendCoreAsync(to, message, templateId, Array.Empty<string>());
 
     public Task<bool> SendTemplateSmsAsync(string to, string templateId, params string[] variables)
-        => SendCoreAsync(to, message: null, templateId, variables ?? Array.Empty<string>());
+        => SendCoreAsync(to, message: null, templateId, variables);
 
     private async Task<bool> SendCoreAsync(string to, string? message, string? templateId, string[] variables)
     {
-        var sms = await dbcontext.Smssettings.AsNoTracking().FirstOrDefaultAsync();
+        var sms = await _dbcontext.Smssettings.AsNoTracking().FirstOrDefaultAsync();
         if (sms == null)
         {
-            _logger.LogInformation("SMS: no provider configured; skipping send to {To}", to);
+            _logger.LogInformation("SMS: No provider configured; skipping send to {To}", to);
             return true;
         }
         if (sms.Enabled != true)
         {
-            _logger.LogInformation(
-                "SMS: provider '{Provider}' disabled; simulated send to {To} [template={TemplateId}, vars={Vars}]",
-                sms.Providername, to, templateId ?? "-", string.Join(" | ", variables));
+            _logger.LogInformation("SMS: Provider '{Provider}' disabled; simulated send to {To}", sms.Providername, to);
             return true;
-        }
-        if (string.IsNullOrWhiteSpace(sms.Apiurl))
-        {
-            _logger.LogWarning("SMS: provider '{Provider}' enabled but ApiUrl is empty.", sms.Providername);
-            return false;
         }
 
         try
         {
-            string apikey = string.IsNullOrEmpty(sms.Apikey)
-                ? ""
-                : _encryptionService.Decrypt(sms.Apikey, _configuration["Encryption:Key"]!);
-
-            string senderId = sms.Senderid ?? "";
-            string method = string.IsNullOrWhiteSpace(sms.Httpmethod) ? "POST" : sms.Httpmethod.ToUpperInvariant();
-
-            string url = Replace(sms.Apiurl, to, message, senderId, apikey, templateId, variables);
-
-            var request = new HttpRequestMessage(new HttpMethod(method), url);
-
-            if (string.Equals(sms.Keylocation, "header", StringComparison.OrdinalIgnoreCase))
-                request.Headers.TryAddWithoutValidation(sms.Keyname ?? "authkey", apikey);
-
-            string? contentType = null;
-            string? body = null;
-
-            // 🌟 FIX: Use GetTemplateBody() extension method instead of Bodytemplate
-            string bodyTemplate = sms.GetTemplateBody();
-
-            if (!string.IsNullOrWhiteSpace(bodyTemplate))
+            // Route on the integration type selected in the Designer (providertype),
+            // not the free-text display name (providername).
+            if (string.Equals(sms.Providertype, "MobileSeva", StringComparison.OrdinalIgnoreCase))
             {
-                body = Replace(bodyTemplate, to, message, senderId, apikey, templateId, variables);
-                contentType = InferContentType(bodyTemplate);
-            }
-            else if (method != "GET")
-            {
-                body = templateId != null
-                    ? BuildDefaultTemplateBody(to, senderId, apikey, templateId, variables)
-                    : $"mobile={Uri.EscapeDataString(to)}&message={Uri.EscapeDataString(message ?? "")}&sender={Uri.EscapeDataString(senderId)}&key={Uri.EscapeDataString(apikey)}";
-                contentType = "application/x-www-form-urlencoded";
+                return await SendMobileSevaAsync(sms, to, message, templateId);
             }
 
-            if (body != null)
-            {
-                if (contentType == "application/x-www-form-urlencoded")
-                {
-                    request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
-                    request.Content.Headers.TryAddWithoutValidation("Content-Type", "application/x-www-form-urlencoded");
-                }
-                else
-                {
-                    request.Content = new StringContent(body, Encoding.UTF8, contentType ?? "text/plain");
-                }
-            }
-
-            _logger.LogInformation(
-                "SMS: sending to {To} via {Provider} -> {Method} {Url} [template={TemplateId}]",
-                to, sms.Providername, method, SanitizeUrl(url), templateId ?? "-");
-
-            var client = _httpClientFactory.CreateClient("SmsSender");
-            client.Timeout = TimeSpan.FromSeconds(30);
-            using var response = await client.SendAsync(request);
-            string responseBody = await response.Content.ReadAsStringAsync();
-
-            bool ok = response.IsSuccessStatusCode;
-            if (!string.IsNullOrWhiteSpace(sms.Successindicator))
-            {
-                var indicator = sms.Successindicator.Trim();
-                bool contains = responseBody.Contains(indicator, StringComparison.OrdinalIgnoreCase);
-                ok = ok && contains;
-                _logger.LogInformation("SMS: provider response matched success indicator '{Indicator}': {Matched}", indicator, contains);
-            }
-
-            if (!ok)
-                _logger.LogWarning("SMS: provider returned {(int)response.StatusCode}: {Body}", (int)response.StatusCode, Truncate(responseBody, 500));
-
-            return ok;
+            return await SendGenericAsync(sms, to, message, templateId, variables);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "SMS: send failed to {To}", to);
+            _logger.LogError(ex, "SMS: Send failed to {To}", to);
             return false;
         }
     }
 
-    /// <summary>Fallback DLT-style form body when the provider has no template configured.</summary>
-    private static string BuildDefaultTemplateBody(string to, string senderId, string apikey, string templateId, string[] variables)
+    private async Task<bool> SendMobileSevaAsync(Smssettings sms, string to, string? message, string? templateId)
     {
-        var sb = new StringBuilder();
-        sb.Append("templateid=").Append(Uri.EscapeDataString(templateId));
-        sb.Append("&mobiles=").Append(Uri.EscapeDataString(to));
-        sb.Append("&sender=").Append(Uri.EscapeDataString(senderId));
-        sb.Append("&authkey=").Append(Uri.EscapeDataString(apikey));
-        for (int i = 0; i < variables.Length; i++)
-            sb.Append("&var").Append(i + 1).Append('=').Append(Uri.EscapeDataString(variables[i] ?? ""));
-        return sb.ToString();
+        string username = sms.Username ?? "";
+        string password = string.IsNullOrEmpty(sms.Password)
+            ? ""
+            : _encryptionService.Decrypt(sms.Password, _configuration["Encryption:Key"]!);
+        string senderId = sms.Senderid ?? "";
+        string secureKey = string.IsNullOrEmpty(sms.Apikey)
+            ? ""
+            : _encryptionService.Decrypt(sms.Apikey, _configuration["Encryption:Key"]!);
+
+        // The DLT template id is supplied per-service by the NotificationDispatcher.
+        string currentTemplateId = templateId ?? "";
+        string content = (message ?? "").Trim();
+
+        // Mobile Seva strictly requires SHA1 for password and SHA512 for the composite request key
+        string encryptedPassword = ComputeHash(password, "SHA1");
+        string requestKey = ComputeHash($"{username}{senderId}{content}{secureKey}", "SHA512");
+
+        var values = new Dictionary<string, string>
+        {
+            { "username", username },
+            { "password", encryptedPassword },
+            { "senderid", senderId },
+            { "content", content },
+            { "key", requestKey },
+            { "templateid", currentTemplateId },
+            { "smsservicetype", "transactional" },
+            { "mobileno", to.Trim() }
+        };
+
+        string url = string.IsNullOrWhiteSpace(sms.Apiurl)
+            ? "https://msdgweb.mgov.gov.in/esms/sendsmsrequestDLT"
+            : sms.Apiurl;
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new FormUrlEncodedContent(values)
+        };
+
+        return await ExecuteRequestAsync(sms, to, request, templateId);
     }
 
-    private static string Replace(
-        string template, string to, string? message, string senderId, string apikey,
-        string? templateId, string[] variables)
+    private async Task<bool> SendGenericAsync(Smssettings sms, string to, string? message, string? templateId, string[] variables)
+    {
+        if (string.IsNullOrWhiteSpace(sms.Apiurl))
+        {
+            _logger.LogWarning("SMS: Provider '{Provider}' enabled but ApiUrl is empty.", sms.Providername);
+            return false;
+        }
+
+        string apikey = string.IsNullOrEmpty(sms.Apikey)
+            ? ""
+            : _encryptionService.Decrypt(sms.Apikey, _configuration["Encryption:Key"]!);
+
+        string senderId = sms.Senderid ?? "";
+        string method = string.IsNullOrWhiteSpace(sms.Httpmethod) ? "POST" : sms.Httpmethod.ToUpperInvariant();
+        string url = Replace(sms.Apiurl, to, message, senderId, apikey, templateId, variables);
+
+        var request = new HttpRequestMessage(new HttpMethod(method), url);
+
+        if (string.Equals(sms.Keylocation, "header", StringComparison.OrdinalIgnoreCase))
+        {
+            request.Headers.TryAddWithoutValidation(sms.Keyname ?? "authkey", apikey);
+        }
+
+        // FIX: forward BOTH the rendered message body and the templateId.
+        // Previously the message was discarded whenever a templateId was set, so
+        // any provider that reads `message`/`content` received nothing, and the
+        // template path emitted a `templateid` with zero variables.
+        if (method != "GET")
+        {
+            var body = new StringBuilder();
+            body.Append("mobile=").Append(Uri.EscapeDataString(to));
+            body.Append("&message=").Append(Uri.EscapeDataString(message ?? ""));
+            body.Append("&sender=").Append(Uri.EscapeDataString(senderId));
+            body.Append("&key=").Append(Uri.EscapeDataString(apikey));
+
+            if (!string.IsNullOrWhiteSpace(templateId))
+                body.Append("&templateid=").Append(Uri.EscapeDataString(templateId));
+
+            for (int i = 0; i < variables.Length; i++)
+                body.Append("&var").Append(i + 1).Append('=').Append(Uri.EscapeDataString(variables[i] ?? ""));
+
+            request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body.ToString()));
+            request.Content.Headers.TryAddWithoutValidation("Content-Type", "application/x-www-form-urlencoded");
+        }
+
+        return await ExecuteRequestAsync(sms, to, request, templateId);
+    }
+    private async Task<bool> ExecuteRequestAsync(Smssettings sms, string to, HttpRequestMessage request, string? templateId)
+    {
+        _logger.LogInformation(
+            "SMS: Sending to {To} via {Provider} -> {Method} {Url} [template={TemplateId}]",
+            to, sms.Providername, request.Method, SanitizeUrl(request.RequestUri?.ToString() ?? ""), templateId ?? "-");
+
+        var client = _httpClientFactory.CreateClient("SmsSender");
+        client.Timeout = TimeSpan.FromSeconds(30);
+
+        using var response = await client.SendAsync(request);
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        bool ok = response.IsSuccessStatusCode;
+        if (!string.IsNullOrWhiteSpace(sms.Successindicator))
+        {
+            var indicator = sms.Successindicator.Trim();
+            bool contains = responseBody.Contains(indicator, StringComparison.OrdinalIgnoreCase);
+            ok = ok && contains;
+            _logger.LogInformation("SMS: Provider response matched success indicator '{Indicator}': {Matched}", indicator, contains);
+        }
+
+        if (!ok)
+        {
+            _logger.LogWarning("SMS: Provider returned {StatusCode}: {Body}", (int)response.StatusCode, Truncate(responseBody, 500));
+        }
+
+        return ok;
+    }
+
+    private static string Replace(string template, string to, string? message, string senderId, string apikey, string? templateId, string[] variables)
     {
         string result = template
             .Replace("{to}", Uri.EscapeDataString(to))
@@ -153,16 +200,9 @@ public class SmsSender(
         return result;
     }
 
-    private static string InferContentType(string bodyTemplate)
+    private static string SanitizeUrl(string? url)
     {
-        var trimmed = bodyTemplate.TrimStart();
-        if (trimmed.StartsWith('{') || trimmed.StartsWith('['))
-            return "application/json";
-        return "application/x-www-form-urlencoded";
-    }
-
-    private static string SanitizeUrl(string url)
-    {
+        if (string.IsNullOrEmpty(url)) return "";
         try
         {
             var uri = new Uri(url);
@@ -182,8 +222,22 @@ public class SmsSender(
 
     private static string Truncate(string value, int max) => value.Length <= max ? value : value[..max] + "…";
 
-    public Task SendSmsAsync(string mobileNumber, string message, string? templateId = null)
+    private static string ComputeHash(string input, string algorithm)
     {
-        throw new NotImplementedException();
+        using var hash = algorithm.ToUpperInvariant() switch
+        {
+            "SHA1" => (HashAlgorithm)SHA1.Create(),
+            "SHA512" => (HashAlgorithm)SHA512.Create(),
+            _ => throw new ArgumentException($"Unsupported hash algorithm: {algorithm}")
+        };
+
+        byte[] inputBytes = Encoding.UTF8.GetBytes(input);
+        byte[] hashBytes = hash.ComputeHash(inputBytes);
+
+        var result = new StringBuilder(hashBytes.Length * 2);
+        foreach (byte value in hashBytes)
+            result.Append(value.ToString("x2"));
+
+        return result.ToString();
     }
 }

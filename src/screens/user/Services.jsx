@@ -264,7 +264,7 @@ export default function Services() {
 
       <TableCard>
         <ServerSideTable
-          url="/User/GetServices"
+          url="/api/getservices"
           extraParams={{}}
           actionFunctions={actionFunctions}
           Title={"Available Services"}

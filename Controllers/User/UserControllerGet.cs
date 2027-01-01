@@ -143,7 +143,7 @@ namespace SahayataNidhi.Controllers.User
 
             return Json(new { data, columns, totalRecords });
         }
-       
+
         public IActionResult PaymentApplications(int pageIndex = 0, int pageSize = 10)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -590,6 +590,7 @@ namespace SahayataNidhi.Controllers.User
             return Json(new { data, columns, totalRecords, customActions = new { } });
         }
 
+        [Route("/api/getservices")]
         public IActionResult GetServices(int pageIndex = 0, int pageSize = 10)
         {
             // Fetch and materialize all active services

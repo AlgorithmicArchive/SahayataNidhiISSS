@@ -21,7 +21,6 @@ public partial class SwdjkContext : DbContext
 
     public virtual DbSet<Applicationperdistrict> Applicationperdistrict { get; set; }
 
-    public virtual DbSet<Applicationswithexpiringeligibility> Applicationswithexpiringeligibility { get; set; }
 
     public virtual DbSet<Auditlogs> Auditlogs { get; set; }
 
@@ -223,28 +222,6 @@ public partial class SwdjkContext : DbContext
                 .HasColumnName("financialyear");
             entity.Property(e => e.Serviceid).HasColumnName("serviceid");
             entity.Property(e => e.Type).HasMaxLength(30);
-        });
-
-        modelBuilder.Entity<Applicationswithexpiringeligibility>(entity =>
-        {
-            entity.HasKey(e => e.ExpiringId).HasName("applicationswithexpiringeligibility_pkey");
-
-            entity.ToTable("applicationswithexpiringeligibility");
-
-            entity.Property(e => e.ExpiringId).HasColumnName("expiring_id");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("CURRENT_DATE")
-                .HasColumnName("created_at");
-            entity.Property(e => e.ExpirationDate)
-                .HasMaxLength(100)
-                .HasColumnName("expiration_date");
-            entity.Property(e => e.MailSent)
-                .HasDefaultValue(0)
-                .HasColumnName("mail_sent");
-            entity.Property(e => e.Referencenumber)
-                .HasMaxLength(50)
-                .HasColumnName("referencenumber");
-            entity.Property(e => e.Serviceid).HasColumnName("serviceid");
         });
 
         modelBuilder.Entity<Auditlogs>(entity =>

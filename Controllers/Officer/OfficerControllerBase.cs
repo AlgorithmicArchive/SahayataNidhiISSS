@@ -101,39 +101,6 @@ namespace SahayataNidhi.Controllers.Officer
             return officer!;
         }
 
-        // =====================================================================
-        // Dashboard counts cache (Layer 1)
-        //
-        // Counts are expensive at State/Division level (get_dashboard_counts
-        // expands JSONB workflow/formdetails across all rows). We cache the
-        // per-scope result for a short TTL and invalidate only on actions taken
-        // by the same officer. Cross-officer staleness is bounded by the TTL.
-        // =====================================================================
-        protected const string DashboardCountCachePrefix = "officer:dashboard:counts:";
-
-        protected static readonly TimeSpan DashboardCountCacheTtl = TimeSpan.FromSeconds(60);
-
-        protected string BuildDashboardCountKey(string accessLevel, int? accessCode, string role, int serviceId)
-            => $"{DashboardCountCachePrefix}{accessLevel}|{accessCode}|{role}|{serviceId}";
-
-        /// <summary>
-        /// Removes the cached dashboard counts for the acting officer's scope.
-        /// Call after any successful action that changes application statuses.
-        /// </summary>
-        /// <param name="accessLevel">Officer access level (State/Division/District/Tehsil).</param>
-        /// <param name="accessCode">Officer access code.</param>
-        /// <param name="role">Officer designation/role.</param>
-        /// <param name="serviceId">Service whose counts changed; removes that key.</param>
-        protected void InvalidateDashboardCounts(string accessLevel, int? accessCode, string role, int? serviceId = null)
-        {
-            if (serviceId.HasValue)
-            {
-                _memoryCache.Remove(BuildDashboardCountKey(accessLevel, accessCode, role, serviceId.Value));
-            }
-            // If serviceId is unknown we intentionally do nothing — the 60s TTL
-            // is the backstop, so a stale value can never live longer than that.
-        }
-
         public string GetAccessArea(string AccessLevel, int? AccessCode)
         {
             if (AccessLevel == "Tehsil")
@@ -280,9 +247,6 @@ namespace SahayataNidhi.Controllers.Officer
             details.Currentplayer = (int)currentPlayer!["playerId"]!;
             dbcontext.SaveChanges();
 
-            // Invalidate cached dashboard counts owned by this officer (TTL is the outer backstop).
-            InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, details.Serviceid);
-
             helper.InsertHistory(applicationId, "Pulled Application", (string)currentPlayer["designation"]!, "Call back Application", officer.AccessLevel!, (int)officer.AccessCode!);
 
 
@@ -356,9 +320,6 @@ namespace SahayataNidhi.Controllers.Officer
             corrigendum.Workflow = players.ToString();
             corrigendum.Currentplayer = (int)currentPlayer["playerId"]!;
             dbcontext.SaveChanges();
-
-            // ★ Invalidate Cache & Log History
-            InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, corrigendum.Serviceid);
 
             helper.InsertHistory(
                 corrigendum.Referencenumber,
@@ -447,8 +408,6 @@ namespace SahayataNidhi.Controllers.Officer
 
             dbcontext.SaveChanges();
 
-            InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, withheldApp.Serviceid);
-
             helper.InsertHistory(
                 withheldApp.Referencenumber,
                 "Pulled Withheld Application",
@@ -460,12 +419,6 @@ namespace SahayataNidhi.Controllers.Officer
 
             return Json(new { status = true, message = "Withheld application pulled successfully." });
         }       // ★ Add this DTO class at the bottom of your controller (or in your Models folder)
-        public class PullWithheldRequest
-        {
-            public string ReferenceNumber { get; set; } = "";
-            public int ServiceId { get; set; }
-        }
-
         [HttpPost]
         public async Task<IActionResult> HandleAction([FromForm] IFormCollection form)
         {
@@ -810,7 +763,6 @@ namespace SahayataNidhi.Controllers.Officer
                     await dbcontext.SaveChangesAsync();
                     _logger.LogInformation("SaveChanges succeeded | AppID: {AppId} | Action: {Action}", applicationId, action);
 
-                    InvalidateDashboardCounts(cleanAccessLevel, cleanAccessCode, officer.Role!, formdetails.Serviceid);
                 }
                 catch (DbUpdateException dbEx)
                 {

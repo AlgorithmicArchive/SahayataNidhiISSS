@@ -284,7 +284,7 @@ export default function ReportsAdmin() {
           <Box ref={tableRef}>
             <ServerSideTable
               key={`${district}-${service}-${selectedStatus}`}
-              url={`/Admin/GetApplicationsForReports`}
+              url={`/api/getapplicationsforreports`}
               extraParams={extraParams}
               Title={isTehsil ? "Tehsil Wise Reports" : "District Wise Reports"}
               showDownloadButtons={true}

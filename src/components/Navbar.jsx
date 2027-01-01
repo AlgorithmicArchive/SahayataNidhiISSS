@@ -372,6 +372,11 @@ const MyNavbar = () => {
           path: "/admin/manageEligibilityCriteria",
           key: "admin-eligibility-criteria",
         },
+        {
+          name: "Test Access",
+          path: "/admin/sandboxaccess",
+          key: "admin-test-access",
+        },
       );
     }
     if (userType === "Designer" && verified) {

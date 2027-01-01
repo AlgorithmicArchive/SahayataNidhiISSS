@@ -211,11 +211,12 @@ builder.Services.AddScoped<SessionRepository>();
 builder.Services.AddScoped<IReferenceDataService, ReferenceDataService>();
 builder.Services.AddScoped<ApplicationCounterService>();
 builder.Services.AddScoped<CronServices>();
-builder.Services.AddTransient<ISmsSender, DatabaseSmsSender>();
 builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<RsaKeyService>();
+// Register the SMS Sender service
+builder.Services.AddScoped<ISmsSender, SmsSender>();
 var modelPath = Path.Combine(builder.Environment.WebRootPath, "Models");
 var faceRecognition = FaceRecognition.Create(modelPath);
 builder.Services.AddSingleton(faceRecognition);

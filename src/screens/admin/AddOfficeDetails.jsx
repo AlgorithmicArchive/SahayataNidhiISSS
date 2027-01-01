@@ -94,8 +94,8 @@ export default function AddOfficeDetails() {
     (async () => {
       try {
         const [offRes, divRes] = await Promise.all([
-          axiosInstance.get("/Admin/GetOfficesType"),
-          axiosInstance.get("/Admin/GetDivisions"),
+          axiosInstance.get("/api/getofficestype"),
+          axiosInstance.get("/api/getdivisions"),
         ]);
         setOffices(extractArray(offRes.data.officesType));
         const divs = extractArray(divRes.data.divisions);
@@ -129,7 +129,7 @@ export default function AddOfficeDetails() {
     }
     setLoadingDistricts(true);
     axiosInstance
-      .get(`/Admin/GetDistricts`, {
+      .get(`/api/getdistricts`, {
         params: { divisionId: divisionCode, officeType: officeTypeId },
       })
       .then((res) => setDistricts(extractArray(res.data)))
@@ -156,7 +156,7 @@ export default function AddOfficeDetails() {
           divisionCode: divisionCode,
           districtCode: districtCode || 0,
         };
-        const res = await axiosInstance.get("/Admin/GetParentOfficeDetails", {
+        const res = await axiosInstance.get("/api/getparentofficedetails", {
           params,
         });
         setParentCandidates(extractArray(res.data));
@@ -206,7 +206,7 @@ export default function AddOfficeDetails() {
         fd.append("ParentOfficeDetailId", data.parentOfficeDetailId);
       }
 
-      const res = await axiosInstance.post("/Admin/AddOfficeDetail", fd);
+      const res = await axiosInstance.post("/api/addofficedetail", fd);
       if (res.data.status) {
         setMsg({
           title: "Success",
@@ -239,7 +239,7 @@ export default function AddOfficeDetails() {
         fd.append("ParentOfficeDetailId", data.parentOfficeDetailId);
       }
 
-      const res = await axiosInstance.post("/Admin/UpdateOfficeDetail", fd);
+      const res = await axiosInstance.post("/api/updateofficedetail", fd);
       if (res.data.status) {
         setMsg({ title: "Updated", message: "Saved.", type: "success" });
         setShowMsg(true);
@@ -257,7 +257,7 @@ export default function AddOfficeDetails() {
     try {
       const fd = new FormData();
       fd.append("OfficeDetailId", id);
-      const res = await axiosInstance.post("/Admin/DeleteOfficeDetail", fd);
+      const res = await axiosInstance.post("/api/deleteofficedetail", fd);
       if (res.data.status) {
         setMsg({ title: "Deleted", message: "Done.", type: "success" });
         setShowMsg(true);
@@ -591,7 +591,7 @@ export default function AddOfficeDetails() {
           </Box>
 
           <ServerSideTable
-            url="/Admin/GetOfficeDetails"
+            url="/api/getofficedetails"
             Title="Existing Office Details"
             extraParams={{}}
             canSanction={false}

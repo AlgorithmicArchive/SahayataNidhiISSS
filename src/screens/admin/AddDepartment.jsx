@@ -75,7 +75,7 @@ export default function AddDepartment() {
       formData.append("DepartmentName", data.departmentName);
 
       const response = await axiosInstance.post(
-        "/Admin/AddDepartment",
+        "/api/adddepartment",
         formData,
       );
 
@@ -111,7 +111,7 @@ export default function AddDepartment() {
       formData.append("DepartmentName", data.departmentName);
 
       const response = await axiosInstance.post(
-        "/Admin/UpdateDepartment",
+        "/api/updatedepartment",
         formData,
       );
 
@@ -146,7 +146,7 @@ export default function AddDepartment() {
       formData.append("DepartmentId", departmentId);
 
       const response = await axiosInstance.post(
-        "/Admin/DeleteDepartment",
+        "/api/deletedepartment",
         formData,
       );
 
@@ -285,7 +285,7 @@ export default function AddDepartment() {
       </Box>
 
       <ServerSideTable
-        url="/Admin/GetDepartments"
+        url="/api/getdepartments"
         Title="Existing Departments"
         extraParams={{}}
         canSanction={false}

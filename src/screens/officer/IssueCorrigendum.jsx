@@ -863,14 +863,28 @@ export default function IssueDocumentChange() {
             return a.trim() === "" || a === "undefined" || a === "null";
           case "isNotEmpty":
             return !(a.trim() === "" || a === "undefined" || a === "null");
+          // `actual` is undefined only when the field does not exist in the
+          // application's form data (a blank field comes back as "").
+          case "isPresent":
+            return actual !== undefined;
+          case "isNotPresent":
+            return actual === undefined;
           default:
             return true;
         }
       };
 
-      return condition.logic === "OR"
-        ? condition.conditions.some(checkOne)
-        : condition.conditions.every(checkOne);
+      // An entry is a leaf {field, operator, value} or a nested group
+      // {logic, conditions:[...]} — evaluated recursively.
+      const evalGroup = (g) => {
+        const test = (c) =>
+          c && Array.isArray(c.conditions) ? evalGroup(c) : checkOne(c);
+        return g.logic === "OR"
+          ? g.conditions.some(test)
+          : g.conditions.every(test);
+      };
+
+      return evalGroup(condition);
     },
     [findFormDetailValueDeep],
   );

@@ -68,7 +68,7 @@ export default function AddOffices() {
       setIsLoading(true);
       try {
         const response = await axiosInstance.get(
-          "/Admin/GetCurrentAdminDetails",
+          "/api/getcurrentdetails",
         );
         if (!response.data || !response.data.additionalDetails) {
           throw new Error("Officer data is missing");
@@ -107,7 +107,7 @@ export default function AddOffices() {
       formData.append("AccessLevel", data.accessLevel);
       formData.append("DepartmentId", departmentId.toString());
 
-      const response = await axiosInstance.post("/Admin/AddOffice", formData);
+      const response = await axiosInstance.post("/api/addoffice", formData);
 
       if (response.data.status) {
         setModalMessage({
@@ -140,7 +140,7 @@ export default function AddOffices() {
       formData.append("DepartmentId", departmentId.toString());
 
       const response = await axiosInstance.post(
-        "/Admin/UpdateOffice",
+        "/api/updateoffice",
         formData,
       );
 
@@ -169,7 +169,7 @@ export default function AddOffices() {
       const formData = new FormData();
       formData.append("OfficeId", officeId);
       const response = await axiosInstance.post(
-        "/Admin/DeleteOffice",
+        "/api/deleteoffice",
         formData,
       );
 
@@ -406,7 +406,7 @@ export default function AddOffices() {
           </Box>
 
           <ServerSideTable
-            url="/Admin/GetOffices"
+            url="/api/getoffices"
             Title="Existing Offices"
             extraParams={{}}
             canSanction={false}

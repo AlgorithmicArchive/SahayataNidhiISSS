@@ -247,29 +247,4 @@ public class TokenValidResponse
 }
 
 /* ---------- LOGOUT ---------- */
-public class LogoutResponse
-{
-    [JsonPropertyName("status")]
-    public string? Status { get; set; }
-
-    [JsonPropertyName("message")]
-    public string? Message { get; set; }
-}
-
-/* ---------- USER (after decryption) ---------- */
-public class JanParichayUser
-{
-    [JsonPropertyName("FirstName")] public string? FirstName { get; set; }
-    [JsonPropertyName("LastName")] public string? LastName { get; set; }
-    [JsonPropertyName("Email")] public string? Email { get; set; }
-    [JsonPropertyName("MobileNo")] public string? MobileNo { get; set; }
-    [JsonPropertyName("Designation")] public string? Designation { get; set; }
-    [JsonPropertyName("UserId")] public string? UserId { get; set; }
-    [JsonPropertyName("ParichayId")] public string? ParichayId { get; set; }
-    [JsonPropertyName("BrowserId")] public string? BrowserId { get; set; }
-    [JsonPropertyName("SessionId")] public string? SessionId { get; set; }
-    [JsonPropertyName("ClientToken")] public string? ClientToken { get; set; }
-    [JsonPropertyName("LoginId")] public string? LoginId { get; set; }
-    [JsonPropertyName("ServiceAccessTime")]
-    public long ServiceAccessTime { get; set; }
-}
+/* ---------- USER (after decryption) ---------- */

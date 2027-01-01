@@ -64,18 +64,6 @@ export const fetchDataPost = async (
   }
 };
 
-export async function SetServiceId(formData) {
-  try {
-    // Make POST request to the desired endpoint with formData as the body
-    const response = await axiosInstance.post("/User/SetServiceForm", formData);
-    return response.data;
-  } catch (error) {
-    // Handle error
-    console.error("Error setting service ID:", error);
-    throw error;
-  }
-}
-
 export async function GetServiceContent(ServiceId) {
   try {
     const response = await axiosInstance.get("/Base/GetServiceContent", {
@@ -87,24 +75,6 @@ export async function GetServiceContent(ServiceId) {
     throw error;
   }
 }
-
-export const fetchDistrictsForService = async (setDistrictOptions) => {
-  try {
-    const response = await axiosInstance.get("/User/GetDistrictsForService");
-    const { status, districts } = response.data;
-    if (status) {
-      const formattedDistricts = districts.map((district) => ({
-        label: district.districtName,
-        value: district.districtId,
-      }));
-      setDistrictOptions(formattedDistricts);
-    } else {
-      alert("Failed to load districts.");
-    }
-  } catch (error) {
-    console.error("Error fetching districts:", error);
-  }
-};
 
 export const fetchDistricts = async (setDistrictOptions) => {
   try {

@@ -44,7 +44,7 @@ export default function ValidateOfficer() {
       }}
     >
       <ServerSideTable
-        url={"/Admin/GetOfficerToValidate"}
+        url={"/api/getofficertovalidate"}
         extraParams={{}}
         actionFunctions={actionFunctions}
         refreshTrigger={true}

@@ -225,7 +225,7 @@ export default function AddAdmin() {
       setIsLoading(true);
       try {
         const adminResponse = await axiosInstance.get(
-          "/Admin/GetCurrentAdminDetails",
+          "/api/getcurrentdetails",
         );
         if (!adminResponse.data || !adminResponse.data.additionalDetails) {
           throw new Error("Admin data is missing");
@@ -321,7 +321,7 @@ export default function AddAdmin() {
       formData.append("department", data.department);
       formData.append("AdditionalDetails", JSON.stringify(additionalDetails));
 
-      const response = await axiosInstance.post("/Admin/AddAdmin", formData);
+      const response = await axiosInstance.post("/api/addmanager", formData);
       if (response.data.status) {
         setShowMessageModal(true);
         setValue("name", "");

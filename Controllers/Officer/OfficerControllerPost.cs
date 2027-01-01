@@ -211,9 +211,6 @@ namespace SahayataNidhi.Controllers.Officer
                 await dbcontext.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                InvalidateDashboardCounts(
-                    officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
-
                 return Json(new
                 {
                     status = true,
@@ -360,8 +357,6 @@ namespace SahayataNidhi.Controllers.Officer
                     Serviceid, officer.Role, itemsToRemove.Count);
                 return Json(new { status = false, response = "Failed to remove from pool." });
             }
-
-            InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
 
             return Json(new
             {
@@ -672,7 +667,8 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 string type = form["type"].ToString();
-                if (string.IsNullOrWhiteSpace(type) || !new[] { "Corrigendum", "Correction", "Amendment" }.Contains(type))
+                if (string.IsNullOrWhiteSpace(type) ||
+                    !new[] { "Corrigendum", "Correction", "Amendment" }.Contains(type))
                 {
                     return BadRequest("Invalid or missing type. Must be 'Corrigendum', 'Correction', or 'Amendment'.");
                 }
@@ -723,7 +719,10 @@ namespace SahayataNidhi.Controllers.Officer
                     return BadRequest($"{type} fields are required.");
                 }
 
-                string? applicationId = form.ContainsKey("applicationId") && !string.IsNullOrWhiteSpace(form["applicationId"]) ? form["applicationId"].ToString() : null;
+                string? applicationId = form.ContainsKey("applicationId") &&
+                                        !string.IsNullOrWhiteSpace(form["applicationId"])
+                    ? form["applicationId"].ToString()
+                    : null;
 
                 JObject newCorrigendumFields;
                 try
@@ -736,7 +735,7 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 // ==========================================
-                // Date sanity check — unchanged from your original
+                // Date sanity check
                 // ==========================================
                 foreach (var prop in newCorrigendumFields.Properties())
                 {
@@ -749,11 +748,13 @@ namespace SahayataNidhi.Controllers.Officer
 
                     if (!string.IsNullOrEmpty(newValue) && newValue.Contains("-"))
                     {
-                        if (DateTime.TryParseExact(newValue, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+                        if (DateTime.TryParseExact(newValue, "yyyy-MM-dd",
+                                CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
                         {
                             if (parsedDate.Year < 1900 || parsedDate.Year > DateTime.Now.Year)
                             {
-                                return BadRequest($"Invalid date '{newValue}' for field '{prop.Name}'. Please check the year.");
+                                return BadRequest(
+                                    $"Invalid date '{newValue}' for field '{prop.Name}'. Please check the year.");
                             }
                         }
                     }
@@ -765,7 +766,8 @@ namespace SahayataNidhi.Controllers.Officer
                     return BadRequest($"Service with ID {serviceId} not found.");
                 }
 
-                var application = dbcontext.CitizenApplications.FirstOrDefault(a => a.Referencenumber == referenceNumber);
+                var application = dbcontext.CitizenApplications
+                    .FirstOrDefault(a => a.Referencenumber == referenceNumber);
                 if (application == null)
                 {
                     return BadRequest($"Application with reference number '{referenceNumber}' not found.");
@@ -773,10 +775,15 @@ namespace SahayataNidhi.Controllers.Officer
 
                 if (type == "Correction")
                 {
-                    var workFlow = JArray.Parse(application.Workflow ?? "[]");
-                    if (workFlow.Count <= application.Currentplayer || workFlow[application.Currentplayer!]!["designation"]?.ToString() != officer.Role)
+                    var appWorkflow = JArray.Parse(application.Workflow ?? "[]");
+                    if (appWorkflow.Count <= application.Currentplayer ||
+                        appWorkflow[application.Currentplayer!]!["designation"]?.ToString() != officer.Role)
                     {
-                        return Json(new { status = false, message = "You are not the current officer authorized to perform a Correction." });
+                        return Json(new
+                        {
+                            status = false,
+                            message = "You are not the current officer authorized to perform a Correction."
+                        });
                     }
                 }
 
@@ -787,12 +794,15 @@ namespace SahayataNidhi.Controllers.Officer
                 }
                 catch (JsonException ex)
                 {
-                    return BadRequest($"Failed to deserialize form details for application with reference number '{referenceNumber}': {ex.Message}");
+                    return BadRequest(
+                        $"Failed to deserialize form details for application with reference number '{referenceNumber}': {ex.Message}");
                 }
 
-                if (!formDetailsJObject.TryGetValue("Location", out JToken? locationToken) || locationToken.Type == JTokenType.Null)
+                if (!formDetailsJObject.TryGetValue("Location", out JToken? locationToken) ||
+                    locationToken.Type == JTokenType.Null)
                 {
-                    return BadRequest($"'Location' property is missing or null in form details for application with reference number '{referenceNumber}'.");
+                    return BadRequest(
+                        $"'Location' property is missing or null in form details for application with reference number '{referenceNumber}'.");
                 }
 
                 string location = locationToken.ToString();
@@ -809,10 +819,14 @@ namespace SahayataNidhi.Controllers.Officer
 
                 if (players.Count == 0)
                 {
-                    return Json(new { status = false, message = "No workflow players defined for this service." });
+                    return Json(new
+                    {
+                        status = false,
+                        message = "No workflow players defined for this service."
+                    });
                 }
 
-                // --- Handle enclosure files — unchanged ---
+                // --- Handle enclosure files ---
                 foreach (var prop in newCorrigendumFields.Properties())
                 {
                     if (prop.Name != "Files")
@@ -823,7 +837,8 @@ namespace SahayataNidhi.Controllers.Officer
                             string fileName = field["new_value"]?.ToString()!;
                             if (!string.IsNullOrWhiteSpace(fileName))
                             {
-                                var matchingFile = form.Files!.FirstOrDefault(f => Path.GetFileName(f.FileName) == fileName);
+                                var matchingFile = form.Files!
+                                    .FirstOrDefault(f => Path.GetFileName(f.FileName) == fileName);
                                 if (matchingFile != null && matchingFile.Length > 0)
                                 {
                                     string filePath = await helper.GetFilePath(matchingFile);
@@ -832,27 +847,32 @@ namespace SahayataNidhi.Controllers.Officer
                                 }
                                 else if (!serverFiles.Contains(fileName))
                                 {
-                                    return BadRequest($"File '{fileName}' for field '{prop.Name}' not found in uploaded files or server files.");
+                                    return BadRequest(
+                                        $"File '{fileName}' for field '{prop.Name}' not found in uploaded files or server files.");
                                 }
                             }
                         }
                     }
                 }
 
-                // --- Handle per-field supporting documents — unchanged ---
+                // --- Handle per-field supporting documents ---
                 var fieldSupportingFileMap = new Dictionary<string, IFormFile>();
 
-                foreach (var file in form.Files!)
+                if (form.Files != null)
                 {
-                    var contentDisposition = ContentDispositionHeaderValue.Parse(file.ContentDisposition);
-                    string fieldName = contentDisposition.Name?.Trim('"') ?? "";
-
-                    if (fieldName.StartsWith("fieldSupportingDocuments[") && fieldName.EndsWith("]"))
+                    foreach (var file in form.Files)
                     {
-                        string actualFieldName = fieldName.Substring(
-                            "fieldSupportingDocuments[".Length,
-                            fieldName.Length - "fieldSupportingDocuments[".Length - 1);
-                        fieldSupportingFileMap[actualFieldName] = file;
+                        var contentDisposition =
+                            ContentDispositionHeaderValue.Parse(file.ContentDisposition);
+                        string fieldName = contentDisposition.Name?.Trim('"') ?? "";
+
+                        if (fieldName.StartsWith("fieldSupportingDocuments[") && fieldName.EndsWith("]"))
+                        {
+                            string actualFieldName = fieldName.Substring(
+                                "fieldSupportingDocuments[".Length,
+                                fieldName.Length - "fieldSupportingDocuments[".Length - 1);
+                            fieldSupportingFileMap[actualFieldName] = file;
+                        }
                     }
                 }
 
@@ -874,29 +894,23 @@ namespace SahayataNidhi.Controllers.Officer
                     }
                 }
 
-
+                // ============================================================
+                // Branch: existing corrigendum vs new corrigendum
+                // ============================================================
                 if (applicationId != null)
                 {
-                    var corrigendum = dbcontext.Corrigendum.FirstOrDefault(c => c.Corrigendumid == applicationId && c.Type == type);
+                    var corrigendum = dbcontext.Corrigendum
+                        .FirstOrDefault(c => c.Corrigendumid == applicationId && c.Type == type);
                     if (corrigendum == null)
                     {
                         return BadRequest($"{type} with ID {applicationId} not found.");
                     }
 
                     // ═══════════════════════════════════════════════════════════════
-                    // FIX START — Replace the stored field set with the incoming payload
-                    //
-                    // OLD (buggy): merge-only loop — iterate payload, assign onto stored
-                    // JSON. Deleted fields (absent from payload) stayed in the stored
-                    // JSON, and GetApplicationForCorrigendum later applied their stale
-                    // new_value at sanction time.
-                    //
-                    // NEW: iterate the PAYLOAD, not the stored record.
+                    // FIX — Replace stored field set with incoming payload
                     //   • field in payload     → stored / overwritten  (edit OR addition)
                     //   • field not in payload → dropped               (deletion)
-                    // Works dynamically for ANY field name — no hard-coding.
-                    // `Files` is the only key carried forward from the old record
-                    // (per-role upload bucket, cannot be rebuilt from one payload).
+                    // `Files` carried forward from old record.
                     // ═══════════════════════════════════════════════════════════════
                     var existingFields = JObject.Parse(corrigendum.Corrigendumfields ?? "{}");
                     var corrigendumFields = new JObject();
@@ -929,12 +943,7 @@ namespace SahayataNidhi.Controllers.Officer
                     // FIX END
                     // ═══════════════════════════════════════════════════════════════
 
-                    // ── RECONSTRUCTED TAIL — match your original from here ──
-                    // Your original line was:  corrigendumFiles[officer.Role] = ...   (truncated)
-                    // Below is a best-effort reconstruction based on the entity fields
-                    // and on what GetApplicationForCorrigendum reads back. If your
-                    // original tail differs, use yours — the FIX block above is what
-                    // matters and slots in cleanly right before your original line.
+                    // --- Store files under this officer's role ---
                     var combinedFiles = Files
                         .Select(Path.GetFileName)
                         .Concat(enclosureFiles.Select(Path.GetFileName))
@@ -942,35 +951,71 @@ namespace SahayataNidhi.Controllers.Officer
                         .Distinct()
                         .ToList();
 
-                    var roleKey = !string.IsNullOrEmpty(officer.RoleShort) ? officer.RoleShort : officer.Role;
-                    if (!string.IsNullOrEmpty(roleKey) && combinedFiles.Count > 0)
-                    {
-                        var existing = corrigendumFiles[roleKey] is JArray arr
-                            ? arr.ToList()
-                            : new List<JToken>();
-
-                        foreach (var f in combinedFiles)
-                        {
-                            if (!existing.Any(t => t.ToString() == f))
-                                existing.Add(new JValue(f));
-                        }
-
-                        corrigendumFiles[roleKey] = new JArray(existing);
-                    }
+                    corrigendumFiles[officer.RoleShort!] = new JArray(combinedFiles);
 
                     corrigendum.Corrigendumfields = corrigendumFields.ToString(Formatting.None);
 
-                    var history = JsonConvert.DeserializeObject<List<dynamic>>(corrigendum.History ?? "[]")
-                                  ?? new List<dynamic>();
-
-                    history.Add(new
+                    // --- Original workflow handling ---
+                    JArray workFlow;
+                    try
                     {
-                        officer = officer.Name ?? officer.Role,
-                        status = "pending",
+                        workFlow = JArray.Parse(corrigendum.Workflow ?? "[]");
+                    }
+                    catch (JsonException ex)
+                    {
+                        return BadRequest($"Failed to parse existing workflow: {ex.Message}");
+                    }
+
+                    if (workFlow.Count == 0)
+                    {
+                        return BadRequest("Existing workflow is empty.");
+                    }
+
+                    int currentPlayerIndex = corrigendum.Currentplayer;
+                    if (currentPlayerIndex < 0 || currentPlayerIndex >= workFlow.Count)
+                    {
+                        return BadRequest("Invalid current player index.");
+                    }
+
+                    workFlow[currentPlayerIndex]["status"] = "forwarded";
+                    workFlow[currentPlayerIndex]["canPull"] = "true";
+                    workFlow[currentPlayerIndex]["remarks"] = remarks;
+                    workFlow[currentPlayerIndex]["completedAt"] = DateTime.Now.ToString(
+                        "dd MMM yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
+
+                    if (currentPlayerIndex + 1 < workFlow.Count)
+                    {
+                        workFlow[currentPlayerIndex + 1]["status"] = "pending";
+                        workFlow[currentPlayerIndex + 1]["remarks"] = "";
+                        workFlow[currentPlayerIndex + 1]["completedAt"] = "";
+                        corrigendum.Currentplayer = currentPlayerIndex + 1;
+                    }
+
+                    corrigendum.Workflow = JsonConvert.SerializeObject(workFlow);
+
+                    List<dynamic> history;
+                    try
+                    {
+                        history = JsonConvert.DeserializeObject<List<dynamic>>(corrigendum.History ?? "[]")
+                                  ?? new List<dynamic>();
+                    }
+                    catch (JsonException ex)
+                    {
+                        return BadRequest($"Failed to parse existing history: {ex.Message}");
+                    }
+
+                    var newHistoryEntry = new
+                    {
+                        actionTaker = officer.Role + " " +
+                                      GetOfficerArea(officer.AccessLevel!, formDetailsJObject),
+                        status = "forwarded",
                         remarks = remarks,
-                        actionTakenOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-                    });
+                        actionTakenOn = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
+                    };
+
+                    history.Add(newHistoryEntry);
                     corrigendum.History = JsonConvert.SerializeObject(history);
+                    corrigendum.Type = type;
 
                     dbcontext.Corrigendum.Update(corrigendum);
                     await dbcontext.SaveChangesAsync();
@@ -981,70 +1026,133 @@ namespace SahayataNidhi.Controllers.Officer
                         message = $"{type} submitted successfully.",
                         corrigendumId = corrigendum.Corrigendumid
                     });
-                    // ── END reconstructed tail ──
                 }
                 else
                 {
-                    // ── RECONSTRUCTED new-corrigendum branch — match your original ──
-                    var corrigendumFields = new JObject();
+                    // ═══════════════════════════════════════════════════════════════
+                    // New corrigendum — ORIGINAL flow restored
+                    // ═══════════════════════════════════════════════════════════════
+                    var Location = formDetailsJObject["Location"];
+                    int Districtid = Convert.ToInt32(
+                        Location!.FirstOrDefault(l => l["name"]!.ToString() == "District")!["value"]);
 
-                    foreach (var prop in newCorrigendumFields.Properties())
+                    var finYear = helper.GetCurrentFinancialYear();
+                    var districtDetails = dbcontext.District
+                        .FirstOrDefault(s => s.Districtid == Districtid);
+                    string districtShort = districtDetails!.Districtshort!;
+                    int count = GetCountPerDistrict(Districtid, serviceId);
+
+                    var random = new Random();
+                    var rnd = random.Next(100, 1000);
+
+                    string typeCode = type switch
                     {
-                        if (prop.Name == "Files") continue;
-                        corrigendumFields[prop.Name] = prop.Value;
+                        "Corrigendum" => "01",
+                        "Correction" => "02",
+                        "Amendment" => "03",
+                        _ => throw new ArgumentException("Invalid type")
+                    };
+
+                    string corrigendumNumber = string.Format(
+                        "01{0:D2}{1:D2}{2}{3}{4:D3}{5:D2}",
+                        service.Serviceid,
+                        districtDetails.Districtid,
+                        typeCode,
+                        finYear.Split('-')[1],
+                        rnd,
+                        count);
+
+                    // --- Filtered workflow (9 fields per player) ---
+                    var filteredWorkflow = new JArray();
+                    foreach (var player in players)
+                    {
+                        var filteredPlayer = new JObject
+                        {
+                            ["designation"] = player["designation"],
+                            ["accessLevel"] = player["accessLevel"]?.ToString() ?? string.Empty,
+                            ["status"] = player["status"],
+                            ["completedAt"] = player["completedAt"]?.ToString() ?? string.Empty,
+                            ["remarks"] = player["remarks"],
+                            ["playerId"] = player["playerId"],
+                            ["prevPlayerId"] = player["prevPlayerId"],
+                            ["nextPlayerId"] = player["nextPlayerId"],
+                            ["canPull"] = player["canPull"]
+                        };
+                        filteredWorkflow.Add(filteredPlayer);
                     }
 
-                    corrigendumFields["Files"] = new JObject();
-
-                    if (corrigendumFields["Files"] is JObject corrigendumFiles)
+                    // --- Find initiating officer's index ---
+                    int initiatingPlayerId = -1;
+                    for (int i = 0; i < filteredWorkflow.Count; i++)
                     {
-                        var combinedFiles = Files
-                            .Select(Path.GetFileName)
-                            .Concat(enclosureFiles.Select(Path.GetFileName))
-                            .Concat(serverFiles)
-                            .Distinct()
-                            .ToList();
-
-                        var roleKey = !string.IsNullOrEmpty(officer.RoleShort) ? officer.RoleShort : officer.Role;
-                        if (!string.IsNullOrEmpty(roleKey) && combinedFiles.Count > 0)
+                        if (filteredWorkflow[i]["designation"]?.ToString() == officer.Role)
                         {
-                            corrigendumFiles[roleKey] = new JArray(
-                                combinedFiles.Select(f => new JValue(f)));
+                            initiatingPlayerId = i;
+                            break;
                         }
                     }
 
-                    // Build workflow from players — use whatever shape your
-                    // service.Officereditablefield returns. Below assumes the players
-                    // array already contains role/designation/accessLevel entries, which
-                    // is what GetApplicationForCorrigendum reads back from the workflow.
-                    var workFlow = new JArray();
-                    foreach (var player in players)
+                    if (initiatingPlayerId == -1)
                     {
-                        workFlow.Add(player.DeepClone());
+                        return Json(new
+                        {
+                            status = false,
+                            message = "Officer not in workflow. You are not authorized to initiate this."
+                        });
                     }
+
+                    // --- Advance: initiator = forwarded, next = pending ---
+                    if (filteredWorkflow.Count > 0)
+                    {
+                        filteredWorkflow[initiatingPlayerId]["status"] = "forwarded";
+                        filteredWorkflow[initiatingPlayerId]["remarks"] = remarks;
+                        filteredWorkflow[initiatingPlayerId]["completedAt"] =
+                            DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt");
+
+                        if (initiatingPlayerId + 1 < filteredWorkflow.Count)
+                        {
+                            filteredWorkflow[initiatingPlayerId + 1]["status"] = "pending";
+                        }
+                    }
+
+                    var workFlow = JsonConvert.SerializeObject(filteredWorkflow);
+
+                    var historyEntry = new
+                    {
+                        officer = officer.Role + " " +
+                                  GetOfficerArea(officer.AccessLevel!, formDetailsJObject),
+                        status = "Forwarded",
+                        remarks = remarks,
+                        actionTakenOn = DateTime.Now.ToString("dd MMM yyyy hh:mm:ss tt")
+                    };
+
+                    List<dynamic> History = new List<dynamic> { historyEntry };
+
+                    // --- Build corrigendum fields JSON ---
+                    var corrigendumFields = JObject.Parse(corrigendumFieldsJson);
+                    corrigendumFields["Files"] = new JObject
+                    {
+                        [officer.RoleShort!] = new JArray(
+                            Files.Select(Path.GetFileName)
+                                 .Concat(enclosureFiles.Select(Path.GetFileName))
+                                 .Concat(serverFiles)
+                                 .Distinct())
+                    };
 
                     var newCorrigendum = new Corrigendum
                     {
-                        Corrigendumid = Guid.NewGuid().ToString(),
+                        Corrigendumid = corrigendumNumber,
+                        Serviceid = serviceId,
                         Referencenumber = referenceNumber,
                         Location = location,
-                        Corrigendumfields = corrigendumFields.ToString(Formatting.None),
-                        Workflow = workFlow.ToString(Formatting.None),
-                        Currentplayer = 0,
+                        Corrigendumfields = JsonConvert.SerializeObject(corrigendumFields),
+                        Workflow = workFlow,
+                        Currentplayer = filteredWorkflow.Count > 1 ? 1 : 0,
+                        History = JsonConvert.SerializeObject(History),
+                        Status = "Initiated",
+                        Datatype = "new",
                         Type = type,
-                        Status = "initiated",
-                        Createdat = DateTime.Now,
-                        Serviceid = serviceId,
-                        History = JsonConvert.SerializeObject(new List<object>
-                {
-                    new
-                    {
-                        officer = officer.Name ?? officer.Role,
-                        status = "initiated",
-                        remarks = remarks,
-                        actionTakenOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-                    }
-                })
+                        Createdat = DateTime.Now
                     };
 
                     dbcontext.Corrigendum.Add(newCorrigendum);
@@ -1056,21 +1164,25 @@ namespace SahayataNidhi.Controllers.Officer
                         message = $"{type} initiated successfully.",
                         corrigendumId = newCorrigendum.Corrigendumid
                     });
-                    // ── END reconstructed new-corrigendum branch ──
                 }
             }
             catch (PostgresException ex)
             {
-                Console.WriteLine($"Error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
+                Console.WriteLine(
+                    $"Error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
                 return StatusCode(500, new { status = false, message = $"{ex.MessageText}" });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Unexpected error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
-                return StatusCode(500, new { status = false, message = "An unexpected error occurred. Please try again." });
+                Console.WriteLine(
+                    $"Unexpected error in SubmitDocumentChange: {ex.Message}, StackTrace: {ex.StackTrace}");
+                return StatusCode(500, new
+                {
+                    status = false,
+                    message = "An unexpected error occurred. Please try again."
+                });
             }
         }
-
         [HttpPost]
         public async Task<IActionResult> HandleCorrigendumAction([FromForm] IFormCollection form)
         {
@@ -1319,12 +1431,6 @@ namespace SahayataNidhi.Controllers.Officer
                 dbcontext.Corrigendum.Update(corrigendum);
 
                 await dbcontext.SaveChangesAsync();
-
-                InvalidateDashboardCounts(
-                    officer.AccessLevel!,
-                    officer.AccessCode,
-                    officer.Role!,
-                    citizenApplication.Serviceid);
 
                 try
                 {
@@ -1733,15 +1839,27 @@ namespace SahayataNidhi.Controllers.Officer
                     <p style='font-size: 12px; color: #888;'><br />Your Application Team</p>
                 </div>";
 
-                var expiringApplications = dbcontext.Applicationswithexpiringeligibility
-                    .FirstOrDefault(a => a.Referencenumber == referenceNumber);
-                if (expiringApplications != null)
+                await emailSender.SendEmail(email, "Important: UDID Card Validity Expiring", htmlMessage);
+
+                // Record the manual reminder on the matching expiry record so the daily
+                // cron job (which only mails records with mail_sent_count = 0) doesn't repeat it.
+                var expiryDate = DateOnly.FromDateTime(parsedExpirationDate);
+                var expiryRecord = dbcontext.ApplicationExpirations
+                    .FirstOrDefault(ae => ae.Referencenumber == referenceNumber
+                                          && ae.IsActive == true
+                                          && ae.ExpirationDate == expiryDate);
+                if (expiryRecord != null)
                 {
-                    expiringApplications.MailSent = expiringApplications.MailSent + 1;
+                    expiryRecord.MailSentCount += 1;
+                    expiryRecord.LastNotifiedAt = DateTime.UtcNow;
                     await dbcontext.SaveChangesAsync();
                 }
-
-                await emailSender.SendEmail(email, "Important: UDID Card Validity Expiring", htmlMessage);
+                else
+                {
+                    _logger.LogWarning(
+                        "SendExpirationEmail: no active expiry record for {Ref} on {Date}; email sent but not recorded.",
+                        referenceNumber, expiryDate);
+                }
 
                 return Json(new { status = true, message = "Email Sent Successfully" });
             }
@@ -2016,8 +2134,6 @@ namespace SahayataNidhi.Controllers.Officer
 
                 dbcontext.WithheldApplications.Add(newApplication);
                 await dbcontext.SaveChangesAsync();
-
-                InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, serviceId);
 
                 if (action == "approve")
                 {
@@ -2415,8 +2531,6 @@ namespace SahayataNidhi.Controllers.Officer
                     application.Withheldon = null;
 
                 await dbcontext.SaveChangesAsync();
-
-                InvalidateDashboardCounts(officer.AccessLevel!, officer.AccessCode, officer.Role!, serviceId);
 
                 // Only approve dispatches the WITHHELD_APPROVED webhook. Reject/Return/Forward
                 // do not — they don't finalize the withhold.

@@ -163,7 +163,20 @@ export default function Withheld() {
   const [releaseBlockerRef, setReleaseBlockerRef] = useState("");
   const [releaseBlockerMessage, setReleaseBlockerMessage] = useState("");
 
+  const [reasonError, setReasonError] = useState("");
+  const ALLOWED_CHARS_REGEX = /^[a-zA-Z0-9\s.,\-/:;'"]*$/;
+
   const hasAutoSearchedRef = useRef(false);
+
+  const validateReason = (value) => {
+    if (!value.trim()) {
+      return "Reason is required.";
+    }
+    if (!ALLOWED_CHARS_REGEX.test(value)) {
+      return "Special characters (such as < > { } [ ] ( ) $ % # @ & * etc.) are not allowed.";
+    }
+    return "";
+  };
 
   const serviceId = useMemo(() => {
     if (!selectedService) return "";
@@ -572,6 +585,14 @@ export default function Withheld() {
       scrollToError();
       return;
     }
+
+    // ── NEW: reject invalid characters before opening the confirm dialog ──
+    const reasonValidationError = validateReason(formData.withheldReason);
+    setReasonError(reasonValidationError);
+    if (reasonValidationError) {
+      scrollToError();
+      return;
+    }
     if (formData.isWithheld !== "yes" && formData.isWithheld !== "no") {
       setError("Please select Withheld Status.");
       scrollToError();
@@ -655,6 +676,13 @@ export default function Withheld() {
 
   const confirmSave = async () => {
     // Capture the submitted action before any state resets
+    const reasonValidationError = validateReason(formData.withheldReason);
+    setReasonError(reasonValidationError);
+    if (reasonValidationError) {
+      setConfirmDialogOpen(false);
+      scrollToError();
+      return; // ← actually stops the submit
+    }
     const submittedAction = effectiveAction;
     const submittedIsReject = submittedAction === "reject";
     const submittedIsReturn = submittedAction === "return";
@@ -2036,18 +2064,29 @@ export default function Withheld() {
                       multiline
                       rows={4}
                       value={formData.withheldReason}
-                      onChange={(e) =>
+                      error={Boolean(reasonError)}
+                      onChange={(e) => {
+                        const newValue = e.target.value;
                         setFormData((prev) => ({
                           ...prev,
-                          withheldReason: e.target.value,
-                        }))
-                      }
+                          withheldReason: newValue,
+                        }));
+
+                        // Optional: Clear the error immediately once the user fixes the invalid characters
+                        if (reasonError) {
+                          setReasonError(validateReason(newValue));
+                        }
+                      }}
+                      onBlur={(e) => {
+                        setReasonError(validateReason(e.target.value));
+                      }}
                       helperText={
-                        isRejectAction
+                        reasonError ||
+                        (isRejectAction
                           ? "Provide a clear reason for rejecting this application."
                           : isReleaseMode
                             ? "Provide a clear reason for releasing this application."
-                            : "Provide a detailed reason for withholding this application."
+                            : "Provide a detailed reason for withholding this application.")
                       }
                     />
                   </Grid>

@@ -13,6 +13,7 @@ namespace SahayataNidhi.Controllers.Admin
 {
     public partial class AdminController : Controller
     {
+        [Route("api/getapplicationsforreports")]
         [HttpGet]
         public IActionResult GetApplicationsForReports(int AccessCode, int ServiceId, string? StatusType = null, int pageIndex = 0, int pageSize = 10)
         {
@@ -78,6 +79,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getdetailsfordashboard")]
         [HttpGet]
         public IActionResult GetDetailsForDashboard()
         {
@@ -128,6 +130,7 @@ namespace SahayataNidhi.Controllers.Admin
         }
 
 
+        [Route("api/getpendingdsclist")]
         [HttpGet]
         public IActionResult GetPendingDSCList(int pageIndex = 0, int pageSize = 10)
         {
@@ -361,6 +364,7 @@ namespace SahayataNidhi.Controllers.Admin
             else return dbcontext.Tswotehsil.FirstOrDefault(t => t.Tehsilid == AccessCode)!.Tehsilname!;
         }
 
+        [Route("api/getofficerslist")]
         [HttpGet]
         public IActionResult GetOfficersList(int pageIndex = 0, int pageSize = 10)
         {
@@ -444,6 +448,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getuserslist")]
         [HttpGet]
         public IActionResult GetUsersList(int pageIndex = 0, int pageSize = 10)
         {
@@ -520,6 +525,7 @@ namespace SahayataNidhi.Controllers.Admin
             else return dbcontext.Villages.FirstOrDefault(v => v.Villageid == id)!.Villagename!;
         }
 
+        [Route("api/getapplicationslist")]
         [HttpGet]
         public IActionResult GetApplicationsList(int pageIndex = 0, int pageSize = 10)
         {
@@ -636,6 +642,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getallservices")]
         [HttpGet]
         public IActionResult GetServices(int pageIndex = 0, int pageSize = 10)
         {
@@ -687,6 +694,7 @@ namespace SahayataNidhi.Controllers.Admin
             });
         }
 
+        [Route("api/getofficertovalidate")]
         [HttpGet]
         public IActionResult GetOfficerToValidate(int pageIndex = 0, int pageSize = 10)
         {
@@ -766,6 +774,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getcurrentdetails")]
         [HttpGet]
         public IActionResult GetCurrentAdminDetails()
         {
@@ -814,6 +823,7 @@ namespace SahayataNidhi.Controllers.Admin
             });
         }
 
+        [Route("api/getdesignations")]
         [HttpGet]
         public IActionResult GetDesignations(int pageIndex = 0, int pageSize = 10)
         {
@@ -881,6 +891,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getdepartments")]
         [HttpGet]
         public IActionResult GetDepartments(int pageIndex = 0, int pageSize = 10)
         {
@@ -934,6 +945,7 @@ namespace SahayataNidhi.Controllers.Admin
                 });
             }
         }
+        [Route("api/getoffices")]
         [HttpGet]
         public async Task<IActionResult> GetOffices(int pageIndex = 0, int pageSize = 10)
         {
@@ -993,6 +1005,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getofficestype")]
         [HttpGet]
         public IActionResult GetOfficesType()
         {
@@ -1022,6 +1035,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getdivisions")]
         [HttpGet]
         public IActionResult GetDivisions()
         {
@@ -1034,6 +1048,7 @@ namespace SahayataNidhi.Controllers.Admin
             return Json(new { divisions });
         }
 
+        [Route("api/getofficedetails")]
         [HttpGet]
         public async Task<IActionResult> GetOfficeDetails(int pageIndex = 0, int pageSize = 10)
         {
@@ -1105,6 +1120,7 @@ namespace SahayataNidhi.Controllers.Admin
             { "Block",    "District" }
         };
 
+        [Route("api/getparentofficedetails")]
         [HttpGet]
         public async Task<IActionResult> GetParentOfficeDetails(int officeTypeId, int divisionCode, int districtCode)
         {
@@ -1133,6 +1149,7 @@ namespace SahayataNidhi.Controllers.Admin
             return Ok(results);
         }
 
+        [Route("api/getdistricts")]
         [HttpGet]
         public async Task<IActionResult> GetDistricts(int? divisionId = null, int? officeType = null)
         {
@@ -1163,33 +1180,6 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
-        // [HttpGet]
-        // public async Task<IActionResult> GetTehsilsAndBlocks(int? districtId = null, int? officeType = null)
-        // {
-        //     try
-        //     {
-        //         // Tehsils – exclude only those already assigned to the given officeType
-        //         var tehsils = await dbcontext.Tehsil
-        //             .Where(t => !districtId.HasValue || t.Districtid == districtId.Value)
-        //             .Where(t => !officeType.HasValue ||
-        //                         !dbcontext.Officesdetails.Any(o => o.Areacode == t.Tehsilid && o.Officetype == officeType.Value))
-        //             .Select(t => new
-        //             {
-        //                 Id = t.Tehsilid,
-        //                 Name = $"{t.Tehsilname ?? ""} (Tehsil)",
-        //                 Type = "Tehsil"
-        //             })
-        //             .ToListAsync();
-
-        //         return Json(blocks);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _logger.LogError(ex, "Error fetching blocks");
-        //         return StatusCode(500, new { error = "Error fetching blocks", details = ex.Message });
-        //     }
-        // }
-
 
         #region Eligibility Criteria Management
 
@@ -1197,6 +1187,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// Get all expiration type rules (the "eligibility criteria" managed here) optionally filtered by serviceId.
         /// Backed by the existing expiration_types table.
         /// </summary>
+        [Route("api/geteligibilitycriteria")]
         [HttpGet]
         public async Task<IActionResult> GetEligibilityCriteria(int? serviceId = null)
         {
@@ -1264,156 +1255,9 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
-        /// <summary>
-        /// Get a single expiration type rule by ID
-        /// </summary>
-        [HttpGet]
-        public async Task<IActionResult> GetEligibilityCriteriaById(int id)
-        {
-            try
-            {
-                var officer = GetOfficerDetails();
-                if (officer == null)
-                    return Unauthorized(new { status = false, message = "Session expired. Please log in again." });
-
-                var criterion = await dbcontext.ExpirationTypes
-                    .Where(c => c.Id == id)
-                    .Select(c => new
-                    {
-                        c.Id,
-                        c.ServiceId,
-                        c.TypeCode,
-                        c.ExpirationName,
-                        c.Description,
-                        c.BasedOnField,
-                        c.ConditionField,
-                        c.ValueField,
-                        c.ValidityPeriod,
-                        c.ReminderBefore,
-                        c.StopPaymentOnExpiry,
-                        c.StopPaymentGracePeriod,
-                        c.MessageTemplate,
-                        c.IsActive,
-                        c.CreatedAt
-                    })
-                    .FirstOrDefaultAsync();
-
-                if (criterion == null)
-                    return NotFound(new { status = false, message = "Criterion not found" });
-
-                return Ok(new { status = true, data = criterion });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching eligibility criterion {Id}", id);
-                return StatusCode(500, new { status = false, message = ex.Message });
-            }
-        }
-
         #endregion
 
 
-        //         // Blocks – same logic
-        //         var blocks = await dbcontext.Blocks
-        //             .Where(b => !districtId.HasValue || b.Districtid == districtId.Value)
-        //             .Where(b => !officeType.HasValue ||
-        //                         !dbcontext.Officesdetails.Any(o => o.Areacode == b.Blockid && o.Officetype == officeType.Value))
-        //             .Select(b => new
-        //             {
-        //                 Id = b.Blockid,
-        //                 Name = $"{b.Blockname ?? ""} (Block)",
-        //                 Type = "Block"
-        //             })
-        //             .ToListAsync();
-
-        //         var areas = new List<object>();
-        //         areas.AddRange(tehsils);
-        //         areas.AddRange(blocks);
-
-        //         areas = areas.OrderBy(a => ((dynamic)a).Name ?? "").ToList();
-
-        //         return Json(areas);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _logger.LogError(ex, "Error fetching areas");
-        //         return StatusCode(500, new { error = "Error fetching areas", details = ex.Message });
-        //     }
-        // }
-
-        [HttpGet]
-        public IActionResult GetDPO(int officeType, int? divisionId = null)
-        {
-            try
-            {
-                var officer = GetOfficerDetails();
-                if (officer == null || officer.Department <= 0)
-                    return Json(new List<object>());   // empty list if no valid officer
-
-                // 1. Find the DPO office type in this department (assume short name "DPO")
-                var dpoOffice = dbcontext.Offices
-                    .FirstOrDefault(o => o.Departmentid == officer.Department
-                                         && o.Officenameshort == "DPO");
-                if (dpoOffice == null)
-                    return Json(new List<object>());
-
-                // 2. Build query for office details of this type
-                var query = dbcontext.Officesdetails
-                    .Where(od => od.Officeid == dpoOffice.Officeid
-                                 && od.Office.Departmentid == officer.Department);
-
-                // 3. Optional division filter
-                if (divisionId.HasValue && divisionId.Value > 0)
-                    query = query.Where(od => od.Divisioncode == divisionId.Value);
-
-                // 4. Project as before
-                var dpoList = query
-                    .Select(od => new
-                    {
-                        OfficerId = od.Districtcode,      // used to set the CDPO's DistrictCode
-                        OfficerName = od.Officename
-                    })
-                    .OrderBy(d => d.OfficerName)
-                    .ToList();
-
-                return Json(dpoList);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching DPO list");
-                return StatusCode(500, new { error = ex.Message });
-            }
-        }
-
-        // [HttpGet]
-        // public async Task<IActionResult> GetBlocks(int? districtId = null)
-        // {
-        //     try
-        //     {
-        //         var query = dbcontext.Blocks.AsQueryable();
-
-        //         if (districtId.HasValue && districtId.Value > 0)
-        //             query = query.Where(b => b.Districtid == districtId.Value);
-
-        //         // Exclude blocks already used in any OfficeDetails record
-        //         // query = query.Where(b => !dbcontext.Officesdetails.Any(o => o.Areacode == b.Blockid));
-
-        //         var blocks = await query
-        //             .Select(x => new
-        //             {
-        //                 blockId = x.Blockid,
-        //                 blockName = x.Blockname
-        //             })
-        //             .OrderBy(b => b.blockName)
-        //             .ToListAsync();
-
-        //         return Json(blocks);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _logger.LogError(ex, "Error fetching blocks");
-        //         return StatusCode(500, new { error = "Error fetching blocks", details = ex.Message });
-        //     }
         // }
 
         /// <summary>
@@ -1422,6 +1266,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// and returns one entry per field with { path, name, section, type, isAdditional }.
         /// Falls back to extracting leaf paths from a Sanctioned application if Formelement is missing.
         /// </summary>
+        [Route("api/getserviceformfields")]
         [HttpGet]
         public async Task<IActionResult> GetServiceFormFields(int serviceId)
         {
@@ -1656,6 +1501,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// Preview applications that currently have an active expiration record
         /// computed for the given expiration type rule.
         /// </summary>
+        [Route("api/previeweligibilitycriteria")]
         [HttpGet]
         public async Task<IActionResult> PreviewEligibilityCriteria(int serviceId, int criteriaId, int? accessCode = null)
         {

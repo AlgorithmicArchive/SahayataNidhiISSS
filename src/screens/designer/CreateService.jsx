@@ -38,7 +38,6 @@ import { defaultFormConfig } from "../../assets/dummyData";
 import axiosInstance from "../../axiosConfig";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
 import SaveIcon from "@mui/icons-material/Save";
 import UndoIcon from "@mui/icons-material/Undo";
 import AddIcon from "@mui/icons-material/Add";
@@ -162,19 +161,16 @@ export default function CreateService() {
           axiosInstance.get("/Base/GetServices"),
           axiosInstance.get("/Base/GetDepartments"),
         ]);
-        if (servicesResponse.data.status && servicesResponse.data.services) {
+        if (servicesResponse.data.status && servicesResponse.data.services)
           setServices(servicesResponse.data.services);
-        } else {
-          toast.error("Failed to fetch services");
-        }
+        else toast.error("Failed to fetch services");
+
         if (
           departmentsResponse.data.status &&
           departmentsResponse.data.departments
-        ) {
+        )
           setDepartments(departmentsResponse.data.departments);
-        } else {
-          toast.error("Failed to fetch departments");
-        }
+        else toast.error("Failed to fetch departments");
       } catch (err) {
         toast.error("Failed to fetch data");
       }
@@ -269,7 +265,6 @@ export default function CreateService() {
   const handleServiceChange = async (e) => {
     const serviceId = e.target.value;
     setSelectedServiceId(serviceId);
-
     if (serviceId === "") {
       const defaultSections = normalizeSections(defaultFormConfig, banks);
       setSections(defaultSections);
@@ -282,19 +277,17 @@ export default function CreateService() {
       checkDraft("", defaultSections);
       return;
     }
-
     const service = services.find((s) => s.serviceId === serviceId);
     if (service) {
       setServiceName(service.serviceName || "");
       setServiceNameShort(service.nameShort || "");
       setDepartmentId(service.departmentId || "");
-
       let banksResponse;
       try {
         banksResponse = await axiosInstance.get("/Base/GetBanks");
-        if (banksResponse.data.status && banksResponse.data.data) {
+        if (banksResponse.data.status && banksResponse.data.data)
           setBanks(banksResponse.data.data);
-        } else {
+        else {
           toast.error("Failed to fetch banks");
           setBanks([]);
         }
@@ -303,7 +296,6 @@ export default function CreateService() {
         toast.error("Failed to fetch banks");
         setBanks([]);
       }
-
       let loadedSections;
       if (service.formElement) {
         try {
@@ -326,7 +318,6 @@ export default function CreateService() {
           banksResponse?.data.data || [],
         );
       }
-
       setSections(loadedSections);
       skipDirty.current = true;
       setDirty(false);
@@ -345,7 +336,6 @@ export default function CreateService() {
     };
     setSections((prev) => [...prev, newSection]);
   };
-
   const handleAddSectionAfter = (sectionId) => {
     const index = sections.findIndex((section) => section.id === sectionId);
     if (index === -1) return;
@@ -363,7 +353,6 @@ export default function CreateService() {
     ];
     setSections(newSections);
   };
-
   const handleDuplicateSection = (sectionId) => {
     const sectionToDuplicate = sections.find(
       (section) => section.id === sectionId,
@@ -388,11 +377,9 @@ export default function CreateService() {
       setSections((prev) => [...prev, newSection]);
     }
   };
-
   const handleRemoveSection = (sectionId) => {
     setSections((prev) => prev.filter((section) => section.id !== sectionId));
   };
-
   const handleToggleFullRow = (sectionId) => {
     setSections((prev) =>
       prev.map((section) =>
@@ -447,7 +434,6 @@ export default function CreateService() {
       ),
     );
   };
-
   const handleSectionNameChange = (sectionId, newName) => {
     setSections((prev) =>
       prev.map((section) =>
@@ -455,7 +441,6 @@ export default function CreateService() {
       ),
     );
   };
-
   const handleUpdateSectionFields = (sectionId, newFields) => {
     setSections((prev) =>
       prev.map((section) =>
@@ -479,7 +464,6 @@ export default function CreateService() {
     formdata.append("departmentId", departmentId);
     formdata.append("serviceId", selectedServiceId);
     formdata.append("formElement", JSON.stringify(sections));
-
     try {
       const response = await axiosInstance.post(
         "/Designer/FormElement",
@@ -495,7 +479,6 @@ export default function CreateService() {
         );
         setDirty(false);
         localStorage.removeItem(draftKey(selectedServiceId));
-
         if (!selectedServiceId) {
           setServiceName("");
           setServiceNameShort("");
@@ -504,11 +487,9 @@ export default function CreateService() {
           setSelectedServiceId("");
           setBanks([]);
         }
-
         const servicesResponse = await axiosInstance.get("/Base/GetServices");
-        if (servicesResponse.data.status && servicesResponse.data.services) {
+        if (servicesResponse.data.status && servicesResponse.data.services)
           setServices(servicesResponse.data.services);
-        }
       } else {
         toast.error(result.response || "Failed to save service.", {
           position: "top-center",
@@ -552,7 +533,6 @@ export default function CreateService() {
       }
     });
   };
-
   const handleRemoveField = (sectionId, fieldId) => {
     setSections((prev) =>
       prev.map((section) =>
@@ -565,7 +545,6 @@ export default function CreateService() {
       ),
     );
   };
-
   const updateFieldValue = (sectionId, fieldId, newValue) => {
     setSections((prevSections) =>
       prevSections.map((section) =>
@@ -591,7 +570,6 @@ export default function CreateService() {
     });
     setIsModalOpen(true);
   };
-
   const handleAdditionalModal = (field) => {
     setSelectedField(field);
     setIsAdditionalModalOpen(true);
@@ -601,7 +579,6 @@ export default function CreateService() {
   const sectionSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
-
   const handleSectionDragEnd = (event) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -618,7 +595,6 @@ export default function CreateService() {
       setServiceNameShort("");
       setDepartmentId("");
     } else {
-      // Re-trigger service change to reload from server
       handleServiceChange({ target: { value: selectedServiceId } });
     }
     setDirty(false);
@@ -626,6 +602,320 @@ export default function CreateService() {
       position: "top-center",
       autoClose: 1500,
     });
+  };
+
+  // 🔥 FIXED: Cascade cleanup function that preserves values when options are renamed
+  const handleFieldMetaChange = ({
+    fieldName,
+    newFieldName,
+    oldOptions,
+    newOptions,
+  }) => {
+    if (!fieldName) return; // Skip for brand new fields
+
+    const nameChanged = fieldName !== newFieldName;
+
+    // 🔥 NEW: Build a mapping of old values to new values by position
+    const valueMapping = {};
+    const removedValues = [];
+
+    // Compare options by their position (index)
+    const maxLength = Math.max(oldOptions.length, newOptions.length);
+    for (let i = 0; i < maxLength; i++) {
+      const oldOpt = oldOptions[i];
+      const newOpt = newOptions[i];
+
+      if (oldOpt && newOpt) {
+        // Both exist at this position
+        if (oldOpt.value !== newOpt.value) {
+          // Value changed - map old to new
+          valueMapping[oldOpt.value] = newOpt.value;
+        }
+      } else if (oldOpt && !newOpt) {
+        // Option was removed
+        removedValues.push(oldOpt.value);
+      }
+      // If !oldOpt && newOpt, it's a new option - no action needed
+    }
+
+    const cleanFieldDependenciesRecursive = (field) => {
+      let updated = { ...field };
+      let changed = false;
+
+      // A. If field NAME changed, update all references to the old name
+      if (nameChanged) {
+        const refsToUpdate = [
+          "conditionalField",
+          "checkboxDependentOn",
+          "dependentField",
+          "dependentOn",
+          "valueDependentOn",
+        ];
+        refsToUpdate.forEach((ref) => {
+          if (updated[ref] === fieldName) {
+            updated[ref] = newFieldName;
+            changed = true;
+          }
+        });
+
+        ["minLength", "maxLength"].forEach((lenField) => {
+          if (
+            updated[lenField] &&
+            typeof updated[lenField] === "object" &&
+            updated[lenField].dependentOn === fieldName
+          ) {
+            updated[lenField] = {
+              ...updated[lenField],
+              dependentOn: newFieldName,
+            };
+            changed = true;
+          }
+        });
+
+        if (
+          updated.dateGreaterThanConfig &&
+          updated.dateGreaterThanConfig.type === "field" &&
+          updated.dateGreaterThanConfig.fieldName === fieldName
+        ) {
+          updated.dateGreaterThanConfig = {
+            ...updated.dateGreaterThanConfig,
+            fieldName: newFieldName,
+          };
+          changed = true;
+        }
+      }
+
+      // 🔥 B. If option VALUES changed, UPDATE references (not delete)
+      if (Object.keys(valueMapping).length > 0) {
+        const targetField = nameChanged ? newFieldName : fieldName;
+
+        // 1. Conditional Visibility - UPDATE values
+        if (
+          updated.conditionalField === targetField &&
+          Array.isArray(updated.conditionalValues)
+        ) {
+          const newConditionalValues = updated.conditionalValues.map((val) =>
+            valueMapping[val] !== undefined ? valueMapping[val] : val,
+          );
+          if (
+            JSON.stringify(newConditionalValues) !==
+            JSON.stringify(updated.conditionalValues)
+          ) {
+            updated.conditionalValues = newConditionalValues;
+            changed = true;
+          }
+        }
+
+        // 2. Checkbox Dependency - UPDATE value
+        if (
+          updated.checkboxDependentOn === targetField &&
+          valueMapping[updated.checkboxDependentValue] !== undefined
+        ) {
+          updated.checkboxDependentValue =
+            valueMapping[updated.checkboxDependentValue];
+          changed = true;
+        }
+
+        // 3. Enclosure Dependency - UPDATE values
+        if (
+          updated.dependentField === targetField &&
+          Array.isArray(updated.dependentValues)
+        ) {
+          const newDependentValues = updated.dependentValues.map((val) =>
+            valueMapping[val] !== undefined ? valueMapping[val] : val,
+          );
+          if (
+            JSON.stringify(newDependentValues) !==
+            JSON.stringify(updated.dependentValues)
+          ) {
+            updated.dependentValues = newDependentValues;
+            changed = true;
+          }
+        }
+
+        // 4. Dependent Dropdown Options - UPDATE keys
+        if (updated.dependentOn === targetField && updated.dependentOptions) {
+          const newDepOptions = {};
+          Object.keys(updated.dependentOptions).forEach((key) => {
+            const newKey =
+              valueMapping[key] !== undefined ? valueMapping[key] : key;
+            newDepOptions[newKey] = updated.dependentOptions[key];
+          });
+          if (
+            JSON.stringify(newDepOptions) !==
+            JSON.stringify(updated.dependentOptions)
+          ) {
+            updated.dependentOptions = newDepOptions;
+            changed = true;
+          }
+        }
+
+        // 5. Follow-up Fields (additionalFields) - UPDATE keys
+        if (updated.additionalFields) {
+          const newAddFields = {};
+          Object.keys(updated.additionalFields).forEach((key) => {
+            const newKey =
+              valueMapping[key] !== undefined ? valueMapping[key] : key;
+            newAddFields[newKey] = updated.additionalFields[key];
+          });
+          if (
+            JSON.stringify(newAddFields) !==
+            JSON.stringify(updated.additionalFields)
+          ) {
+            updated.additionalFields = newAddFields;
+            changed = true;
+          }
+        }
+
+        // 6. Min/Max Length Dependencies (primaryConfig) - UPDATE keys
+        ["minLength", "maxLength"].forEach((lenField) => {
+          if (
+            updated[lenField] &&
+            typeof updated[lenField] === "object" &&
+            updated[lenField].dependentOn === targetField
+          ) {
+            if (updated[lenField].primaryConfig) {
+              const newPrimaryConfig = {};
+              Object.keys(updated[lenField].primaryConfig).forEach((key) => {
+                const newKey =
+                  valueMapping[key] !== undefined ? valueMapping[key] : key;
+                newPrimaryConfig[newKey] = updated[lenField].primaryConfig[key];
+              });
+              if (
+                JSON.stringify(newPrimaryConfig) !==
+                JSON.stringify(updated[lenField].primaryConfig)
+              ) {
+                updated[lenField] = {
+                  ...updated[lenField],
+                  primaryConfig: newPrimaryConfig,
+                };
+                changed = true;
+              }
+            }
+          }
+        });
+      }
+
+      // 🔥 C. If options were REMOVED, clean up values that no longer exist
+      if (removedValues.length > 0) {
+        const targetField = nameChanged ? newFieldName : fieldName;
+
+        // 1. Conditional Visibility
+        if (
+          updated.conditionalField === targetField &&
+          Array.isArray(updated.conditionalValues)
+        ) {
+          const filtered = updated.conditionalValues.filter(
+            (v) => !removedValues.includes(v),
+          );
+          if (filtered.length !== updated.conditionalValues.length) {
+            updated.conditionalValues = filtered;
+            changed = true;
+          }
+        }
+
+        // 2. Checkbox Dependency
+        if (
+          updated.checkboxDependentOn === targetField &&
+          removedValues.includes(updated.checkboxDependentValue)
+        ) {
+          updated.checkboxDependentValue = "";
+          changed = true;
+        }
+
+        // 3. Enclosure Dependency
+        if (
+          updated.dependentField === targetField &&
+          Array.isArray(updated.dependentValues)
+        ) {
+          const filtered = updated.dependentValues.filter(
+            (v) => !removedValues.includes(v),
+          );
+          if (filtered.length !== updated.dependentValues.length) {
+            updated.dependentValues = filtered;
+            changed = true;
+          }
+        }
+
+        // 4. Dependent Dropdown Options
+        if (updated.dependentOn === targetField && updated.dependentOptions) {
+          const newDepOptions = { ...updated.dependentOptions };
+          removedValues.forEach((val) => {
+            if (newDepOptions[val]) {
+              delete newDepOptions[val];
+              changed = true;
+            }
+          });
+          if (changed) updated.dependentOptions = newDepOptions;
+        }
+
+        // 5. Follow-up Fields (additionalFields)
+        if (updated.additionalFields) {
+          const newAddFields = { ...updated.additionalFields };
+          removedValues.forEach((val) => {
+            if (newAddFields[val]) {
+              delete newAddFields[val];
+              changed = true;
+            }
+          });
+          if (changed) updated.additionalFields = newAddFields;
+        }
+
+        // 6. Min/Max Length Dependencies (primaryConfig)
+        ["minLength", "maxLength"].forEach((lenField) => {
+          if (
+            updated[lenField] &&
+            typeof updated[lenField] === "object" &&
+            updated[lenField].dependentOn === targetField
+          ) {
+            if (updated[lenField].primaryConfig) {
+              const newPrimaryConfig = { ...updated[lenField].primaryConfig };
+              removedValues.forEach((val) => {
+                if (newPrimaryConfig[val]) {
+                  delete newPrimaryConfig[val];
+                  changed = true;
+                }
+              });
+              if (changed) {
+                updated[lenField] = {
+                  ...updated[lenField],
+                  primaryConfig: newPrimaryConfig,
+                };
+              }
+            }
+          }
+        });
+      }
+
+      // D. Recursive Cleanup for Nested Follow-up Fields
+      if (updated.additionalFields) {
+        const newAdditionalFields = { ...updated.additionalFields };
+        Object.keys(newAdditionalFields).forEach((key) => {
+          if (Array.isArray(newAdditionalFields[key])) {
+            const cleanedArray = newAdditionalFields[key].map((nestedField) =>
+              cleanFieldDependenciesRecursive(nestedField),
+            );
+            const isDifferent = cleanedArray.some(
+              (f, i) => f !== newAdditionalFields[key][i],
+            );
+            if (isDifferent) {
+              newAdditionalFields[key] = cleanedArray;
+              changed = true;
+            }
+          }
+        });
+        if (changed) updated.additionalFields = newAdditionalFields;
+      }
+
+      return changed ? updated : field;
+    };
+
+    setSections((prev) =>
+      prev.map((section) => ({
+        ...section,
+        fields: section.fields.map(cleanFieldDependenciesRecursive),
+      })),
+    );
   };
 
   // ============================================================
@@ -703,7 +993,6 @@ export default function CreateService() {
                     Service Settings
                   </Typography>
                 </Box>
-
                 <Box
                   sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
                 >
@@ -731,7 +1020,7 @@ export default function CreateService() {
                       }}
                     >
                       <MenuItem value="">
-                        <em>➕ Create a new service</em>
+                        <em>🛠️ Create a new service</em>
                       </MenuItem>
                       {services.map((service) => (
                         <MenuItem
@@ -743,7 +1032,6 @@ export default function CreateService() {
                       ))}
                     </Select>
                   </FormControl>
-
                   <TextField
                     fullWidth
                     label="Service Name (shown to citizens)"
@@ -763,7 +1051,6 @@ export default function CreateService() {
                       },
                     }}
                   />
-
                   <TextField
                     fullWidth
                     label="Short Name (internal use)"
@@ -783,7 +1070,6 @@ export default function CreateService() {
                       },
                     }}
                   />
-
                   <FormControl fullWidth variant="outlined">
                     <InputLabel id="department-select-label">
                       Which department owns this?
@@ -820,9 +1106,7 @@ export default function CreateService() {
                       ))}
                     </Select>
                   </FormControl>
-
                   <Divider sx={{ my: 1 }} />
-
                   <Button
                     variant="outlined"
                     onClick={handleAddSection}
@@ -843,7 +1127,6 @@ export default function CreateService() {
                   >
                     Add a new section
                   </Button>
-
                   <Alert
                     severity="info"
                     icon={<InfoOutlinedIcon fontSize="small" />}
@@ -902,12 +1185,10 @@ export default function CreateService() {
                     }}
                   />
                 </Box>
-
                 <Typography variant="body2" sx={{ color: "#64748B", mb: 3 }}>
                   Drag sections to reorder them. Each section becomes a group of
                   fields on the citizen's form.
                 </Typography>
-
                 {sections.length === 0 ? (
                   <Box
                     sx={{
@@ -1012,7 +1293,6 @@ export default function CreateService() {
             flexWrap: "wrap",
           }}
         >
-          {/* Status indicator */}
           {dirty ? (
             <Chip
               size="small"
@@ -1029,16 +1309,11 @@ export default function CreateService() {
               sx={{ fontWeight: 600, fontSize: "0.8rem" }}
             />
           )}
-
-          {/* Draft save time */}
           <Typography variant="caption" sx={{ color: "#64748B" }}>
             Draft auto-saved on this device
             {draftSavedAt ? ` at ${draftSavedAt.toLocaleTimeString()}` : ""}
           </Typography>
-
           <Box sx={{ flex: 1 }} />
-
-          {/* Discard button */}
           <Tooltip title="Revert all changes to the last saved version">
             <span>
               <Button
@@ -1057,8 +1332,6 @@ export default function CreateService() {
               </Button>
             </span>
           </Tooltip>
-
-          {/* Save button */}
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
@@ -1094,8 +1367,7 @@ export default function CreateService() {
             <b>
               {pendingDraft && new Date(pendingDraft.savedAt).toLocaleString()}
             </b>
-            .
-            <br />
+            .<br />
             Do you want to continue from that draft, or start from the last
             saved version?
           </Typography>
@@ -1135,6 +1407,7 @@ export default function CreateService() {
             setSelectedField(null);
           }}
           updateField={updateField}
+          onFieldMetaChange={handleFieldMetaChange} // 🔥 NEW: Wire up cascade cleanup
           sx={{
             bgcolor: "white",
             borderRadius: 2,
@@ -1151,7 +1424,6 @@ export default function CreateService() {
           }}
         />
       )}
-
       {isAdditionalModalOpen && selectedField && (
         <AdditionalFieldsModal
           sections={sections}
@@ -1178,7 +1450,6 @@ export default function CreateService() {
           }}
         />
       )}
-
       <ToastContainer
         position="top-right"
         autoClose={3000}

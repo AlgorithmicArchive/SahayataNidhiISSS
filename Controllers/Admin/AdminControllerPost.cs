@@ -12,6 +12,7 @@ namespace SahayataNidhi.Controllers.Admin
 {
     public partial class AdminController : Controller
     {
+        [Route("api/reviewdsc")]
         [HttpPost]
         public IActionResult ReviewDSC(int certificateId, string action)
         {
@@ -76,6 +77,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/updateusertype")]
         [HttpPost]
         public IActionResult UpdateUserType(string username, string userType)
         {
@@ -118,6 +120,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/addmanager")]
         [HttpPost]
         public IActionResult AddAdmin([FromForm] IFormCollection form)
         {
@@ -193,6 +196,7 @@ namespace SahayataNidhi.Controllers.Admin
         }
 
 
+        [Route("api/adddesignation")]
         [HttpPost]
         public IActionResult AddDesignation()
         {
@@ -232,6 +236,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/updatedesignation")]
         [HttpPost]
         public IActionResult UpdateDesignation([FromForm] IFormCollection form)
         {
@@ -292,6 +297,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/deletedesignation")]
         [HttpPost]
         public IActionResult DeleteDesignation([FromForm] IFormCollection form)
         {
@@ -338,6 +344,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/adddepartment")]
         [HttpPost]
         public IActionResult AddDepartment([FromForm] string Departmentname)
         {
@@ -355,6 +362,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/updatedepartment")]
         [HttpPost]
         public IActionResult UpdateDepartment([FromForm] int Departmentid, [FromForm] string Departmentname)
         {
@@ -375,6 +383,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/deletedepartment")]
         [HttpPost]
         public IActionResult DeleteDepartment([FromForm] int Departmentid)
         {
@@ -395,6 +404,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/addoffice")]
         [HttpPost]
         public async Task<IActionResult> AddOffice([FromForm] IFormCollection form)
         {
@@ -432,6 +442,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/updateoffice")]
         [HttpPost]
         public async Task<IActionResult> UpdateOffice([FromForm] IFormCollection form)
         {
@@ -473,6 +484,7 @@ namespace SahayataNidhi.Controllers.Admin
                 return Json(new { status = false, message = ex.Message });
             }
         }
+        [Route("api/deleteoffice")]
         [HttpPost]
         public async Task<IActionResult> DeleteOffice([FromForm] IFormCollection form)
         {
@@ -497,6 +509,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/addofficedetail")]
         [HttpPost]
         public async Task<IActionResult> AddOfficeDetail([FromForm] int OfficeTypeId, [FromForm] int DivisionCode, [FromForm] int DistrictCode, [FromForm] string AreaNames, [FromForm] int? ParentOfficeDetailId = null)   // NEW
         {
@@ -595,6 +608,7 @@ namespace SahayataNidhi.Controllers.Admin
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
         }
+        [Route("api/updateofficedetail")]
         [HttpPost]
         public async Task<IActionResult> UpdateOfficeDetail([FromForm] int OfficeDetailId, [FromForm] string AreaName, [FromForm] int DivisionCode, [FromForm] int DistrictCode)
         {
@@ -645,6 +659,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/deleteofficedetail")]
         [HttpPost]
         public async Task<IActionResult> DeleteOfficeDetail([FromForm] int OfficeDetailId)
         {
@@ -677,6 +692,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// <summary>
         /// Create a new eligibility criterion
         /// </summary>
+        [Route("api/createeligibilitycriteria")]
         [HttpPost]
         public async Task<IActionResult> CreateEligibilityCriteria([FromBody] ExpirationTypes dto)
         {
@@ -743,6 +759,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// <summary>
         /// Update an existing eligibility criterion
         /// </summary>
+        [Route("api/updateeligibilitycriteria/{id:int}")]
         [HttpPut]
         public async Task<IActionResult> UpdateEligibilityCriteria(int id, [FromBody] ExpirationTypes dto)
         {
@@ -801,6 +818,7 @@ namespace SahayataNidhi.Controllers.Admin
         /// <summary>
         /// Soft-delete (deactivate) an eligibility criterion
         /// </summary>
+        [Route("api/deleteeligibilitycriteria/{id:int}")]
         [HttpDelete]
         public async Task<IActionResult> DeleteEligibilityCriteria(int id)
         {

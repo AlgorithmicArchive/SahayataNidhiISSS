@@ -42,12 +42,6 @@ namespace SahayataNidhi.Controllers.Officer
             public int RejectCount { get; set; }
         }
 
-        public class TemporaryDisability
-        {
-            public int TemporaryDisabilityExpiringSoonCount { get; set; }
-            public int TotalPhysicallyChallengedApplications { get; set; }
-        }
-
         // Requires: using Newtonsoft.Json.Linq;  (for JObject, used by service_specific_counts parsing below)
         //
         // DTOs matching the FIXED-shape jsonb columns in dashboard_statistics
@@ -56,51 +50,6 @@ namespace SahayataNidhi.Controllers.Officer
         // is intentionally NOT modeled as a DTO here since its shape varies by
         // service (see JObject.Parse usage further down).
         // Keys must match exactly what refresh_dashboard_statistics_row() writes.
-
-        public class MainOrLegacyCountsDto
-        {
-            public int Total { get; set; }
-            public int Pending { get; set; }
-            public int Rejected { get; set; }
-            public int Returned { get; set; }
-            public int Forwarded { get; set; }
-            public int Sanctioned { get; set; }
-            public int Returnedtoedit { get; set; }
-            public int Forwardedsanctioned { get; set; }
-        }
-
-        public class CorrigendumCountsDto
-        {
-            public int Total { get; set; }
-            public int Pending { get; set; }
-            public int Rejected { get; set; }
-            public int Returned { get; set; }
-            public int Forwarded { get; set; }
-            public int Sanctioned { get; set; }
-            public int Forwardedsanctioned { get; set; }
-        }
-
-        public class CorrectionCountsDto
-        {
-            public int Total { get; set; }
-            public int Pending { get; set; }
-            public int Rejected { get; set; }
-            public int Returned { get; set; }
-            public int Verified { get; set; }
-            public int Forwarded { get; set; }
-            public int Forwardedverified { get; set; }
-        }
-
-        public class WithheldCountsDto
-        {
-            public int Total { get; set; }
-            public int Pending { get; set; }
-            public int Approved { get; set; }
-            public int Rejected { get; set; }
-            public int Returned { get; set; }
-            public int Forwarded { get; set; }
-            public int Forwardedapproved { get; set; }
-        }
 
         // ═══════════════════════════════════════════════════════════════════════
         // DTO for search_withheld_applications_for_officer result set.
@@ -146,34 +95,6 @@ namespace SahayataNidhi.Controllers.Officer
             public long Totalrecords { get; set; }
         }
 
-        // DTO for search_corrigendum_applications_for_officer result set.
-        // jsonb columns are mapped to string — Npgsql serialises them as JSON text,
-        // which is then deserialised again where needed (workflow, history, fields).
-        public class CorrigendumSearchDto
-        {
-            [Column("corrigendumid")] public string? Corrigendumid { get; set; }
-            [Column("referencenumber")] public string? Referencenumber { get; set; }
-            [Column("location")] public string? Location { get; set; }
-            [Column("corrigendumfields")] public string? Corrigendumfields { get; set; }
-            [Column("workflow")] public string? Workflow { get; set; }
-            [Column("currentplayer")] public int Currentplayer { get; set; }
-            [Column("type")] public string? Type { get; set; }
-            [Column("history")] public string? History { get; set; }
-            [Column("status")] public string? Status { get; set; }
-            [Column("createdat")] public DateTime Createdat { get; set; }
-            [Column("latest_wf_status")] public string? Latest_wf_status { get; set; }
-            [Column("latest_wf_designation")] public string? Latest_wf_designation { get; set; }
-            [Column("latest_wf_completed_at")] public string? Latest_wf_completed_at { get; set; }
-            [Column("location_flat")] public string? Location_flat { get; set; }
-            [Column("serviceid")] public int? Serviceid { get; set; }
-            [Column("datatype")] public string? Datatype { get; set; }
-            [Column("applicantname")] public string? Applicantname { get; set; }
-            [Column("divisionname")] public string? Divisionname { get; set; }
-            [Column("districtname")] public string? Districtname { get; set; }
-            [Column("tehsilname")] public string? Tehsilname { get; set; }
-            [Column("totalrecords")] public long Totalrecords { get; set; }
-        }
-
         [HttpGet]
         public IActionResult GetIfSameUdidNumber(string referenceNumber, string udidNumber)
         {
@@ -203,89 +124,6 @@ namespace SahayataNidhi.Controllers.Officer
                 status = false,
                 message = "UDID Number doesn't match the existing one in the record."
             });
-        }
-
-        [HttpGet]
-        public IActionResult GetLegacyCount(int Serviceid)
-        {
-            // Validate officer authentication
-            var officer = GetOfficerDetails();
-            if (officer == null)
-                return Unauthorized("Officer authentication failed.");
-
-            // Validate service
-            var service = dbcontext.Services.FirstOrDefault(s => s.Serviceid == Serviceid);
-            if (service == null)
-                return NotFound("Service not found.");
-
-            // Parse workflow
-            if (string.IsNullOrEmpty(service.Officereditablefield))
-                return Json(new { countList = new List<object>(), canSanction = false });
-
-            // Prepare PostgreSQL parameters (order must match function signature)
-            var parameters = new[]
-            {
-                new NpgsqlParameter("@accesslevel", officer.AccessLevel),
-                new NpgsqlParameter("@accesscode", officer.AccessCode ?? (object)DBNull.Value),
-                new NpgsqlParameter("@serviceid", Serviceid),
-                new NpgsqlParameter("@divisioncode", officer.AccessLevel == "Division" ? officer.AccessCode : (object)DBNull.Value)
-            };
-
-            // Execute PostgreSQL function – ensure your LegacyStatusCounts class has the correct properties
-            var counts = dbcontext.Database
-                .SqlQueryRaw<LegacyStatusCounts>(
-                    "SELECT * FROM get_legacy_status_count(@accesslevel, @accesscode, @serviceid, @divisioncode)",
-                    parameters
-                )
-                .AsEnumerable()
-                .FirstOrDefault() ?? new LegacyStatusCounts();
-
-            // Build count list for the dashboard
-            var countList = new List<object>
-            {
-                new
-                {
-                    label = "Total Applications",
-                    count = counts.TotalApplications,
-                    bgColor = "#6A1B9A",
-                    textColor = "#FFFFFF",
-                    tableTitle = "Total Legacy Applications",
-                },
-                new
-                {
-                    label = "Pending",
-                    count = counts.PendingCount,
-                    bgColor = "#FF9800",
-                    textColor = "#FFFFFF",
-                    tableTitle = "Pending Legacy Applications",
-                },
-                new
-                {
-                    label = "Forwarded",
-                    count = counts.ForwardedCount,
-                    bgColor = "#2196F3",
-                    textColor = "#FFFFFF",
-                    tableTitle = "Forwarded Legacy Applications",
-                },
-                new
-                {
-                    label = "Sanctioned",
-                    count = counts.SanctionedCount,
-                    bgColor = "#4CAF50",
-                    textColor = "#FFFFFF",
-                    tableTitle = "Sanctioned Legacy Applications",
-                },
-                new
-                {
-                    label = "Rejected",
-                    count = counts.RejectCount,
-                    bgColor = "#F44336",
-                    textColor = "#FFFFFF",
-                    tableTitle = "Rejected Legacy Applications",
-                }
-            };
-
-            return Json(new { countList });
         }
 
         [HttpGet]
@@ -357,21 +195,13 @@ namespace SahayataNidhi.Controllers.Officer
                     CanResendWebServiceLogs = IsAuth("canResendWebServiceLogs", (bool?)authority?.canResendWebServiceLogs ?? false),
 
                 };
-                // --- Layer 1: Server-side cache (IMemoryCache) ---
-                var cacheKey = BuildDashboardCountKey(officer!.AccessLevel!, officer.AccessCode, officer.Role!, Serviceid);
-
-                // Use Lazy<Task<...>> for single-flight: concurrent requests for same key
-                // await the same Task instead of spawning parallel DB calls.
+                // Counts come straight from the trigger-maintained dashboard_counters table
+                // (get_dashboard_counts): always exact, so no cache is needed.
                 var sw = System.Diagnostics.Stopwatch.StartNew();
-                var result = await _memoryCache.GetOrCreateAsync(cacheKey, async entry =>
-                {
-                    entry.AbsoluteExpirationRelativeToNow = DashboardCountCacheTtl;
-                    entry.SlidingExpiration = null; // no sliding — strict 60s TTL
-                    return await ExecuteGetDashboardCounts(officer, Serviceid, officerAuthorities);
-                });
+                var result = await ExecuteGetDashboardCounts(officer!, Serviceid, officerAuthorities);
 
-                _logger.LogInformation("GetApplicationsCount | Serviceid: {Serviceid} | Access: {Level}/{Code} | Role: {Role} | Elapsed: {ElapsedMs} ms | CacheHit: {Hit}",
-                    Serviceid, officer.AccessLevel, officer.AccessCode, officer.Role, sw.ElapsedMilliseconds, sw.ElapsedMilliseconds < 50);
+                _logger.LogInformation("GetApplicationsCount | Serviceid: {Serviceid} | Access: {Level}/{Code} | Role: {Role} | Elapsed: {ElapsedMs} ms",
+                    Serviceid, officer!.AccessLevel, officer.AccessCode, officer.Role, sw.ElapsedMilliseconds);
 
                 return Json(result);
             }
@@ -393,12 +223,6 @@ namespace SahayataNidhi.Controllers.Officer
             }
         }
 
-
-
-        /// <summary>
-        /// Executes the DB function and builds the JSON result payload.
-        /// Extracted so it can be used by the cache factory.
-        /// </summary>
         private async Task<object> ExecuteGetDashboardCounts(OfficerDetailsModal officer, int Serviceid, dynamic officerAuthorities)
         {
             // ✅ Use NpgsqlCommand directly — bypass EF Core SqlQueryRaw mapping issues
@@ -416,6 +240,7 @@ namespace SahayataNidhi.Controllers.Officer
 
             await using var reader = await command.ExecuteReaderAsync();
             var counts = new DashboardCounts();
+            var serviceCountsJson = "[]";
 
             if (await reader.ReadAsync())
             {
@@ -455,13 +280,12 @@ namespace SahayataNidhi.Controllers.Officer
                 counts.WithheldForwardedCount = reader.GetInt32(33);
                 counts.WithheldApprovedCount = reader.GetInt32(34);
                 counts.ShiftedCount = reader.GetInt64(35);
-                counts.TemporaryDisabilityExpiringSoonCount = reader.GetInt64(36);
-                counts.TotalPhysicallyChallengedApplications = reader.GetInt64(37);
-                counts.LegacyTotal = reader.GetInt32(38);
-                counts.LegacyPending = reader.GetInt32(39);
-                counts.LegacyForwarded = reader.GetInt32(40);
-                counts.LegacySanctioned = reader.GetInt32(41);
-                counts.LegacyRejected = reader.GetInt32(42);
+                counts.LegacyTotal = reader.GetInt32(36);
+                counts.LegacyPending = reader.GetInt32(37);
+                counts.LegacyForwarded = reader.GetInt32(38);
+                counts.LegacySanctioned = reader.GetInt32(39);
+                counts.LegacyRejected = reader.GetInt32(40);
+                serviceCountsJson = reader.IsDBNull(41) ? "[]" : reader.GetString(41);
             }
 
             await reader.CloseAsync();
@@ -574,12 +398,19 @@ namespace SahayataNidhi.Controllers.Officer
             new { label = "Withheld Approved", count = counts.WithheldApprovedCount, tooltipText = "Withheld Applications with Approved Status", tableTitle = "Withheld Approved Applications", bgColor = "#FFCC00", textColor = "#000000" }
         };
 
-            // Temp disability (serviceid == 1 only)
-            var temporaryCountList = Serviceid == 1 ? new List<object>
-        {
-            new { label = "PCP Applications", count = counts.TotalPhysicallyChallengedApplications, tooltipText = "Physically Challenged Applicants", tableTitle = "Total PCP Applications", bgColor = "#3b82f6", textColor = "#FFFFFF" },
-            new { label = "PCP-UDID Expires in 3 Months", count = counts.TemporaryDisabilityExpiringSoonCount, tooltipText = "Physically Challenged Applicants with Temporary Disability, UDID Card Expiring Soon", tableTitle = "Expiring Eligibility Applications", bgColor = "#14b8a6", textColor = "#FFFFFF" }
-        } : new List<object>();
+            // Service-specific cards: defined per service in dashboard_metric_definitions
+            // and counted by dashboard_counters (no per-service code here).
+            var temporaryCountList = JArray.Parse(serviceCountsJson)
+                .Select(m => (object)new
+                {
+                    label = (string?)m["label"],
+                    count = (long?)m["count"] ?? 0L,
+                    tooltipText = (string?)m["tooltipText"],
+                    tableTitle = (string?)m["tableTitle"],
+                    bgColor = (string?)m["bgColor"],
+                    textColor = (string?)m["textColor"]
+                })
+                .ToList();
 
             // Legacy counts
             var legacyCountList = new List<object>
@@ -831,44 +662,9 @@ namespace SahayataNidhi.Controllers.Officer
             int fetchPageSize = (hasFilters || hasSorting) ? 1000000 : pageSize;
             bool fetchIsPaginated = (hasFilters || hasSorting) ? false : true;
 
-            // =====================================================================
-            //                       GET TOTAL RECORDS
-            // =====================================================================
+            // Total is taken from the list result below (get_applications_for_officer returns totalcount).
             int totalRecords = 0;
             bool poolMode = type == "pending" || type == "pushedtopool" || type == "pool";
-
-            try
-            {
-                var statusCountParameters = new[]
-                {
-            new NpgsqlParameter("@p_access_level", officerDetails.AccessLevel),
-            new NpgsqlParameter("@p_access_code", officerDetails.AccessCode ?? (object)DBNull.Value),
-            new NpgsqlParameter("@p_service_id", Serviceid),
-            new NpgsqlParameter("@p_taken_by", officerDetails.Role),
-            new NpgsqlParameter("@p_division_code", officerDetails.AccessLevel == "Division" ? officerDetails.AccessCode ?? (object)DBNull.Value : (object)DBNull.Value),
-            new NpgsqlParameter("@p_data_type", string.Equals(dataType, "legacy", StringComparison.OrdinalIgnoreCase) ? (object)dataType! : DBNull.Value)
-        };
-
-                var statusCountResult = dbcontext.Database
-                    .SqlQueryRaw<DashboardCounts>("SELECT * FROM get_dashboard_counts(@accesslevel, @accesscode, @serviceid, @takenby, @divisioncode, @datatype)", statusCountParameters)
-                    .FirstOrDefault();
-
-                if (statusCountResult != null)
-                {
-                    switch (type)
-                    {
-                        case "total": totalRecords = statusCountResult.TotalApplications; break;
-                        case "pending": totalRecords = statusCountResult.PendingCount; break;
-                        case "forwarded": totalRecords = statusCountResult.ForwardedCount; break;
-                        case "returned": totalRecords = statusCountResult.ReturnedCount; break;
-                        case "returntoedit": totalRecords = statusCountResult.ReturnToEditCount; break;
-                        case "sanctioned": totalRecords = statusCountResult.SanctionedCount; break;
-                        case "rejected": totalRecords = statusCountResult.RejectCount; break;
-                        case "disbursed": totalRecords = statusCountResult.DisbursedCount; break;
-                    }
-                }
-            }
-            catch (Exception ex) { _logger.LogError(ex, $"Error count: {ex.Message}"); }
 
             // =====================================================================
             //                       FETCH MAIN LIST
@@ -4429,13 +4225,13 @@ namespace SahayataNidhi.Controllers.Officer
 
                 var parameters = new[]
                 {
-            new NpgsqlParameter("@referencenumber", referenceNumber),
-            new NpgsqlParameter("@role", officer.Role),
-            new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
-            new NpgsqlParameter("@officeraccesscode", officer.AccessCode),
-            new NpgsqlParameter("@serviceid", serviceIdInt),
-            new NpgsqlParameter("@type", type)
-        };
+                    new NpgsqlParameter("@referencenumber", referenceNumber),
+                    new NpgsqlParameter("@role", officer.Role),
+                    new NpgsqlParameter("@officeraccesslevel", officer.AccessLevel),
+                    new NpgsqlParameter("@officeraccesscode", officer.AccessCode),
+                    new NpgsqlParameter("@serviceid", serviceIdInt),
+                    new NpgsqlParameter("@type", type)
+                };
 
                 var result = dbcontext.CitizenApplications
                     .FromSqlRaw("SELECT * FROM get_application_for_corrigendum(@referencenumber, @role, @officeraccesslevel, @officeraccesscode, @serviceid, @type)", parameters)
@@ -4601,19 +4397,19 @@ namespace SahayataNidhi.Controllers.Officer
                 }
 
                 var legacyBankMappings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "STATE BANK OF INDIA", "2" },
-            { "INDIA POST PAYMENTS BANK", "3" },
-            { "INDIA POST PAYMENTS BANK LIMITED", "3" },
-            { "J & K GRAMEEN BANK", "4" },
-            { "THE JAMMU AND KASHMIR BANK LTD./WATERGAM", "1" },
-            { "ELLAQUAI DEHATI BANK", "5" },
-            { "جموں اور کشمیر بینک لمیٹڈ", "1" },
-            { "KASHMIR MERCANTILE CO-OPERATIVE BANK LTD.", "6" },
-            { "KASHMIR MERCANTILE CO OP BANK LTD", "6" },
-            { "THE JAMMU AND KASHMIR BANK LTD.", "1" },
-            { "JAMMU AND KASHMIR BANK LIMITED", "1" }
-        };
+                {
+                    { "STATE BANK OF INDIA", "2" },
+                    { "INDIA POST PAYMENTS BANK", "3" },
+                    { "INDIA POST PAYMENTS BANK LIMITED", "3" },
+                    { "J & K GRAMEEN BANK", "4" },
+                    { "THE JAMMU AND KASHMIR BANK LTD./WATERGAM", "1" },
+                    { "ELLAQUAI DEHATI BANK", "5" },
+                    { "جموں اور کشمیر بینک لمیٹڈ", "1" },
+                    { "KASHMIR MERCANTILE CO-OPERATIVE BANK LTD.", "6" },
+                    { "KASHMIR MERCANTILE CO OP BANK LTD", "6" },
+                    { "THE JAMMU AND KASHMIR BANK LTD.", "1" },
+                    { "JAMMU AND KASHMIR BANK LIMITED", "1" }
+                };
 
                 if (formDetailsToken is JObject formDetailsObject)
                 {

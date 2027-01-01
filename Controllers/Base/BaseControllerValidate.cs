@@ -10,39 +10,6 @@ namespace SahayataNidhi.Controllers
     public partial class BaseController
     {
         [HttpPost]
-        public IActionResult UsernameAlreadyExist([FromForm] IFormCollection form)
-        {
-            string Username = form["Username"].ToString();
-            var isUsernameInUsers = dbcontext.Users.FirstOrDefault(u => u.Username == Username);
-            if (isUsernameInUsers == null)
-                return Json(new { status = false });
-            else
-                return Json(new { status = true });
-        }
-
-        [HttpPost]
-        public IActionResult EmailAlreadyExist([FromForm] IFormCollection form)
-        {
-            string email = form["email"].ToString();
-            var isEmailInUsers = dbcontext.Users.FirstOrDefault(u => u.Email == email);
-            if (isEmailInUsers == null)
-                return Json(new { status = false });
-            else
-                return Json(new { status = true });
-        }
-
-        [HttpPost]
-        public IActionResult MobileNumberAlreadyExist([FromForm] IFormCollection form)
-        {
-            string MobileNumber = form["MobileNumber"].ToString();
-            var isMobileNumberInUsers = dbcontext.Users.FirstOrDefault(u => u.Mobilenumber == MobileNumber);
-            if (isMobileNumberInUsers == null)
-                return Json(new { status = false });
-            else
-                return Json(new { status = true });
-        }
-
-        [HttpPost]
         public IActionResult IsDuplicateAccNo([FromForm] IFormCollection form)
         {
             try

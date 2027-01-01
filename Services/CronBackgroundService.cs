@@ -57,29 +57,6 @@ public class CronScheduler : BackgroundService, ICronScheduler
         }
     }
 
-    public async Task<List<Scheduledjobs>> GetAllJobsAsync()
-    {
-        using var scope = _serviceProvider.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<SwdjkContext>();
-        return await db.Scheduledjobs.ToListAsync();
-    }
-
-    public async Task UnscheduleTaskAsync(string taskId)
-    {
-        if (_scheduledTasks.TryRemove(taskId, out var removed))
-        {
-            using var scope = _serviceProvider.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<SwdjkContext>();
-            var job = await db.Scheduledjobs.FindAsync(Guid.Parse(taskId));
-            if (job != null)
-            {
-                db.Scheduledjobs.Remove(job);
-                await db.SaveChangesAsync();
-            }
-            _logger.LogInformation("Unscheduled task {TaskId} ({ActionType})", taskId, removed.ActionType);
-        }
-    }
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Cron Scheduler starting...");
@@ -287,39 +264,6 @@ public class CronScheduler : BackgroundService, ICronScheduler
         {
             _logger.LogWarning("Database record for task '{ActionType}' not found.", actionType);
         }
-    }
-
-    private Task<Func<CancellationToken, Task>?> ResolveActionFromDIAsync(string actionType, CancellationToken ct)
-    {
-        using var scope = _serviceProvider.CreateScope();
-        var cronServices = scope.ServiceProvider.GetService<CronServices>();
-        if (cronServices == null)
-            return Task.FromResult<Func<CancellationToken, Task>?>(null);
-
-        var method = cronServices.GetType()
-            .GetMethod(actionType, BindingFlags.Public | BindingFlags.Instance);
-
-        if (method?.ReturnType != typeof(Task))
-            return Task.FromResult<Func<CancellationToken, Task>?>(null);
-
-        Func<CancellationToken, Task> action = async token =>
-        {
-            var parameters = method.GetParameters();
-            var args = new object?[parameters.Length];
-
-            for (int i = 0; i < parameters.Length; i++)
-            {
-                var p = parameters[i];
-                if (p.ParameterType == typeof(string)) args[i] = "1";
-                else if (p.ParameterType == typeof(CancellationToken)) args[i] = token;
-                else args[i] = null;
-            }
-
-            await (Task)method.Invoke(cronServices, args)!;
-        };
-
-        _actionRegistry[actionType] = action;
-        return Task.FromResult<Func<CancellationToken, Task>?>(action);
     }
 
 }

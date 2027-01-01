@@ -130,6 +130,7 @@ namespace SahayataNidhi.Controllers.Admin
             }
         }
 
+        [Route("api/getservicelist")]
         [HttpGet]
         public IActionResult GetServiceList()
         {

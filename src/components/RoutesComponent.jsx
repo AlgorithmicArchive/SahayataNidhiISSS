@@ -35,6 +35,8 @@ import IncompleteForm from "../screens/user/IncompleteForm";
 import CreateLetterPdf from "../screens/designer/CreateLetterPdf";
 import RegisterDSC from "../screens/officer/RegisterDSC";
 import CreateWebService from "../screens/designer/CreateWebService";
+import { citizenTestRoutes, officerTestRoutes } from "../test/testRoutes";
+import TestAccess from "../screens/admin/TestAccess";
 import ForgotPassword from "../screens/home/ForgotPassword";
 import ReportsAdmin from "../screens/admin/Reports";
 import AddAdmin from "../screens/admin/AddAdmin";
@@ -98,6 +100,7 @@ const RoutesComponent = () => {
         <Route path="/user" element={<UserLayout />}>
           <Route path="home" element={<UserHome />} />
           <Route path="services" element={<Services />} />
+          {citizenTestRoutes}
           <Route path="form" element={<Form />} />
           <Route path="acknowledge" element={<Acknowledgement />} />
           <Route path="payment-failed" element={<PaymentFailed />} />
@@ -126,6 +129,7 @@ const RoutesComponent = () => {
           <Route path="registerdsc" element={<RegisterDSC />} />
           <Route path="issuecorrigendum" element={<IssueCorrigendum />} />
           <Route path="withheld" element={<Withheld />} />
+          {officerTestRoutes}
           <Route path="webservicelogs" element={<WebServiceOfficerLogs />} />
           <Route
             path="/officer/applications"
@@ -168,6 +172,7 @@ const RoutesComponent = () => {
           <Route path="viewFeedbacks" element={<ViewFeedbacks />} />
           <Route path="validateofficer" element={<ValidateOfficer />} />
           <Route path="webservicelogs" element={<WebServiceLogs />} />
+          <Route path="sandboxaccess" element={<TestAccess />} />
           <Route
             path="manageEligibilityCriteria"
             element={<ManageEligibilityCriteria />}

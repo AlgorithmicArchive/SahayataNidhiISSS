@@ -889,7 +889,7 @@ const ServerSideTable = React.forwardRef(
         formdata.append("userType", newType);
         try {
           const response = await axiosInstance.post(
-            "/Admin/UpdateUserType",
+            "/api/updateusertype",
             formdata,
           );
           if (response.data.status) {

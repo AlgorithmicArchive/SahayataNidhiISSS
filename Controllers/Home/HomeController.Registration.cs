@@ -394,17 +394,6 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetTehsils(string districtId)
-        {
-            if (int.TryParse(districtId, out int districtIdParsed))
-            {
-                var tehsils = _dbContext.Tehsil.Where(u => u.Districtid == districtIdParsed).ToList();
-                return Json(new { status = true, tehsils });
-            }
-            return Json(new { status = false, response = "Invalid district ID." });
-        }
-
-        [HttpGet]
         public IActionResult GetDepartments()
         {
             var departments = _dbContext.Departments.ToList();

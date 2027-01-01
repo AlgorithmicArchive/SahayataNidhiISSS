@@ -233,7 +233,7 @@ export default function AdminHome() {
       formData.append("certificateId", data.certificateId);
       formData.append("action", "APPROVED");
       try {
-        const response = await axiosInstance.post("/Admin/ReviewDSC", formData);
+        const response = await axiosInstance.post("/api/reviewdsc", formData);
         if (response.data.status) {
           toast.success(response.data.message || "DSC approved successfully!", {
             position: "top-right",
@@ -258,7 +258,7 @@ export default function AdminHome() {
       formData.append("certificateId", data.certificateId);
       formData.append("action", "REJECTED");
       try {
-        const response = await axiosInstance.post("/Admin/ReviewDSC", formData);
+        const response = await axiosInstance.post("/api/reviewdsc", formData);
         if (response.data.status) {
           toast.success(response.data.message || "DSC rejected successfully!", {
             position: "top-right",
@@ -316,7 +316,7 @@ export default function AdminHome() {
       try {
         setLoading(true);
         const response = await axiosInstance.get(
-          "/Admin/GetDetailsForDashboard",
+          "/api/getdetailsfordashboard",
         );
         setDashboardData(response.data);
         setError(null);
@@ -335,11 +335,11 @@ export default function AdminHome() {
   }, []);
 
   const handleCardClick = (type) => {
-    if (type === "Officer") setUrl("/Admin/GetOfficersList");
-    else if (type === "Citizen") setUrl("/Admin/GetUsersList");
-    else if (type === "Applications") setUrl("/Admin/GetApplicationsList");
-    else if (type === "Services") setUrl("/Admin/GetServices");
-    else if (type === "DSC") setUrl("/Admin/GetPendingDSCList");
+    if (type === "Officer") setUrl("/api/getofficerslist");
+    else if (type === "Citizen") setUrl("/api/getuserslist");
+    else if (type === "Applications") setUrl("/api/getapplicationslist");
+    else if (type === "Services") setUrl("/api/getallservices");
+    else if (type === "DSC") setUrl("/api/getpendingdsclist");
 
     setListType(type === "DSC" ? "Pending DSC Validations" : type);
     setShowTable(true);

@@ -858,51 +858,6 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetIFSCCode(string bankName, string branchName)
-        {
-            // Validate input parameters
-            if (string.IsNullOrWhiteSpace(bankName) || string.IsNullOrWhiteSpace(branchName))
-            {
-                return BadRequest(new { status = false, message = "BankName and BranchName are required." });
-            }
-
-            try
-            {
-                if (bankName == "JK GRAMEEN BANK")
-                {
-                    return Ok(new { status = true, ifscCode = "JAKA0GRAMEN" });
-                }
-
-                string cleanedBankName = bankName;
-                if (cleanedBankName.StartsWith("THE ", StringComparison.OrdinalIgnoreCase))
-                {
-                    cleanedBankName = cleanedBankName.Substring(4).TrimStart();
-                }
-
-                // Call PostgreSQL function
-                var result = dbcontext.Database
-                    .SqlQueryRaw<string>($"SELECT * FROM get_ifsc_code({0}, {1})", cleanedBankName, branchName)
-                    .AsNoTracking()
-                    .AsEnumerable()
-                    .FirstOrDefault();
-
-                if (!string.IsNullOrEmpty(result))
-                {
-                    return Ok(new { status = true, ifscCode = result });
-                }
-                else
-                {
-                    return NotFound(new { status = false, message = "No IFSC code found for the provided bank and branch." });
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log the exception (use a logging framework like Serilog in production)
-                return StatusCode(500, new { status = false, message = "An error occurred while fetching the IFSC code.", error = ex.Message });
-            }
-        }
-
-        [HttpGet]
         public IActionResult GetOfficesType()
         {
             var officesType = dbcontext.Offices.ToList();
@@ -1463,48 +1418,6 @@ namespace SahayataNidhi.Controllers
             {
                 return StatusCode(500, new { status = false, message = ex.Message });
             }
-        }
-
-        [HttpGet]
-        public IActionResult GetBankDetails(string IfscCode, int BankId)
-        {
-            try
-            {
-                string bankName = dbcontext.Bank
-                 .FirstOrDefault(b => b.Id == BankId)?.Bankname ?? string.Empty;
-
-                var pattern = $"%{bankName}%";
-
-                // PostgreSQL query using LIKE for pattern matching
-                var bankDetails = dbcontext.Bankdetails
-                    .FromSqlRaw(@"
-                    SELECT *
-                    FROM bankdetails
-                    WHERE ifsc = {0}
-                    AND bank ILIKE {1}
-                    LIMIT 1", IfscCode, pattern)
-                    .FirstOrDefault();
-
-                if (bankDetails != null)
-                {
-                    return Ok(new { status = true, bankDetails });
-                }
-                else
-                {
-                    return NotFound(new { status = false, message = "Bank details not found." });
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { status = false, message = ex.Message });
-            }
-        }
-
-        [HttpGet]
-        public IActionResult GetBankdId(string Bankname)
-        {
-            int bankId = dbcontext.Bank.FirstOrDefault(b => b.Bankname == Bankname)!.Id;
-            return Json(new { bankId });
         }
 
         [HttpGet]

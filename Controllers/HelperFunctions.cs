@@ -113,56 +113,6 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         return $"{startYear}-{endYear % 100:00}";
     }
 
-    public string GenerateApplicationId(int districtId, SwdjkContext dbcontext)
-    {
-        string? districtShort = dbcontext.District.FirstOrDefault(u => u.Districtid == districtId)?.Districtshort;
-
-        string financialYear = GetCurrentFinancialYear();
-
-        var result = dbcontext.Applicationperdistrict.FirstOrDefault(a => a.Districtid == districtId && a.Financialyear == financialYear);
-
-        int countPerDistrict = result?.Countvalue ?? 0;
-
-        string sql = "";
-
-        if (countPerDistrict != 0)
-            sql = "UPDATE ApplicationPerDistrict SET CountValue = @CountValue WHERE DistrictId = @districtId AND FinancialYear = @financialyear";
-        else
-            sql = "INSERT INTO ApplicationPerDistrict (DistrictId, FinancialYear, CountValue) VALUES (@districtId, @financialyear, @CountValue)";
-
-        countPerDistrict++; // Increment before using in parameter
-
-        // PostgreSQL update/insert
-        dbcontext.Database.ExecuteSqlRaw(sql,
-            new NpgsqlParameter("@districtId", districtId),
-            new NpgsqlParameter("@financialyear", financialYear),
-            new NpgsqlParameter("@CountValue", countPerDistrict));
-
-        return $"{districtShort}/{financialYear}/{countPerDistrict}";
-    }
-
-    public NpgsqlParameter[]? GetAddressParameters(IFormCollection form, string prefix)
-    {
-        try
-        {
-            return
-            [
-                new NpgsqlParameter("@AddressDetails", form[$"{prefix}Address"].ToString()),
-                new NpgsqlParameter("@DistrictId", Convert.ToInt32(form[$"{prefix}District"])),
-                new NpgsqlParameter("@TehsilId", Convert.ToInt32(form[$"{prefix}Tehsil"])),
-                new NpgsqlParameter("@BlockId", Convert.ToInt32(form[$"{prefix}Block"])),
-                new NpgsqlParameter("@HalqaPanchayatName", form[$"{prefix}PanchayatMuncipality"].ToString()),
-                new NpgsqlParameter("@VillageName", form[$"{prefix}Village"].ToString()),
-                new NpgsqlParameter("@WardName", form[$"{prefix}Ward"].ToString()),
-                new NpgsqlParameter("@Pincode", form[$"{prefix}Pincode"].ToString())
-            ];
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
-    }
-
     // Removed UpdateApplication function as requested
 
     public string[] GenerateUniqueRandomCodes(int numberOfCodes, int codeLength)
@@ -229,25 +179,6 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
             Console.WriteLine($"Error deleting file: {ex.Message}");
             return false;
         }
-    }
-
-    // Janparichay Helper functions
-    public async Task<string> PerformHandshakeAsync(string handshakingId, string sid)
-    {
-        var url = $"{BaseUrl}/handshake?handshakingId={handshakingId}&sid={sid}";
-        var response = await Client.GetAsync(url);
-        var content = await response.Content.ReadAsStringAsync();
-
-        _logger.LogInformation("Handshake Response: {Content}", content);
-
-        response.EnsureSuccessStatusCode();
-        var result = JsonSerializer.Deserialize<HandshakeResponse>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-                     ?? throw new Exception("Handshake failed: null response");
-
-        if (result.Status?.ToLower() != "success")
-            throw new Exception($"Handshake failed: {result.Status}");
-
-        return result.ServerHandshakingId!;
     }
 
     // ENCRYPT
@@ -355,49 +286,30 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         return result.Data.Signature;
     }
 
-    // TOKEN VALIDATION
-    public async Task<bool> ValidateTokenAsync(string clientToken, string sessionId, string browserId, string sid)
-    {
-        var url = $"{BaseUrl}/isTokenValid?clientToken={clientToken}&sessionId={sessionId}&browserId={browserId}&sid={sid}";
-        var response = await Client.GetAsync(url);
-        var content = await response.Content.ReadAsStringAsync();
-
-        _logger.LogInformation("TokenValid Response: {Content}", content);
-
-        response.EnsureSuccessStatusCode();
-        var result = JsonSerializer.Deserialize<TokenValidResponse>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-                     ?? throw new Exception("TokenValid failed");
-
-        return result.Status?.ToLower() == "success" && result.TokenValid == "true";
-    }
-
 
     public async Task<Users> FindOrCreateJanParichayUser(UserSignature userSignature)
     {
         if (userSignature == null)
             throw new ArgumentException("Invalid JanParichay user data");
 
-        // ── Each identity field from its own, explicit source ────────────────
-        var jpUserId = userSignature.UserId?.Trim();    // "user.1183054@janparichay.gov.in"
-        var jpUserName = userSignature.UserName?.Trim();  // "7006832672"
-        var jpLoginId = userSignature.LoginId?.Trim();   // "7006832672"
-        var jpEmail = userSignature.Email?.Trim();     // "gmanzoor92@gmail.com"
-        var jpMobile = userSignature.MobileNo?.Trim();  // "7006832672"
+        var jpUserId = userSignature.UserId?.Trim();
+        var jpUserName = userSignature.UserName?.Trim();
+        var jpLoginId = userSignature.LoginId?.Trim();
+        var jpEmail = userSignature.Email?.Trim();
+        var jpMobile = userSignature.MobileNo?.Trim();
+        var jpFullName = userSignature.FullName?.Trim();
         var cscId = userSignature.CscId?.Trim();
         var issuer = userSignature.Issuer;
 
         if (string.IsNullOrEmpty(jpUserId))
             throw new ArgumentException("Invalid JanParichay user data: Missing UserId");
 
-        // ── Email: only when it's actually an email. No userId fallback ──────
         string? actualEmail =
             !string.IsNullOrWhiteSpace(jpEmail) && jpEmail.Contains('@') ? jpEmail : null;
 
-        // ── Mobile: only from the mobile field. No userId fallback ───────────
         string? actualMobile =
             !string.IsNullOrWhiteSpace(jpMobile) ? jpMobile : null;
 
-        // ── Username: human-facing login only. NEVER the email-shaped userId ─
         string? preferredUsername =
             !string.IsNullOrWhiteSpace(jpUserName) ? jpUserName
           : !string.IsNullOrWhiteSpace(jpLoginId) ? jpLoginId
@@ -411,38 +323,34 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         bool isCscKiosOperator =
             !string.IsNullOrWhiteSpace(cscId)
             && long.TryParse(cscId, out _)
-            && !string.IsNullOrWhiteSpace(issuer)
-            && issuer.Equals("CSC", StringComparison.OrdinalIgnoreCase);
+            && string.Equals(issuer, "CSC", StringComparison.OrdinalIgnoreCase);
 
-        // Config is a string ("true"/"false"). Missing or unparseable => default to ENABLED.
-        // ── CSC login kill-switch (config: CscLogin:Enabled, string "true"/"false") ──
+        // CSC login kill-switch. Missing or unparseable => ENABLED.
         var cscLoginEnabledRaw = _configuration["CscLogin:Enabled"];
         bool cscLoginEnabled =
             !bool.TryParse(cscLoginEnabledRaw, out var parsedCscLoginEnabled) || parsedCscLoginEnabled;
 
-        if (!cscLoginEnabled
-            && string.Equals(userSignature.Issuer, "CSC", StringComparison.OrdinalIgnoreCase))
+        if (!cscLoginEnabled && string.Equals(issuer, "CSC", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning(
                 "CSC SSO blocked by config. Issuer={Issuer}, UserId={UserId}, CscLogin:Enabled={Enabled}",
-                userSignature.Issuer, userSignature.UserId, cscLoginEnabledRaw);
-
+                issuer, jpUserId, cscLoginEnabledRaw);
             return null!;   // caller (SSOCallback) redirects to /csc-login
         }
-        // ════════════════════════════════════════════════════════════════════
-        // SAFE LOOKUP (Replaces the dangerous OR query)
-        // ════════════════════════════════════════════════════════════════════
+
+        // ── LOOKUP ──────────────────────────────────────────────────────────
         Users? existingUser = null;
 
-        // 1. Match by exact Email (Most reliable for preventing unique constraint crashes)
-        if (!string.IsNullOrWhiteSpace(actualEmail))
+        // 1. Email
+        if (actualEmail != null)
         {
+            var emailLower = actualEmail.ToLower();
             existingUser = await dbcontext.Users
-                .FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == actualEmail.ToLower());
+                .FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == emailLower);
         }
 
-        // 2. Match by JanParichay UserId (in case it was saved in Username or Email by old code)
-        if (existingUser == null && !string.IsNullOrWhiteSpace(jpUserId))
+        // 2. JanParichay UserId saved in Username/Email by old code
+        if (existingUser == null)
         {
             var jpUserIdLower = jpUserId.ToLower();
             existingUser = await dbcontext.Users
@@ -450,50 +358,54 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                                           (u.Email != null && u.Email.ToLower() == jpUserIdLower));
         }
 
-        // 3. Match by Mobile Number
-        if (existingUser == null && !string.IsNullOrWhiteSpace(actualMobile))
-        {
-            existingUser = await dbcontext.Users
-                .FirstOrDefaultAsync(u => u.Mobilenumber == actualMobile);
-        }
-
-        // 4. Match by preferred Username (LoginId/UserName)
-        if (existingUser == null && !string.IsNullOrWhiteSpace(preferredUsername))
+        // 3. Username
+        if (existingUser == null)
         {
             var prefUserLower = preferredUsername.ToLower();
             existingUser = await dbcontext.Users
                 .FirstOrDefaultAsync(u => u.Username != null && u.Username.ToLower() == prefUserLower);
         }
 
-        _logger.LogInformation(
-            "---- Existing User ------ {Existing}   User Signature: {Signature} ----------------- ",
-            JsonConvert.SerializeObject(existingUser),
-            JsonConvert.SerializeObject(userSignature));
+        // 4. Mobile: link only if there is one match AND the name agrees
+        if (existingUser == null && actualMobile != null)
+        {
+            var matches = await dbcontext.Users
+                .Where(u => u.Mobilenumber == actualMobile)
+                .Take(2)
+                .ToListAsync();
 
-        // ════════════════════════════════════════════════════════════════════
-        // UPDATE
-        // ════════════════════════════════════════════════════════════════════
+            if (matches.Count == 1
+                && !string.IsNullOrEmpty(jpFullName)
+                && string.Equals(matches[0].Name?.Trim(), jpFullName, StringComparison.OrdinalIgnoreCase))
+            {
+                existingUser = matches[0];
+            }
+            else if (matches.Count > 0)
+            {
+                _logger.LogWarning("Mobile match needs verification for UserId {UserId}", jpUserId);
+                return null!;   // send to an OTP / account-linking step
+            }
+        }
+
+        // ── UPDATE ──────────────────────────────────────────────────────────
         if (existingUser != null)
         {
-            bool updated = false;
+            _logger.LogInformation("Matched user {Id} for UserId {UserId}", existingUser.Userid, jpUserId);
 
-            // Capture original type BEFORE any Kios upgrade — the officer-
-            // protection check must use the pre-update value.
+            bool updated = false;
             var originalUsertype = existingUser.Usertype;
 
-            // 1. Kios Operator upgrade
+            // Kios Operator upgrade
             if (isCscKiosOperator &&
                 !string.Equals(existingUser.Usertype, "Kios Operator", StringComparison.OrdinalIgnoreCase))
             {
                 existingUser.Usertype = "Kios Operator";
                 updated = true;
-                _logger.LogInformation(
-                    "User {Username} upgraded to Kios Operator based on CSC ID.",
-                    existingUser.Username);
+                _logger.LogInformation("User {Id} upgraded to Kios Operator.", existingUser.Userid);
             }
 
-            // 2. csc_id in Additionaldetails
-            if (isCscKiosOperator && !string.IsNullOrWhiteSpace(cscId))
+            // csc_id in Additionaldetails
+            if (isCscKiosOperator)
             {
                 try
                 {
@@ -504,89 +416,61 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
 
                     if (!dict.TryGetValue("csc_id", out var prev) || prev?.ToString() != cscId)
                     {
-                        dict["csc_id"] = cscId;
+                        dict["csc_id"] = cscId!;
                         existingUser.Additionaldetails = JsonConvert.SerializeObject(dict);
                         updated = true;
                     }
                 }
-                catch (Exception ex)
+                catch (Newtonsoft.Json.JsonException ex)
                 {
                     _logger.LogWarning(ex,
-                        "Failed to parse Additionaldetails for user {Username}, overwriting with new CSC ID",
-                        existingUser.Username);
+                        "Failed to parse Additionaldetails for user {Id}, overwriting with CSC ID",
+                        existingUser.Userid);
                     existingUser.Additionaldetails = JsonConvert.SerializeObject(new { csc_id = cscId });
                     updated = true;
                 }
             }
 
-            // 3. Name
-            if (!string.IsNullOrWhiteSpace(userSignature.FullName) &&
-                existingUser.Name != userSignature.FullName)
+            // Name
+            if (!string.IsNullOrEmpty(jpFullName) && existingUser.Name != jpFullName)
             {
-                existingUser.Name = userSignature.FullName;
+                existingUser.Name = jpFullName;
                 updated = true;
             }
 
-            // ──── 4. Username sync (skipped for protected JK officers) ──────
+            // Username (protected JK officers are skipped)
             bool isProtectedOfficerUsername =
                 string.Equals(originalUsertype, "Officer", StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrEmpty(existingUser.Username)
+                && existingUser.Username != null
                 && existingUser.Username.StartsWith("JK", StringComparison.OrdinalIgnoreCase);
 
-            if (!isProtectedOfficerUsername)
+            if (!isProtectedOfficerUsername && existingUser.Username != preferredUsername)
             {
-                bool usernameIsBadJpUserId =
-                    !string.IsNullOrEmpty(existingUser.Username)
-                    && existingUser.Username.Contains('@')
-                    && existingUser.Username.Equals(jpUserId, StringComparison.OrdinalIgnoreCase);
+                var desiredLower = preferredUsername.ToLower();
+                var usernameTaken = await dbcontext.Users.AnyAsync(u =>
+                    u.Userid != existingUser.Userid &&
+                    u.Username != null &&
+                    u.Username.ToLower() == desiredLower);
 
-                bool needsUsernameUpdate =
-                    string.IsNullOrEmpty(existingUser.Username)
-                    || usernameIsBadJpUserId
-                    || existingUser.Username != preferredUsername;
-
-                if (needsUsernameUpdate)
+                if (!usernameTaken)
                 {
-                    var desiredLower = preferredUsername!.ToLowerInvariant();
-
-                    var usernameTaken = await dbcontext.Users.AnyAsync(u =>
-                        u.Userid != existingUser.Userid &&
-                        u.Username != null &&
-                        u.Username.ToLower() == desiredLower);
-
-                    if (!usernameTaken)
-                    {
-                        _logger.LogInformation(
-                            usernameIsBadJpUserId
-                                ? "Self-healing username {Old} -> {New} for user {Id}"
-                                : "Syncing username {Old} -> {New} for user {Id}",
-                            existingUser.Username, preferredUsername, existingUser.Userid);
-
-                        existingUser.Username = preferredUsername;
-                        updated = true;
-                    }
-                    else
-                    {
-                        _logger.LogWarning(
-                            "Cannot sync username to {Desired} for user {Id}: already taken by another user",
-                            preferredUsername, existingUser.Userid);
-                    }
+                    existingUser.Username = preferredUsername;
+                    updated = true;
+                }
+                else
+                {
+                    _logger.LogWarning("Username already taken; not synced for user {Id}", existingUser.Userid);
                 }
             }
-            else
-            {
-                _logger.LogInformation(
-                    "Username sync skipped: protected officer {Username}",
-                    existingUser.Username);
-            }
 
-            // 5. Email — only overwrite when we actually have one AND it's not taken
+            // Email
             if (actualEmail != null && existingUser.Email != actualEmail)
             {
+                var emailLower = actualEmail.ToLower();
                 var emailTaken = await dbcontext.Users.AnyAsync(u =>
                     u.Userid != existingUser.Userid &&
                     u.Email != null &&
-                    u.Email.ToLower() == actualEmail.ToLower());
+                    u.Email.ToLower() == emailLower);
 
                 if (!emailTaken)
                 {
@@ -595,13 +479,20 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                 }
                 else
                 {
-                    _logger.LogWarning(
-                        "Cannot sync email to {Email} for user {Id}: already taken by another user",
-                        actualEmail, existingUser.Userid);
+                    _logger.LogWarning("Email already taken; not synced for user {Id}", existingUser.Userid);
                 }
             }
 
-            // 6. Mobile
+            // Email validity: the stored email is the one JanParichay sent
+            if (actualEmail != null
+                && existingUser.Isemailvalid != true
+                && string.Equals(existingUser.Email, actualEmail, StringComparison.OrdinalIgnoreCase))
+            {
+                existingUser.Isemailvalid = true;
+                updated = true;
+            }
+
+            // Mobile
             if (actualMobile != null && existingUser.Mobilenumber != actualMobile)
             {
                 existingUser.Mobilenumber = actualMobile;
@@ -616,32 +507,33 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                 }
                 catch (DbUpdateException ex)
                 {
-                    _logger.LogError(ex, "Failed to update user {UserId}. Constraint violation prevented.", existingUser.Userid);
-                    return null!; // Gracefully return null so SSOCallback redirects to frontend instead of throwing 500
+                    _logger.LogError(ex, "Failed to update user {Id}", existingUser.Userid);
+                    return null!;
                 }
             }
 
-            return existingUser.Isemailvalid == true ? existingUser : null!;
+            // No Isemailvalid gate: a successful JanParichay login is enough
+            return existingUser;
         }
 
-        // ════════════════════════════════════════════════════════════════════
-        // CREATE
-        // ════════════════════════════════════════════════════════════════════
+        // ── CREATE ──────────────────────────────────────────────────────────
         var additionalDetailsDict = new Dictionary<string, object?>
-    {
-        { "DateOfBirth", userSignature.Dob }
-    };
-        if (isCscKiosOperator && !string.IsNullOrWhiteSpace(cscId))
+        {
+            { "DateOfBirth", userSignature.Dob }
+        };
+        if (isCscKiosOperator)
             additionalDetailsDict["csc_id"] = cscId;
 
         var newUser = new Users
         {
             Name = $"{userSignature.FirstName?.ToUpper()} {userSignature.LastName?.ToUpper()}".Trim(),
-            Username = preferredUsername,   // "7006832672"
-            Email = actualEmail,            // "gmanzoor92@gmail.com"
-            Mobilenumber = actualMobile,    // "7006832672"
+            Username = preferredUsername,
+            Email = actualEmail,
+            Mobilenumber = actualMobile,
             Usertype = isCscKiosOperator ? "Kios Operator" : (userSignature.UserType ?? "Citizen"),
-            Profile = userSignature.ProfilePic ?? "/assets/images/profile.jpg",
+            Profile = string.IsNullOrWhiteSpace(userSignature.ProfilePic)
+                ? "/assets/images/profile.jpg"
+                : userSignature.ProfilePic,
             Backupcodes = null,
             Additionaldetails = JsonConvert.SerializeObject(additionalDetailsDict),
             Isemailvalid = actualEmail != null,
@@ -656,32 +548,12 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
         }
         catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, "Failed to create user with email {Email} and username {Username}. Constraint violation prevented.", newUser.Email, newUser.Username);
-            return null!; // Graceful failure
+            _logger.LogError(ex, "Failed to create user for UserId {UserId}", jpUserId);
+            return null!;
         }
 
         return newUser;
     }
-
-
-    private static bool LooksLikeEmail(string? value) =>
-            !string.IsNullOrWhiteSpace(value)
-            && value.Contains('@')
-            && !value.Contains(' ');
-
-    private static bool LooksLikeMobile(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return false;
-
-        var trimmed = value.Trim();
-        var allowed = trimmed.All(c =>
-            char.IsDigit(c) || c == '+' || c == '-' || c == ' ' || c == '(' || c == ')');
-        if (!allowed) return false;
-
-        var digits = new string(trimmed.Where(char.IsDigit).ToArray());
-        return digits.Length >= 10 && digits.Length <= 15;
-    }
-
 
     public string GetJanParichayLogoutUrl(
         string clientToken,

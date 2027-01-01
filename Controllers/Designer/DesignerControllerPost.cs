@@ -166,24 +166,6 @@ namespace SahayataNidhi.Controllers
             }
         }
 
-        [HttpPost] // or [HttpDelete]
-        public IActionResult DeleteWebService([FromForm] int id)
-        {
-            try
-            {
-                var entity = dbcontext.Webservice.FirstOrDefault(w => w.Id == id);
-                if (entity == null) return Json(new { status = false, message = "Not found" });
-
-                dbcontext.Webservice.Remove(entity);
-                dbcontext.SaveChanges();
-                return Json(new { status = true, message = "Deleted" });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { status = false, message = ex.Message });
-            }
-        }
-
         [HttpPost]
         public async Task<IActionResult> SaveLetterDetails(int serviceId, string objField, string letterData)
         {
@@ -350,74 +332,6 @@ namespace SahayataNidhi.Controllers
         }
 
         [HttpPost]
-        public IActionResult SetEmailSettings([FromForm] IFormCollection form)
-        {
-            try
-            {
-                string senderName = form["SenderName"].ToString();
-                string senderEmail = form["SenderEmail"].ToString();
-                string smtpServer = form["SmtpServer"].ToString();
-                int smtpPort = Convert.ToInt32(form["SmtpPort"].ToString());
-                string password = form["Password"].ToString();
-
-                string? key = _configuration["Encryption:Key"];
-                if (string.IsNullOrEmpty(key))
-                {
-                    return Json(new { success = false, message = "Encryption key not found in configuration." });
-                }
-
-                string encryptedPassword = _encryptionService.Encrypt(password, key);
-
-                var emailSetting = new Models.Entities.Emailsettings
-                {
-                    Sendername = senderName,
-                    Senderemail = senderEmail,
-                    Smtpserver = smtpServer,
-                    Smtpport = smtpPort,
-                    Password = encryptedPassword,
-                };
-
-                dbcontext.Emailsettings.Add(emailSetting);
-                dbcontext.SaveChanges();
-
-                return Json(new { success = true, message = "Email settings saved successfully." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting email settings");
-                return Json(new { success = false, message = "An error occurred.", error = ex.Message });
-            }
-        }
-
-        [HttpPost]
-        public IActionResult SaveEmailTemplate([FromForm] IFormCollection form)
-        {
-            try
-            {
-                var emailSettings = dbcontext.Emailsettings.FirstOrDefault();
-                if (emailSettings == null)
-                    return BadRequest("Email settings not found.");
-
-                JObject templates = JObject.Parse(emailSettings.Templates ?? "{}");
-
-                string key = form["type"].ToString();
-                string newValue = form["template"].ToString();
-
-                templates[key] = newValue;
-
-                emailSettings.Templates = JsonConvert.SerializeObject(templates);
-                dbcontext.SaveChanges();
-
-                return Json(new { success = true, updated = true, key, value = newValue });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error saving email template");
-                return Json(new { success = false, message = $"Error: {ex.Message}" });
-            }
-        }
-
-        [HttpPost]
         public async Task<IActionResult> SaveSmsSettings([FromForm] IFormCollection form)
         {
             try
@@ -442,7 +356,7 @@ namespace SahayataNidhi.Controllers
                 if (bool.TryParse(form["enabled"].ToString(), out bool enabled))
                     sms.Enabled = enabled;
 
-                // Only update password/apikey if new values are provided
+                // Only update password/apikey if new values are provided (prevents overwriting with empty string)
                 string password = form["password"].ToString();
                 if (!string.IsNullOrWhiteSpace(password))
                     sms.Password = _encryptionService.Encrypt(password, _configuration["Encryption:Key"]!);
@@ -451,8 +365,11 @@ namespace SahayataNidhi.Controllers
                 if (!string.IsNullOrWhiteSpace(apikey))
                     sms.Apikey = _encryptionService.Encrypt(apikey, _configuration["Encryption:Key"]!);
 
+                // SMS message templates are configured per-service in services.notificationconfig
+                // (Notification Rules tab); the global smssettings.templates column is no longer used.
+
                 await dbcontext.SaveChangesAsync();
-                return Json(new { status = true, message = "SMS settings saved." });
+                return Json(new { status = true, message = "SMS settings saved successfully." });
             }
             catch (Exception ex)
             {
@@ -460,6 +377,7 @@ namespace SahayataNidhi.Controllers
                 return Json(new { status = false, message = $"Error saving SMS settings: {ex.Message}" });
             }
         }
+
 
         [HttpPost]
         public async Task<IActionResult> SaveNotificationConfig([FromForm] IFormCollection form)
@@ -498,7 +416,7 @@ namespace SahayataNidhi.Controllers
                 service.Notificationconfig = JsonConvert.SerializeObject(config);
                 await dbcontext.SaveChangesAsync();
 
-                return Json(new { status = true, message = "Notification rule saved.", config });
+                return Json(new { status = true, message = "Notification rule saved." });
             }
             catch (Exception ex)
             {
