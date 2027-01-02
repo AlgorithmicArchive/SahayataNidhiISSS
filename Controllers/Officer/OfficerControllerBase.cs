@@ -288,6 +288,11 @@ namespace SahayataNidhi.Controllers.Officer
             if (status == "forwarded")
             {
                 var nextPlayer = players.FirstOrDefault(p => (int)p["playerId"]! == ((int)currentPlayer["playerId"]! + 1));
+                if (nextPlayer != null &&
+                    !string.Equals(((string?)nextPlayer["status"])?.Trim(), "pending", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { status = false, message = "The next officer has already acted on this corrigendum, so it cannot be pulled back." });
+                }
                 if (nextPlayer != null)
                 {
                     nextPlayer["status"] = "";
@@ -295,15 +300,22 @@ namespace SahayataNidhi.Controllers.Officer
                     nextPlayer["remarks"] = "";
                 }
                 currentPlayer["status"] = "pending";
+                currentPlayer["canPull"] = false;
             }
             else if (status == "returned")
             {
                 var prevPlayer = players.FirstOrDefault(p => (int)p["playerId"]! == ((int)currentPlayer["playerId"]! - 1));
+                if (prevPlayer != null &&
+                    !string.Equals(((string?)prevPlayer["status"])?.Trim(), "pending", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { status = false, message = "The previous officer has already acted on this corrigendum, so it cannot be pulled back." });
+                }
                 if (prevPlayer != null)
                 {
                     prevPlayer["status"] = "forwarded";
                 }
                 currentPlayer["status"] = "pending";
+                currentPlayer["canPull"] = false;
             }
             else if (status == "sanctioned" || status == "verified" || status == "rejected")
             {
@@ -374,10 +386,23 @@ namespace SahayataNidhi.Controllers.Officer
                 return Json(new { status = false, message = "You are not authorized to pull this withheld application." });
             }
 
+            // ★ A finalized (approved / rejected) application can never be pulled back
+            if (string.Equals(withheldApp.Status, "Approved", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(withheldApp.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+            {
+                return Json(new { status = false, message = $"This withheld application is already {withheldApp.Status!.ToLower()} and cannot be pulled back." });
+            }
+
             // ★ State Transitions
             if (status == "forwarded")
             {
                 var nextPlayer = players.FirstOrDefault(p => (int)p["playerId"]! == ((int)currentPlayer["playerId"]! + 1));
+                // Only pullable while the next officer has not acted on it yet
+                if (nextPlayer != null &&
+                    !string.Equals(((string?)nextPlayer["status"])?.Trim(), "pending", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { status = false, message = "The next officer has already acted on this application, so it cannot be pulled back." });
+                }
                 if (nextPlayer != null)
                 {
                     nextPlayer["status"] = "";
@@ -390,6 +415,11 @@ namespace SahayataNidhi.Controllers.Officer
             else if (status == "returned")
             {
                 var prevPlayer = players.FirstOrDefault(p => (int)p["playerId"]! == ((int)currentPlayer["playerId"]! - 1));
+                if (prevPlayer != null &&
+                    !string.Equals(((string?)prevPlayer["status"])?.Trim(), "pending", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { status = false, message = "The previous officer has already acted on this application, so it cannot be pulled back." });
+                }
                 if (prevPlayer != null)
                 {
                     prevPlayer["status"] = "forwarded";

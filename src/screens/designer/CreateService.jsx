@@ -48,6 +48,10 @@ import ChecklistIcon from "@mui/icons-material/Checklist";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import RestoreIcon from "@mui/icons-material/Restore";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import {
+  buildValueMapping,
+  ensureOptionIdsDeep,
+} from "../../components/designer/optionUtils";
 
 // ==================== Normalizers (unchanged) ====================
 const normalizeField = (field, timestamp = Date.now(), banks = []) => ({
@@ -463,7 +467,15 @@ export default function CreateService() {
     formdata.append("serviceNameShort", serviceNameShort);
     formdata.append("departmentId", departmentId);
     formdata.append("serviceId", selectedServiceId);
-    formdata.append("formElement", JSON.stringify(sections));
+    // Give every option that has no id one (saved forms from before ids existed),
+    // and keep the designer state in step so the ids stay the same on the next save.
+    const { result: sectionsWithIds, added: idsAdded } =
+      ensureOptionIdsDeep(sections);
+    if (idsAdded > 0) {
+      skipDirty.current = true;
+      setSections(sectionsWithIds);
+    }
+    formdata.append("formElement", JSON.stringify(sectionsWithIds));
     try {
       const response = await axiosInstance.post(
         "/Designer/FormElement",
@@ -615,28 +627,12 @@ export default function CreateService() {
 
     const nameChanged = fieldName !== newFieldName;
 
-    // 🔥 NEW: Build a mapping of old values to new values by position
-    const valueMapping = {};
-    const removedValues = [];
-
-    // Compare options by their position (index)
-    const maxLength = Math.max(oldOptions.length, newOptions.length);
-    for (let i = 0; i < maxLength; i++) {
-      const oldOpt = oldOptions[i];
-      const newOpt = newOptions[i];
-
-      if (oldOpt && newOpt) {
-        // Both exist at this position
-        if (oldOpt.value !== newOpt.value) {
-          // Value changed - map old to new
-          valueMapping[oldOpt.value] = newOpt.value;
-        }
-      } else if (oldOpt && !newOpt) {
-        // Option was removed
-        removedValues.push(oldOpt.value);
-      }
-      // If !oldOpt && newOpt, it's a new option - no action needed
-    }
+    // Match old and new options by their stable id (not by position) so that
+    // reordering, inserting or deleting options cannot shift references.
+    const { valueMapping, removedValues } = buildValueMapping(
+      oldOptions,
+      newOptions,
+    );
 
     const cleanFieldDependenciesRecursive = (field) => {
       let updated = { ...field };

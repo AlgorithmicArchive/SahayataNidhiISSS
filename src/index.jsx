@@ -10,7 +10,6 @@ if (nonceMeta && nonceMeta.content) {
 // ============================================
 // IMPORTS
 // ============================================
-import "@tensorflow/tfjs";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

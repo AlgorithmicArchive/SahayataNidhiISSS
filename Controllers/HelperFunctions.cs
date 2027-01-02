@@ -374,16 +374,18 @@ public class UserHelperFunctions(IWebHostEnvironment webHostEnvironment, SwdjkCo
                 .Take(2)
                 .ToListAsync();
 
-            if (matches.Count == 1
-                && !string.IsNullOrEmpty(jpFullName)
-                && string.Equals(matches[0].Name?.Trim(), jpFullName, StringComparison.OrdinalIgnoreCase))
+            // The mobile number identifies the account. The name is NOT compared: JanParichay lets
+            // a user change their name, and a designation's number can pass to a new holder
+            // (e.g. a different DSWO), so the name is simply synced below.
+            if (matches.Count == 1)
             {
                 existingUser = matches[0];
             }
-            else if (matches.Count > 0)
+            else if (matches.Count > 1)
             {
-                _logger.LogWarning("Mobile match needs verification for UserId {UserId}", jpUserId);
-                return null!;   // send to an OTP / account-linking step
+                // Several accounts share this number: cannot tell which one is meant.
+                _logger.LogWarning("Mobile {Mobile} matches multiple users; cannot link UserId {UserId}", actualMobile, jpUserId);
+                return null!;
             }
         }
 

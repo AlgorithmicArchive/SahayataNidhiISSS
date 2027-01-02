@@ -34,6 +34,12 @@ import {
   transformationFunctionsList,
 } from "../../assets/formvalidations";
 import axiosInstance from "../../axiosConfig";
+import OptionsEditor from "./OptionsEditor";
+import {
+  ensureOptionIds,
+  validateOptions,
+  buildValueMapping,
+} from "./optionUtils";
 import { toast } from "react-toastify";
 import { TypeBadge, HelpTip, WIDTH_OPTIONS, FieldPreview } from "./uxHelpers";
 
@@ -739,6 +745,12 @@ const FieldEditModal = ({
   const [dependentOn, setDependentOn] = useState(
     selectedField?.dependentOn || "",
   );
+  // Every option gets a stable id when the field is opened. The same list is
+  // kept as the baseline so a save can tell which options were renamed or
+  // removed by id instead of by position.
+  const [baselineOptions] = useState(() =>
+    ensureOptionIds(selectedField?.options),
+  );
   const [formData, setFormData] = useState({
     id: selectedField?.id || `field-${Date.now()}`,
     type: selectedField?.type || "text",
@@ -746,7 +758,7 @@ const FieldEditModal = ({
     name: selectedField?.name || `NewField_${Date.now()}`,
     minLength: selectedField?.minLength ?? 5,
     maxLength: selectedField?.maxLength ?? 50,
-    options: Array.isArray(selectedField?.options) ? selectedField.options : [],
+    options: baselineOptions,
     span: selectedField?.span ?? 12,
     validationFunctions: Array.isArray(selectedField?.validationFunctions)
       ? selectedField.validationFunctions
@@ -797,9 +809,6 @@ const FieldEditModal = ({
     dateGreaterThanConfig: selectedField?.dateGreaterThanConfig || null,
   });
 
-  const [optionInputText, setOptionInputText] = useState(
-    formData.options.map((opt) => opt.label).join(";"),
-  );
   const initialIsDependentMinLength =
     typeof selectedField?.minLength === "object" &&
     selectedField?.minLength?.dependentOn;
@@ -911,21 +920,20 @@ const FieldEditModal = ({
     if (checked) {
       const districts = await fetchDistricts();
       const districtOptions = districts.map((d) => ({
+        id: `district-${d.districtId}`,
         value: d.districtId,
         label: d.districtName,
       }));
       setFormData((prev) => ({
         ...prev,
         options: [
-          { value: "Please Select", label: "Please Select" },
+          { id: "district-please-select", value: "Please Select", label: "Please Select" },
           ...districtOptions,
         ],
         optionsType: "independent",
       }));
-      setOptionInputText(districtOptions.map((opt) => opt.label).join(";"));
     } else {
       setFormData((prev) => ({ ...prev, options: [], optionsType: "" }));
-      setOptionInputText("");
     }
   };
 
@@ -942,6 +950,16 @@ const FieldEditModal = ({
 
   const saveChanges = () => {
     if (!validateField(formData)) return;
+    if (
+      (formData.type === "select" || formData.type === "enclosure") &&
+      !formData.isConsentCheckbox
+    ) {
+      const optionError = validateOptions(formData.options);
+      if (optionError) {
+        toast.error(optionError);
+        return;
+      }
+    }
 
     let finalFormData = {
       ...formData,
@@ -999,26 +1017,12 @@ const FieldEditModal = ({
       finalFormData.additionalFields &&
       (formData.type === "select" || formData.type === "enclosure")
     ) {
-      const oldOptions = selectedField?.options || [];
-      const newOptions = formData.options || [];
-
-      // Build mapping of old values to new values by position
-      const valueMapping = {};
-      const removedValues = [];
-      const maxLength = Math.max(oldOptions.length, newOptions.length);
-
-      for (let i = 0; i < maxLength; i++) {
-        const oldOpt = oldOptions[i];
-        const newOpt = newOptions[i];
-
-        if (oldOpt && newOpt) {
-          if (oldOpt.value !== newOpt.value) {
-            valueMapping[oldOpt.value] = newOpt.value;
-          }
-        } else if (oldOpt && !newOpt) {
-          removedValues.push(oldOpt.value);
-        }
-      }
+      // Match options by their stable id (not by position), so reordering or
+      // deleting an option cannot move follow-up fields onto a different one.
+      const { valueMapping, removedValues } = buildValueMapping(
+        baselineOptions,
+        formData.options || [],
+      );
 
       // Update keys in additionalFields
       const updatedAdditionalFields = {};
@@ -1039,7 +1043,7 @@ const FieldEditModal = ({
     finalFormData = cleanDeclarationData(finalFormData);
 
     // 🔥 NEW: Detect if field name or options changed to notify parent
-    const oldOptions = selectedField?.options || [];
+    const oldOptions = baselineOptions;
     const newOptions = formData.options || [];
     const oldName = selectedField?.name || "";
     const newName = formData.name || "";
@@ -2169,7 +2173,6 @@ const FieldEditModal = ({
                       declarationFields: checked ? prev.declarationFields : [],
                     }));
                     if (checked) {
-                      setOptionInputText("");
                       setDependentOn("");
                     }
                   }}
@@ -2352,30 +2355,12 @@ const FieldEditModal = ({
               </Select>
             </FormControl>
             {formData.optionsType === "independent" && (
-              <TextField
-                fullWidth
-                label="Options (separate with ;)"
-                value={optionInputText}
-                onChange={(e) => setOptionInputText(e.target.value)}
-                onBlur={() => {
-                  const newOptions = optionInputText
-                    .split(";")
-                    .map((optStr) => {
-                      const cleaned = optStr.trim();
-                      if (cleaned.toLowerCase().includes("withhold")) {
-                        toast.error("Options cannot include 'withhold'.");
-                        return null;
-                      }
-                      return cleaned
-                        ? { value: cleaned, label: cleaned }
-                        : null;
-                    })
-                    .filter((opt) => opt !== null);
-                  setFormData((prev) => ({ ...prev, options: newOptions }));
-                }}
-                margin="dense"
-                placeholder="Example: General;OBC;SC;ST"
-                helperText="Use semicolons (;) to separate options."
+              <OptionsEditor
+                label="Options"
+                options={formData.options}
+                onChange={(options) =>
+                  setFormData((prev) => ({ ...prev, options }))
+                }
               />
             )}
             {formData.optionsType === "dependent" && !isWorkflowContext && (
@@ -2647,27 +2632,14 @@ const FieldEditModal = ({
                 )}
               </>
             )}
-            <TextField
-              fullWidth
-              label="Document names (separate with ;)"
-              value={optionInputText}
-              onChange={(e) => setOptionInputText(e.target.value)}
-              onBlur={() => {
-                const newOptions = optionInputText
-                  .split(";")
-                  .map((optStr) => {
-                    const cleaned = optStr.trim();
-                    if (cleaned.toLowerCase().includes("withhold")) {
-                      toast.error("Options cannot include 'withhold'.");
-                      return null;
-                    }
-                    return cleaned ? { value: cleaned, label: cleaned } : null;
-                  })
-                  .filter((opt) => opt !== null);
-                setFormData((prev) => ({ ...prev, options: newOptions }));
-              }}
-              margin="dense"
-              placeholder="Example: Aadhaar Copy;Income Certificate"
+            <OptionsEditor
+              label="Document names"
+              bulkLabel="Add several documents at once (separate with ;)"
+              bulkPlaceholder="Example: Aadhaar Copy;Income Certificate"
+              options={formData.options}
+              onChange={(options) =>
+                setFormData((prev) => ({ ...prev, options }))
+              }
             />
             <TextField
               fullWidth

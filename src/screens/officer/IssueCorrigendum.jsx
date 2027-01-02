@@ -2477,9 +2477,19 @@ export default function IssueDocumentChange() {
         });
       }
     } catch (error) {
+      // The server answers validation failures with a plain-text body
+      // (BadRequest("...")), a { message } object, or ProblemDetails
+      // (title / errors) – show whichever one it sent instead of a generic text.
+      const data = error.response?.data;
+      let serverMessage = "";
+      if (typeof data === "string") serverMessage = data;
+      else if (data?.message) serverMessage = data.message;
+      else if (data?.errors) {
+        serverMessage = Object.values(data.errors).flat().join(" ");
+      } else if (data?.title) serverMessage = data.title;
       setResponseMessage({
         message:
-          error.response?.data?.message ||
+          serverMessage ||
           `Error submitting ${type.toLowerCase()}. Please try again.`,
         type: "error",
       });

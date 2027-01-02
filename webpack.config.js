@@ -1,7 +1,9 @@
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const path = require("path");
 
-module.exports = {
+module.exports = (env, argv) => {
+const isProd = (argv && argv.mode ? argv.mode : process.env.NODE_ENV || "development") === "production";
+return {
   entry: "./src/index.jsx",
   output: {
     path: path.resolve(__dirname, "wwwroot/js"),
@@ -62,11 +64,10 @@ module.exports = {
       inject: "body",
     }),
   ],
-  mode: process.env.NODE_ENV || "development",
-  devtool:
-    process.env.NODE_ENV === "production" ? "hidden-source-map" : "source-map",
+  mode: isProd ? "production" : "development",
+  devtool: isProd ? "hidden-source-map" : "source-map",
   optimization: {
-    minimize: process.env.NODE_ENV === "production",
+    minimize: isProd,
     runtimeChunk: "single",
     splitChunks: {
       chunks: "all",
@@ -124,4 +125,5 @@ module.exports = {
     },
     historyApiFallback: false,
   },
+};
 };

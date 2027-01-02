@@ -1,12 +1,5 @@
-import "@tensorflow/tfjs-backend-webgl"; // Load backend first
-import * as tf from "@tensorflow/tfjs"; // Then core TF
-import * as cocoSsd from "@tensorflow-models/coco-ssd";
+// TensorFlow.js and COCO-SSD are loaded lazily in loadCocoSsdModel() to keep them out of the initial bundle.
 import init, { classifyPdf } from "@firecrawl/pdf-inspector-wasm";
-
-// Make tf globally available (temporarily for debugging)
-if (typeof window !== "undefined") {
-  window.tf = tf;
-}
 
 // Global API base (same pattern used in all your other components)
 const API_BASE = window.__CONFIG__?.API_URL || "";
@@ -805,6 +798,10 @@ let cocoSsdModel = null;
 
 export async function loadCocoSsdModel() {
   if (modelLoaded) return cocoSsdModel;
+
+  await import("@tensorflow/tfjs-backend-webgl"); // Load backend first
+  const tf = await import("@tensorflow/tfjs");
+  const cocoSsd = await import("@tensorflow-models/coco-ssd");
 
   const backendNames = tf.engine().backendNames();
 

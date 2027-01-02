@@ -29,6 +29,8 @@ import DescriptionIcon from "@mui/icons-material/Description";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axiosInstance from "../axiosConfig";
@@ -73,6 +75,8 @@ const normalizeColumnsAgainstSample = (columns, sampleRow) => {
     };
   });
 };
+
+const getRowIdOf = (row) => String(row.referenceNumber ?? row.sno);
 
 const arraysEqual = (a, b) => {
   if (a === b) return true;
@@ -124,6 +128,8 @@ const PoolSection = styled(Box)`
 
 const PoolHeader = styled(Box)`
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
@@ -474,10 +480,17 @@ const ServerSideTable = React.forwardRef(
     const [columnVisibility, setColumnVisibility] = useState({});
     const [columnFilters, setColumnFilters] = useState([]);
     const [sorting, setSorting] = useState([]); // ★ Sorting state
+    // Pending list only: wait for the user's saved submission-date order before the
+    // first fetch, so the list doesn't load newest-first and then jump to oldest-first.
+    const [sortReady, setSortReady] = useState(!pendingApplications);
+    const sortStorageKey = `${storageKey}__submissionSort`;
     const [anchorEl, setAnchorEl] = useState(null);
     const [downloadType, setDownloadType] = useState(null);
     const [inputValues, setInputValues] = useState({});
     const [globalFilter, setGlobalFilter] = useState("");
+    // Separate search box for the pinned pool (filters the pool client-side;
+    // the global search box above only searches the main list on the server).
+    const [poolSearch, setPoolSearch] = useState("");
 
     const debouncedGlobalFilter = useDebounce(globalFilter, 500);
     const debouncedColumnFilters = useDebounce(columnFilters, 500);
@@ -551,6 +564,62 @@ const ServerSideTable = React.forwardRef(
     useEffect(() => {
       hasActionsRef.current = hasActions;
     }, [hasActions]);
+
+    // ---------- Load saved submission-date order (pending list only) ----------
+    useEffect(() => {
+      if (!pendingApplications) {
+        setSortReady(true);
+        return;
+      }
+      let cancelled = false;
+      const loadSavedSort = async () => {
+        try {
+          const response = await axiosInstance.get("/Base/GetTableSettings", {
+            params: { storageKey: sortStorageKey },
+          });
+          let saved = response.data?.tableSettings;
+          if (typeof saved === "string" && saved.trim() !== "") {
+            try {
+              saved = JSON.parse(saved);
+            } catch {
+              saved = null;
+            }
+          }
+          if (!cancelled && saved?.order === "oldest") {
+            setSorting([{ id: "submissionDate", desc: false }]);
+          }
+        } catch {
+          /* no saved order: keep the default (latest submitted first) */
+        } finally {
+          if (!cancelled) setSortReady(true);
+        }
+      };
+      loadSavedSort();
+      return () => {
+        cancelled = true;
+      };
+    }, [pendingApplications, sortStorageKey]);
+
+    // Current submission-date order shown on the button. Anything other than an
+    // ascending submission-date sort is the default: latest submitted first.
+    const submissionOrder =
+      sorting[0]?.id === "submissionDate" && sorting[0].desc === false
+        ? "oldest"
+        : "newest";
+
+    const handleToggleSubmissionOrder = useCallback(async () => {
+      const next = submissionOrder === "newest" ? "oldest" : "newest";
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      setSorting(next === "oldest" ? [{ id: "submissionDate", desc: false }] : []);
+      try {
+        const formData = new FormData();
+        formData.append("storageKey", sortStorageKey);
+        formData.append("storageValue", JSON.stringify({ order: next }));
+        await axiosInstance.post("/Base/SaveTableSettings", formData);
+      } catch {
+        /* silent: the choice still applies for this session */
+      }
+    }, [submissionOrder, sortStorageKey]);
 
     // ---------- Load saved column settings ----------
     useEffect(() => {
@@ -914,8 +983,10 @@ const ServerSideTable = React.forwardRef(
     }, [handleUserTypeChange]);
 
     useEffect(() => {
+      if (!sortReady) return;
       fetchData();
     }, [
+      sortReady,
       fetchData,
       pagination.pageIndex,
       pagination.pageSize,
@@ -1063,11 +1134,41 @@ const ServerSideTable = React.forwardRef(
     };
 
     // ---------- Memoized data / columns ----------
-    const memoizedPoolData = useMemo(() => poolData, [poolData]);
+    const memoizedPoolData = useMemo(() => {
+      const q = poolSearch.trim().toLowerCase();
+      if (!q) return poolData;
+      const fields = Array.from(
+        new Set([...(searchableFields || []), "mobileNumber"]),
+      );
+      return poolData.filter((row) =>
+        fields.some((f) =>
+          String(resolveAccessorKey(row, f) ?? "")
+            .toLowerCase()
+            .includes(q),
+        ),
+      );
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [poolData, poolSearch]);
+
+    // Drop selections of pool rows hidden by the pool search, so the
+    // Execute count / batch limit only ever refer to visible rows.
+    useEffect(() => {
+      if (!poolSearch.trim()) return;
+      const visible = new Set(memoizedPoolData.map((r) => getRowIdOf(r)));
+      setPoolRowSelection((prev) => {
+        const next = {};
+        let changed = false;
+        Object.keys(prev).forEach((k) => {
+          if (prev[k] && visible.has(k)) next[k] = true;
+          else if (prev[k]) changed = true;
+        });
+        return changed ? next : prev;
+      });
+    }, [memoizedPoolData, poolSearch]);
     const memoizedInboxData = useMemo(() => inboxData, [inboxData]);
     const memoizedColumns = useMemo(() => columns, [columns]);
 
-    const getRowId = useCallback((row) => row.referenceNumber ?? row.sno, []);
+    const getRowId = useCallback((row) => getRowIdOf(row), []);
 
     const showPool = poolData.length > 0;
     const showPushToPoolToolbar =
@@ -1133,92 +1234,6 @@ const ServerSideTable = React.forwardRef(
             </Box>
           </Box>
 
-          {/* Global toolbar: search + download + refresh */}
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
-              justifyContent: "space-between",
-              alignItems: { xs: "flex-start", sm: "center" },
-              mb: 2,
-              gap: { xs: 2, sm: 1 },
-            }}
-          >
-            <TextField
-              size="small"
-              placeholder="Search reference / applicant…"
-              value={globalFilter}
-              onChange={(e) => setGlobalFilter(e.target.value)}
-              sx={{ minWidth: 280, flex: "1 1 320px", maxWidth: 480 }}
-            />
-
-            <Box
-              sx={{
-                display: "flex",
-                gap: 1,
-                flexWrap: "wrap",
-                ml: { sm: "auto" },
-              }}
-            >
-              {showDownloadButtons && (
-                <>
-                  <Tooltip title="Download Excel" arrow>
-                    <StyledIconButton
-                      onClick={(e) => handleMenuOpen(e, "Excel")}
-                      size="small"
-                    >
-                      <TableChartIcon fontSize="small" />
-                    </StyledIconButton>
-                  </Tooltip>
-                  <Tooltip title="Download CSV" arrow>
-                    <StyledIconButton
-                      onClick={(e) => handleMenuOpen(e, "Csv")}
-                      size="small"
-                    >
-                      <DescriptionIcon fontSize="small" />
-                    </StyledIconButton>
-                  </Tooltip>
-                  <Tooltip title="Download PDF" arrow>
-                    <StyledIconButton
-                      onClick={(e) => handleMenuOpen(e, "Pdf")}
-                      size="small"
-                    >
-                      <PictureAsPdfIcon fontSize="small" />
-                    </StyledIconButton>
-                  </Tooltip>
-                </>
-              )}
-              <Tooltip title="Refresh Data" arrow>
-                <StyledIconButton onClick={fetchData} size="small">
-                  <RefreshIcon fontSize="small" />
-                </StyledIconButton>
-              </Tooltip>
-              <Menu
-                anchorEl={anchorEl}
-                open={Boolean(anchorEl)}
-                onClose={handleMenuClose}
-                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                transformOrigin={{ vertical: "top", horizontal: "right" }}
-                PaperProps={{
-                  sx: {
-                    borderRadius: "8px",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    mt: 1,
-                  },
-                }}
-              >
-                <MenuItem onClick={() => handleDownload(downloadType, "All")}>
-                  All Data
-                </MenuItem>
-                <MenuItem
-                  onClick={() => handleDownload(downloadType, "InView")}
-                >
-                  Visible Screen Data
-                </MenuItem>
-              </Menu>
-            </Box>
-          </Box>
-
           {/* Over-limit warning */}
           {exceedsLimit && (
             <Alert severity="warning" sx={{ mb: 2 }}>
@@ -1244,7 +1259,11 @@ const ServerSideTable = React.forwardRef(
                   </Typography>
                   <Chip
                     size="small"
-                    label={poolData.length}
+                    label={
+                      poolSearch.trim()
+                        ? `${memoizedPoolData.length} / ${poolData.length}`
+                        : poolData.length
+                    }
                     sx={{
                       bgcolor: "#fde68a",
                       color: "#78350f",
@@ -1253,7 +1272,22 @@ const ServerSideTable = React.forwardRef(
                     }}
                   />
                 </Box>
-                <Typography variant="caption" sx={{ color: "#92400e" }}>
+                <TextField
+                  size="small"
+                  placeholder="Search pool…"
+                  value={poolSearch}
+                  onChange={(e) => setPoolSearch(e.target.value)}
+                  sx={{
+                    minWidth: 220,
+                    flex: "0 1 320px",
+                    "& .MuiOutlinedInput-root": { background: "#ffffff" },
+                  }}
+                  inputProps={{ "aria-label": "Search pool" }}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#92400e", display: { xs: "none", md: "block" } }}
+                >
                   Pinned — stays visible across all pages.
                 </Typography>
               </PoolHeader>
@@ -1425,6 +1459,125 @@ const ServerSideTable = React.forwardRef(
               </PoolScroll>
             </PoolSection>
           )}
+
+          {/* Global toolbar: search + download + refresh */}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              justifyContent: "space-between",
+              alignItems: { xs: "flex-start", sm: "center" },
+              mb: 2,
+              gap: { xs: 2, sm: 1 },
+            }}
+          >
+            <TextField
+              size="small"
+              placeholder={
+                showPool
+                  ? "Search pending list (pool has its own search)…"
+                  : "Search reference / applicant…"
+              }
+              value={globalFilter}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+              sx={{ minWidth: 280, flex: "1 1 320px", maxWidth: 480 }}
+            />
+
+            {pendingApplications && (
+              <Tooltip
+                title={
+                  submissionOrder === "newest"
+                    ? "Showing latest submitted first. Click to show oldest first."
+                    : "Showing oldest submitted first. Click to show latest first."
+                }
+                arrow
+              >
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={handleToggleSubmissionOrder}
+                  startIcon={
+                    submissionOrder === "newest" ? (
+                      <ArrowDownwardIcon fontSize="small" />
+                    ) : (
+                      <ArrowUpwardIcon fontSize="small" />
+                    )
+                  }
+                  sx={{ textTransform: "none", whiteSpace: "nowrap" }}
+                >
+                  {submissionOrder === "newest"
+                    ? "Submitted: Newest first"
+                    : "Submitted: Oldest first"}
+                </Button>
+              </Tooltip>
+            )}
+
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                flexWrap: "wrap",
+                ml: { sm: "auto" },
+              }}
+            >
+              {showDownloadButtons && (
+                <>
+                  <Tooltip title="Download Excel" arrow>
+                    <StyledIconButton
+                      onClick={(e) => handleMenuOpen(e, "Excel")}
+                      size="small"
+                    >
+                      <TableChartIcon fontSize="small" />
+                    </StyledIconButton>
+                  </Tooltip>
+                  <Tooltip title="Download CSV" arrow>
+                    <StyledIconButton
+                      onClick={(e) => handleMenuOpen(e, "Csv")}
+                      size="small"
+                    >
+                      <DescriptionIcon fontSize="small" />
+                    </StyledIconButton>
+                  </Tooltip>
+                  <Tooltip title="Download PDF" arrow>
+                    <StyledIconButton
+                      onClick={(e) => handleMenuOpen(e, "Pdf")}
+                      size="small"
+                    >
+                      <PictureAsPdfIcon fontSize="small" />
+                    </StyledIconButton>
+                  </Tooltip>
+                </>
+              )}
+              <Tooltip title="Refresh Data" arrow>
+                <StyledIconButton onClick={fetchData} size="small">
+                  <RefreshIcon fontSize="small" />
+                </StyledIconButton>
+              </Tooltip>
+              <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                transformOrigin={{ vertical: "top", horizontal: "right" }}
+                PaperProps={{
+                  sx: {
+                    borderRadius: "8px",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    mt: 1,
+                  },
+                }}
+              >
+                <MenuItem onClick={() => handleDownload(downloadType, "All")}>
+                  All Data
+                </MenuItem>
+                <MenuItem
+                  onClick={() => handleDownload(downloadType, "InView")}
+                >
+                  Visible Screen Data
+                </MenuItem>
+              </Menu>
+            </Box>
+          </Box>
 
           {/* ── Main table — server-side paginated ─────────────────────── */}
           {hasLoadedOnce ? (
